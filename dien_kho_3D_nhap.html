@@ -86,23 +86,30 @@ const NM={},picks=[];
 const B=(x,y,z)=>new THREE.BoxGeometry(x*M,z*M,y*M);   /* kích thước mm theo x, y, z(cao) */
 function shape(n){switch(n.id){
  case'N01':return{g:B(600,300,1000),pick:700};
- case'N02':{const g=new THREE.CylinderGeometry(300*M,300*M,150*M,20);g.rotateX(Math.PI/2);return{g,pick:420}}
- case'N03':return{g:B(130,200,130),pick:300};
- case'N04':return{g:B(600,60,600),pick:420};
- case'N05':return{g:B(1800,60,600),pick:1000};
- case'N06':return{g:B(800,60,600),pick:520};
+
+ case'N15':case'N02':{const g=new THREE.CylinderGeometry(300*M,300*M,150*M,20);g.rotateX(Math.PI/2);return{g,pick:420}}
+ case'N03':case'N16':case'N17':case'N18':case'N19':case'N20':case'N21':case'N22':return{g:new THREE.SphereGeometry(95*M,14,10),pick:300};   /* camera dạng vòm */
+ case'N23':return{g:B(10,10,10),pick:1,custom:true};
  case'N07':return{g:B(2500,200,300),pick:1300};
  case'N08':return{g:B(150,80,250),pick:300};
  case'N09':return{g:B(400,200,500),pick:420};
- case'N10':return{g:B(1400,700,60),pick:800};
+ case'N10':return{g:B(1400,700,60),pick:900,x:[[B(450,60,330),0,150,215],[B(260,200,140),-450,-100,100],[B(0.1,0.1,0.1),0,0,0]]};   /* bàn + màn hình máy tính + máy in nhãn */
  case'N11':case'N12':return{g:B(90,40,90),pick:260};
  case'N13':case'N14':return{g:new THREE.SphereGeometry(110*M,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),pick:300};
  default:return{g:B(200,200,200),pick:300}}}
 N.forEach(n=>{const s=shape(n),mat=new THREE.MeshStandardMaterial({color:colOf(n.id),roughness:.6,metalness:.1,emissive:0x000000});
- const m=new THREE.Mesh(s.g,mat),h=new THREE.Group(),pos=P(n.x,n.y,n.z);h.position.copy(pos);h.add(m);
+ const m=new THREE.Mesh(s.g,mat),h=new THREE.Group(),pos=P(n.x,n.y,n.z);h.position.copy(pos);if(!s.custom)h.add(m);
+ if(s.x)s.x.forEach(e=>{const em=new THREE.Mesh(e[0],mat);em.position.set(e[1]*M,e[3]*M,e[2]*M);h.add(em)});
  const pk=new THREE.Mesh(new THREE.SphereGeometry(s.pick*M,8,6),new THREE.MeshBasicMaterial({visible:false}));pk.userData.id=n.id;h.add(pk);picks.push(pk);
  const halo=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshBasicMaterial({color:0xffe082,transparent:true,opacity:.35,depthWrite:false}));halo.scale.setScalar(s.pick*M*1.1);halo.visible=false;h.add(halo);
- nodeG.add(h);NM[n.id]={n:n,h:h,mat:mat,halo:halo,pos:pos,pick:s.pick}});
+ nodeG.add(h);NM[n.id]={n:n,h:h,mat:mat,halo:halo,pos:pos,pick:s.pick,custom:!!s.custom,base:0x000000,bi:1}});
+/* ---------- đèn chiếu sáng: ống LED 1200 dọc hành lang giữa cột kệ (cùng cách dựng với mô hình 3D chính) ---------- */
+const lampMat=new THREE.MeshStandardMaterial({color:0xfff6b0,emissive:0xfff3a0,emissiveIntensity:.8,roughness:.5});
+NM.N23.mat=lampMat;NM.N23.base=0xfff3a0;NM.N23.bi=.8;
+const LAMPX=[];{const cols=[];Object.keys(KG.TIERS).forEach(c=>{if(KG.F12[c])return;const r=KG.rect(c);if(!cols.some(q=>Math.abs(q.x-r.x)<5))cols.push({x:r.x,w:r.w})});cols.sort((p,q)=>p.x-q.x);
+ const lg=new THREE.BoxGeometry(60*M,40*M,1200*M);
+ for(let i=0;i+1<cols.length;i++){const g0=cols[i].x+cols[i].w,g1=cols[i+1].x;if(g1-g0<500)continue;const xc=(g0+g1)/2;LAMPX.push(xc);
+  [700,2500,4300,6100].forEach(y=>{const l=new THREE.Mesh(lg,lampMat);l.position.copy(P(xc,y,KG.CEIL(xc,y)-30));l.userData.id='N23';nodeG.add(l);picks.push(l)})}}
 /* ---------- đường dây (TIÊN ĐOÁN) ---------- */
 function seg(a,b,color,dash){const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<1e-4)return;const u=d.clone().normalize(),mat=new THREE.MeshBasicMaterial({color:color}),R=.012;
  const put=(t0,t1)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(R,R,t1-t0,6),mat),mid=new THREE.Vector3().copy(a).addScaledVector(u,(t0+t1)/2);m.position.copy(mid);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),u);lineG.add(m)};
@@ -111,13 +118,15 @@ function seg(a,b,color,dash){const d=new THREE.Vector3().subVectors(b,a),L=d.len
 function buildLines(){while(lineG.children.length)lineG.remove(lineG.children[0]);
  const db=N[0],live=N.filter(n=>n.id!=='N01'&&grpOf(n.id)),gl=grpList(),zc=(x,y)=>KG.CEIL(Math.max(0,Math.min(W,x)),Math.max(0,Math.min(D,y)));
  live.forEach((n,i)=>{const col=colOf(n.id),gi=Math.max(0,gl.indexOf(grpOf(n.id)));let pts;
+  if(n.id==='N23'){const zt0=zc(db.x,130)-250-gi*40,yt0=130+gi*45,zb0=zc(5765,3800)-350;LAMPX.forEach(xc=>{const q=KB==='A'?[[db.x,db.y,db.z],[db.x,db.y,zt0],[db.x,yt0,zt0],[xc,yt0,zt0],[xc,6300,zt0]]:[[db.x,db.y,db.z],[db.x,db.y,zb0],[xc,700,zb0],[xc,6300,zb0]];for(let k=1;k<q.length;k++)seg(P(...q[k-1]),P(...q[k]),col,KB==='B')});return}
   if(KB==='A'){const zt=zc(db.x,130)-250-gi*40,yt=130+gi*45;      /* máng sát trần theo vách Bắc rồi rẽ vuông góc */
    pts=[[db.x,db.y,db.z],[db.x,db.y,zt],[db.x,yt,zt],[n.x,yt,zt],[n.x,n.y,zt],[n.x,n.y,n.z]]}
   else{const zb=zc(n.x,n.y)-350-(i%5)*35;                         /* đường ngắn nhất: dây chéo trong mặt bằng */
    pts=[[db.x,db.y,db.z],[db.x,db.y,zb],[n.x,n.y,zb],[n.x,n.y,n.z]]}
-  for(let k=1;k<pts.length;k++)seg(P(...pts[k-1]),P(...pts[k]),col,KB==='B')})}
+  for(let k=1;k<pts.length;k++)seg(P(...pts[k-1]),P(...pts[k]),col,KB==='B');
+  if(n.xuong){const q=[[n.x,n.y,n.z],[n.x,n.y,n.xuong[2]],n.xuong];for(let k=1;k<q.length;k++)seg(P(...q[k-1]),P(...q[k]),col,true)}})}   /* dây từ bàn xuống gầm kệ F1 */
 /* ---------- giao diện ---------- */
-function paint(){N.forEach(n=>NM[n.id].mat.color.setHex(colOf(n.id)));
+function paint(){N.forEach(n=>{if(!NM[n.id].custom)NM[n.id].mat.color.setHex(colOf(n.id))});
  $('side').innerHTML='<div id="lg"><b>'+esc(KBD[KB].ten)+'</b><div class="m">'+esc(KBD[KB].lines)+'</div></div>'+N.map(n=>'<button data-id="'+n.id+'" class="'+(SEL===n.id?'sel':'')+'"><span class="dot" style="background:#'+colOf(n.id).toString(16).padStart(6,'0')+'"></span><span>'+n.id+' · '+esc(n.n)+'</span></button>').join('');
  $('side').querySelectorAll('button').forEach(b=>b.onclick=()=>select(b.dataset.id));
  $('kA').className='b'+(KB==='A'?' on':'');$('kB').className='b'+(KB==='B'?' on':'')}
@@ -127,7 +136,7 @@ function info(){const e=$('info');if(!SEL){return}const n=NM[SEL].n,g=grpOf(n.id
  '<div class="m">Mạch theo '+esc(KBD[KB].ten)+': <b>'+esc(g||'— (không cấp điện / không rõ)')+'</b></div>'+
  '<div class="m">Toạ độ ước (mm): x '+n.x+' · y '+n.y+' · cao '+n.z+(n.src!=='Lợi'?' — <b>chưa xác minh</b>':'')+'</div>'+
  '<div class="m">THAM KHẢO, không phải bản vẽ điện. Không tự thao tác điện; cần thợ điện có chứng chỉ.</div>'}
-function select(id){SEL=id===SEL?null:id;N.forEach(n=>{NM[n.id].halo.visible=n.id===SEL;if(n.id!==SEL)NM[n.id].mat.emissive.setHex(0x000000)});
+function select(id){SEL=id===SEL?null:id;N.forEach(n=>{NM[n.id].halo.visible=n.id===SEL;if(n.id!==SEL){NM[n.id].mat.emissive.setHex(NM[n.id].base);NM[n.id].mat.emissiveIntensity=NM[n.id].bi}});
  if(SEL){tw={t:0,from:orbit.target.clone(),to:NM[SEL].pos.clone()};info()}else $('info').innerHTML='<div class="m">Bấm vào một thiết bị để xem. (Đã bỏ chọn)</div>';paint()}
 $('kA').onclick=()=>{KB='A';buildLines();paint();info()};$('kB').onclick=()=>{KB='B';buildLines();paint();info()};
 $('cE').onchange=e=>{nodeG.visible=lineG.visible=e.target.checked;$('lbls').style.display=e.target.checked&&$('cT').checked?'block':'none'};
