@@ -1,5 +1,5 @@
 /* kho_version.js — dán dấu phiên bản góc dưới-phải mọi trang. Mỗi lần giao bản mới chỉ sửa dòng KHO_VER. */
-(function(){var V='2026-11-29 18:20 · NHÁP: sửa điện 3D (đèn, bàn, 2 quạt, camera, bỏ tấm lọc)';
+(function(){var V='2026-11-29 20:30 · nạp box F1.1.1.12 (KK-0157…0165) + tra internet';
 window.KHO_VER=V;
 function add(){if(document.getElementById('khoVer'))return;var d=document.createElement('div');d.id='khoVer';d.textContent='v '+V;
  d.style.cssText='position:fixed;right:8px;bottom:4px;z-index:2;font:11px system-ui,sans-serif;color:#7a8696;background:#ffffffcc;padding:1px 6px;border-radius:6px;pointer-events:none';
