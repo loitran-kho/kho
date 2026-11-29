@@ -1,0 +1,59 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NHÁP · Đánh giá tầng kệ</title>
+<style>:root{--bg:#f4f6f8;--c:#fff;--t:#1c2733;--m:#6b7785;--l:#d8dee5}@media(prefers-color-scheme:dark){:root{--bg:#10161d;--c:#18212b;--t:#e6edf3;--m:#93a0ad;--l:#2a3643}}
+body{font:15px system-ui,sans-serif;margin:0;background:var(--bg);color:var(--t)}header{background:#b45309;color:#fff;padding:12px 16px}main{padding:12px 16px;max-width:980px;margin:auto}
+.warn{background:#fff3cd;color:#4a3b00;border:1px solid #e0b84a;padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}select,button{font:inherit;padding:6px 10px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t)}
+.card{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:10px 12px;margin-bottom:10px}.k{display:flex;gap:14px;flex-wrap:wrap}.k div{min-width:120px}.k b{font-size:20px;display:block}.k span{color:var(--m);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;border-bottom:1px solid var(--l);text-align:left}.g{color:#2e8b57}.y{color:#b7791f}.r{color:#d1343b;font-weight:700}.m{color:var(--m)}
+li{margin:4px 0}.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--l);margin-left:4px}</style></head><body>
+<header><b>NHÁP · "Bác sĩ khám kệ" — đánh giá box so với tầng kệ</b></header><main>
+<div class="warn"><b>BẢN NHÁP, chưa nối vào trang chính.</b> Đọc dữ liệu từ data.js + kho_bosung.js (chưa đọc Sheet trực tiếp). Mọi "đề xuất" là luật tính toán có số liệu kèm theo, <b>chỉ tham khảo — Lợi quyết</b>. Tầng nào thiếu kích thước vật tư thì trang nói "chưa đủ căn cứ", không đoán.</div>
+<div class="bar"><select id="cl"></select><select id="k"></select><button id="all">Xếp hạng toàn kho (mọi tầng)</button></div>
+<div id="o"></div></main>
+<script src="data.js"></script><script src="kho_bosung.js"></script><script src="trong_luong.js"></script><script src="tai_trong.js"></script><script src="kho_geo.js"></script><script src="kho_box_v5.js"></script><script src="kho_loai_box.js"></script>
+<script>
+var ROWS=(function(){var m={},o=[];(window.KHO_DATA&&KHO_DATA.rows||[]).forEach(function(r){m[r.kk]=1;o.push(r)});((window.KHO_BOSUNG&&KHO_BOSUNG.rows)||[]).forEach(function(r){if(!m[r.kk])o.push(r)});return o})();
+function dims(s){s=String(s||'').replace(/,/g,'.');var u=/\bcm\b/i.test(s)?10:1,m=/[Øø⌀]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(s);if(m)return{d:[+m[1]*u,+m[1]*u,+m[2]*u],v:Math.PI*Math.pow(+m[1]*u/2,2)*(+m[2]*u)};
+ m=/(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(s);if(!m)return null;var a=[+m[1]*u,+m[2]*u,+m[3]*u];return{d:a,v:a[0]*a[1]*a[2]}}
+function qty(r){var q=parseFloat(String(r.sl||'').replace(',','.'));return q>0?q:0}
+function fitsBox(d,b){var x=d.slice().sort(function(p,q){return q-p}),y=[b.L,b.W,b.H].sort(function(p,q){return q-p});return x[0]<=y[0]&&x[1]<=y[1]&&x[2]<=y[2]}
+function clu(vt){var p=String(vt).split('.');return{cl:p[0]+'.'+p[1],k:+p[2],no:+p[3]}}
+function analyse(cl,k){var T=KG.TIERS[cl][k-1],nc=T[0]*T[1],cells={};
+ ROWS.forEach(function(r){var c=clu(r.vt);if(c.cl!==cl||c.k!==k)return;(cells[c.no]=cells[c.no]||[]).push(r)});
+ var A={cl:cl,k:k,nc:nc,zone:KG.zoneOf(cl,k),occ:0,list:[],noDim:0,items:0,kg:0,kgN:0,est:0,nobox:0,tooTall:0,fill:[],sug:[]};
+ Object.keys(cells).forEach(function(no){var rs=cells[no],b=BX&&BX.cell(cl,k,+no),I=b&&BX.info(b.t),vol=0,miss=0,maxD=[0,0,0],kg=0;A.occ++;
+  rs.forEach(function(r){A.items++;var dd=dims(r.kt),q=qty(r);if(dd&&q){vol+=dd.v*q;var s=dd.d.slice().sort(function(a,b){return b-a});for(var i=0;i<3;i++)maxD[i]=Math.max(maxD[i],s[i])}else miss++;var e=TT.est(r);if(e&&e.kg!=null){kg+=e.kg;A.kgN++}});
+  A.noDim+=miss;A.kg+=kg;var row={no:+no,n:rs.length,miss:miss,type:b?('T'+b.t+(b.est?'*':'')):'—',kg:kg};
+  if(I&&I.L){var bv=I.L*I.W*I.H;row.fill=vol&&!miss?vol/bv*100:null;row.boxH=Math.max(I.L,I.W,I.H);row.maxH=maxD[0];if(b.est)A.est++;
+   if(row.fill!=null)A.fill.push(row.fill);
+   if(maxD[0]&&!fitsBox(maxD.slice(),I))A.tooTall++}else A.nobox++;
+  A.list.push(row)});
+ A.list.sort(function(a,b){return a.no-b.no});
+ var f=A.fill,avg=f.length?f.reduce(function(a,b){return a+b},0)/f.length:null;A.avg=avg;
+ var meas=A.items?(A.items-A.noDim)/A.items:0;A.cover=meas;
+ A.cap=(TT.CFG.RACK_TANG[cl.split('.')[0]]||TT.CFG.RACK_TANG.def);A.kgPct=A.kgN?A.kg/A.cap*100:null;
+ if(meas<.6)A.sug.push('<span class="y">⚠ Chưa đủ căn cứ:</span> chỉ '+Math.round(meas*100)+'% vật tư có kích thước → chưa đánh giá box được. Bổ sung kích thước trước.');
+ else{if(avg!=null&&avg<25&&f.length>=3)A.sug.push('Box đang <b>quá rộng</b> so với đồ (lấp đầy TB '+Math.round(avg)+'%). Xu hướng: dùng box nhỏ hơn hoặc ghép 2 vật tư/ô để tăng mật độ.');
+  if(avg!=null&&avg>85)A.sug.push('Box <b>gần đầy</b> (TB '+Math.round(avg)+'%). Xu hướng: tách bớt vật tư hoặc dùng box lớn hơn.');
+  if(A.tooTall)A.sug.push('<span class="r">'+A.tooTall+' ô có vật tư KHÔNG vừa lòng box</span> (theo kích thước lớn nhất) → xem lại loại box hoặc để ngoài box.')}
+ var ov=A.list.filter(function(r){return r.fill!=null&&r.fill>100});if(ov.length)A.sug.push('<span class="r">'+ov.length+' ô có tổng thể tích vật tư VƯỢT lòng box</span> (ô '+ov.map(function(r){return r.no}).join(', ')+') → đếm lại số lượng/kích thước, hoặc có vật tư để ngoài box.');
+ if(A.occ<nc*.5)A.sug.push('Tầng còn trống '+(nc-A.occ)+'/'+nc+' ô → còn chỗ nhập thêm.');
+ if(A.kgPct!=null&&A.kgPct>80)A.sug.push('<span class="r">Tải ước '+Math.round(A.kgPct)+'% giới hạn tầng ('+A.cap+' kg, giả định)</span> — tránh thêm đồ nặng.');
+ if(A.est)A.sug.push('<span class="m">'+A.est+' ô có loại box là ƯỚC (*), kết quả chưa chắc.</span>');
+ if(A.nobox)A.sug.push('<span class="m">'+A.nobox+' ô chưa có loại box trong dữ liệu.</span>');
+ if(!A.sug.length)A.sug.push('Không có điểm cần lưu ý với dữ liệu hiện có.');
+ return A}
+function cls(p){return p==null?'m':p>85?'y':p<25?'y':'g'}
+function show(){var cl=$cl.value,k=+$k.value,A=analyse(cl,k);
+ $o.innerHTML='<div class="card"><b>'+cl+' · tầng '+k+'</b> <span class="m">(khoang cao '+A.zone+' mm · '+A.nc+' ô)</span><div class="k" style="margin-top:8px"><div><b>'+A.occ+'/'+A.nc+'</b><span>ô có hàng</span></div><div><b class="'+cls(A.avg)+'">'+(A.avg==null?'?':Math.round(A.avg)+'%')+'</b><span>lấp đầy box TB (thể tích)</span></div><div><b>'+Math.round(A.cover*100)+'%</b><span>vật tư có kích thước</span></div><div><b>'+(A.kgN?Math.round(A.kg):'?')+' kg</b><span>tải ước ('+A.kgN+' dòng ước được)</span></div></div></div>'+
+ '<div class="card"><b>Nhận xét / xu hướng đề xuất</b><ul>'+A.sug.map(function(s){return'<li>'+s+'</li>'}).join('')+'</ul></div>'+
+ '<div class="card"><table><tr><th>Ô</th><th>Box</th><th>Số dòng</th><th>Lấp đầy</th><th>Cạnh dài nhất: vật tư / lòng box (mm)</th><th>Tải ước</th><th>Thiếu KT</th></tr>'+A.list.map(function(r){return'<tr><td>'+r.no+'</td><td>'+r.type+'</td><td>'+r.n+'</td><td class="'+cls(r.fill)+'">'+(r.fill==null?'?':Math.round(r.fill)+'%')+'</td><td>'+(r.maxH?Math.round(r.maxH):'?')+' / '+(r.boxH||'?')+'</td><td>'+(r.kg?Math.round(r.kg*10)/10+' kg':'?')+'</td><td>'+(r.miss||'')+'</td></tr>'}).join('')+'</table><div class="m" style="font-size:12px;margin-top:6px">* = loại box ước tính. Cạnh dài nhất của vật tư lớn nhất trong ô so với cạnh dài nhất của lòng box.</div></div>'}
+function rank(){var o=[];Object.keys(KG.TIERS).forEach(function(cl){KG.TIERS[cl].forEach(function(_,i){var A=analyse(cl,i+1);if(A.occ)o.push(A)})});
+ o.sort(function(a,b){return (a.avg==null)-(b.avg==null)||(a.avg||0)-(b.avg||0)});
+ $o.innerHTML='<div class="card"><b>Xếp hạng toàn kho — lấp đầy box thấp → cao</b> <span class="m">(chỉ tầng có đủ ≥60% kích thước ở đầu bảng)</span><table><tr><th>Tầng</th><th>Ô có hàng</th><th>Lấp đầy TB</th><th>Có KT</th><th>Tải ước</th></tr>'+o.map(function(A){return'<tr><td><a href="#" onclick="go(\''+A.cl+'\','+A.k+');return false">'+A.cl+'.'+A.k+'</a></td><td>'+A.occ+'/'+A.nc+'</td><td class="'+cls(A.avg)+'">'+(A.avg==null?'?':Math.round(A.avg)+'%')+'</td><td>'+Math.round(A.cover*100)+'%</td><td>'+(A.kgN?Math.round(A.kg)+' kg':'?')+'</td></tr>'}).join('')+'</table></div>'}
+function go(cl,k){$cl.value=cl;fillK();$k.value=k;show();scrollTo(0,0)}
+var $cl=document.getElementById('cl'),$k=document.getElementById('k'),$o=document.getElementById('o');
+$cl.innerHTML=Object.keys(KG.TIERS).map(function(c){return'<option>'+c+'</option>'}).join('');
+function fillK(){var n=KG.TIERS[$cl.value].length,o='';for(var i=1;i<=n;i++)o+='<option value="'+i+'">Tầng '+i+'</option>';$k.innerHTML=o}
+fillK();$cl.onchange=function(){fillK();show()};$k.onchange=show;document.getElementById('all').onclick=rank;show();
+</script><script src="kho_version.js"></script></body></html>
