@@ -55,5 +55,5 @@ function go(cl,k){$cl.value=cl;fillK();$k.value=k;show();scrollTo(0,0)}
 var $cl=document.getElementById('cl'),$k=document.getElementById('k'),$o=document.getElementById('o');
 $cl.innerHTML=Object.keys(KG.TIERS).map(function(c){return'<option>'+c+'</option>'}).join('');
 function fillK(){var n=KG.TIERS[$cl.value].length,o='';for(var i=1;i<=n;i++)o+='<option value="'+i+'">Tầng '+i+'</option>';$k.innerHTML=o}
-fillK();$cl.onchange=function(){fillK();show()};$k.onchange=show;document.getElementById('all').onclick=rank;show();
+fillK();$cl.onchange=function(){fillK();show()};$k.onchange=show;document.getElementById('all').onclick=rank;(function(){var m=/#(F\d+\.\d+)[,\/](\d+)/.exec(location.hash);if(m&&KG.TIERS[m[1]]){$cl.value=m[1];fillK();$k.value=m[2]}})();show();
 </script><script src="kho_version.js"></script></body></html>
