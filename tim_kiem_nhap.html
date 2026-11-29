@@ -39,7 +39,7 @@ function thread(r){var m=/(\d\/\d|m\d)(?![0-9])/.exec(fold(r.model+' '+r.ten));r
 function card(r,extra){var th=thread(r),same='';
  if(th){var o=ROWS.filter(function(x){return x.kk!==r.kk&&x.sku!==r.sku&&thread(x)===th}).slice(0,6);if(o.length)same='<div class="m">🔧 Cùng ren '+esc(th.toUpperCase())+' (gợi ý tham khảo, kiểm datasheet): '+o.map(function(x){return'<a href="index.html#'+x.kk+'">'+esc(x.model||x.kk)+'</a>'}).join(' · ')+'</div>'}
  return'<div class="card"><div class="b">'+esc(r.ten)+'</div>'+(dd(r)?'<div class="m">📝 '+esc(dd(r))+'</div>':'')+'<div class="m">'+r.kk+' · '+esc(r.vt)+' · '+esc(r.hang)+' '+esc(r.model)+' · tồn '+esc(r.sl)+' '+esc(r.dvt)+(extra?' · '+extra:'')+'</div>'+
- '<div style="margin-top:6px"><a href="index.html#'+r.kk+'">Mở thẻ</a> · <a target="_blank" rel="noopener" href="kho_3D_toan_kho.html#to='+esc(r.vt)+'">Xem ô trên 3D</a> · <a target="_blank" rel="noopener" href="kho_3D_toan_kho.html#to='+esc(r.vt)+'&walk=1">Đi bộ</a> · <button class="s" onclick="goi(\''+r.kk+'\')">Gọi là gì?</button></div>'+same+'</div>'}
+ '<div style="margin-top:6px"><a href="index.html#'+r.kk+'">Mở thẻ</a> · <a target="_blank" rel="noopener" href="kho_3D_toan_kho.html#to='+esc(r.vt)+'">Xem ô trên 3D</a> · <a target="_blank" rel="noopener" href="kho_3D_toan_kho.html#to='+esc(r.vt)+'&walk=1">Đi bộ</a> · <a target="_blank" rel="noopener" href="kho_3D_three.html#to='+esc(r.vt)+'&tp=1">⚡ Dịch chuyển</a> · <button class="s" onclick="goi(\''+r.kk+'\')">Gọi là gì?</button></div>'+same+'</div>'}
 function run(){var raw=document.getElementById('q').value,P=parse(raw),o=document.getElementById('o'),ex=document.getElementById('exp');
  if(!raw.trim()){o.innerHTML='';ex.textContent='';return}
  ex.textContent=P.note.length?'Hiểu là: '+P.note.join(' · '):'';
@@ -66,5 +66,5 @@ function filt(){var s=fs.value,z=fz.value,w=fw.value,o2=document.getElementById(
   if(w){var e=TT.est(r);if(!e||e.u==null)return false;var c2=e.u<=TT.CFG.LIGHT_UNIT?'nhe':e.u>=TT.CFG.HEAVY_UNIT?'nang':'vua';if(c2!==w)return false}return true});
  o2.innerHTML='<div class="m">'+L.length+' dòng (chỉ tính dòng có kích thước/trọng lượng)</div>'+L.slice(0,40).map(function(r){return card(r)}).join('')}
 var fs=document.getElementById('fs'),fz=document.getElementById('fz'),fw=document.getElementById('fw');
-document.getElementById('q').addEventListener('input',run);[fs,fz,fw].forEach(function(e){e.onchange=filt});
+document.getElementById('q').addEventListener('input',run);(function(){var m=/[?&]q=([^&]+)/.exec(location.search);if(m){document.getElementById('q').value=decodeURIComponent(m[1].replace(/\+/g,' '));run()}})();[fs,fz,fw].forEach(function(e){e.onchange=filt});
 </script><script src="tra_cuu_log.js"></script><script src="kho_version.js"></script></body></html>

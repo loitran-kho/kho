@@ -48,7 +48,7 @@
 <div id="walkui">
  <div class="upd"><button id="bUp" title="Bay lên (Q)">⬆</button><button id="bDn" title="Bay xuống (E)">⬇</button></div>
  <div class="pad"><button data-k="left">⟲</button><button data-k="w">▲</button><button data-k="right">⟳</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
- <div class="side"><button class="w" id="bGo">▶ Dẫn đường tới đích</button><button class="w" id="bLiftB">🏢 Đi thang máy</button><button class="w" id="bGround">⬇ Xuống đất</button><button class="w" id="bStop" style="background:#ffebee;border-color:#c62828;color:#b71c1c">🛑 Dừng lại (STOP)</button><button class="w" id="bExit">✖ Thoát đi bộ</button></div>
+ <div class="side"><button class="w" id="bGo">▶ Dẫn đường tới đích</button><button class="w" id="bTp" style="background:#fff3cd;border-color:#b45309">⚡ Dịch chuyển tức thời</button><button class="w" id="bLiftB">🏢 Đi thang máy</button><button class="w" id="bGround">⬇ Xuống đất</button><button class="w" id="bStop" style="background:#ffebee;border-color:#c62828;color:#b71c1c">🛑 Dừng lại (STOP)</button><button class="w" id="bExit">✖ Thoát đi bộ</button></div>
 </div>
 <div id="msg"></div>
 <script type="module">
@@ -215,6 +215,15 @@ $('bLiftB').onclick=()=>{lift.style.display=lift.style.display==='flex'?'none':'
 /* dẫn đường */
 const hasRoute=!!(route&&route.stops&&route.stops.length);if(!hasRoute)$('bGo').style.display='none';
 $('bGo').onclick=()=>{if(!hasRoute)return;const pts=route.pts.slice(1,-1).map(p=>[p[0]*M,p[1]*M]);if(!pts.length)pts.push([camera.position.x,camera.position.z]);auto={pts,i:0,t:route.stops[route.stops.length-1]};eyeT=Math.max(EYE0,Math.min(YMAX,(auto.t.z+150)*M));$('hSub').textContent='🧭 Đang tự đi tới '+route.stops.map(s=>s.code).join(' → ')};
+/* ⚡ Dịch chuyển tức thời (Minato): nhảy thẳng tới hành lang trước ô đích, quay mặt về ô — không đi bộ */
+const tpf=document.createElement('div');tpf.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;transition:opacity .25s';document.body.appendChild(tpf);
+function teleport(){if(!hasRoute)return;if(mode!=='walk')setMode('walk');tpf.style.opacity=.95;
+ setTimeout(()=>{const pts=route.pts,q=pts.length>1?pts[pts.length-2]:pts[0],t=route.stops[route.stops.length-1];
+  camera.position.set(q[0]*M,Math.max(EYE0,Math.min(YMAX,(t.z+150)*M)),q[1]*M);vel.set(0,0,0);vy=0;eyeT=null;auto={pts:[],i:0,t:t};
+  $('hSub').textContent='⚡ Đã dịch chuyển tới '+route.stops.map(s=>s.code).join(' → ')+' — ô đích nhấp nháy trước mặt.';
+  setTimeout(()=>{tpf.style.opacity=0},120)},260)}
+if(!hasRoute)$('bTp').style.display='none';$('bTp').onclick=teleport;
+if(/[#&]tp=1/.test(location.hash)&&hasRoute)setTimeout(teleport,700);
 /* chạm chọn dãy kệ (chế độ quan sát) */
 const ray=new THREE.Raycaster(),pickMeshes=PICK.map(p=>{const m=new THREE.Mesh(UB,new THREE.MeshBasicMaterial({visible:false}));m.scale.set(p.sx,p.sy,p.sz);m.position.set(p.x,p.y,p.z);m.userData.cl=p.cl;world.add(m);return m});
 let dn=null;cv.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});
