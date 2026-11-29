@@ -1,0 +1,157 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NHÁP · Điện kho 3D</title>
+<style>
+:root{--bg:#eaf1fb;--c:#ffffffee;--t:#1c2733;--m:#6b7785;--l:#cfd8e3;--a:#b45309}
+@media(prefers-color-scheme:dark){:root{--bg:#0f151c;--c:#18212bee;--t:#e6edf3;--m:#93a0ad;--l:#2a3643;--a:#f59e0b}}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:fixed;left:8px;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;z-index:5}
+.b,.chk{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:6px 10px;color:var(--t);font:inherit;cursor:pointer;text-decoration:none;user-select:none}
+.b.on{background:var(--a);color:#fff;border-color:var(--a)}
+.chk input{margin-right:4px}
+#warn{position:fixed;left:8px;top:56px;max-width:420px;background:#fff3cd;color:#4a3b00;border:1px solid #e0b84a;border-radius:8px;padding:6px 9px;font-size:12px;z-index:4}
+#side{position:fixed;right:8px;top:56px;bottom:8px;width:230px;overflow:auto;background:var(--c);border:1px solid var(--l);border-radius:10px;padding:6px;z-index:4}
+#side button{display:flex;gap:6px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:5px 6px;color:var(--t);font:inherit;cursor:pointer}
+#side button:hover,#side button.sel{background:var(--l)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid #0004}
+#info{position:fixed;left:8px;bottom:8px;width:min(420px,calc(100vw - 260px));max-height:46vh;overflow:auto;background:var(--c);border:1px solid var(--l);border-radius:10px;padding:8px 10px;z-index:4}
+#info .m,.m{color:var(--m);font-size:12px}
+#lg{margin:4px 0 6px;font-size:12px}#lg span{display:inline-block;margin-right:8px}
+#lbls{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+#lbls span{position:absolute;transform:translate(-50%,-130%);font-size:11px;background:var(--c);border:1px solid var(--l);border-radius:6px;padding:0 4px;white-space:nowrap}
+#msg{display:none;position:fixed;inset:0;background:var(--bg);align-items:center;justify-content:center;text-align:center;z-index:9;padding:20px}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--l);margin-left:4px}
+@media(max-width:700px){#side{width:150px}#info{width:calc(100vw - 180px)}#warn{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="kho_geo.js"></script><script src="dien_kho_NHAP.js"></script>
+</head><body>
+<canvas id="cv"></canvas>
+<div id="top">
+ <a class="b" href="dien_kho_nhap.html">⬅ Bản 2D</a>
+ <button class="b on" id="kA">Kịch bản A · bài bản</button>
+ <button class="b" id="kB">Kịch bản B · tạm bợ</button>
+ <label class="chk"><input type="checkbox" id="cE" checked>⚡ Lớp điện (thiết bị + dây)</label>
+ <label class="chk"><input type="checkbox" id="cL" checked>〰 Dây</label>
+ <label class="chk"><input type="checkbox" id="cT" checked>🏷 Nhãn</label>
+ <label class="chk"><input type="checkbox" id="cK" checked>🧱 Kệ</label>
+ <label class="chk"><input type="checkbox" id="cC" checked>🏠 Trần</label>
+ <button class="b" id="bR">↺ Đặt lại góc nhìn</button>
+</div>
+<div id="warn"><b>NHÁP · THAM KHẢO.</b> Không phải bản vẽ điện chính thức. Vị trí nhãn "ước/đoán" chưa xác minh; đường dây là TIÊN ĐOÁN theo 2 kịch bản, không phải dây thật. Bấm vào thiết bị để xem.</div>
+<div id="side"></div>
+<div id="info"><div class="m">Bấm vào một thiết bị (trong hình hoặc danh sách bên phải) để nó phát sáng và xem chi tiết.</div></div>
+<div id="lbls"></div>
+<div id="msg"><div><h2>Không tải được thư viện Three.js</h2><p>Cần mạng để tải từ cdn.jsdelivr.net.</p><p><a class="b" href="dien_kho_nhap.html">Mở bản 2D (chạy offline)</a></p></div></div>
+<script type="module">
+const $=i=>document.getElementById(i);
+let THREE,OrbitControls;
+try{THREE=await import('three');({OrbitControls}=await import('three/addons/controls/OrbitControls.js'))}
+catch(e){$('msg').style.display='flex';throw e}
+const KG=window.KG,N=window.DIEN_NODES,KBD=window.DIEN_KB,M=.001,W=KG.ROOM.W,D=KG.ROOM.D,CH=KG.ROOM.CH||4830;
+const COL=[0xc2410c,0x1d4ed8,0x15803d,0x7e22ce,0xb45309,0x0e7490],GREY=0x6b7785,RED=0x8a1c1c;
+let KB='A',SEL=null,tw=null;
+const P=(x,y,z)=>new THREE.Vector3(x*M,z*M,y*M);              /* mm (x Tây→Đông, y Bắc→Nam, z lên) → Three (x, z, y) */
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cv=$('cv'),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf1fb);
+const camera=new THREE.PerspectiveCamera(55,1,.05,200);
+scene.add(new THREE.AmbientLight(0xffffff,.85));const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(6,12,4);scene.add(sun);
+const CTR=P(W/2,D/2,1200);
+const orbit=new OrbitControls(camera,cv);orbit.enableDamping=true;orbit.dampingFactor=.08;orbit.maxPolarAngle=Math.PI*.495;orbit.minDistance=1;orbit.maxDistance=45;
+function reset(){camera.position.set(W*M*.5,9.5,D*M+11);orbit.target.copy(CTR);orbit.update()}
+reset();
+/* ---------- phòng, kệ, trần (tham chiếu) ---------- */
+const shellG=new THREE.Group();scene.add(shellG);
+{const fl=new THREE.Mesh(new THREE.BoxGeometry(W*M,.02,D*M),new THREE.MeshLambertMaterial({color:0xdfe6ee}));fl.position.set(W*M/2,-.01,D*M/2);shellG.add(fl);
+ const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W*M,CH*M,D*M)),new THREE.LineBasicMaterial({color:0x6b7785}));e.position.set(W*M/2,CH*M/2,D*M/2);shellG.add(e);
+ /* cửa cuốn (khung ước 2500×2500 trên vách Nam) */
+ const dr=new THREE.Mesh(new THREE.BoxGeometry(2500*M,2500*M,40*M),new THREE.MeshLambertMaterial({color:0x90a4ae,transparent:true,opacity:.35}));dr.position.copy(P(KG.O.x,D,1250));shellG.add(dr)}
+const rackG=new THREE.Group();scene.add(rackG);
+Object.keys(KG.TIERS).forEach(cl=>{const r=KG.rect(cl),h=KG.F12[cl]?2605:3500;
+ const bx=new THREE.BoxGeometry(r.w*M,h*M,r.h*M),m=new THREE.Mesh(bx,new THREE.MeshLambertMaterial({color:0x9aa5b1,transparent:true,opacity:.16,depthWrite:false}));
+ m.position.copy(P(r.x+r.w/2,r.y+r.h/2,h/2));rackG.add(m);
+ const ed=new THREE.LineSegments(new THREE.EdgesGeometry(bx),new THREE.LineBasicMaterial({color:0x7f8b99}));ed.position.copy(m.position);rackG.add(ed)});
+const ceilG=new THREE.Group();scene.add(ceilG);
+{const c=[[0,0],[W,0],[W,D],[0,D]].map(p=>[p[0]*M,KG.CEIL(p[0],p[1])*M,p[1]*M]),g=new THREE.BufferGeometry(),v=[];[0,1,2,0,2,3].forEach(i=>v.push(...c[i]));
+ g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+ ceilG.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xbcd0e6,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false})));
+}
+/* ---------- nhóm mạch & màu ---------- */
+const grpOf=id=>KBD[KB].grp[id]||null;
+function grpList(){const o=[];Object.keys(KBD[KB].grp).forEach(k=>{const v=KBD[KB].grp[k];if(o.indexOf(v)<0)o.push(v)});return o}
+function colOf(id){if(id==='N01')return RED;const g=grpOf(id);if(!g)return GREY;return COL[grpList().indexOf(g)%COL.length]}
+/* ---------- thiết bị ---------- */
+const nodeG=new THREE.Group(),lineG=new THREE.Group();scene.add(nodeG);scene.add(lineG);
+const NM={},picks=[];
+const B=(x,y,z)=>new THREE.BoxGeometry(x*M,z*M,y*M);   /* kích thước mm theo x, y, z(cao) */
+function shape(n){switch(n.id){
+ case'N01':return{g:B(600,300,1000),pick:700};
+ case'N02':{const g=new THREE.CylinderGeometry(300*M,300*M,150*M,20);g.rotateX(Math.PI/2);return{g,pick:420}}
+ case'N03':return{g:B(130,200,130),pick:300};
+ case'N04':return{g:B(600,60,600),pick:420};
+ case'N05':return{g:B(1800,60,600),pick:1000};
+ case'N06':return{g:B(800,60,600),pick:520};
+ case'N07':return{g:B(2500,200,300),pick:1300};
+ case'N08':return{g:B(150,80,250),pick:300};
+ case'N09':return{g:B(400,200,500),pick:420};
+ case'N10':return{g:B(1400,700,60),pick:800};
+ case'N11':case'N12':return{g:B(90,40,90),pick:260};
+ case'N13':case'N14':return{g:new THREE.SphereGeometry(110*M,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),pick:300};
+ default:return{g:B(200,200,200),pick:300}}}
+N.forEach(n=>{const s=shape(n),mat=new THREE.MeshStandardMaterial({color:colOf(n.id),roughness:.6,metalness:.1,emissive:0x000000});
+ const m=new THREE.Mesh(s.g,mat),h=new THREE.Group(),pos=P(n.x,n.y,n.z);h.position.copy(pos);h.add(m);
+ const pk=new THREE.Mesh(new THREE.SphereGeometry(s.pick*M,8,6),new THREE.MeshBasicMaterial({visible:false}));pk.userData.id=n.id;h.add(pk);picks.push(pk);
+ const halo=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshBasicMaterial({color:0xffe082,transparent:true,opacity:.35,depthWrite:false}));halo.scale.setScalar(s.pick*M*1.1);halo.visible=false;h.add(halo);
+ nodeG.add(h);NM[n.id]={n:n,h:h,mat:mat,halo:halo,pos:pos,pick:s.pick}});
+/* ---------- đường dây (TIÊN ĐOÁN) ---------- */
+function seg(a,b,color,dash){const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<1e-4)return;const u=d.clone().normalize(),mat=new THREE.MeshBasicMaterial({color:color}),R=.012;
+ const put=(t0,t1)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(R,R,t1-t0,6),mat),mid=new THREE.Vector3().copy(a).addScaledVector(u,(t0+t1)/2);m.position.copy(mid);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),u);lineG.add(m)};
+ if(!dash){put(0,L);return}
+ for(let t=0;t<L;t+=.32)put(t,Math.min(t+.2,L))}
+function buildLines(){while(lineG.children.length)lineG.remove(lineG.children[0]);
+ const db=N[0],live=N.filter(n=>n.id!=='N01'&&grpOf(n.id)),gl=grpList(),zc=(x,y)=>KG.CEIL(Math.max(0,Math.min(W,x)),Math.max(0,Math.min(D,y)));
+ live.forEach((n,i)=>{const col=colOf(n.id),gi=Math.max(0,gl.indexOf(grpOf(n.id)));let pts;
+  if(KB==='A'){const zt=zc(db.x,130)-250-gi*40,yt=130+gi*45;      /* máng sát trần theo vách Bắc rồi rẽ vuông góc */
+   pts=[[db.x,db.y,db.z],[db.x,db.y,zt],[db.x,yt,zt],[n.x,yt,zt],[n.x,n.y,zt],[n.x,n.y,n.z]]}
+  else{const zb=zc(n.x,n.y)-350-(i%5)*35;                         /* đường ngắn nhất: dây chéo trong mặt bằng */
+   pts=[[db.x,db.y,db.z],[db.x,db.y,zb],[n.x,n.y,zb],[n.x,n.y,n.z]]}
+  for(let k=1;k<pts.length;k++)seg(P(...pts[k-1]),P(...pts[k]),col,KB==='B')})}
+/* ---------- giao diện ---------- */
+function paint(){N.forEach(n=>NM[n.id].mat.color.setHex(colOf(n.id)));
+ $('side').innerHTML='<div id="lg"><b>'+esc(KBD[KB].ten)+'</b><div class="m">'+esc(KBD[KB].lines)+'</div></div>'+N.map(n=>'<button data-id="'+n.id+'" class="'+(SEL===n.id?'sel':'')+'"><span class="dot" style="background:#'+colOf(n.id).toString(16).padStart(6,'0')+'"></span><span>'+n.id+' · '+esc(n.n)+'</span></button>').join('');
+ $('side').querySelectorAll('button').forEach(b=>b.onclick=()=>select(b.dataset.id));
+ $('kA').className='b'+(KB==='A'?' on':'');$('kB').className='b'+(KB==='B'?' on':'')}
+function info(){const e=$('info');if(!SEL){return}const n=NM[SEL].n,g=grpOf(n.id);
+ e.innerHTML='<b>'+n.id+' · '+esc(n.n)+'</b><span class="tag">'+esc(n.g)+'</span><span class="tag">nguồn: '+esc(n.src)+'</span>'+
+ '<div style="margin:4px 0">'+esc(n.note||'(không có ghi chú)')+'</div>'+
+ '<div class="m">Mạch theo '+esc(KBD[KB].ten)+': <b>'+esc(g||'— (không cấp điện / không rõ)')+'</b></div>'+
+ '<div class="m">Toạ độ ước (mm): x '+n.x+' · y '+n.y+' · cao '+n.z+(n.src!=='Lợi'?' — <b>chưa xác minh</b>':'')+'</div>'+
+ '<div class="m">THAM KHẢO, không phải bản vẽ điện. Không tự thao tác điện; cần thợ điện có chứng chỉ.</div>'}
+function select(id){SEL=id===SEL?null:id;N.forEach(n=>{NM[n.id].halo.visible=n.id===SEL;if(n.id!==SEL)NM[n.id].mat.emissive.setHex(0x000000)});
+ if(SEL){tw={t:0,from:orbit.target.clone(),to:NM[SEL].pos.clone()};info()}else $('info').innerHTML='<div class="m">Bấm vào một thiết bị để xem. (Đã bỏ chọn)</div>';paint()}
+$('kA').onclick=()=>{KB='A';buildLines();paint();info()};$('kB').onclick=()=>{KB='B';buildLines();paint();info()};
+$('cE').onchange=e=>{nodeG.visible=lineG.visible=e.target.checked;$('lbls').style.display=e.target.checked&&$('cT').checked?'block':'none'};
+$('cL').onchange=e=>{lineG.visible=e.target.checked&&$('cE').checked};
+$('cT').onchange=e=>{$('lbls').style.display=e.target.checked&&$('cE').checked?'block':'none'};
+$('cK').onchange=e=>{rackG.visible=e.target.checked};$('cC').onchange=e=>{ceilG.visible=e.target.checked};
+$('bR').onclick=reset;
+/* nhãn */
+const LB={};N.forEach(n=>{const s=document.createElement('span');s.textContent=n.id;$('lbls').appendChild(s);LB[n.id]=s});
+const tv=new THREE.Vector3();
+function labels(){if($('lbls').style.display==='none')return;N.forEach(n=>{tv.copy(NM[n.id].pos).project(camera);const s=LB[n.id];if(tv.z>1||tv.z<-1){s.style.display='none';return}s.style.display='block';s.style.left=((tv.x*.5+.5)*innerWidth)+'px';s.style.top=((-tv.y*.5+.5)*innerHeight)+'px'})}
+/* bấm chọn (phân biệt bấm và kéo xoay) */
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let dn=null;
+cv.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});
+cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6){dn=null;return}dn=null;if(!nodeG.visible)return;
+ mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,camera);const h=ray.intersectObjects(picks,false);
+ if(h.length)select(h[0].object.userData.id);else if(SEL)select(SEL)});
+function size(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(tw){tw.t+=dt/.6;const k=Math.min(1,tw.t),e=k*k*(3-2*k);orbit.target.lerpVectors(tw.from,tw.to,e);if(k>=1)tw=null}
+ if(SEL){const p=.5+.5*Math.sin(now/220),r=NM[SEL];r.mat.emissive.setHex(0xffc107);r.mat.emissiveIntensity=.35+.65*p;r.halo.material.opacity=.18+.3*p;r.halo.scale.setScalar(r.pick*M*(1.05+.12*p))}
+ orbit.update();labels();renderer.render(scene,camera)}
+buildLines();paint();requestAnimationFrame(loop);
+window.DIEN3D={select:select,kb:k=>{KB=k;buildLines();paint()},NM:NM};
+</script><script src="kho_version.js"></script></body></html>

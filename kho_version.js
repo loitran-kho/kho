@@ -1,5 +1,5 @@
 /* kho_version.js — dán dấu phiên bản góc dưới-phải mọi trang. Mỗi lần giao bản mới chỉ sửa dòng KHO_VER. */
-(function(){var V='2026-11-29 14:05 · SỬA TRẦN (đo nhầm đơn vị): 4900/4855/4865/4770';
+(function(){var V='2026-11-29 17:15 · NHÁP: điện kho 3D (dien_kho_3D_nhap.html)';
 window.KHO_VER=V;
 function add(){if(document.getElementById('khoVer'))return;var d=document.createElement('div');d.id='khoVer';d.textContent='v '+V;
  d.style.cssText='position:fixed;right:8px;bottom:4px;z-index:2;font:11px system-ui,sans-serif;color:#7a8696;background:#ffffffcc;padding:1px 6px;border-radius:6px;pointer-events:none';
