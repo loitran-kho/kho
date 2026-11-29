@@ -294,6 +294,21 @@ function portalFx(){const p=$('portal');p.classList.remove('go');void p.offsetWi
 $('bSpr').onclick=()=>{sprint=!sprint;$('bSpr').classList.toggle('on',sprint);$('bSpr').textContent='💨 Tốc hành: '+(sprint?'BẬT':'TẮT');if(sprint&&mode!=='walk')setMode('walk')};
 $('bJump').onclick=()=>{if(mode!=='walk')setMode('walk');portalFx();setTimeout(()=>{let d=Math.max(1.5,10*Math.pow(SC,.75));const p=camera.position,dx=-Math.sin(yaw),dz=-Math.cos(yaw);
   for(;d>.3;d-=.4){const nx=p.x+dx*d,nz=p.z+dz*d;if(!blocked(nx,nz)){p.x=nx;p.z=nz;break}}vel.set(0,0,0)},520)};
+
+/* ---- 🔴 Đường chỉ dẫn nét đứt: từ chỗ đang đứng → ô cần lấy đồ (chỉ có khi mở bằng 'Chỉ đường') ---- */
+let guide=null,guideMat=null,gT=0;
+if(hasRoute){try{const [A,B,C]=await Promise.all([import('three/addons/lines/Line2.js'),import('three/addons/lines/LineMaterial.js'),import('three/addons/lines/LineGeometry.js')]);
+ guideMat=new B.LineMaterial({color:0xff1744,linewidth:5,dashed:true,dashSize:.35,gapSize:.22,transparent:true,opacity:.95,depthTest:false});
+ guide=new A.Line2(new C.LineGeometry(),guideMat);guide.renderOrder=999;guide.frustumCulled=false;scene.add(guide);
+ const mk=document.createElement('label');mk.className='chk';mk.innerHTML='<input type="checkbox" id="cGuide" checked> 🔴 Đường chỉ dẫn';$('menu').appendChild(mk);$('cGuide').onchange=e=>{guide.visible=e.target.checked}
+ }catch(e){console.warn('guide',e)}}
+function updGuide(){if(!guide||!guide.visible)return;const st=route.stops[route.stops.length-1],cx=camera.position.x,cz=camera.position.z,Y=.06;
+ const fin=[st.fx*M,st.fy*M];if(Math.hypot(fin[0]-cx,fin[1]-cz)<1.2){guide.geometry.setPositions([cx,Y,cz,cx,Y,cz+.001]);return}
+ const P=route.pts.map(p=>[p[0]*M,p[1]*M]);let bi=0,bd=1e9;P.forEach((p,i)=>{const d=Math.hypot(p[0]-cx,p[1]-cz);if(d<bd){bd=d;bi=i}});
+ /* nếu điểm gần nhất đã ở phía sau (đi qua rồi) thì bắt đầu từ điểm kế */
+ let start=bi;if(bi<P.length-1&&Math.hypot(P[bi+1][0]-fin[0],P[bi+1][1]-fin[1])<Math.hypot(P[bi][0]-fin[0],P[bi][1]-fin[1])&&bd<1.2)start=bi+1;
+ const pts=[cx,Y,cz];for(let i=start;i<P.length;i++)pts.push(P[i][0],Y,P[i][1]);pts.push(fin[0],Y,fin[1]);
+ guide.geometry.setPositions(pts);guide.computeLineDistances()}
 const clock=new THREE.Clock();let nt=0;
 function walk(dt){
  const f=(keys.w?1:0)-(keys.s?1:0),s=(keys.d?1:0)-(keys.a?1:0),tr=(keys.right?1:0)-(keys.left?1:0),sp=(keys.sh?3.6:1.8)*Math.pow(SC,.75)*(sprint?4:1);
@@ -313,6 +328,7 @@ function walk(dt){
  bob+=vel.length()*dt*2.2;const mv=Math.min(1,vel.length()/1.8);hands.position.y=Math.sin(bob*2)*.012*mv*SC;hands.position.x=Math.cos(bob)*.01*mv*SC;
  camera.rotation.set(pit,yaw,0,'YXZ')}
 renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
+ if(guide){guideMat.resolution.set(innerWidth,innerHeight);guideMat.dashOffset-=dt*1.2;if((gT+=dt)>.1){gT=0;updGuide()}}
  if(mode==='walk')walk(dt);else orbit.update();
  {const base=SC<.5?88:(SC>2?55:60),tgt=base+fovK+((sprint&&mode==='walk'&&vel.length()>.15*Math.pow(SC,.75))?14:0);fovK*=Math.exp(-dt*3.5);if(Math.abs(camera.fov-tgt)>.2){camera.fov+=(tgt-camera.fov)*Math.min(1,dt*8);camera.updateProjectionMatrix()}$('spd').classList.toggle('on',sprint&&mode==='walk'&&vel.length()>.4*Math.pow(SC,.75))}
  const boost=performance.now()<tpBoost,k=.5+.5*Math.sin(t*(boost?16:6));tgtMat.emissiveIntensity=.3+.9*k;beamMat.opacity=.15+.3*k;

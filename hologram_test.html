@@ -16,8 +16,10 @@ button.on{background:#1fb6d8;color:#04121c;font-weight:700}
 <div class="tabs" id="tabs"></div>
 <div class="card"><div class="info" id="info"></div><div class="holo" id="holo"><span class="lab" id="lab"></span></div></div>
 <p class="note">Bản nháp chưa gắn vào index.html. Chỉ khởi tạo khi mở thẻ, tự dừng vẽ khi ẩn tab. Vật tư không có kích thước/hình mẫu → giữ ảnh chụp như cũ.</p>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
-<script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+try{
 /* ---- Mẫu hình (mm). Mỗi hàm trả về THREE.Group gồm các khối cơ bản ---- */
 var CY=0x35e6ff;
 function cyl(r,h,seg,thread){var g=new THREE.CylinderGeometry(r,r,h,seg||24,thread?Math.max(2,Math.round(h/1.5)):1,true);return g}
@@ -52,7 +54,7 @@ var DEMO=[
  {name:'Bộ lọc + giảm áp LFR (KK-0161)',kt:'270 × 85 × 56 mm',shape:'frl',p:{L:270,W:85,H:56}},
  {name:'Vật tư khác (khối hộp theo kích thước)',kt:'110 × 54 × 43 mm',shape:'box',p:{L:110,W:54,H:43}}];
 /* ---- Bộ dựng nhỏ: createHolo(container, item) ---- */
-function createHolo(el,it){var w=el.clientWidth,h=el.clientHeight,r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+function createHolo(el,it){var w=el.clientWidth||220,h=el.clientHeight||220,r=new THREE.WebGLRenderer({antialias:true,alpha:true});
   r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h);el.insertBefore(r.domElement,el.firstChild);
   var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,w/h,1,5000),obj=SHAPES[it.shape](it.p);
   var bb=new THREE.Box3().setFromObject(obj),sz=bb.getSize(new THREE.Vector3()),m=Math.max(sz.x,sz.y,sz.z),ctr=bb.getCenter(new THREE.Vector3());
@@ -73,4 +75,5 @@ function show(i){var it=DEMO[i];if(cur)cur();cur=createHolo(document.getElementB
   [].forEach.call(document.querySelectorAll('#tabs button'),function(b,j){b.className=j==i?'on':''})}
 DEMO.forEach(function(d,i){var b=document.createElement('button');b.textContent=d.name.split(' (')[0];b.onclick=function(){show(i)};document.getElementById('tabs').appendChild(b)});
 show(0);
+}catch(e){document.getElementById('info').innerHTML='<b style="color:#ff8a80">Lỗi: '+e.message+'</b>'}
 </script></body></html>
