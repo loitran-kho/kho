@@ -1,5 +1,5 @@
 /* kho_version.js — dán dấu phiên bản góc dưới-phải mọi trang. Mỗi lần giao bản mới chỉ sửa dòng KHO_VER. */
-(function(){var V='2026-11-30 02:30 · ngoại quan đợt 3 (Acc4 152 dòng, Acc3 45 dòng) + 3D mobile + ảnh box 11–12';
+(function(){var V='2026-11-30 03:10 · 3D mobile chính thức (2 cổng, đường đỏ) + hologram + KK-0166 + KK-0002 7 hộp';
 window.KHO_VER=V;
 function add(){if(document.getElementById('khoVer'))return;var d=document.createElement('div');d.id='khoVer';d.textContent='v '+V;
  d.style.cssText='position:fixed;right:8px;bottom:4px;z-index:2;font:11px system-ui,sans-serif;color:#7a8696;background:#ffffffcc;padding:1px 6px;border-radius:6px;pointer-events:none';

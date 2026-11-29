@@ -1,5 +1,5 @@
 /* kho_bosung.js — dữ liệu BỔ SUNG chưa nằm trong data.js (nạp SAU data.js, KHÔNG sửa data.js).
-   Ô F1.1.1.11 (KK-0153…0156, 29/11; SKU TAM chờ duyệt). Ô F1.1.1.12 (KK-0157…0165, 29/11; SKU = TAM-xxxx chờ Lợi duyệt; có [NET] tra internet trong Ghi chú). Ô F1.1.1.9 (KK-0137…0147, 25/11) và F1.1.1.10 (KK-0148…0152, 27/11; SKU VX/VN/VD do Claude đặt 27/11, chờ Lợi duyệt). SKU F1.1.1.9 đã theo Doi_chieu_SKU_F1.1.1.9 (Lợi duyệt 27/11). Nguồn: data_F1_1_1_*.js + table.txt của AI nhập liệu.
+   Ô F1.1.1.1: KK-0166 (que hàn Yawata, 29/11) + PATCH KK-0002 SL 4→7. Ô F1.1.1.11 (KK-0153…0156, 29/11; SKU TAM chờ duyệt). Ô F1.1.1.12 (KK-0157…0165, 29/11; SKU = TAM-xxxx chờ Lợi duyệt; có [NET] tra internet trong Ghi chú). Ô F1.1.1.9 (KK-0137…0147, 25/11) và F1.1.1.10 (KK-0148…0152, 27/11; SKU VX/VN/VD do Claude đặt 27/11, chờ Lợi duyệt). SKU F1.1.1.9 đã theo Doi_chieu_SKU_F1.1.1.9 (Lợi duyệt 27/11). Nguồn: data_F1_1_1_*.js + table.txt của AI nhập liệu.
    Quy tắc: mã KK đã có trong data.js thì BỎ QUA (data.js luôn thắng) → khi Acc2 đưa 11 dòng này vào data.js thì tự khỏi trùng. */
 (function(){
   var K=window.KHO_DATA; if(!K||!K.rows) return;
@@ -960,9 +960,52 @@
   "bp": "",
   "km": "",
   "mtb": ""
+ },
+ {
+  "kk": "KK-0166",
+  "vt": "F1.1.1.1",
+  "hh": "3",
+  "sku": "TAM-0166",
+  "type": "Type 1",
+  "lo": "1122807305",
+  "ten": "Que hàn inox YAWATA 308R, Ø3.2 × 350 mm, 1 kg/hộp",
+  "sl": "3",
+  "dvt": "Hộp",
+  "sld": "3 box × 1/box + 0 lẻ",
+  "nn": "không rõ",
+  "nsx": "",
+  "hsd": "",
+  "mc": "Mới",
+  "tt": "Đạt",
+  "mnh": "Không",
+  "kt": "360 × 40 × 40 mm",
+  "nk": "Lợi",
+  "dt": "",
+  "ngk": "29/11/2026",
+  "cc": "Vừa",
+  "gc": "3 hộp đỏ nguyên (1 hộp đã mở lấy mẫu 1 que để chụp). Hộp in: YAWATA 308R, ARC WELDING ELECTRODE for STAINLESS STEEL, 3.2 x 350 mm, NET 1 KG, LOT NO 1122807305 (đọc từ ảnh, Lợi xác nhận lại), Made in Thailand. Nhãn KK ghi \"XEM LẠI CHUYỂN Ô (sắp xếp lại kho → bên đây)\". SKU tạm TAM-0166 (nhóm QH, chờ Lợi duyệt số QH-xxxx). | [NET 30/11 · Acc1 tra web] Tên đầy đủ: Que hàn thép không gỉ Yawata 308R (loại E308-16 theo ghi chú mã nhóm 308); Công dụng: hàn hồ quang tay thép không gỉ 304 (SUY từ nhóm 308, chưa thấy datasheet chính hãng); Nguồn: https://www.homepro.co.th/p/1316692 (bán lẻ, bản 308L-16 cùng hãng); Tin cậy: Vừa (?)",
+  "ai": "Vừa",
+  "cx": "SKU và số lô cần Lợi xác nhận; chưa có datasheet chính hãng cho 308R",
+  "hang": "Yawata",
+  "model": "308R",
+  "ncc": "",
+  "loai": "Kiểm kê",
+  "bp": "",
+  "km": "",
+  "mtb": ""
  }
+
 ];
   var have={}; K.rows.forEach(function(r){have[r.kk]=1});
   var n=0; ADD.forEach(function(r){ if(!have[r.kk]){K.rows.push(r);n++} });
-  window.KHO_BOSUNG={added:n,total:ADD.length,rows:ADD};
+
+  /* ---- PATCH có nhật ký (data.js vẫn nguyên; chỉ sửa trên bộ nhớ khi hiện web). Chỉ áp khi giá trị hiện tại = old. ---- */
+  var PATCH=[
+   {kk:"KK-0002",old:{sl:"4",sld:"4 box × 1/box + 0 lẻ"},set:{sl:"7",sld:"7 box × 1/box + 0 lẻ"},when:"29/11/2026",by:"Lợi",why:"Lợi đếm lại, chuyển 3 hộp từ box khác sang (Lợi nói từ F1.1.1.8, trong dữ liệu F1.1.1.8 chưa có dòng que hàn nào để trừ)"}
+  ];
+  window.KHO_PATCH_LOG=[];
+  PATCH.forEach(function(p){var r=K.rows.filter(function(x){return x.kk===p.kk})[0]; if(!r) return;
+    var ok=Object.keys(p.old).every(function(k){return String(r[k])===p.old[k]});
+    if(ok){Object.keys(p.set).forEach(function(k){r[k]=p.set[k]}); r.gc=(r.gc||"")+" | [SỬA "+p.when+" · "+p.by+"] SL "+p.old.sl+" → "+p.set.sl+": "+p.why; window.KHO_PATCH_LOG.push(p.kk+": "+p.old.sl+"→"+p.set.sl)}});
+  window.KHO_BOSUNG={added:n,total:ADD.length,rows:ADD,patched:window.KHO_PATCH_LOG};
 })();

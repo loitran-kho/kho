@@ -1,0 +1,83 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hologram vật tư</title>
+<style>
+body{margin:0;background:#04121c;color:#bdefff;font:15px system-ui,sans-serif}
+h1{font-size:18px;margin:14px 16px 4px}p.s{margin:0 16px 10px;color:#7fb8cc;font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 16px 10px}
+button{background:#06283a;color:#bdefff;border:1px solid #1fb6d8;border-radius:8px;padding:8px 12px;font-size:14px}
+button.on{background:#1fb6d8;color:#04121c;font-weight:700}
+.card{margin:0 16px;border:1px solid #1b4b60;border-radius:14px;background:#071c2a;display:flex;gap:12px;flex-wrap:wrap;padding:12px;max-width:760px}
+.info{flex:1 1 220px}.info b{font-size:17px;color:#fff}.holo{flex:0 0 220px;height:220px;border-radius:12px;background:radial-gradient(circle at 50% 80%,#0a4a63 0,#04121c 70%);position:relative;overflow:hidden;touch-action:none}
+.holo canvas{width:100%;height:100%;display:block}.lab{position:absolute;left:8px;bottom:6px;font-size:11px;color:#7fe6ff}
+.note{margin:12px 16px;color:#7fb8cc;font-size:12px;max-width:760px}
+</style></head><body>
+<h1>🔷 Hologram vật tư</h1>
+<p class="s">Vẽ bằng code từ các khối cơ bản · kích thước thật tính theo mm · xoay tự động, kéo để xoay tay.</p>
+<div class="tabs"><a href="index.html" style="color:#7fe6ff" id="back">← Về thẻ vật tư</a></div>
+<div class="card"><div class="info" id="info"></div><div class="holo" id="holo"><span class="lab" id="lab"></span></div></div>
+<p class="note">Bản nháp chưa gắn vào index.html. Chỉ khởi tạo khi mở thẻ, tự dừng vẽ khi ẩn tab. Vật tư không có kích thước/hình mẫu → giữ ảnh chụp như cũ.</p>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+try{
+/* ---- Mẫu hình (mm). Mỗi hàm trả về THREE.Group gồm các khối cơ bản ---- */
+var CY=0x35e6ff;
+function cyl(r,h,seg,thread){var g=new THREE.CylinderGeometry(r,r,h,seg||24,thread?Math.max(2,Math.round(h/1.5)):1,true);return g}
+function mesh(geo,pos,rot){var e=new THREE.EdgesGeometry(geo,20);var l=new THREE.LineSegments(e,new THREE.LineBasicMaterial({color:CY,transparent:true,opacity:.9}));
+  var f=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:CY,transparent:true,opacity:.10,depthWrite:false,side:THREE.DoubleSide}));
+  var g=new THREE.Group();g.add(f,l);if(pos)g.position.set(pos[0],pos[1],pos[2]);if(rot)g.rotation.set(rot[0],rot[1],rot[2]);return g}
+/* Đầu nối khí: trục X. D = Ø ống, thread = Ø ren, L = tổng dài */
+var SHAPES={
+ fitting:function(p){var g=new THREE.Group(),L=p.L||48,D=p.D||22,T=p.T||D*.55,hexL=L*.28,thL=L*.3,tubeL=L-hexL-thL;
+  g.add(mesh(new THREE.CylinderGeometry(T/2,T/2,thL,16,6,true),[-(L/2)+thL/2,0,0],[0,0,Math.PI/2]));   // ren (nhiều vòng)
+  g.add(mesh(new THREE.CylinderGeometry(D/2,D/2,hexL,6),[-(L/2)+thL+hexL/2,0,0],[0,0,Math.PI/2]));     // lục giác
+  g.add(mesh(new THREE.CylinderGeometry(D*.4,D*.4,tubeL,20),[L/2-tubeL/2,0,0],[0,0,Math.PI/2]));       // thân cắm ống
+  g.add(mesh(new THREE.TorusGeometry(D*.26,D*.04,6,20),[L/2,0,0],[0,Math.PI/2,0]));                     // miệng ống
+  return g},
+ valve:function(p){var g=new THREE.Group(),L=p.L||185,W=p.W||75,H=p.H||40;
+  g.add(mesh(new THREE.BoxGeometry(L*.62,H,W),[-L*.19,0,0]));                                          // thân van
+  g.add(mesh(new THREE.CylinderGeometry(W*.3,W*.3,L*.34,18),[L*.31,0,0],[0,0,Math.PI/2]));             // cuộn điện từ
+  g.add(mesh(new THREE.CylinderGeometry(H*.22,H*.22,H*.5,12),[-L*.3,H*.5,W*.22]));                     // cổng ren
+  g.add(mesh(new THREE.CylinderGeometry(H*.22,H*.22,H*.5,12),[-L*.1,H*.5,-W*.22]));
+  return g},
+ frl:function(p){var g=new THREE.Group(),L=p.L||270,W=p.W||85,H=p.H||56;               // bộ lọc + giảm áp: trục đứng theo L
+  g.add(mesh(new THREE.BoxGeometry(W*.9,H*.55,W*.9),[0,L*.18,0]));                                      // thân
+  g.add(mesh(new THREE.CylinderGeometry(W*.38,W*.38,L*.4,24),[0,-L*.2,0]));                             // cốc lọc
+  g.add(mesh(new THREE.CylinderGeometry(W*.16,W*.16,H*.5,16),[0,L*.5-H*.25+6,0]));                     // núm chỉnh áp
+  g.add(mesh(new THREE.CylinderGeometry(W*.28,W*.28,H*.25,24),[W*.55,L*.18,0],[0,0,Math.PI/2]));        // đồng hồ
+  return g},
+ box:function(p){var g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(p.L||100,p.H||40,p.W||60)));return g}
+};
+/* ---- Bộ dựng nhỏ: createHolo(container, item) ---- */
+function createHolo(el,it){var w=el.clientWidth||220,h=el.clientHeight||220,r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h);el.insertBefore(r.domElement,el.firstChild);
+  var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,w/h,1,5000),obj=SHAPES[it.shape](it.p);
+  var bb=new THREE.Box3().setFromObject(obj),sz=bb.getSize(new THREE.Vector3()),m=Math.max(sz.x,sz.y,sz.z),ctr=bb.getCenter(new THREE.Vector3());
+  obj.position.sub(ctr);var pivot=new THREE.Group();pivot.add(obj);sc.add(pivot);
+  var grid=new THREE.GridHelper(m*1.8,8,0x1fb6d8,0x0d5b73);grid.position.y=-sz.y/2-m*.08;sc.add(grid);
+  cam.position.set(m*1.5,m*.9,m*1.7);cam.lookAt(0,0,0);
+  var drag=false,px=0,auto=true,vis=true;
+  el.onpointerdown=function(e){drag=true;auto=false;px=e.clientX};addEventListener('pointerup',function(){drag=false});
+  el.onpointermove=function(e){if(drag){pivot.rotation.y+=(e.clientX-px)*.01;px=e.clientX}};
+  var io=new IntersectionObserver(function(a){vis=a[0].isIntersecting});io.observe(el);
+  var id,t0=0;(function loop(t){id=requestAnimationFrame(loop);if(!vis||document.hidden)return;
+    if(auto)pivot.rotation.y+=.008;grid.material.opacity=.6+.2*Math.sin(t/500);r.render(sc,cam)})(0);
+  return function dispose(){cancelAnimationFrame(id);io.disconnect();r.dispose();r.domElement.remove()}}
+
+function parseKT(kt){kt=String(kt||'').replace(/,/g,'.');var m=/[Øø⌀]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(kt);if(m)return {cyl:true,D:+m[1],L:+m[2]};
+ m=/(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(kt);return m?{cyl:false,L:+m[1],W:+m[2],H:+m[3]}:null}
+function pick(r){var d=parseKT(r.kt);if(!d)return null;var n=((r.ten||'')+' '+(r.model||'')).toLowerCase();
+ if(d.cyl)return {shape:'fitting',p:{L:d.L,D:d.D}};
+ if(/lfr|ms6|mafr|afc|lọc|loc\b|regulator|giảm áp|giam ap/.test(n))return {shape:'frl',p:{L:d.L,W:d.W,H:d.H}};
+ if(/van|valve|mhe|vsva|vn-|solenoid/.test(n)&&d.L>=60)return {shape:'valve',p:{L:d.L,W:d.W,H:d.H}};
+ return {shape:'box',p:{L:d.L,W:d.W,H:d.H}}}
+var kk=decodeURIComponent(location.hash.replace('#','')).toUpperCase(),rows=(window.KHO_DATA&&KHO_DATA.rows)||[],r=rows.filter(function(x){return x.kk===kk})[0];
+var info=document.getElementById('info'),holo=document.getElementById('holo');
+if(!r){info.innerHTML='<b>Không thấy mã '+(kk||'(trống)')+'</b><br>Mở từ nút 🔷 Hologram trong thẻ vật tư.';holo.style.display='none'}
+else{var it=pick(r);document.getElementById('back').href='index.html#'+r.kk;
+ if(!it){info.innerHTML='<b>'+r.kk+' · '+r.ten+'</b><br>Chưa có kích thước nên không dựng được hình.';holo.style.display='none'}
+ else{info.innerHTML='<b>'+r.kk+'</b><br>'+r.ten+'<br>Kích thước: '+r.kt+'<br><span style="color:#7fb8cc">Hình dựng bằng khối cơ bản theo kích thước, không phải bản vẽ hãng.</span>';
+  document.getElementById('lab').textContent='HOLOGRAM · '+r.kt;createHolo(holo,{shape:it.shape,p:it.p})}}
+}catch(e){document.getElementById('info').innerHTML='<b style="color:#ff8a80">Lỗi: '+e.message+'</b>'}
+</script></body></html>
