@@ -48,7 +48,7 @@
 <div id="walkui">
  <div class="upd"><button id="bUp" title="Bay lên (Q)">⬆</button><button id="bDn" title="Bay xuống (E)">⬇</button></div>
  <div class="pad"><button data-k="left">⟲</button><button data-k="w">▲</button><button data-k="right">⟳</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
- <div class="side"><button class="w" id="bGo">▶ Dẫn đường tới đích</button><button class="w" id="bTp" style="background:#fff3cd;border-color:#b45309">⚡ Dịch chuyển tức thời</button><button class="w" id="bLiftB">🏢 Đi thang máy</button><button class="w" id="bGround">⬇ Xuống đất</button><button class="w" id="bStop" style="background:#ffebee;border-color:#c62828;color:#b71c1c">🛑 Dừng lại (STOP)</button><button class="w" id="bExit">✖ Thoát đi bộ</button></div>
+ <div class="side"><button class="w" id="bGo">▶ Dẫn đường tới đích</button><button class="w" id="bTp" style="background:#fff3cd;border-color:#b45309;line-height:1.1;padding-top:4px">⚡ Dịch chuyển tức thời<br><small style="font-size:11px;font-weight:600;color:#8a4b00">(Phi lôi thần thuật)</small></button><button class="w" id="bLiftB">🏢 Đi thang máy</button><button class="w" id="bGround">⬇ Xuống đất</button><button class="w" id="bStop" style="background:#ffebee;border-color:#c62828;color:#b71c1c">🛑 Dừng lại (STOP)</button><button class="w" id="bExit">✖ Thoát đi bộ</button></div>
 </div>
 <div id="msg"></div>
 <script type="module">
@@ -160,8 +160,11 @@ const eqG=new THREE.Group();world.add(eqG);
 /* ô mục tiêu (vàng, nhấp nháy) + cột sáng */
 const tgtMat=new THREE.MeshLambertMaterial({color:0xffd600,emissive:0xffb300,emissiveIntensity:.8}),tgtMeshes=[];
 const beamMat=new THREE.MeshBasicMaterial({color:0xffd600,transparent:true,opacity:.35,depthWrite:false});
+/* quầng sáng quanh ô đích (nhìn xuyên được, chớp mạnh; chớp nhanh hơn ~8 giây sau khi ⚡ dịch chuyển) */
+const haloMat=new THREE.MeshBasicMaterial({color:0xfff176,transparent:true,opacity:.3,depthWrite:false,depthTest:false}),haloMeshes=[];let tpBoost=0;
 TGT.forEach(t=>{const m=new THREE.Mesh(UB,tgtMat);m.scale.set(t.sx*M,t.sz*M,t.sy*M);m.position.set(t.x*M,t.z*M,t.y*M);world.add(m);tgtMeshes.push(m);
- const b=new THREE.Mesh(UB,beamMat);b.scale.set(.08,CH*M,.08);b.position.set(t.x*M,CH*M/2,t.y*M);world.add(b);tgtMeshes.push(b)});
+ const b=new THREE.Mesh(UB,beamMat);b.scale.set(.08,CH*M,.08);b.position.set(t.x*M,CH*M/2,t.y*M);world.add(b);tgtMeshes.push(b);
+ const hl=new THREE.Mesh(UB,haloMat);hl.userData.b=[t.sx*M,t.sz*M,t.sy*M];hl.scale.set(t.sx*M*1.5,t.sz*M*1.5,t.sy*M*1.5);hl.position.set(t.x*M,t.z*M,t.y*M);hl.renderOrder=6;world.add(hl);tgtMeshes.push(hl);haloMeshes.push(hl)});
 /* đường đi trên sàn */
 let route=null;if(TO.length){try{route=KG.route({x:KG.O.x,y:KG.O.y-350},TO);const pm=mat(0xff6d00);for(let i=1;i<route.pts.length;i++){const a=route.pts[i-1],b=route.pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)continue;const s=new THREE.Mesh(UB,pm);s.scale.set(L*M,.015,.12);s.position.set((a[0]+b[0])/2*M,.01,(a[1]+b[1])/2*M);s.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);world.add(s)}}catch(e){route=null}}
 /* nhãn tên dãy */
@@ -221,7 +224,7 @@ function teleport(){if(!hasRoute)return;if(mode!=='walk')setMode('walk');tpf.sty
  setTimeout(()=>{const pts=route.pts,q=pts.length>1?pts[pts.length-2]:pts[0],t=route.stops[route.stops.length-1];
   camera.position.set(q[0]*M,Math.max(EYE0,Math.min(YMAX,(t.z+150)*M)),q[1]*M);vel.set(0,0,0);vy=0;eyeT=null;auto={pts:[],i:0,t:t};
   $('hSub').textContent='⚡ Đã dịch chuyển tới '+route.stops.map(s=>s.code).join(' → ')+' — ô đích nhấp nháy trước mặt.';
-  setTimeout(()=>{tpf.style.opacity=0},120)},260)}
+  tpBoost=performance.now()+8000;setTimeout(()=>{tpf.style.opacity=0},120)},260)}
 if(!hasRoute)$('bTp').style.display='none';$('bTp').onclick=teleport;
 if(/[#&]tp=1/.test(location.hash)&&hasRoute)setTimeout(teleport,700);
 /* chạm chọn dãy kệ (chế độ quan sát) */
@@ -251,7 +254,8 @@ function walk(dt){
  camera.rotation.set(pit,yaw,0,'YXZ')}
 renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
  if(mode==='walk')walk(dt);else orbit.update();
- const k=.5+.5*Math.sin(t*6);tgtMat.emissiveIntensity=.3+.9*k;beamMat.opacity=.15+.3*k;
+ const boost=performance.now()<tpBoost,k=.5+.5*Math.sin(t*(boost?16:6));tgtMat.emissiveIntensity=.3+.9*k;beamMat.opacity=.15+.3*k;
+ haloMat.opacity=boost?.15+.55*k:.1+.25*k;tgtMat.color.setHex(boost&&k>.5?0xffffff:0xffd600);haloMeshes.forEach(h=>{const g=1.25+(boost?.45:.2)*k,b=h.userData.b;h.scale.set(b[0]*g,b[1]*g,b[2]*g)});
  pivot.rotation.x+=(rollT-pivot.rotation.x)*Math.min(1,dt*4);{const ft=rollT?.06:1;floorMat.opacity+=(ft-floorMat.opacity)*Math.min(1,dt*6);floorMat.depthWrite=floorMat.opacity>.95}if(mode==='orbit'&&camera.position.y<.2){camera.position.y=.2}
  $('hAlt').textContent=(mode==='walk'?'Độ cao hiện tại: ':'Camera cách sàn: ')+Math.round(Math.max(0,camera.position.y/M))+' mm';
  if((nt+=dt)>.25){nt=0;updNums()}

@@ -1,7 +1,7 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NHÁP · Bản giao hưởng kho</title>
 <style>:root{--bg:#f4f6f8;--c:#fff;--t:#1c2733;--m:#6b7785;--l:#d8dee5}@media(prefers-color-scheme:dark){:root{--bg:#10161d;--c:#18212b;--t:#e6edf3;--m:#93a0ad;--l:#2a3643}}
 body{font:15px system-ui,sans-serif;margin:0;background:var(--bg);color:var(--t)}header{background:#b45309;color:#fff;padding:12px 16px}main{padding:12px 16px;max-width:760px;margin:auto}.warn{background:#fff3cd;color:#4a3b00;border:1px solid #e0b84a;padding:8px 10px;border-radius:8px;margin-bottom:12px;font-size:13px}
-.mv{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--m);margin:16px 0 4px}a.c{display:flex;gap:12px;align-items:center;background:var(--c);border:1px solid var(--l);border-radius:12px;padding:11px 14px;margin:6px 0;color:inherit;text-decoration:none}a.c span.i{font-size:24px}a.c b{display:block}a.c small{color:var(--m)}a.big{border:2px solid #1f6feb}#q{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px;border:2px solid #1f6feb;border-radius:12px;background:var(--c);color:var(--t)}</style></head><body>
+.mv{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--m);margin:16px 0 4px}a.c{display:flex;gap:12px;align-items:center;background:var(--c);border:1px solid var(--l);border-radius:12px;padding:11px 14px;margin:6px 0;color:inherit;text-decoration:none}a.c span.i{font-size:24px}a.c b{display:block}a.c small{color:var(--m)}a.big{border:2px solid #1f6feb}#q{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px;border:2px solid #1f6feb;border-radius:12px;background:var(--c);color:var(--t)}.kz{background:var(--c);border:2px dashed #2e8b57;border-radius:14px;padding:12px 14px;margin:8px 0}.kz .q{font-size:17px;font-weight:700;margin:6px 0}.kz button{font:inherit;padding:6px 12px;border:1px solid var(--l);border-radius:10px;background:var(--c);color:var(--t);cursor:pointer;margin-right:6px}.kz button.ok{background:#2e8b57;color:#fff;border-color:#2e8b57}.kz .s{color:var(--m);font-size:12px;margin-top:6px}.kz a{color:#1f6feb}</style></head><body>
 <header><b>NHÁP · Bản giao hưởng kho — thứ tự trang chủ theo nhịp điệu</b></header><main>
 <div class="warn"><b>BẢN NHÁP</b> bố cục trang chủ mới. Trang chủ thật <b>chưa đổi</b>. Bấm từng thẻ để mở trang tương ứng (các trang NHÁP đều chạy độc lập).</div>
 <div class="mv">I · Mở đầu — cần gấp (allegro)</div>
@@ -17,4 +17,41 @@ body{font:15px system-ui,sans-serif;margin:0;background:var(--bg);color:var(--t)
 <a class="c" href="thong_ke_tra_cuu.html"><span class="i">👻</span><span><b>Bóng ma thợ săn</b><small>Từ khoá được tìm, kể cả tìm không ra</small></span></a>
 <div class="mv">IV · Hồi tưởng — coda</div>
 <a class="c" href="vat_tu_qua_khu.html"><span class="i">🕯️</span><span><b>Em của ngày hôm qua</b><small>Vật tư đã ngưng / đứt hàng</small></span></a>
+<div class="mv">V · Kaizen mỗi ngày — cải tiến nhỏ, đều đặn</div>
+<div class="kz" id="kz"><div class="s">🌱 KAIZEN mỗi ngày · <span id="kzd"></span></div><div class="q" id="kzq"></div><div id="kzl" class="s"></div>
+<div style="margin-top:8px"><button id="kzok">✅ Hôm nay mình đã thử</button><button id="kzn">🔀 Gợi ý khác</button></div><div class="s" id="kzs"></div></div>
+<script>
+(function(){var Q=[
+['Hôm nay thử kiểm tra 5 ô bất kỳ xem số lượng trên kệ có khớp với sổ không?','index.html'],
+['Chọn 1 vật tư bạn hay phải hỏi "nó nằm ở đâu?" — thử ghi lại vị trí và tên gọi dân gian của nó.','tim_kiem_nhap.html'],
+['Tìm 3 vật tư chưa có kích thước trong dữ liệu và đo bổ sung (thước kéo, ghi bằng mm).',''],
+['Đi một vòng hành lang: có thùng/box nào lệch nhãn hoặc nhãn bị mờ không? Chụp lại 1 cái.',''],
+['Thử gõ 1 vật tư bằng tên dân gian vào ô tìm kiếm. Không ra? Đó là dữ liệu quý cho từ điển.','tim_kiem_nhap.html'],
+['Xem 1 tầng kệ trên "Bác sĩ khám kệ": có ô nào quá đầy hoặc quá trống đáng điều chỉnh không?','danh_gia_tang.html'],
+['Chọn 1 ô và đếm lại thật, rồi so với sổ. Chênh bao nhiêu? Ghi lại nguyên nhân có thể.',''],
+['Có vật tư nào hết hạn hoặc sắp hết hạn trong tháng này chưa được tách riêng không?','index.html'],
+['Thử đi tới 1 ô bằng ⚡ Dịch chuyển tức thời rồi ra thực tế kiểm tra có đúng chỗ không.','kho_3D_three.html'],
+['Tìm 1 vật tư nặng đang để tầng cao. Hạ xuống tầng thấp được không? (an toàn trước)',''],
+['Xem lại từ khoá bị tìm mà không ra kết quả — có từ nào cần thêm vào từ điển?','thong_ke_tra_cuu.html'],
+['Chọn 1 thiết bị trong kho (quạt, camera, cửa cuốn) và kiểm tra bằng mắt xem có gì bất thường không (tiếng ồn, bụi, nóng).','dien_kho_nhap.html'],
+['Chụp 1 ảnh nhãn kệ chưa có trong bộ ảnh (F2, F3, F11, F12.1) để đối chiếu mã ô.',''],
+['Dọn 1 góc gọn hơn hôm qua, dù chỉ 1 mét vuông. 5 phút thôi.',''],
+['Có 2 vật tư giống nhau nằm 2 chỗ khác nhau không? Ghi lại để xem có nên gom lại.',''],
+['Hỏi 1 anh em: "Món nào khó tìm nhất với bạn?" rồi ghi vào từ điển dân gian.','tim_kiem_nhap.html'],
+['Thử xem 1 vật tư "ngưng/đứt hàng" cũ: còn tồn không? Có thay thế được bằng gì?','vat_tu_qua_khu.html'],
+['Kiểm 1 ô trong khu tự trị (F11/F12) đối chiếu tem niêm phong.','khu_tu_tri_nhap.html'],
+['Đo lại 1 kích thước còn nghi ngờ trong kho (thanh chắn xanh, hộp trên cửa cuốn, tủ điện…) rồi báo Lợi cập nhật.','NHAP_can_do_thiet_bi.csv'],
+['Nghỉ 2 phút, uống nước, vươn vai. Làm việc bền hơn làm việc gấp.','']
+];
+function $(i){return document.getElementById(i)}
+var d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),day=Math.floor(d/864e5),off=0;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function done(){try{return JSON.parse(ls('kho_kaizen_done')||'{}')}catch(e){return{}}}
+function streak(){var D=done(),n=0,t=new Date();for(;;){var k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();if(D[k]){n++;t.setDate(t.getDate()-1)}else if(n===0&&k===key){t.setDate(t.getDate()-1)}else break}return n}
+function show(){var i=(day+off)%Q.length,q=Q[i];$('kzd').textContent=d.toLocaleDateString('vi-VN');$('kzq').textContent=q[0];
+ $('kzl').innerHTML=q[1]?'👉 <a href="'+q[1]+'">Mở trang liên quan</a>':'';var D=done(),dn=!!D[key];$('kzok').className=dn?'ok':'';$('kzok').textContent=dn?'✅ Đã thử hôm nay — giỏi lắm!':'✅ Hôm nay mình đã thử';
+ var n=Object.keys(D).length;$('kzs').textContent='Đã thử '+n+' ngày · chuỗi liên tiếp '+streak()+' ngày (lưu trên máy này). Làm được 1 việc nhỏ là đã Kaizen rồi.'}
+$('kzok').onclick=function(){var D=done();if(D[key])delete D[key];else D[key]=1;ls('kho_kaizen_done',JSON.stringify(D));show()};
+$('kzn').onclick=function(){off++;show()};show()})();
+</script>
 </main><script src="kho_version.js"></script></body></html>
