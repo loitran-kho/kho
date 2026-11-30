@@ -3,7 +3,7 @@
    Nơi lưu: (1) localStorage 'kho_tracuu_log' (tối đa 500) ; (2) gửi về Google Sheet tab "tracuu" qua Apps Script (cần bản .gs mới, xem Apps_Script_DongGop.gs).
    Tắt: ?nolog=1 trên địa chỉ. Chỉ chạy trên trang có ô #q. Không đổi hành vi tìm kiếm. */
 (function(){
-var URL_='https://script.google.com/macros/s/AKfycbzr-r3WX5GMAzIthtMxKTIF1NoyA2LJy_40wfsTXCZ962f9c6tBg0b6aF-f30GLn35MPQ/exec',TOK='Tieuthienthanbelangthang@101',KEY='kho_tracuu_log';
+var URL_='https://script.google.com/macros/s/AKfycbzr-r3WX5GMAzIthtMxKTIF1NoyA2LJy_40wfsTXCZ962f9c6tBg0b6aF-f30GLn35MPQ/exec',TOK='Tieuthienthanbelangthang@0601199906011999060119990601199906011999060119990601199906011999',KEY='kho_tracuu_log';
 if(/[?&]nolog=1/.test(location.search))return;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function cnt(t){try{var f=window.fold||function(s){return String(s).toLowerCase()},tk=f(t).split(/\s+/).filter(Boolean);if(!tk.length||!window.DATA)return -1;
