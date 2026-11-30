@@ -140,7 +140,7 @@ details.dupbox[open] summary{border-radius:12px}details.dupbox ol{margin:8px 0 0
 </style>
 </head><body>
 <div class="wrap">
-<div class="hdr"><h1>Tra cứu kiểm kê kho</h1><a href="trang_chu.html" style="align-self:center;margin-right:8px;padding:6px 10px;border:1px solid #8aa;border-radius:10px;text-decoration:none;color:inherit;font-weight:700;white-space:nowrap">🏠 Trang chủ</a><div class="hbt" id="hbt"></div></div><div class="dstat" id="dstat"></div><div id="hpop" class="hpop" hidden></div>
+<div class="hdr"><h1>Tra cứu kiểm kê kho</h1><button id="gxb" type="button" title="Giao diện Thiên hà (tắt/bật)" onclick="window.KHO_GALAXY&&KHO_GALAXY.toggle()" style="align-self:center;margin-right:6px;padding:6px 10px;border:1px solid #8aa;border-radius:10px;background:transparent;color:inherit;font:inherit">🌌</button><a href="trang_chu.html" style="align-self:center;margin-right:8px;padding:6px 10px;border:1px solid #8aa;border-radius:10px;text-decoration:none;color:inherit;font-weight:700;white-space:nowrap">🏠 Trang chủ</a><div class="hbt" id="hbt"></div></div><div class="dstat" id="dstat"></div><div id="hpop" class="hpop" hidden></div>
 <form class="search" id="f" autocomplete="off"><input id="q" type="search" placeholder="Mã KK, vị trí, tên hoặc SKU" inputmode="search" aria-label="Tìm vật tư"><button type="submit">Tìm</button></form>
 <div id="out"></div>
 <p class="foot" id="foot"></p>
@@ -552,4 +552,4 @@ loadSheet();
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.className==='on')close()});
 })();
 </script>
-<script src="index_plus.js" charset="utf-8"></script></body></html>
+<script src="index_plus.js" charset="utf-8"></script><script src="kho_thien_ha.js"></script></body></html>

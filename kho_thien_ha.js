@@ -3,12 +3,14 @@
    Tự vẽ bằng canvas (không dùng ảnh, không tải gì từ mạng). Tôn trọng "giảm chuyển động" của hệ thống. */
 (function(){var K='kho_galaxy',on=false,cv=null,raf=0,st=[];
 function get(){try{return localStorage.getItem(K)==='1'}catch(e){return false}}function put(v){try{localStorage.setItem(K,v?'1':'0')}catch(e){}}
-var css=document.createElement('style');css.textContent='html.gx{--bg:#05070f;--c:rgba(20,26,56,.78);--t:#e8ecff;--m:#a3aedb;--l:rgba(120,140,220,.28);--ac:#7aa7ff}html.gx body{background:transparent}#gxc{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 20% 10%,#1a1450 0,transparent 55%),radial-gradient(ellipse at 85% 80%,#2a0f45 0,transparent 55%),#05070f}';document.head.appendChild(css);
+var css=document.createElement('style');css.textContent='html.gx:root:not(#gx){--bg:#05070f;--c:rgba(20,26,56,.80);--t:#e8ecff;--m:#a3aedb;--l:rgba(120,140,220,.30);--ac:#7aa7ff;--card:rgba(20,26,56,.82);--fg:#e8ecff;--mute:#a3aedb;--line:rgba(120,140,220,.30);--ink:#9fc0ff;color-scheme:dark}html.gx body{background:transparent}#gxc{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 20% 10%,#1a1450 0,transparent 55%),radial-gradient(ellipse at 85% 80%,#2a0f45 0,transparent 55%),#05070f}';document.head.appendChild(css);
 function draw(t){var c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);
  st.forEach(function(s){var a=.4+.6*Math.abs(Math.sin(t/1000*s.f+s.p));c.globalAlpha=a;c.fillStyle=s.c;c.beginPath();c.arc(s.x*w,s.y*h,s.r,0,6.3);c.fill()});c.globalAlpha=1;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(draw)}
 function size(){if(!cv)return;var d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;st.forEach(function(s){s.r=s.r0*d})}
-function start(){if(cv)return;cv=document.createElement('canvas');cv.id='gxc';document.body.insertBefore(cv,document.body.firstChild);
+/* Ảnh nền TÙY CHỌN: đặt file img/thien_ha.jpg (ảnh có bản quyền cho phép dùng; nén ≤ 300 KB). Không có ảnh thì dùng nền sao tự vẽ. */
+function tryImg(){var im=new Image();im.onload=function(){if(cv)cv.style.background='linear-gradient(rgba(3,5,14,.55),rgba(3,5,14,.55)),url(img/thien_ha.jpg) center/cover no-repeat'};im.src='img/thien_ha.jpg'}
+function start(){if(cv)return;cv=document.createElement('canvas');cv.id='gxc';tryImg();document.body.insertBefore(cv,document.body.firstChild);
  var C=['#ffffff','#bcd2ff','#ffe9b8','#d8b8ff'];st=[];for(var i=0;i<140;i++)st.push({x:Math.random(),y:Math.random(),r0:Math.random()<.1?1.8:.8+Math.random()*.8,f:.5+Math.random()*2,p:Math.random()*6,c:C[i%4]});
  size();addEventListener('resize',size);draw(0)}
 function stop(){cancelAnimationFrame(raf);removeEventListener('resize',size);if(cv){cv.remove();cv=null}}
