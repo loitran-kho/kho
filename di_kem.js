@@ -16,3 +16,6 @@ window.DI_KEM={
  'KK-0164':[{kk:null,ten:'Bộ giảm thanh (ống lọc xám)',sl:'1',ghi:'đi trong hộp',nguon:'ảnh',tc:'Cao'}],
  'KK-0165':[{kk:null,ten:'Bộ giảm thanh + tờ hướng dẫn',sl:'1',ghi:'đi trong hộp',nguon:'ảnh',tc:'Cao'}]
 };
+
+/* TWIN PACK: vật tư giao 1 cái nhưng đóng 2 hộp riêng. Điền khi Lợi chốt danh sách. Ví dụ: window.TWIN_PACK['KK-0xxx']={n:2,ghi:'hộp A + hộp B'};  (CHƯA có mã nào, không đoán) */
+window.TWIN_PACK=window.TWIN_PACK||{};

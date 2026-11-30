@@ -1,0 +1,31 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NHÁP · Phiếu lấy hàng khẩn</title>
+<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f2f5fa;color:#1d2a44}
+header{background:#7a1f1f;color:#fff;padding:12px 16px;font-weight:700}header a{color:#ffd6d6;font-weight:400;margin-left:8px}main{max-width:820px;margin:auto;padding:10px 14px 60px}
+.card{background:#fff;border:1px solid #cfd8e8;border-radius:12px;padding:12px;margin:8px 0}.m{color:#5b6b85;font-size:13px}
+input,select,button,textarea{font:inherit;border:1px solid #345;border-radius:8px;padding:8px;max-width:100%}button{background:#fff;font-weight:700;cursor:pointer}.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #9aa;padding:6px;text-align:left;vertical-align:top}
+#sheet{background:#fff;border:2px solid #222;padding:14px;margin:10px 0}#sheet h2{margin:0 0 6px;text-align:center}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px;text-align:center;font-size:13px}.sg div{border-top:1px solid #222;padding-top:4px;min-height:60px}
+@media print{body{background:#fff}header,.noprint{display:none!important}main{padding:0;max-width:none}#sheet{border:none;margin:0;padding:0}}
+</style>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script></head><body>
+<header>NHÁP · 🧾 Phiếu lấy hàng khẩn (ca đêm / ngoài giờ) <a href="trang_chu.html">🏠</a></header><main>
+<div class="card noprint"><div class="m">Dùng khi cần lấy vật tư ngoài giờ mà không có thủ kho: chọn mã, in phiếu có <b>tên, vị trí, tầng, ảnh nhận dạng nếu có</b>, người lấy tự đi lấy, bảo vệ <b>chụp ảnh phiếu đã ký</b> làm bằng chứng. Phiếu này chỉ là giấy tạm, <b>phải nhập lại vào WMS</b> khi có người phụ trách. Trang không ghi nhận xuất kho.</div>
+<div class="row"><input id="a" list="dl" placeholder="Gõ mã KK hoặc tên vật tư" style="flex:2 1 220px"><datalist id="dl"></datalist><input id="q" type="number" min="1" placeholder="SL" style="width:80px"><button id="add">+ Thêm</button></div>
+<div class="row"><input id="who" placeholder="Người lấy (họ tên)" style="flex:1 1 160px"><input id="bp" placeholder="Bộ phận" style="flex:1 1 130px"><input id="why" placeholder="Lý do / đối tượng (vd máy, trạm…)" style="flex:2 1 220px"></div>
+<div class="row"><button id="pr">🖨 In phiếu</button><button id="clr">Xóa danh sách</button></div></div>
+<div id="sheet"><h2>PHIẾU LẤY VẬT TƯ KHẨN (TẠM)</h2><div id="meta" class="m" style="text-align:center"></div>
+<table id="t"><tr><th>#</th><th>Mã KK</th><th>Tên vật tư</th><th>Vị trí (ô · tầng)</th><th>SL xin lấy</th><th>Thực lấy</th></tr></table>
+<div class="m" style="margin-top:8px">Lưu ý: số lượng trong phiếu lấy từ sổ kiểm kê ngày <span id="v"></span>, có thể đã thay đổi. Người lấy kiểm lại khi lấy. Không lấy món chưa chắc chắn nhận dạng; hỏi người phụ trách.</div>
+<div class="sg"><div>Người lấy</div><div>Bảo vệ ca (chụp ảnh phiếu)</div><div>Xác nhận lại với thủ kho / trưởng BP (sau)</div></div></div></main>
+<script>(function(){function $(i){return document.getElementById(i)}function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var R=(window.KHO_DATA&&KHO_DATA.rows)||[],L=[];try{L=JSON.parse(sessionStorage.getItem('pkc')||'[]')}catch(e){}
+$('dl').innerHTML=R.map(function(r){return '<option value="'+esc(r.kk+' · '+r.ten)+'">'}).join('');$('v').textContent=(window.KHO_VERSION||'').toString().slice(0,10)||'gần nhất';
+function find(s){var k=(/KK-\d{4}/i.exec(s)||[])[0];return R.filter(function(r){return r.kk===(k||'').toUpperCase()})[0]}
+function tang(vt){var p=String(vt).split('.');return p[2]?'tầng '+p[2]:''}
+function draw(){var d=new Date(),p=function(n){return('0'+n).slice(-2)};$('meta').textContent='Lập lúc '+p(d.getHours())+':'+p(d.getMinutes())+' ngày '+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' · Người lấy: '+($('who').value||'………')+' · Bộ phận: '+($('bp').value||'………')+' · Lý do: '+($('why').value||'………');
+ $('t').innerHTML='<tr><th>#</th><th>Mã KK</th><th>Tên vật tư</th><th>Vị trí (ô · tầng)</th><th>SL xin lấy</th><th>Thực lấy</th></tr>'+(L.length?L.map(function(x,i){var r=find(x.k);return r?'<tr><td>'+(i+1)+'</td><td>'+esc(r.kk)+'</td><td>'+esc(r.ten)+(r.kt?'<br><small>KT: '+esc(r.kt)+'</small>':'')+'</td><td><b>'+esc(r.vt)+'</b> · '+tang(r.vt)+'</td><td>'+esc(x.q)+' '+esc(r.dvt)+'</td><td></td></tr>':''}).join(''):'<tr><td colspan="6" class="m">Chưa có dòng nào.</td></tr>')}
+$('add').onclick=function(){var r=find($('a').value);if(!r){alert('Không thấy mã. Chọn từ danh sách gợi ý (có dạng KK-xxxx · tên).');return}L.push({k:r.kk,q:$('q').value||'1'});try{sessionStorage.setItem('pkc',JSON.stringify(L))}catch(e){}$('a').value='';$('q').value='';draw()};
+$('clr').onclick=function(){L=[];try{sessionStorage.removeItem('pkc')}catch(e){}draw()};
+['who','bp','why'].forEach(function(i){$(i).oninput=draw});$('pr').onclick=function(){draw();window.print()};draw();
+})();</script></body></html>

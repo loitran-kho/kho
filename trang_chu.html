@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NHÁP v2 · Trang chủ kho</title>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Trang chủ kho</title>
 <style>
 :root{--bg:#f2f4f8;--c:#fff;--t:#1c2733;--m:#6b7785;--l:#dbe1ea;--ac:#1f6feb;--r:12px}
 @media(prefers-color-scheme:dark){:root{--bg:#0f151c;--c:#18212b;--t:#e6edf3;--m:#93a0ad;--l:#2a3643}}
@@ -22,8 +22,8 @@ a.wow{background:linear-gradient(135deg,#0d2a4a,#173d6e);color:#eaf6ff;border-co
 .fb{display:flex;gap:6px;flex-wrap:wrap}.fb a{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;border:1px solid var(--l);text-decoration:none;color:inherit;font-size:13px}.fb a b{font-size:15px}.fb a.r{border-color:#d94040;color:#b71c1c}.fb a.y{border-color:#e9a21c}.fb a.g{border-color:#2ea05a;color:#1b7a3a}.fb a:hover{background:#1f6feb14}
 .kz{background:var(--c);border:2px dashed #2e8b57;border-radius:14px;padding:12px 14px;margin:8px 0}.kz .q{font-size:17px;font-weight:700;margin:6px 0}.kz button{font:inherit;padding:6px 12px;border:1px solid var(--l);border-radius:10px;background:var(--c);color:var(--t);cursor:pointer;margin-right:6px}.kz button.ok{background:#2e8b57;color:#fff;border-color:#2e8b57}.kz .s{color:var(--m);font-size:12px;margin-top:6px}.kz a{color:#1f6feb}
 </style></head><body>
-<header><b>🏭 Kho STELLA</b><small id="vv"></small></header><main>
-<div class="warn"><b>BẢN NHÁP v2</b> — trang chủ thật chưa đổi. Xếp theo tầng: tính năng mới → làm việc hằng ngày → quản trị.</div>
+<header><b>🏭 Kho STELLA</b><span><button id="gxb" title="Giao diện Thiên hà Kho Lỏ (tắt/bật)" aria-pressed="false" style="background:transparent;border:1px solid #ffffff88;color:#fff;border-radius:999px;padding:4px 10px;margin-right:8px;font:inherit">🌌</button><small id="vv"></small></span></header><main>
+
 
 <div class="mv">Tầng 1 · Mới & xịn</div>
 <div class="grid">
@@ -54,6 +54,9 @@ a.wow{background:linear-gradient(135deg,#0d2a4a,#173d6e);color:#eaf6ff;border-co
 <a class="c" href="khu_tu_tri_nhap.html"><span class="i">🔒</span><span><b>Khoá ô & tem</b><small>khu tự trị F11/F12</small></span></a>
 <a class="c" href="vat_tu_qua_khu.html"><span class="i">🕯️</span><span><b>Em của ngày hôm qua</b><small>vật tư ngưng/đứt hàng</small></span></a>
 <a class="c" href="ke_hoach_vu_tru.html"><span class="i">🌌</span><span><b>Kế hoạch vũ trụ</b><small>quỹ đạo · giãn nở · hố sâu</small></span></a>
+<a class="c" href="nha_huan_luyen_nhap.html"><span class="i">🏋️</span><span><b>Nhà huấn luyện</b><small>quái · entropy · Kaizen (nháp)</small></span></a>
+<a class="c" href="vu_tru_bo_sung_nhap.html"><span class="i">✨</span><span><b>6 công cụ vũ trụ</b><small>hố đen · vật chất tối… (nháp)</small></span></a>
+<a class="c" href="phieu_khan_cap_nhap.html"><span class="i">🧾</span><span><b>Phiếu lấy hàng khẩn</b><small>in cho ca đêm / bảo vệ (nháp)</small></span></a>
 </div>
 
 <div class="mv">Kaizen mỗi ngày</div>
@@ -114,4 +117,4 @@ $('fbn').textContent=R.length+' dòng. Số "quá tải" dùng kg ƯỚC; hạn 
 var vv=window.KHO_VERSION||'';
 })();
 </script>
-</body></html>
+<script src="kho_thien_ha.js"></script><script>document.getElementById("gxb").onclick=function(){KHO_GALAXY.toggle()};</script></body></html>

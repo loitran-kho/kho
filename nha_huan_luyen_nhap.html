@@ -1,0 +1,54 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NHÁP · Nhà huấn luyện kho</title>
+<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0d1226;color:#e8ecff}
+header{background:#171f42;padding:12px 16px;font-weight:700}header a{color:#9cc3ff;font-weight:400;margin-left:8px}main{max-width:940px;margin:auto;padding:10px 14px 70px}
+h2{font-size:17px;margin:22px 0 6px}.card{background:#171f42;border:1px solid #2b3768;border-radius:12px;padding:12px;margin:8px 0;overflow-x:auto}
+.m{color:#9aa7d6;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.mon{border-radius:12px;padding:12px;border:1px solid #2b3768;background:#1b2552}.mon b{font-size:16px}.mon .n{font-size:30px;font-weight:800}
+.bad{border-color:#ff6b6b}.ok{border-color:#4cd18a}.bar{height:10px;border-radius:5px;background:#2b3768;overflow:hidden}.bar i{display:block;height:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #2b3768;padding:6px;text-align:left;vertical-align:top}a{color:#8ec5ff}
+input,select,button,textarea{font:inherit;border:1px solid #5566a8;border-radius:8px;padding:8px;background:#0d1226;color:#e8ecff;max-width:100%}button{background:#26336e;font-weight:700;cursor:pointer}.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+</style>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="trong_luong.js" charset="utf-8"></script><script src="tai_trong.js" charset="utf-8"></script></head><body>
+<header>NHÁP · 🏋️ Nhà huấn luyện kho <a href="trang_chu.html">🏠</a><a href="vu_tru_bo_sung_nhap.html">✨ Vũ trụ</a></header><main>
+<p class="m">Những "quái" là các vấn đề thật của kho, đo bằng số liệu đang có. "Pikachu" (giải pháp tra cứu / bản đồ 3D) mạnh lên khi mình ghi lại mỗi trận: thắng thì thành luật mới, thua thì cải tiến (Kaizen). Dữ liệu trận lưu trên máy này, tải CSV để gom.</p>
+
+<h2>👾 Ba con quái hôm nay</h2><div class="grid" id="mons"></div>
+
+<h2>🌡️ Năng lượng Entropy (độ hỗn loạn) theo ô</h2>
+<div class="card"><div class="m" id="formula"></div><div id="gauge" style="margin:8px 0"></div><div id="ent"></div></div>
+
+<h2>⚡ Huấn luyện Pikachu: phương pháp Feynman</h2>
+<div class="card"><div class="m">Viết giải pháp bằng <b>một câu trẻ 5 tuổi cũng hiểu</b>. Không hiểu được thì chưa phải giải pháp tốt.</div>
+<div class="row"><select id="b1"><option>Quái đi lạc (hỗn loạn)</option><option>Quái thất lạc (tìm không ra)</option><option>Quái quá tải</option></select><input id="b2" placeholder="Giải pháp, 1 câu dễ hiểu" style="flex:1 1 260px"></div>
+<div class="row"><select id="b3"><option>Thắng</option><option>Thua</option></select><input id="b4" placeholder="Thắng → luật mới · Thua → cải tiến (Kaizen)" style="flex:1 1 260px"><button id="b5">+ Ghi trận</button><button id="b6">⬇ CSV</button></div>
+<div id="log"></div></div>
+<p class="m">NHÁP. Mọi điểm số chỉ để tham khảo, không thay đổi dữ liệu kho. Tên "quái" chỉ là cách gọi cho vui, không dùng hình ảnh nhân vật.</p></main>
+<script>(function(){function $(i){return document.getElementById(i)}function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function LS(k,d){try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}}function SS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Máy không cho lưu. Tải CSV ngay.')}}
+var R=(window.KHO_DATA&&KHO_DATA.rows)||[],T=window.TT,by={};R.forEach(function(r){(by[r.vt]=by[r.vt]||[]).push(r)});
+function pd(v){var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((v||'').trim());return m?new Date(+m[3],+m[2]-1,+m[1]):null}
+var today=new Date();today.setHours(0,0,0,0);
+var TH=LS('qt_thucte','{}'),MAN=LS('kho_entropy_tay','{}');
+function unc(r){return !!((r.cx||'').trim())||/^thấp$/i.test(r.cc||'')}
+var E=Object.keys(by).map(function(v){var A=by[v],n=A.length,u=A.filter(unc).length/n,pct=0;try{var t=T&&T.cell?T.cell(v,A,A[0].type):null;pct=t&&t.pct!=null?t.pct:0}catch(e){}
+ var ov=Math.max(0,Math.min(1,(pct-60)/40)),le=A.filter(function(r){var a=parseFloat(r.sl),b=parseFloat(TH[r.kk]);return !isNaN(a)&&!isNaN(b)&&a!==b}).length/n,
+ st=A.filter(function(r){var d=pd(r.ngk);return !d||(today-d)/864e5>30}).length/n,mn=((MAN[v]||[]).length)/3;
+ var sc=Math.round(100*(.30*u+.25*ov+.20*le+.15*st+.10*mn));return {v:v,n:n,u:u,pct:pct,ov:ov,le:le,st:st,mn:mn,sc:sc}}).sort(function(a,b){return b.sc-a.sc});
+var avg=E.length?Math.round(E.reduce(function(s,x){return s+x.sc},0)/E.length):0;
+/* quái */
+var lost=(window.KHO_TRACUU&&KHO_TRACUU.log?KHO_TRACUU.log():LS('kho_tracuu_log','[]')).filter(function(x){return x.n===0});
+var nUnc=R.filter(unc).length,over=E.filter(function(x){return x.pct>=80}).length;
+function mon(cls,name,sub,n,txt){return '<div class="mon '+cls+'"><b>'+name+'</b><div class="m">'+sub+'</div><div class="n">'+n+'</div><div class="m">'+txt+'</div></div>'}
+$('mons').innerHTML=mon(nUnc?'bad':'ok','🌑 Quái đi lạc','dòng còn "cần xác nhận / chắc chắn thấp"',nUnc,'trên '+R.length+' dòng · mỗi dòng xác nhận xong là quái yếu đi')+
+ mon(lost.length?'bad':'ok','👻 Quái thất lạc','lượt tìm KHÔNG ra (máy này)',lost.length,lost.length?'vd: '+lost.slice(-3).map(function(x){return esc(x.q)}).join(' · '):'chưa có lượt nào thất bại, hoặc chưa bật nhật ký')+
+ mon(over?'bad':'ok','🏋️ Quái quá tải','ô có tải ước ≥ 80%',over,'tải ước theo kg, xem tab Bác sĩ khám kệ');
+$('formula').innerHTML='Điểm 0–100 = 30% dòng chưa chắc + 25% tải vượt 60% + 20% lệch thực tế/sổ sách (nhập ở trang Quản trị) + 15% dòng quá 30 ngày chưa kiểm + 10% yếu tố tay (thiếu sáng / bừa bộn / chồng cao). Cao = hỗn loạn.';
+function col(s){return s>=50?'#ff6b6b':(s>=25?'#ffb84d':'#4cd18a')}
+$('gauge').innerHTML='<b>Trung bình toàn kho: '+avg+' / 100</b><div class="bar"><i style="width:'+avg+'%;background:'+col(avg)+'"></i></div>';
+function draw(){$('ent').innerHTML='<table><tr><th>Ô</th><th>Điểm</th><th></th><th>Dòng</th><th>Chưa chắc</th><th>Tải</th><th>Lệch</th><th>Quá hạn kiểm</th><th>Yếu tố tay</th></tr>'+E.slice(0,12).map(function(x){var m=MAN[x.v]||[];return '<tr><td><a href="index.html#'+esc(x.v.replace(/\./g,'-'))+'">'+esc(x.v)+'</a></td><td><b style="color:'+col(x.sc)+'">'+x.sc+'</b></td><td style="width:90px"><div class="bar"><i style="width:'+x.sc+'%;background:'+col(x.sc)+'"></i></div></td><td>'+x.n+'</td><td>'+Math.round(x.u*100)+'%</td><td>'+Math.round(x.pct)+'%</td><td>'+Math.round(x.le*100)+'%</td><td>'+Math.round(x.st*100)+'%</td><td>'+['thiếu sáng','bừa bộn','chồng cao'].map(function(l){return '<label style="white-space:nowrap"><input type="checkbox" data-v="'+esc(x.v)+'" data-l="'+l+'"'+(m.indexOf(l)>=0?' checked':'')+'> '+l+'</label>'}).join('<br>')+'</td></tr>'}).join('')+'</table><div class="m">Hiện 12 ô có điểm cao nhất.</div>'}
+$('ent').onchange=function(e){var d=e.target.dataset;if(!d||!d.v)return;var a=MAN[d.v]||[],i=a.indexOf(d.l);if(e.target.checked&&i<0)a.push(d.l);if(!e.target.checked&&i>=0)a.splice(i,1);MAN[d.v]=a;SS('kho_entropy_tay',MAN);var x=E.filter(function(y){return y.v===d.v})[0];x.mn=a.length/3;x.sc=Math.round(100*(.30*x.u+.25*x.ov+.20*x.le+.15*x.st+.10*x.mn));E.sort(function(a,b){return b.sc-a.sc});avg=Math.round(E.reduce(function(s,y){return s+y.sc},0)/E.length);$('gauge').innerHTML='<b>Trung bình toàn kho: '+avg+' / 100</b><div class="bar"><i style="width:'+avg+'%;background:'+col(avg)+'"></i></div>';draw()};draw();
+/* trận đấu */
+var KL='kho_huan_luyen';function dl(){var a=LS(KL,'[]');$('log').innerHTML='<table><tr><th>Ngày</th><th>Quái</th><th>Giải pháp (1 câu)</th><th>Kết quả</th><th>Luật mới / Kaizen</th></tr>'+(a.length?a.slice(-15).reverse().map(function(x){return '<tr><td>'+esc(x.d)+'</td><td>'+esc(x.m)+'</td><td>'+esc(x.s)+'</td><td>'+(x.r==='Thắng'?'<b style="color:#4cd18a">Thắng → luật</b>':'<b style="color:#ffb84d">Thua → Kaizen</b>')+'</td><td>'+esc(x.n)+'</td></tr>'}).join(''):'<tr><td colspan="5" class="m">Chưa có trận nào.</td></tr>')+'</table>'}
+$('b5').onclick=function(){if(!$('b2').value.trim())return;var a=LS(KL,'[]'),d=new Date();a.push({d:('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear(),m:$('b1').value,s:$('b2').value,r:$('b3').value,n:$('b4').value});SS(KL,a);$('b2').value='';$('b4').value='';dl()};
+$('b6').onclick=function(){var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'},b=new Blob(['﻿Ngày,Quái,Giải pháp,Kết quả,Luật mới/Kaizen\n'+LS(KL,'[]').map(function(x){return [x.d,x.m,x.s,x.r,x.n].map(q).join(',')}).join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='huan_luyen_kho.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)};dl();
+})();</script></body></html>
