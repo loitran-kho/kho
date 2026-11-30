@@ -52,14 +52,14 @@ Lưu ý: tên model Festo bắt đầu bằng "VN-…" (máy tạo chân không 
 | CB-0001 | KK-0163 | Festo SDE3-D10M-B-HQ4-2P-M8 (568665); "677000" là phụ kiện kèm |
 | **QH-0004** | KK-0166 | Que hàn inox Yawata 308R Ø3.2×350 (lô 1122807305), đặt trong nhóm que hàn |
 
-## 6. Đề xuất cho box F1.1.1.11 (CHƯA duyệt, chờ Lợi)
-| Dòng | Đề xuất | Ghi chú |
-|------|---------|---------|
-| KK-0153 Mindman MAFR400-15A | XK-0003 | lọc + điều áp, cùng nhóm Xử lý khí |
-| KK-0154 AirTAC AFC2000C1 | XK-0004 | tổ hợp lọc/điều áp (suy từ ảnh) |
-| KK-0155 STNC ZF-15B DN15-304 | VN-0002 (nếu cùng loại với KK-0151) | **Cần Lợi xem**: KK-0151 gọi là "van nhiệt", KK-0155 trên hộp ghi "angle-seat valve" |
+## 6. Duyệt 30/11/2026 cho box F1.1.1.11
+| Dòng | SKU | Ghi chú |
+|------|-----|---------|
+| KK-0153 Mindman MAFR400-15A | XK-0003 | lọc + điều áp, nhóm Xử lý khí |
+| KK-0154 AirTAC AFC2000C1 | XK-0004 | tổ hợp lọc/điều áp |
+| KK-0155 STNC ZF-15B DN15-304 | VN-0002 | dùng lại SKU của KK-0151 (cùng model ZF-15B, luật 1) |
 | KK-0156 giá đỡ chữ L Ø30 | giữ TAM-0156 | chưa xác định; suy luận là giá đỡ đi kèm KK-0154 |
 
 ## 7. SKU kế tiếp
-QH-0005 · XL-0004 · KN-0111 · VX-0003 · VN-0003 · VD-0002 · VC-0003 · XK-0003 · VT-0004 · CB-0002
+QH-0005 · XL-0004 · KN-0111 · VX-0003 · VN-0003 · VD-0002 · VC-0003 · XK-0005 · VT-0004 · CB-0002
 (KN: kiểm lại số lớn nhất trong Sheet trước khi cấp.)

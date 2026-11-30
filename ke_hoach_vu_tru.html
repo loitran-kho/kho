@@ -1,0 +1,72 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kế hoạch vũ trụ</title>
+<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f2f5fa;color:#1d2a44}
+header{background:#1d2a44;color:#fff;padding:12px 16px;font-weight:700}main{max-width:920px;margin:auto;padding:12px 14px 70px}h2{font-size:17px;margin:24px 0 6px}
+.card{background:#fff;border:1px solid #cfd8e8;border-radius:12px;padding:12px;margin:8px 0;overflow-x:auto}.m{color:#5b6b85;font-size:13px}.r{color:#b71c1c;font-weight:700}.g{color:#1b7a3a;font-weight:700}.y{color:#a15c00;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e9f3;padding:6px;text-align:left;white-space:nowrap}a{color:#0b57d0}
+input,select,button{font:inherit;border:1px solid #345;border-radius:8px;padding:8px;max-width:100%}button{background:#fff;font-weight:700;cursor:pointer}
+.chips span{display:inline-block;background:#e8eefb;border-radius:999px;padding:3px 10px;margin:2px 4px 2px 0;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bar{height:8px;border-radius:4px;background:#e3e9f3;min-width:70px;overflow:hidden;display:inline-block;vertical-align:middle}.bar i{display:block;height:100%;background:#1b7a3a}
+</style>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="trong_luong.js" charset="utf-8"></script><script src="tai_trong.js" charset="utf-8"></script></head><body>
+<header>🌌 Kế hoạch vũ trụ: Quỹ đạo · Giãn nở · Hố sâu <a href="trang_chu.html" style="color:#9cc3ff;font-weight:400;margin-left:8px">🏠 Trang chủ</a> <a href="vu_tru_bo_sung_nhap.html" style="color:#ffd180;font-weight:400;margin-left:8px">✨ Thêm 6 công cụ (nháp) →</a></header><main>
+
+<h2>🪐 Quỹ đạo: kiểm kê cuốn chiếu</h2>
+<div class="card">
+<div class="m">Ô hay được tra cứu → quỹ đạo TRONG (kiểm dày); ít tra → NGOÀI (thưa). Hạng lấy từ nhật ký tra cứu lưu trên máy này (chưa có thì mọi ô vào quỹ đạo giữa). Ngày kiểm lấy từ cột <b>ngày kiểm</b> của chính ô đó.</div>
+<div class="row">Trong <input id="p1" type="number" value="7" style="width:70px"> Giữa <input id="p2" type="number" value="30" style="width:70px"> Ngoài <input id="p3" type="number" value="90" style="width:70px"> ngày
+<button id="go1">Tính lại</button> <label><input type="checkbox" id="onlydue"> chỉ ô đến hạn</label> <button id="csv1">⬇ CSV ô đến hạn</button></div>
+<div id="orbs" class="chips"></div><div id="orb"></div></div>
+
+<h2>🌌 Giãn nở: tràn sang ô trống gần nhất</h2>
+<div class="card"><div class="m">Chọn ô đang đầy. Trang gợi ý ô cùng kệ, tầng thấp (≤ tầng 3), ít tải nhất theo kg ƯỚC. Chỉ là gợi ý, không tự chuyển hàng.</div>
+<div class="row"><select id="src"></select> <button id="go2">Gợi ý</button></div><div id="exp"></div></div>
+
+<h2>🕳️ Hố sâu: giao thẳng cho kỹ thuật (không cất kệ)</h2>
+<div class="card"><div class="m">Ghi hàng nhập về chuyển thẳng, để sổ không "mất dấu". Lưu trên máy này (localStorage), tải CSV rồi dán vào Sheet.</div>
+<div class="row"><input id="h1" list="dl" placeholder="Vật tư / KK" style="flex:2 1 180px"><datalist id="dl"></datalist>
+<input id="h2" type="number" placeholder="SL" style="width:80px"><input id="h3" placeholder="Bộ phận nhận" style="flex:1 1 130px"><input id="h4" placeholder="Người giao" style="flex:1 1 120px"><input id="h7" placeholder="Lý do / ghi chú" style="flex:2 1 160px"></div>
+<div class="row"><button id="h5">+ Ghi</button> <button id="h6">⬇ Tải CSV</button> <button id="h8">↶ Xóa dòng cuối</button></div>
+<table id="ht"></table></div>
+<p class="m">Đã gắn vào trang chủ (30/11). Không tự thay đổi dữ liệu kho; dữ liệu Hố sâu lưu trên máy này.</p></main>
+<script>(function(){function $(i){return document.getElementById(i)}function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function hs(v){return v.replace(/\./g,'-')}
+var R=(window.KHO_DATA&&KHO_DATA.rows)||[],by={};R.forEach(function(r){(by[r.vt]=by[r.vt]||[]).push(r)});var T=window.TT;
+function pd(v){var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((v||'').trim());return m?new Date(+m[3],+m[2]-1,+m[1]):null}
+function fd(d){return d?('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear():''}
+var today=new Date();today.setHours(0,0,0,0);
+function dl(name,text){var b=new Blob(['﻿'+text],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function q(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
+/* ---- Quỹ đạo ---- */
+var score={};try{JSON.parse(localStorage.getItem('kho_tracuu_log')||'[]').forEach(function(x){var s=String(x.q||'').toLowerCase();if(!s)return;R.forEach(function(r){if(r.kk.toLowerCase()===s||String(r.vt).toLowerCase()===s)score[r.vt]=(score[r.vt]||0)+1})})}catch(e){}
+var ORB=[];
+function orbit(){var P=[+$('p1').value||7,+$('p2').value||30,+$('p3').value||90],vs=Object.keys(by),mx=0;vs.forEach(function(v){mx=Math.max(mx,score[v]||0)});
+ ORB=vs.map(function(v){var ds=by[v].map(function(r){return pd(r.ngk)}).filter(Boolean),old=ds.length?new Date(Math.min.apply(null,ds)):null,s=score[v]||0,o=mx>0?(s>=mx*.5?0:(s>0?1:2)):1,age=old?Math.round((today-old)/864e5):null;
+  return {v:v,o:o,age:age,old:old,P:P[o],due:age==null||age>=P[o],over:age==null?9999:age-P[o],n:by[v].length}}).sort(function(a,b){return b.over-a.over||(a.v<b.v?-1:1)});
+ var due=ORB.filter(function(x){return x.due}),cnt=[0,0,0];ORB.forEach(function(x){cnt[x.o]++});
+ $('orbs').innerHTML='<span>Tổng '+ORB.length+' ô</span><span>🔴 trong: '+cnt[0]+'</span><span>🟡 giữa: '+cnt[1]+'</span><span>⚪ ngoài: '+cnt[2]+'</span><span><b>'+due.length+'</b> ô đến hạn</span><span>'+(mx>0?'có dùng log tra cứu':'chưa có log → tất cả quỹ đạo giữa')+'</span>';
+ var L=$('onlydue').checked?due:ORB;
+ $('orb').innerHTML='<table><tr><th>Ô</th><th>Quỹ đạo</th><th>Dòng</th><th>Kiểm lần cuối</th><th>Cách đây</th><th>Hạn</th></tr>'+L.map(function(x){
+  var st=x.age==null?'<span class="y">chưa rõ ngày</span>':(x.due?'<span class="r">đến hạn (trễ '+Math.max(0,x.over)+'d)</span>':'<span class="g">còn '+(-x.over)+' ngày</span>');
+  return '<tr><td><a href="index.html#'+hs(x.v)+'">'+esc(x.v)+'</a></td><td>'+['trong','giữa','ngoài'][x.o]+' ('+x.P+'d)</td><td>'+x.n+'</td><td>'+(x.old?fd(x.old):'?')+'</td><td>'+(x.age==null?'?':x.age+' ngày')+'</td><td>'+st+'</td></tr>'}).join('')+'</table>'}
+$('go1').onclick=orbit;$('onlydue').onchange=orbit;
+$('csv1').onclick=function(){var s='Ô,Quỹ đạo,Chu kỳ (ngày),Kiểm lần cuối,Cách đây (ngày),Số dòng\n'+ORB.filter(function(x){return x.due}).map(function(x){return [x.v,['trong','giữa','ngoài'][x.o],x.P,fd(x.old),x.age==null?'':x.age,x.n].map(q).join(',')}).join('\n');dl('o_den_han_kiem_ke.csv',s)};
+orbit();
+/* ---- Giãn nở ---- */
+function nat(a,b){var x=a.split(/[.]/).map(Number),y=b.split(/[.]/).map(Number);for(var i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)-(y[i]||0)}return 0}
+$('src').innerHTML=Object.keys(by).sort(nat).map(function(v){return '<option>'+v+'</option>'}).join('');
+function info(w){var t=T&&T.cell?T.cell(w,by[w],by[w][0].type):{pct:null,kg:0,n:0,N:by[w].length};return t}
+$('go2').onclick=function(){var v=$('src').value,p=v.split('.'),cl=p[0]+'.'+p[1],cur=info(v),c=[];
+ Object.keys(by).forEach(function(w){if(w===v||w.indexOf(cl+'.')!==0||+w.split('.')[2]>3)return;var t=info(w);c.push({w:w,pct:t.pct==null?null:t.pct,N:t.N,kg:t.kg,n:t.n,tang:+w.split('.')[2]})});
+ c.sort(function(a,b){var A=a.pct==null?55:a.pct,B=b.pct==null?55:b.pct;return A-B||a.tang-b.tang||a.N-b.N});
+ var h='<div class="m">Ô <b>'+esc(v)+'</b>: '+cur.N+' dòng, tải ước '+(cur.pct==null?'chưa có kg':Math.round(cur.pct)+'%')+(cur.warn&&cur.warn.length?' · '+esc(cur.warn.join(' · ')):'')+'</div>';
+ h+=c.length?'<table><tr><th>Ô gợi ý</th><th>Tầng</th><th>Dòng</th><th>Tải ước</th><th></th></tr>'+c.slice(0,6).map(function(x,i){return '<tr><td><a href="index.html#'+hs(x.w)+'">'+x.w+'</a>'+(i===0?' ⭐':'')+'</td><td>'+x.tang+'</td><td>'+x.N+'</td><td>'+(x.pct==null?'<span class="y">chưa có kg</span>':'<span class="bar"><i style="width:'+Math.min(100,Math.round(x.pct))+'%"></i></span> '+Math.round(x.pct)+'%')+'</td><td></td></tr>'}).join('')+'</table><div class="m">⭐ = nhẹ nhất / thấp nhất. Ô chưa có kg ước được xếp trung bình (55%).</div>':'<div class="m">Không có ô cùng kệ ở tầng ≤ 3.</div>';
+ $('exp').innerHTML=h};
+/* ---- Hố sâu ---- */
+$('dl').innerHTML=R.map(function(r){return '<option value="'+esc(r.kk+' · '+r.ten)+'">'}).join('');
+var K='kho_hosau';function L(){try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return[]}}function S(a){try{localStorage.setItem(K,JSON.stringify(a))}catch(e){alert('Máy không cho lưu. Hãy tải CSV ngay.')}}
+function draw(){var a=L();$('ht').innerHTML='<tr><th>Ngày</th><th>Vật tư</th><th>SL</th><th>Nhận</th><th>Giao</th><th>Ghi chú</th></tr>'+(a.length?a.slice(-15).reverse().map(function(x){return '<tr><td>'+esc(x.d)+'</td><td>'+esc(x.a)+'</td><td>'+esc(x.q)+'</td><td>'+esc(x.b)+'</td><td>'+esc(x.w)+'</td><td>'+esc(x.n)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="m">Chưa có dòng nào.</td></tr>')}
+$('h5').onclick=function(){if(!$('h1').value.trim()){$('h1').focus();return}var a=L(),d=new Date();a.push({d:fd(d)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2),a:$('h1').value,q:$('h2').value,b:$('h3').value,w:$('h4').value,n:$('h7').value});S(a);['h1','h2','h3','h4','h7'].forEach(function(i){$(i).value=''});draw()};
+$('h8').onclick=function(){var a=L();if(a.length&&confirm('Xóa dòng cuối?')){a.pop();S(a);draw()}};
+$('h6').onclick=function(){var a=L();dl('ho_sau_giao_thang.csv','Ngày,Vật tư,SL,Bộ phận nhận,Người giao,Ghi chú\n'+a.map(function(x){return [x.d,x.a,x.q,x.b,x.w,x.n].map(q).join(',')}).join('\n'))};
+draw();
+})();</script></body></html>

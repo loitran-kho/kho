@@ -73,12 +73,14 @@
  <label class="chk"><input type="checkbox" id="cNg"> 🕳 Bí ẩn thế giới ngầm</label>
  <label class="chk"><input type="checkbox" id="cCeil"> 🏠 Hiện trần + đèn</label>
  <label class="chk" title="Tấm lọc gió, quạt, camera, thanh chắn xanh — vị trí/kích thước ƯỚC TÍNH từ ảnh"><input type="checkbox" id="cEq" checked> 🔧 Thiết bị (ước tính)</label>
+ <label class="chk" title="Thiết bị điện: THAM KHẢO, không phải bản vẽ điện chính thức. Chấm đậm = Lợi nói rõ vị trí; chấm mờ = ước/đoán"><input type="checkbox" id="cDien"> ⚡ Điện kho (tham khảo)</label>
  <label class="chk"><input type="checkbox" id="cTy"> 🎨 Tô theo Type</label>
  <label class="chk"><input type="checkbox" id="cDim"> 🌫 Làm mờ xung quanh</label>
  <a class="b" id="bOld" href="kho_3D_toan_kho.html">Bản cũ (CSS 3D)</a>
 </div>
 <div id="hud"><span id="hMode">Quan sát 360°</span> · <span id="hAlt">Độ cao hiện tại: — mm</span><small id="hSub">Kéo: xoay · cuộn/chụm: zoom · chạm một dãy kệ để xem chi tiết</small></div>
 <div id="info"></div>
+<div id="dienLg" style="display:none;position:fixed;left:8px;bottom:8px;max-width:min(420px,calc(100vw - 16px));background:var(--card,#fffffff0);color:var(--ink,#1d2a44);border:1px solid #9aa;border-radius:10px;padding:6px 10px;font-size:12px;z-index:6"></div>
 <div id="lift"></div>
 <div id="walkui">
  <div class="upd"><button id="bUp" title="Bay lên (Q)">⬆</button><button id="bDn" title="Bay xuống (E)">⬇</button></div>
@@ -174,6 +176,19 @@ function tie(x1,y1,x2,y2,dn){const L=Math.hypot(x2-x1,y2-y1),m=new THREE.Mesh(UB
 
 /* ---- THIẾT BỊ TƯỜNG/TRẦN + ĐÈN (ƯỚC TÍNH từ ảnh Lợi gửi 26/11 — kích thước/vị trí chưa đo, sửa trong khối này) ---- */
 const eqG=new THREE.Group();world.add(eqG);
+/* ⚡ Điện kho (tham khảo): nạp dien_kho_NHAP.js khi bật; chấm đậm = Lợi nói rõ, chấm mờ = ước/đoán */
+const dienG=new THREE.Group();world.add(dienG);dienG.visible=false;let dienLoaded=false;
+function buildDien(){const N=window.DIEN_NODES||[],gs=[],C=[0xc2410c,0x1d4ed8,0x15803d,0x7e22ce,0xb45309,0x0e7490,0xbe185d];
+ N.forEach(n=>{let gi=gs.indexOf(n.g);if(gi<0){gs.push(n.g);gi=gs.length-1}
+  const m=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),new THREE.MeshBasicMaterial({color:C[gi%C.length],transparent:true,opacity:n.src==='Lợi'?1:.5}));
+  m.position.set(n.x*M,n.z*M,n.y*M);dienG.add(m);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(.03,Math.max(.1,n.z*M),.03),new THREE.MeshBasicMaterial({color:C[gi%C.length],transparent:true,opacity:.25}));b.position.set(n.x*M,n.z*M/2,n.y*M);dienG.add(b)});
+ const lg=$('dienLg');if(lg)lg.innerHTML='<b>⚡ Điện kho (tham khảo)</b> — '+gs.map((g,i)=>'<span style="color:#'+C[i%C.length].toString(16).padStart(6,'0')+'">●</span> '+g).join(' · ')+'<br><small>Chấm đậm: Lợi nói rõ vị trí · chấm mờ: ước/đoán · KHÔNG phải bản vẽ điện chính thức. Chi tiết từng thiết bị xem <a href="dien_kho_3D_nhap.html">bản điện 3D riêng</a>.</small>'}
+function setDien(on){const lg=$('dienLg');if(lg)lg.style.display=on?'block':'none';
+ if(on&&!dienLoaded){dienLoaded=true;const s=document.createElement('script');s.src='dien_kho_NHAP.js';s.onload=()=>{buildDien()};s.onerror=()=>{dienLoaded=false;$('cDien').checked=false;if(lg)lg.style.display='none';alert('Không tải được dien_kho_NHAP.js')};document.head.appendChild(s)}
+ dienG.visible=on}
+$('cDien').onchange=function(){setDien(this.checked)};
+if(/[#&]dien=1/.test(location.hash)){$('cDien').checked=true;setDien(true)}
 {const mk=(g,sx,sy,sz,x,y,z,m)=>{const o=new THREE.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);return o},cl=(v,m)=>Math.max(0,Math.min(m,v)),cAt=(x,y)=>KG.CEIL(cl(x,R0.W),cl(y,R0.D)),B=(sx,sy,sz,x,y,z,m,g)=>{const o=mk(UB,sx*M,sz*M,sy*M,x*M,z*M,y*M,m);(g||eqG).add(o);return o};
  const frameG=mat(0xb0b7c3),meshG=mat(0x4a5360),fanM=mat(0x263238),camM=mat(0xf5f5f5),blueM=mat(0x1f5fbf);
  /* tấm lọc gió trên tường Nam (y=D): rộng 1800 × cao 500, mép trên cách trần 880 (Lợi đo cho tấm trên F12.3: cách tường Tây 1,6 m) */

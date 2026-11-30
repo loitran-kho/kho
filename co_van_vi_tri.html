@@ -1,0 +1,79 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cố vấn vị trí & Linh hồn vật tư</title>
+<style>
+:root{--ink:#1d2a44;--ac:#f57c00}*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;color:var(--ink);background:#f2f5fa}
+header{background:#1d2a44;color:#fff;padding:12px 16px;font-weight:700}main{max-width:900px;margin:0 auto;padding:12px 16px 80px}
+h2{font-size:17px;margin:22px 0 6px}.card{background:#fff;border:1px solid #cfd8e8;border-radius:12px;padding:12px;margin:8px 0}
+.r{color:#b71c1c;font-weight:700}.g{color:#1b7a3a;font-weight:700}.m{color:#5b6b85;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e9f3;padding:5px 6px;text-align:left;vertical-align:top}
+input,textarea,select,button{font:inherit;border:1px solid #345;border-radius:8px;padding:8px}button{background:#fff;font-weight:700;cursor:pointer}
+textarea{width:100%;min-height:90px}a.b{display:inline-block;border:1px solid #345;border-radius:8px;padding:6px 10px;text-decoration:none;color:var(--ink);font-weight:700;background:#fff}
+.atom{border:2px solid #7b3ff2;background:#f5efff;border-radius:12px;padding:10px;margin:8px 0}.tag{font-size:11px;border-radius:6px;padding:1px 6px;background:#eee;margin-left:4px}
+</style>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_geo.js"></script><script src="trong_luong.js" charset="utf-8"></script><script src="tai_trong.js" charset="utf-8"></script><script src="tuong_duong.js" charset="utf-8"></script><script src="di_kem.js" charset="utf-8"></script>
+</head><body><header>⚖️ Cố vấn vị trí · ⚛️ Linh hồn vật tư <a href="danh_gia_tang.html" style="color:#ffd180;margin-left:10px">← Bác sĩ khám kệ</a> <a href="trang_chu.html" style="color:#9cc3ff;margin-left:10px">🏠</a></header><main>
+
+<h2>⚖️ 1A. Nặng dưới – nhẹ trên (trọng lực)</h2>
+<div class="card" id="a1"></div>
+<div class="card"><b>Hỏi nhanh: món mới nặng bao nhiêu thì để tầng mấy?</b><br>
+<input id="kgIn" type="number" step="0.1" min="0" placeholder="kg mỗi cái" style="width:140px"> <button id="kgGo">Gợi ý</button><div id="kgOut" class="m" style="margin-top:6px"></div></div>
+
+<h2>🧲 1B. Tần suất tra cứu (ABC) → gần cửa</h2>
+<div class="card">
+<div class="m">Nguồn: nhật ký "bóng ma thợ săn" = các lượt <b>TRA CỨU</b> (chưa phải lượt xuất kho thật). Dán nội dung tab <b>tracuu</b> của Google Sheet (cột <code>q</code> là từ khoá) hoặc dùng log của máy này.</div>
+<textarea id="logIn" placeholder="Dán CSV/TSV từ Sheet tab tracuu (có dòng tiêu đề, cột q) — hoặc mỗi dòng 1 từ khoá"></textarea>
+<button id="logGo">Phân tích</button> <button id="logLocal">Dùng log của máy này</button> <input type="file" id="logFile" accept=".csv,.tsv,.txt">
+<div id="abc" style="margin-top:10px"></div></div>
+
+<h2>⚛️ 2. Linh hồn vật tư (đi kèm / bộ kit)</h2>
+<div class="card"><input id="kkIn" placeholder="Nhập KK, ví dụ KK-0153" style="width:220px" value="KK-0153"> <button id="kkGo">Xem</button>
+<div id="kem"></div></div>
+<p class="m">Đã gắn vào danh_gia_tang.html và thẻ vật tư (30/11). Luật nặng-nhẹ dùng số kg ƯỚC (xem trong_luong.js), ngưỡng trong tai_trong.js.</p>
+</main>
+<script>
+(function(){
+var T=window.TT,KG=window.KG,rows=(window.KHO_DATA&&KHO_DATA.rows)||[],by={};rows.forEach(function(r){by[r.kk]=r});
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
+function tang(vt){return +(String(vt).split('.')[2]||0)}
+function go3d(vt){return 'kho_3D_three.html#to='+encodeURIComponent(vt)+'&walk=1'}
+/* ---- 1A ---- */
+var C=T.CFG,hi=[],lo=[];rows.forEach(function(r){var e=T.est(r);if(!e||e.kg==null)return;var tg=tang(r.vt);
+ if(e.u>=C.HEAVY_UNIT&&tg>=C.HIGH_TANG)hi.push({r:r,e:e,t:tg});else if(e.kg>=5&&tg>=3)hi.push({r:r,e:e,t:tg,mid:1})});
+var h='<b>Quy tắc:</b> đồ nặng (≥ '+C.HEAVY_UNIT+' kg/cái) ở tầng ≥ '+C.HIGH_TANG+' → cảnh báo; cả dòng ≥ 5 kg ở tầng ≥ 3 → nhắc nhẹ. <span class="m">(số kg là ƯỚC)</span><br>';
+if(!hi.length)h+='<span class="g">✔ Hiện chưa có đồ nặng nào ở tầng cao.</span> <span class="m">(dữ liệu đã kiểm kê hiện chủ yếu ở tầng 1)</span>';
+else h+='<table><tr><th>KK</th><th>Tên</th><th>Ô</th><th>kg ước</th><th>Gợi ý</th></tr>'+hi.map(function(x){
+ var sug=cells(x.r.vt);return '<tr><td>'+x.r.kk+'</td><td>'+esc(x.r.ten)+'</td><td>'+x.r.vt+'</td><td>'+T.fmt(x.e.kg)+'</td><td>'+(x.mid?'nhắc nhẹ: ':'<span class="r">hạ xuống: </span>')+sug+'</td></tr>'}).join('')+'</table>';
+document.getElementById('a1').innerHTML=h;
+function cells(vt){var p=vt.split('.'),cl=p[0]+'.'+p[1],g={};rows.forEach(function(r){if(r.vt.indexOf(cl+'.')===0&&tang(r.vt)<=2)(g[r.vt]=g[r.vt]||[]).push(r)});
+ var a=Object.keys(g).map(function(v){var t2=T.cell(v,g[v],g[v][0].type);return {v:v,pct:t2.pct==null?999:t2.pct,t:t2}}).sort(function(a,b){return a.pct-b.pct}).slice(0,3);
+ return a.length?a.map(function(x){return x.v+(x.pct<900?' ('+Math.round(x.pct)+'% tải)':'')}).join(', ')+' <span class="m">— ô đã kiểm kê, tầng thấp, còn nhẹ</span>':'<span class="m">chưa có ô tầng 1–2 đã kiểm kê trong cụm '+cl+' — cần kiểm kê ô trống</span>'}
+document.getElementById('kgGo').onclick=function(){var v=parseFloat(document.getElementById('kgIn').value),o=document.getElementById('kgOut');if(!(v>=0)){o.textContent='Nhập số kg.';return}
+ o.innerHTML=v>=10?'⚖️ Rất nặng: <b>tầng 1</b>, sát sàn, gần lối đi.':v>=5?'⚖️ Nặng: <b>tầng 1–2</b>.':v>=C.HEAVY_UNIT?'⚖️ Hơi nặng: <b>tầng 1–3</b>, tránh tầng ≥ '+C.HIGH_TANG+'.':v<=C.LIGHT_UNIT?'🪶 Rất nhẹ: tầng nào cũng được, hợp tầng cao.':'Vừa: tầng 2–5 đều ổn.'};
+/* ---- 1B ---- */
+var routeCache={};function dist(vt){if(vt in routeCache)return routeCache[vt];var d=null;try{var r=KG.route({x:KG.O.x,y:KG.O.y-350},[vt]);d=r&&r.len}catch(e){}return routeCache[vt]=d}
+function analyze(qs){var sc={},tot=0;qs.forEach(function(q){var tk=fold(q).split(/\s+/).filter(Boolean);if(!tk.length)return;
+  var hit=rows.filter(function(r){var h=fold(r.kk+' '+r.ten+' '+r.sku+' '+r.model+' '+r.hang);return tk.every(function(k){return h.indexOf(k)>=0})});
+  if(!hit.length||hit.length>5)return;hit.forEach(function(r){sc[r.kk]=(sc[r.kk]||0)+1/hit.length;tot+=1/hit.length})});
+ var a=Object.keys(sc).map(function(k){return {k:k,s:sc[k]}}).sort(function(a,b){return b.s-a.s});var cum=0;a.forEach(function(x){cum+=x.s;x.cls=cum-x.s<tot*.8?'A':(cum-x.s<tot*.95?'B':'C');});
+ var ds=a.map(function(x){return dist(by[x.k].vt)}).filter(function(d){return d!=null}).sort(function(a,b){return a-b}),med=ds.length?ds[Math.floor(ds.length/2)]:null;
+ var o=document.getElementById('abc');if(!a.length){o.innerHTML='<span class="m">Chưa khớp được lượt tra cứu nào với vật tư cụ thể (từ khoá chung chung bị bỏ qua).</span>';return}
+ o.innerHTML='<div class="m">'+qs.length+' lượt tra cứu → '+a.length+' vật tư được nhắc. Nhóm A = 80% lượt đầu. Khoảng cách = đường đi từ cửa tới ô (m).</div><table><tr><th>Hạng</th><th>KK</th><th>Tên</th><th>Ô</th><th>Điểm</th><th>Cách cửa</th><th>Gợi ý</th></tr>'+a.slice(0,25).map(function(x){var r=by[x.k],d=dist(r.vt),far=x.cls==='A'&&d!=null&&med!=null&&d>med;
+  return '<tr><td><b>'+x.cls+'</b></td><td>'+x.k+'</td><td>'+esc(r.ten)+'</td><td>'+r.vt+'</td><td>'+x.s.toFixed(1)+'</td><td>'+(d!=null?(d/1000).toFixed(1)+' m':'?')+'</td><td>'+(far?'<span class="r">hạng A nhưng xa cửa → nên chuyển gần cửa</span>':(x.cls==='A'?'<span class="g">ổn</span>':''))+'</td></tr>'}).join('')+'</table>'}
+function parse(t){var L=t.split(/\r?\n/).filter(function(x){return x.trim()});if(!L.length)return[];var sep=L[0].indexOf('\t')>=0?'\t':',',hd=L[0].split(sep).map(function(x){return x.trim().replace(/"/g,'').toLowerCase()}),qi=hd.indexOf('q');
+ if(qi>=0)return L.slice(1).map(function(l){return (l.split(sep)[qi]||'').replace(/"/g,'')});return L}
+document.getElementById('logGo').onclick=function(){analyze(parse(document.getElementById('logIn').value))};
+document.getElementById('logLocal').onclick=function(){var a=[];try{a=JSON.parse(localStorage.getItem('kho_tracuu_log')||'[]')}catch(e){}analyze(a.map(function(x){return x.q}))};
+document.getElementById('logFile').onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){document.getElementById('logIn').value=rd.result;analyze(parse(rd.result))};rd.readAsText(f)};
+/* ---- 2 ---- */
+function kem(kk){var o=document.getElementById('kem'),r=by[kk],L=(window.DI_KEM||{})[kk]||[],combos=[];
+ var TD=window.TD||{};(TD.tuong_duong&&TD.tuong_duong[kk]||[]).forEach(function(x){if(/^COMBO_/.test(x)){var c=TD.combo[x.split(' ')[0]];if(c)combos.push(c)}});
+ if(!r){o.innerHTML='<span class="m">Không thấy mã '+esc(kk)+'.</span>';return}
+ var h='<div style="margin-top:8px"><b>'+r.kk+'</b> · '+esc(r.ten)+' · '+r.vt+' <a class="b" href="'+go3d(r.vt)+'" target="_blank">🔴 Chỉ đường</a></div>';
+ if(!L.length&&!combos.length)h+='<div class="m" style="margin-top:6px">Chưa khai báo vật tư đi kèm cho mã này (file di_kem.js).</div>';
+ else{h+='<div class="atom"><b>⚛️ Vật tư đi kèm (rối lượng tử) — nhớ lấy theo:</b><ul style="margin:6px 0 0 18px;padding:0">'+L.map(function(x){var t=x.kk&&by[x.kk]?by[x.kk]:null;
+   return '<li><b>'+esc(x.ten)+'</b> — '+esc(x.sl)+(t?' · <b>'+t.kk+'</b> ở <b>'+t.vt+'</b> <a class="b" href="'+go3d(t.vt)+'" target="_blank">🔴 Chỉ đường</a>':' · <span class="m">nằm trong hộp, không có ô riêng</span>')+' <span class="tag">'+esc(x.tc)+'</span><br><span class="m">'+esc(x.ghi)+' · nguồn: '+esc(x.nguon)+'</span></li>'}).join('')+'</ul>'+
+   combos.map(function(c){return '<div class="m">Combo: '+esc(c.ten)+' → '+c.gom.map(function(g){return g[1]+'× '+g[0]}).join(' + ')+'</div>'}).join('')+'</div>'}
+ o.innerHTML=h}
+document.getElementById('kkGo').onclick=function(){kem(document.getElementById('kkIn').value.trim().toUpperCase())};kem('KK-0153');
+})();
+</script></body></html>

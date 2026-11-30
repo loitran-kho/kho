@@ -1,0 +1,100 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NHÁP · 6 công cụ vũ trụ</title>
+<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f2f5fa;color:#1d2a44}
+header{background:#1d2a44;color:#fff;padding:12px 16px;font-weight:700}header a{color:#9cc3ff;font-weight:400;margin-left:8px}main{max-width:940px;margin:auto;padding:10px 14px 70px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tabs button{border:1px solid #345;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer}.tabs button.on{background:#1d2a44;color:#fff}
+.card{background:#fff;border:1px solid #cfd8e8;border-radius:12px;padding:12px;margin:8px 0;overflow-x:auto}.m{color:#5b6b85;font-size:13px}.r{color:#b71c1c;font-weight:700}.g{color:#1b7a3a;font-weight:700}.y{color:#a15c00;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e9f3;padding:6px;text-align:left;vertical-align:top}a{color:#0b57d0}
+input,select,button,textarea{font:inherit;border:1px solid #345;border-radius:8px;padding:8px;max-width:100%}button{background:#fff;font-weight:700;cursor:pointer}.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pane{display:none}.pane.on{display:block}
+</style>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script></head><body>
+<header>NHÁP · ✨ 6 công cụ vũ trụ <a href="ke_hoach_vu_tru.html">← Quỹ đạo/Giãn nở/Hố sâu</a><a href="trang_chu.html">🏠</a></header><main>
+<p class="m">Nháp để Lợi thử. Mọi dữ liệu nhập ở đây lưu <b>trên máy này</b> (localStorage), tải CSV rồi dán vào Sheet. Công cụ KHÔNG tự sửa dữ liệu kho. Cột mới (serial, trạng thái QC) chỉ là đề xuất, chưa thêm vào Database.</p>
+<div class="tabs" id="tabs"></div>
+
+<div class="pane" id="p1"><h3>🕳️ Hố đen: hàng chết / cách ly</h3><div class="card"><div class="m">Gom dòng "đáng nghi" để cách ly hoặc xử lý: HSD quá hạn, tình trạng khác Đạt (vd Chờ xử lý). Chưa xác định được <b>hàng ế</b> (không xuất lâu) vì chưa có nhật ký xuất tích lũy (xem Siêu tân tinh).</div><div class="row"><button id="b1csv">⬇ CSV danh sách</button><a href="vat_tu_qua_khu.html">🕯️ Em của ngày hôm qua</a></div><div id="o1"></div></div></div>
+
+<div class="pane" id="p2"><h3>🌑 Vật chất tối: tồn ẩn</h3>
+<div class="card"><b>Hàng trên xe đẩy (in-transit)</b><div class="m">Ghi khi lấy hàng đi mà chưa tới nơi; bấm "Đã tới" khi giao xong. Mục nào treo quá 2 giờ sẽ tô đỏ.</div>
+<div class="row"><input id="t1" placeholder="Vật tư / KK" style="flex:2 1 160px"><input id="t2" type="number" placeholder="SL" style="width:80px"><input id="t3" placeholder="Từ ô → đến" style="flex:1 1 130px"><input id="t4" placeholder="Người" style="flex:1 1 100px"><button id="t5">+ Lên xe</button><button id="t6">⬇ CSV</button></div><div id="o2"></div></div>
+<div class="card"><b>Vật tư tiêu hao (nên kiểm theo hộp, không trừ từng cái)</b><div class="m">Các dòng tên có băng keo, ốc, vít, bu lông, gioăng, dây rút…</div><div id="o2b"></div></div></div>
+
+<div class="pane" id="p3"><h3>⭐ Sao Neutron: két giá trị cao</h3>
+<div class="card"><b>Ứng viên vào két</b> (tên có PLC, biến tần, servo, HMI, encoder, module, card, CPU…)<div id="o3"></div></div>
+<div class="card"><b>Sổ serial từng cái</b><div class="m">Đề xuất cột mới "serial" nếu Lợi duyệt. Hiện chỉ ghi nháp trên máy.</div>
+<div class="row"><input id="n1" placeholder="KK" style="width:110px"><input id="n2" placeholder="Serial" style="flex:1 1 150px"><select id="n3"><option>Trong két</option><option>Đã xuất</option></select><input id="n4" placeholder="Ghi chú" style="flex:1 1 150px"><button id="n5">+ Ghi</button><button id="n6">⬇ CSV</button></div><div id="o3b"></div></div></div>
+
+<div class="pane" id="p4"><h3>🐱 Mèo Schrödinger: hàng chờ QC</h3>
+<div class="card"><div class="m">Hàng có mặt nhưng chưa xác định: ở trạng thái <b>Chờ QC</b> thì không cho xuất. QC xong → Khả dụng hoặc Phế phẩm.</div>
+<div class="row"><input id="q1" placeholder="KK / mô tả" style="flex:2 1 160px"><input id="q2" type="number" placeholder="SL" style="width:80px"><input id="q3" placeholder="Lý do chờ" style="flex:2 1 160px"><button id="q4">+ Chờ QC</button><button id="q5">⬇ CSV</button></div><div id="o4"></div>
+<div class="m" id="o4b" style="margin-top:8px"></div></div></div>
+
+<div class="pane" id="p5"><h3>🌊 Sóng–Hạt: quy đổi đơn vị</h3>
+<div class="card"><div class="m">Nhập cuộn/thùng, xuất lẻ mét/cái. Tính phần còn lại và ghi sổ.</div>
+<div class="row"><input id="s1" placeholder="Tên vật tư" style="flex:2 1 160px"><input id="s2" type="number" step="any" placeholder="1 cuộn = ? (vd 100)" style="width:150px"><input id="s3" placeholder="đơn vị nhỏ (m, cái)" style="width:130px"></div>
+<div class="row"><input id="s4" type="number" step="any" placeholder="Tồn hiện tại (đơn vị nhỏ)" style="width:200px"><input id="s5" type="number" step="any" placeholder="Xuất (đơn vị nhỏ)" style="width:150px"><button id="s6">Tính & ghi sổ</button><button id="s7">⬇ CSV</button></div><div id="o5"></div></div></div>
+
+<div class="pane" id="p6"><h3>💥 Siêu tân tinh: báo sốc cầu</h3>
+<div class="card"><div class="m">Đọc nhật ký xuất của máy này, hoặc nạp file <b>Nhat_ky_XNT_….csv</b> đã gom nhiều ngày/nhiều máy. Với mỗi KK: so lượng xuất của ngày gần nhất với trung bình các ngày trước; từ <b>5 lần</b> trở lên thì báo đỏ. Cần ít nhất 7 ngày có xuất mới đáng tin.</div>
+<div class="row"><button id="e1">Dùng nhật ký máy này</button><input type="file" id="e2" accept=".csv,.txt"></div><div id="o6"></div></div></div>
+
+<p class="m">NHÁP. Chưa gắn vào trang chủ chính thức. Mỗi công cụ cần Lợi thử rồi mới quyết có giữ hay không.</p></main>
+<script>(function(){function $(i){return document.getElementById(i)}function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function q(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}function dl(n,t){var b=new Blob(['﻿'+t],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function hs(v){return String(v).replace(/\./g,'-')}function lnk(r){return '<a href="index.html#'+esc(r.kk)+'">'+esc(r.kk)+'</a> <small>('+esc(r.vt)+')</small>'}
+function LS(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}function SS(k,a){try{localStorage.setItem(k,JSON.stringify(a))}catch(e){alert('Máy không cho lưu. Hãy tải CSV ngay.')}}
+function now(){var d=new Date(),p=function(n){return('0'+n).slice(-2)};return {d:p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear(),t:p(d.getHours())+':'+p(d.getMinutes()),ms:+d}}
+var R=(window.KHO_DATA&&KHO_DATA.rows)||[];
+var tabs=[['p1','🕳️ Hố đen'],['p2','🌑 Vật chất tối'],['p3','⭐ Sao Neutron'],['p4','🐱 Mèo Schrödinger'],['p5','🌊 Sóng–Hạt'],['p6','💥 Siêu tân tinh']];
+$('tabs').innerHTML=tabs.map(function(t){return '<button data-p="'+t[0]+'">'+t[1]+'</button>'}).join('');
+function open(p){tabs.forEach(function(t){$(t[0]).className='pane'+(t[0]===p?' on':'')});[].forEach.call($('tabs').children,function(b){b.className=b.dataset.p===p?'on':''});try{sessionStorage.setItem('vt_tab',p)}catch(e){}}
+$('tabs').onclick=function(e){if(e.target.dataset&&e.target.dataset.p)open(e.target.dataset.p)};
+var t0;try{t0=sessionStorage.getItem('vt_tab')}catch(e){}open(t0||'p1');
+/* 1 Hố đen */
+function pdt(v){var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((v||'').trim());if(m)return new Date(+m[3],+m[2]-1,+m[1]);m=/^(\d{1,2})\/(\d{4})$/.exec((v||'').trim());return m?new Date(+m[2],+m[1],0):null}
+var today=new Date();today.setHours(0,0,0,0);var H=[];
+R.forEach(function(r){var w=[],d=pdt(r.hsd);if(d&&d<today)w.push(['HSD quá hạn ('+r.hsd+')','Cách ly, hỏi trả NCC / thanh lý']);
+ if(r.tt&&!/^đạt/i.test(r.tt))w.push(['Tình trạng: '+r.tt,'Cách ly / QC xem lại']);
+ if(w.length)H.push({r:r,w:w})});
+var nCu=R.filter(function(r){return /^cũ/i.test(r.mc||'')}).length,nMn=R.filter(function(r){return /^(có|co)$/i.test((r.mnh||'').trim())}).length;
+$('o1').innerHTML='<div class="m">'+H.length+' dòng đáng nghi trên '+R.length+' dòng. (Hàng cũ: '+nCu+' dòng, mất nhãn gốc: '+nMn+' dòng là bình thường với hàng đã dùng, không đưa vào danh sách.)</div><table><tr><th>Dòng</th><th>Tên</th><th>Lý do</th><th>Đề xuất</th></tr>'+H.map(function(x){return '<tr><td>'+lnk(x.r)+'</td><td>'+esc(x.r.ten)+'</td><td>'+x.w.map(function(a){return esc(a[0])}).join('<br>')+'</td><td>'+x.w.map(function(a){return esc(a[1])}).join('<br>')+'</td></tr>'}).join('')+'</table>';
+$('b1csv').onclick=function(){dl('ho_den_ung_vien.csv','Mã KK,Ô,Tên,Lý do,Đề xuất\n'+H.map(function(x){return [x.r.kk,x.r.vt,x.r.ten,x.w.map(function(a){return a[0]}).join('; '),x.w.map(function(a){return a[1]}).join('; ')].map(q).join(',')}).join('\n'))};
+/* 2 Vật chất tối */
+var KT='kho_xe_day';function d2(){var a=LS(KT);$('o2').innerHTML='<table><tr><th>Giờ lên</th><th>Vật tư</th><th>SL</th><th>Từ→đến</th><th>Người</th><th></th></tr>'+(a.length?a.map(function(x,i){var late=!x.dn&&(Date.now()-x.ms)>72e5;return '<tr'+(late?' style="background:#fdeaea"':'')+'><td>'+esc(x.d+' '+x.t)+'</td><td>'+esc(x.a)+'</td><td>'+esc(x.q)+'</td><td>'+esc(x.b)+'</td><td>'+esc(x.w)+'</td><td>'+(x.dn?'<span class="g">✔ '+esc(x.dn)+'</span>':'<button data-i="'+i+'">Đã tới</button>'+(late?' <span class="r">treo &gt;2h</span>':''))+'</td></tr>'}).join(''):'<tr><td colspan="6" class="m">Chưa có.</td></tr>')+'</table>'}
+$('t5').onclick=function(){if(!$('t1').value.trim())return;var a=LS(KT),n=now();a.push({d:n.d,t:n.t,ms:n.ms,a:$('t1').value,q:$('t2').value,b:$('t3').value,w:$('t4').value});SS(KT,a);['t1','t2','t3'].forEach(function(i){$(i).value=''});d2()};
+$('o2').onclick=function(e){var i=e.target.dataset&&e.target.dataset.i;if(i==null)return;var a=LS(KT);a[i].dn=now().t;SS(KT,a);d2()};
+$('t6').onclick=function(){dl('xe_day.csv','Ngày,Giờ,Vật tư,SL,Từ→đến,Người,Đã tới lúc\n'+LS(KT).map(function(x){return [x.d,x.t,x.a,x.q,x.b,x.w,x.dn||''].map(q).join(',')}).join('\n'))};d2();
+var C=R.filter(function(r){return /băng keo|ốc|vít|bu lông|bulong|gioăng|ron |dây rút|đai ốc|long đen|tắc kê/i.test(r.ten||'')});
+$('o2b').innerHTML=C.length?'<table><tr><th>Dòng</th><th>Tên</th><th>SL</th></tr>'+C.map(function(r){return '<tr><td>'+lnk(r)+'</td><td>'+esc(r.ten)+'</td><td>'+esc(r.sl+' '+r.dvt)+'</td></tr>'}).join('')+'</table>':'<div class="m">Chưa có dòng nào khớp.</div>';
+/* 3 Sao Neutron */
+var V=R.filter(function(r){return /\bPLC\b|biến tần|inverter|servo|\bHMI\b|encoder|\bCPU\b|module|\bcard\b|vi điều khiển|mạch/i.test((r.ten||'')+' '+(r.model||''))});
+$('o3').innerHTML=V.length?'<table><tr><th>Dòng</th><th>Tên</th><th>SL</th></tr>'+V.map(function(r){return '<tr><td>'+lnk(r)+'</td><td>'+esc(r.ten)+'</td><td>'+esc(r.sl+' '+r.dvt)+'</td></tr>'}).join('')+'</table>':'<div class="m">Kho hiện chưa có dòng nào khớp (chưa kiểm kê khu thiết bị điện tử). Khi có, danh sách tự hiện.</div>';
+var KN='kho_serial';function d3(){var a=LS(KN);$('o3b').innerHTML='<table><tr><th>Ngày</th><th>KK</th><th>Serial</th><th>Trạng thái</th><th>Ghi chú</th></tr>'+(a.length?a.map(function(x){return '<tr><td>'+esc(x.d)+'</td><td>'+esc(x.k)+'</td><td>'+esc(x.s)+'</td><td>'+esc(x.st)+'</td><td>'+esc(x.n)+'</td></tr>'}).join(''):'<tr><td colspan="5" class="m">Chưa có.</td></tr>')+'</table>'}
+$('n5').onclick=function(){if(!$('n2').value.trim())return;var a=LS(KN);if(a.some(function(x){return x.s===$('n2').value.trim()})&&!confirm('Serial này đã có. Ghi thêm dòng nữa?'))return;a.push({d:now().d,k:$('n1').value,s:$('n2').value.trim(),st:$('n3').value,n:$('n4').value});SS(KN,a);['n1','n2','n4'].forEach(function(i){$(i).value=''});d3()};
+$('n6').onclick=function(){dl('so_serial.csv','Ngày,KK,Serial,Trạng thái,Ghi chú\n'+LS(KN).map(function(x){return [x.d,x.k,x.s,x.st,x.n].map(q).join(',')}).join('\n'))};d3();
+/* 4 Mèo */
+var KQ='kho_cho_qc';function d4(){var a=LS(KQ),c={'Chờ QC':0,'Khả dụng':0,'Phế phẩm':0};a.forEach(function(x){c[x.st]++});
+ $('o4').innerHTML='<table><tr><th>Ngày</th><th>KK / mô tả</th><th>SL</th><th>Lý do</th><th>Trạng thái</th></tr>'+(a.length?a.map(function(x,i){return '<tr><td>'+esc(x.d)+'</td><td>'+esc(x.a)+'</td><td>'+esc(x.q)+'</td><td>'+esc(x.l)+'</td><td>'+(x.st==='Chờ QC'?'<span class="y">Chờ QC (khoá, không xuất)</span><br><button data-i="'+i+'" data-s="Khả dụng">→ Khả dụng</button> <button data-i="'+i+'" data-s="Phế phẩm">→ Phế phẩm</button>':(x.st==='Khả dụng'?'<span class="g">Khả dụng</span>':'<span class="r">Phế phẩm</span>'))+'</td></tr>'}).join(''):'<tr><td colspan="5" class="m">Chưa có.</td></tr>')+'</table>';
+ var u=R.filter(function(r){return /^thấp$/i.test(r.cc||'')||/chưa xác định|chưa chắc/i.test(r.cx||'')}).length;$('o4b').textContent='Chờ QC: '+c['Chờ QC']+' · Khả dụng: '+c['Khả dụng']+' · Phế phẩm: '+c['Phế phẩm']+'. Trong dữ liệu kho hiện có '+u+' dòng mức chắc chắn Thấp hoặc còn "chưa xác định" (gợi ý cần QC).'}
+$('q4').onclick=function(){if(!$('q1').value.trim())return;var a=LS(KQ);a.push({d:now().d,a:$('q1').value,q:$('q2').value,l:$('q3').value,st:'Chờ QC'});SS(KQ,a);['q1','q2','q3'].forEach(function(i){$(i).value=''});d4()};
+$('o4').onclick=function(e){var i=e.target.dataset&&e.target.dataset.i;if(i==null)return;var a=LS(KQ);a[i].st=e.target.dataset.s;SS(KQ,a);d4()};
+$('q5').onclick=function(){dl('cho_qc.csv','Ngày,KK/mô tả,SL,Lý do,Trạng thái\n'+LS(KQ).map(function(x){return [x.d,x.a,x.q,x.l,x.st].map(q).join(',')}).join('\n'))};d4();
+/* 5 Sóng-Hạt */
+var KS='kho_song_hat';function d5(){var a=LS(KS);$('o5').innerHTML='<table><tr><th>Ngày</th><th>Vật tư</th><th>Tồn trước</th><th>Xuất</th><th>Còn</th><th>Quy đổi</th></tr>'+(a.length?a.slice(-12).reverse().map(function(x){return '<tr><td>'+esc(x.d)+'</td><td>'+esc(x.a)+'</td><td>'+esc(x.t)+'</td><td>'+esc(x.x)+'</td><td>'+esc(x.c)+' '+esc(x.u)+'</td><td>'+esc(x.z)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="m">Chưa có.</td></tr>')+'</table>'}
+$('s6').onclick=function(){var pack=parseFloat($('s2').value),t=parseFloat($('s4').value),x=parseFloat($('s5').value),u=$('s3').value||'đv';if(!(pack>0)||isNaN(t)||isNaN(x)){alert('Cần: 1 cuộn = bao nhiêu, tồn, xuất.');return}
+ if(x>t){alert('Xuất ('+x+') lớn hơn tồn ('+t+'). Kiểm tra lại.');return}var c=Math.round((t-x)*1000)/1000,full=Math.floor(c/pack+1e-9),rem=Math.round((c-full*pack)*1000)/1000;
+ var z=full+' cuộn nguyên + '+rem+' '+u+' lẻ';var a=LS(KS);a.push({d:now().d,a:$('s1').value,t:t,x:x,c:c,u:u,z:z});SS(KS,a);$('s4').value=c;$('s5').value='';d5()};
+$('s7').onclick=function(){dl('song_hat.csv','Ngày,Vật tư,Tồn trước,Xuất,Còn,ĐV,Quy đổi\n'+LS(KS).map(function(x){return [x.d,x.a,x.t,x.x,x.c,x.u,x.z].map(q).join(',')}).join('\n'))};d5();
+/* 6 Siêu tân tinh */
+function pcsv(t){var o=[],r=[],f='',iq=false;for(var i=0;i<t.length;i++){var c=t[i];if(iq){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else iq=false}else f+=c}else if(c=='"')iq=true;else if(c==','){r.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);f='';if(r.length>1||r[0]!=='')o.push(r);r=[]}else f+=c}if(f!==''||r.length){r.push(f);o.push(r)}return o}
+function analyse(ev){var by={};ev.forEach(function(e){var k=e.kk;if(!k||!e.dt)return;(by[k]=by[k]||{})[e.dt]=(by[k][e.dt]||0)+(+e.qty||0)});
+ var days={};ev.forEach(function(e){if(e.dt)days[e.dt]=1});var nd=Object.keys(days).length,out=[];
+ Object.keys(by).forEach(function(k){var D=by[k],ks=Object.keys(D).sort(function(a,b){return a<b?-1:1}),last=ks[ks.length-1],prev=ks.slice(0,-1),avg=prev.length?prev.reduce(function(s,d){return s+D[d]},0)/prev.length:0;out.push({k:k,last:last,v:D[last],avg:avg,n:prev.length,ratio:avg>0?D[last]/avg:null})});
+ return {nd:nd,out:out}}
+function show6(ev){var A=analyse(ev);var rs=A.out.filter(function(x){return x.ratio!=null&&x.ratio>=5&&x.n>=3}).sort(function(a,b){return b.ratio-a.ratio});
+ $('o6').innerHTML='<div class="m">'+ev.length+' dòng xuất · '+A.nd+' ngày có xuất. '+(A.nd<7?'<span class="y">Chưa đủ 7 ngày: kết quả bên dưới chỉ để xem thử.</span>':'')+'</div>'+(rs.length?'<table><tr><th>KK</th><th>Ngày gần nhất</th><th>Xuất</th><th>TB các ngày trước</th><th>Gấp</th></tr>'+rs.map(function(x){return '<tr style="background:#fdeaea"><td><a href="index.html#'+esc(x.k)+'">'+esc(x.k)+'</a></td><td>'+esc(x.last)+'</td><td>'+x.v+'</td><td>'+x.avg.toFixed(1)+'</td><td class="r">×'+x.ratio.toFixed(1)+'</td></tr>'}).join('')+'</table>':'<div class="g">Không có mã nào xuất gấp ≥ 5 lần bình thường (cần ≥ 3 ngày trước đó để so).</div>')}
+function toISO(s){var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s||'');return m?m[3]+('0'+m[2]).slice(-2)+('0'+m[1]).slice(-2):null}
+$('e1').onclick=function(){var ev=LS('nhat_ky_xnt').filter(function(e){return e.act!=='LECH'&&e.act!=='ĐỐI SOÁT'}).map(function(e){return {kk:e.kk,qty:e.qty,dt:toISO(e.d)}});show6(ev)};
+$('e2').onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var T=pcsv(String(rd.result).replace(/^﻿/,'')),h=T[0]||[],iD=h.indexOf('Ngày'),iK=h.indexOf('Mã KK'),iQ=h.indexOf('Số lượng'),iA=h.indexOf('Hành động');if(iD<0||iK<0||iQ<0){$('o6').innerHTML='<span class="r">Không thấy cột Ngày / Mã KK / Số lượng. Cần đúng file Nhat_ky_XNT.</span>';return}
+ show6(T.slice(1).filter(function(r){return iA<0||(r[iA]!=='LECH'&&r[iA]!=='ĐỐI SOÁT')}).map(function(r){return {kk:r[iK],qty:r[iQ],dt:toISO(r[iD])}}))};rd.readAsText(f)};
+})();</script></body></html>
