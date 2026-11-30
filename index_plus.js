@@ -134,7 +134,7 @@ try{if(typeof render==='function')render()}catch(e){}
   return {loc:loc,grade:grade,sev:sev,F:F,S:S,tags:tags,vol:c.pct,kg:t.kg,kgp:t.pct,n:rs.length,type:c.type}};
  window.docHTML=function(loc){var d=window.diagnose(loc);if(!d)return '';
   return '<details class="cap doc" open><summary style="cursor:pointer;font-size:15px"><b>🩺 Kết luận khám box '+esc(loc)+': '+d.grade[0]+' '+d.grade[1]+'</b></summary>'+
-   '<div class="capt" style="margin-top:6px"><b>Chỉ số:</b> 📦 '+(d.vol!=null?Math.round(d.vol)+'%':'chưa tính') +' · ⚖️ '+(d.kg?'≈'+(window.TT?TT.fmt(d.kg):d.kg)+' kg':'chưa có')+(d.kgp!=null?' ('+Math.round(d.kgp)+'% tải hộp)':'')+' · '+d.n+' dòng · hộp '+esc(d.type)+'</div>'+
+   '<div class="capt" style="margin-top:6px"><b>Chỉ số:</b> <span title="Thể tích vật tư chiếm / thể tích dùng được của box (đã nhân hệ số lấp đầy 0.8)">📦</span> '+(d.vol!=null?Math.round(d.vol)+'%':'chưa tính') +' · <span title="Tải trọng: tổng kg ƯỚC của vật tư / giới hạn kg của hộp (giới hạn là giả định, sai số ±40%)">⚖️</span> '+(d.kg?'≈'+(window.TT?TT.fmt(d.kg):d.kg)+' kg':'chưa có')+(d.kgp!=null?' ('+Math.round(d.kgp)+'% tải hộp)':'')+' · '+d.n+' dòng · hộp '+esc(d.type)+'</div>'+
    '<div class="capt"><b>Phát hiện:</b></div>'+(d.F.length?'<ul style="margin:2px 0 4px;padding-left:20px">'+d.F.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'<div class="capt">Không phát hiện vấn đề.</div>')+
    '<div class="capt"><b>Đề xuất (dữ liệu cho GĐ2 — tái sắp xếp):</b></div><ul style="margin:2px 0 4px;padding-left:20px">'+d.S.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
    '<small>Thẻ phân loại: '+(d.tags.join(' · ')||'—')+'. Kết luận tự động từ dữ liệu hiện có (kg là ước tính); không thay cho kiểm tra thực tế.</small></details>'};
