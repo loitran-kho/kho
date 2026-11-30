@@ -1,0 +1,84 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NHÁP · Hologram con ong</title>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;max-width:100%;overflow:hidden;background:#02070d;color:#bdefff;font:14px system-ui,sans-serif}
+#c{position:fixed;inset:0;touch-action:none}canvas{display:block}
+.bar{position:fixed;left:0;right:0;top:0;padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:linear-gradient(#02070dee,#02070d00);z-index:3}
+button,a.b{background:#06283acc;color:#bdefff;border:1px solid #1fb6d8;border-radius:999px;padding:7px 12px;font:inherit;text-decoration:none;cursor:pointer}button.on{background:#1fb6d8;color:#02070d;font-weight:700}
+.msg{position:fixed;left:12px;right:12px;bottom:12px;z-index:3;font-size:12px;color:#7fb8cc}#err{color:#ff8a80;font-weight:700}</style></head><body>
+<div id="c"></div>
+<div class="bar"><a class="b" href="trang_chu.html">🏠</a><button id="bb">✨ Bloom</button><button id="br">⏸ Dừng xoay</button><span id="fps" style="font-size:12px;color:#7fb8cc"></span></div>
+<div class="msg"><span id="err"></span><span id="hint">Kéo để xoay · tự lơ lửng · cánh đập, hạt phấn bay. Dựng hoàn toàn bằng code (không có file ảnh/3D), nháp thử giới hạn.</span></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=id=>document.getElementById(id),ERR=$('err');
+try{
+const mobile=/Mobi|iPhone|Android/i.test(navigator.userAgent),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const host=$('c'),renderer=new THREE.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.5:2));host.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x02070d);scene.fog=new THREE.FogExp2(0x02070d,.045);
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(.5,1.2,7.2);camera.lookAt(0,0,0);
+const CY=0x35e6ff,CY2=0x9ff4ff,TEAL=0x0fa6c8;
+const mFill=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const mWire=(c,o)=>new THREE.MeshBasicMaterial({color:c,wireframe:true,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false});
+const mLine=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false});
+/* chấm tròn mềm cho hạt */
+const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(160,245,255,.7)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const mPts=(c,s,o)=>new THREE.PointsMaterial({color:c,size:s,map:dot,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true});
+function ptsOnSphere(n,rx,ry,rz,ok){const a=[];let t=0;while(a.length<n*3&&t++<n*60){const u=Math.random()*2-1,th=Math.random()*6.2832,s=Math.sqrt(1-u*u),x=s*Math.cos(th),y=u,z=s*Math.sin(th);if(ok&&!ok(x,y,z))continue;a.push(x*rx,y*ry,z*rz)}return new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(a,3))}
+const bee=new THREE.Group();scene.add(bee);
+/* ĐẦU: cầu dây + lõi mờ, mắt kép = hai cụm hạt sáng */
+const head=new THREE.Group();head.position.set(1.45,.05,0);bee.add(head);
+head.add(new THREE.Mesh(new THREE.SphereGeometry(.5,20,14),mWire(CY,.55)),new THREE.Mesh(new THREE.SphereGeometry(.49,20,14),mFill(TEAL,.12)));
+[-1,1].forEach(s=>{const e=new THREE.Points(ptsOnSphere(260,.505,.505,.505,(x,y,z)=>{const d=x*.55+y*.25+z*.8*s;return d>.78}),mPts(CY2,.07,1));head.add(e)});
+head.add(new THREE.Mesh(new THREE.ConeGeometry(.09,.32,8),mWire(CY,.8)));head.children[head.children.length-1].rotation.z=-Math.PI/2;head.children[head.children.length-1].position.set(.55,-.22,0);   /* vòi */
+/* NGỰC: cầu dẹt + lông (hạt) */
+const th=new THREE.Group();th.position.set(.45,.05,0);bee.add(th);
+const thG=new THREE.SphereGeometry(.68,22,16);th.add(new THREE.Mesh(thG,mWire(CY,.5)),new THREE.Mesh(thG,mFill(TEAL,.1)));th.scale.set(1.05,.95,.95);
+th.add(new THREE.Points(ptsOnSphere(420,.7,.7,.7),mPts(CY2,.045,.9)));
+/* BỤNG: tròn xoay thon + 9 vòng sọc xếp chồng + ngòi */
+const R=t=>Math.sin(Math.PI*(.06+t*.86))*.74*(1-.18*t),L=2.0,X0=-.12,pf=[];for(let i=0;i<=24;i++){const t=i/24;pf.push(new THREE.Vector2(Math.max(.001,R(t)),-t*L))}
+const ab=new THREE.Group();ab.position.x=X0;bee.add(ab);
+const lathe=new THREE.LatheGeometry(pf,28);const aM=new THREE.Mesh(lathe,mWire(CY,.38)),aF=new THREE.Mesh(lathe,mFill(TEAL,.09));aM.rotation.z=aF.rotation.z=-Math.PI/2;ab.add(aM,aF);
+for(let i=0;i<9;i++){const t=(i+.6)/9.2,x=-t*L,r=R(t)+.012,ring=new THREE.Mesh(new THREE.TorusGeometry(r,i%2?.022:.045,8,40),mFill(i%2?CY:CY2,i%2?.55:.95));ring.rotation.y=Math.PI/2;ring.position.x=x;ab.add(ring)}
+const sting=new THREE.Mesh(new THREE.ConeGeometry(.07,.5,8),mWire(CY2,.9));sting.rotation.z=Math.PI/2;sting.position.x=-L-.2;ab.add(sting);
+/* CÁNH: 2 cặp, mặt phẳng mỏng trong suốt + gân + viền, rung/đập nhẹ */
+function wingMesh(sc){const sh=new THREE.Shape();sh.absellipse(-.18,.95,.4,.95,0,Math.PI*2,false);const g=new THREE.ShapeGeometry(sh,32),m=new THREE.Group();
+ m.add(new THREE.Mesh(g,mFill(CY,.13)));const per=sh.getPoints(56).map(p=>new THREE.Vector3(p.x,p.y,0));m.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(per),mLine(CY2,.9)));
+ const v=[];[-.7,-.35,0,.35,.7].forEach(a=>{const ex=-.18+Math.sin(a)*.4,ey=.95+Math.cos(a)*.95*.98;v.push(new THREE.Vector3(0,0,0),new THREE.Vector3(ex,ey,0))});m.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(v),mLine(CY,.55)));m.scale.setScalar(sc);return m}
+const wings=[];[[.62,.62,1],[.3,.5,.72]].forEach(([x,y,sc])=>[1,-1].forEach(s=>{const p=new THREE.Group();p.position.set(x,y,s*.12);const w=wingMesh(sc);w.rotation.x=s*Math.PI/2;p.add(w);bee.add(p);wings.push({p:p,s:s,k:sc})}));
+/* CHÂN (3 đôi, 3 đốt) + RÂU */
+const legs=new THREE.Group();bee.add(legs);
+[[.75,.5],[.45,0],[.12,-.5]].forEach(([x,dx])=>[1,-1].forEach(s=>{const P=[[x,-.5,s*.28],[x+dx*.3,-.85,s*.7],[x+dx*.7,-1.2,s*.95],[x+dx,-1.55,s*.9]].map(a=>new THREE.Vector3(a[0],a[1],a[2])),seg=[];for(let i=0;i<3;i++)seg.push(P[i],P[i+1]);
+ legs.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),mLine(CY,.9)),new THREE.Points(new THREE.BufferGeometry().setFromPoints(P),mPts(CY2,.12,1)))}));
+const ants=[];[1,-1].forEach(s=>{const c=new THREE.CatmullRomCurve3([new THREE.Vector3(1.8,.35,s*.15),new THREE.Vector3(2.15,.8,s*.3),new THREE.Vector3(2.35,1.2,s*.55),new THREE.Vector3(2.45,1.5,s*.8)]),pts=c.getPoints(24),g=new THREE.Group();
+ g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mLine(CY2,1)),new THREE.Points(new THREE.BufferGeometry().setFromPoints([pts[24]]),mPts(CY2,.22,1)));bee.add(g);ants.push({g:g,s:s})});
+bee.position.x=-.3;bee.rotation.y=-.5;
+/* HẠT PHẤN HOA */
+const N=mobile?220:380,base=[],ph=[],pa=new Float32Array(N*3);for(let i=0;i<N;i++){const r=1.8+Math.random()*2.6,u=Math.random()*2-1,t=Math.random()*6.28,s=Math.sqrt(1-u*u);base.push(r*s*Math.cos(t),r*u*.7,r*s*Math.sin(t));ph.push(Math.random()*6.28,.3+Math.random()*.9)}
+const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(pa,3));const dust=new THREE.Points(dg,mPts(CY2,.07,.85));scene.add(dust);
+/* kéo xoay */
+let drag=null,spin=true,yaw=0,pit=.12,vyaw=.0035;const el=renderer.domElement;
+el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pit};el.setPointerCapture(e.pointerId)});
+el.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.008;pit=Math.max(-.9,Math.min(.9,drag.pit+(e.clientY-drag.y)*.006))});
+const up=()=>{drag=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+/* Bloom (tuỳ chọn; lỗi thì bỏ qua, ong vẫn hiện) */
+let comp=null,bloomOn=false,bloomReady=false;
+async function initBloom(){try{const [A,B,C,D]=await Promise.all([import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),import('three/addons/postprocessing/UnrealBloomPass.js'),import('three/addons/postprocessing/OutputPass.js')]);
+ comp=new A.EffectComposer(renderer);comp.addPass(new B.RenderPass(scene,camera));comp.addPass(new C.UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),mobile?.7:1.05,.55,.08));comp.addPass(new D.OutputPass());bloomReady=true;size()}catch(e){bloomReady=false;$('bb').disabled=true;$('bb').textContent='✨ Bloom (không tải được)'}}
+function setBloom(v){bloomOn=v&&bloomReady;$('bb').classList.toggle('on',bloomOn)}
+$('bb').onclick=async()=>{if(!bloomReady&&!comp)await initBloom();setBloom(!bloomOn)};
+$('br').onclick=()=>{spin=!spin;$('br').classList.toggle('on',!spin);$('br').textContent=spin?'⏸ Dừng xoay':'▶ Xoay'};
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.position.z=w/h<.8?9.6:7.2;camera.updateProjectionMatrix();if(comp)comp.setSize(w,h)}
+addEventListener('resize',size);size();
+if(!mobile){initBloom().then(()=>setBloom(true))}
+const clock=new THREE.Clock();let fr=0,ft=0;
+renderer.setAnimationLoop(()=>{if(document.hidden)return;const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime,k=reduce?.25:1;
+ if(spin&&!drag)yaw+=vyaw*(dt*60);bee.rotation.set(pit*.5,yaw-.5,0);
+ bee.position.y=Math.sin(t*1.6)*.13*k;bee.rotation.z=Math.sin(t*1.1)*.05*k;
+ const f=Math.sin(t*(reduce?6:34));wings.forEach(w=>{const a=.5+.32*f*k;w.p.rotation.x=-w.s*a;w.p.rotation.y=w.s*(.12*Math.sin(t*34+1)*k)});
+ legs.rotation.z=Math.sin(t*2.1)*.03*k;ants.forEach(a=>{a.g.rotation.z=Math.sin(t*2.6+a.s)*.06*k;a.g.rotation.x=Math.sin(t*2.2)*.05*k*a.s});
+ const p=dg.attributes.position.array;for(let i=0;i<N;i++){const s=ph[i*2],v=ph[i*2+1],tt=t*v*k;p[i*3]=base[i*3]+Math.sin(tt+s)*.28;p[i*3+1]=base[i*3+1]+Math.cos(tt*1.3+s)*.22+Math.sin(t*.4+s)*.1;p[i*3+2]=base[i*3+2]+Math.sin(tt*.8+s*2)*.28}dg.attributes.position.needsUpdate=true;dust.rotation.y=t*.03*k;
+ if(bloomOn&&comp)comp.render();else renderer.render(scene,camera);
+ ft+=dt;fr++;if(ft>1){$('fps').textContent=Math.round(fr/ft)+' fps';fr=0;ft=0}});
+}catch(e){ERR.textContent='Lỗi: '+e.message+' ';console.error(e)}
+</script></body></html>
