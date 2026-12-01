@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NHÁP · Lấy cái nào trước</title>
+<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f2f5fa;color:#1d2a44}
+header{background:#14532d;color:#fff;padding:12px 16px;font-weight:700}header a{color:#c9f3d6;font-weight:400;margin-left:8px}main{max-width:900px;margin:auto;padding:10px 14px 60px}
+.card{background:#fff;border:1px solid #cfd8e8;border-radius:12px;padding:12px;margin:8px 0}.m{color:#5b6b85;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #dde;padding:6px;text-align:left;vertical-align:top}
+.f{background:#16a34a;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;white-space:nowrap}.x{background:#dc2626;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}.w{background:#d97706;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+input,select{font:inherit;border:1px solid #345;border-radius:8px;padding:8px;max-width:100%}a{color:#1d4ed8}</style>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script></head><body>
+<header>NHÁP · 📅 Lấy cái nào trước? (HSD / nhập trước xuất trước) <a href="trang_chu.html">🏠</a></header><main>
+<div class="card"><div class="m">Với cùng một loại vật tư (cùng SKU) nằm ở nhiều ô, trang gợi ý <b>nên lấy dòng nào trước</b>: ưu tiên <b>hạn sử dụng (HSD) gần nhất</b>; dòng chưa có HSD thì xếp theo <b>ngày nhập kho</b> rồi <b>ngày sản xuất</b> (cũ trước). Đây chỉ là <b>gợi ý tham khảo</b>: không cấp phát, không trừ tồn. Việc xuất kho vẫn làm ở WMS.</div>
+<div style="margin-top:8px" id="sum" class="m"></div><div style="margin-top:8px"><input id="q" placeholder="Lọc theo SKU hoặc tên" style="width:260px"> <label><input type="checkbox" id="ch"> chỉ hiện nhóm có HSD</label></div></div>
+<div id="out"></div></main>
+<script>(function(){function $(i){return document.getElementById(i)}function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pd(s){s=String(s||'').trim();var m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);m=s.match(/^(\d{1,2})[\/\-.](\d{4})$/);if(m)return new Date(+m[2],+m[1]-1,1);m=s.match(/^(\d{4})$/);if(m)return new Date(+m[1],0,1);return null}
+var R=(window.KHO_DATA&&KHO_DATA.rows)||[],now=new Date(),G={};
+R.forEach(function(r){if(!r.sku)return;(G[r.sku]=G[r.sku]||[]).push(r)});
+function key(r){var h=pd(r.hsd),n=pd(r.nn),p=pd(r.nsx);return{h:h,k:h?[0,h.getTime()]:n?[1,n.getTime()]:p?[2,p.getTime()]:[3,0],src:h?'HSD':n?'ngày nhập':p?'NSX':'chưa có ngày'}}
+var gs=Object.keys(G).filter(function(k){return G[k].length>1}).map(function(k){var a=G[k].map(function(r){return{r:r,o:key(r)}}).sort(function(x,y){return x.o.k[0]-y.o.k[0]||x.o.k[1]-y.o.k[1]});return{sku:k,a:a,hasH:a.some(function(x){return x.o.h})}}).sort(function(a,b){return a.sku<b.sku?-1:1});
+var withH=R.filter(function(r){return pd(r.hsd)}).length,noDate=R.filter(function(r){return !pd(r.hsd)&&!pd(r.nn)&&!pd(r.nsx)}).length;
+$('sum').innerHTML='Sổ có <b>'+R.length+'</b> dòng · <b>'+withH+'</b> dòng có HSD · <b>'+noDate+'</b> dòng không có ngày nào · <b>'+gs.length+'</b> loại (SKU) nằm ở nhiều dòng.'+(withH===0?'<br><b>Lưu ý:</b> hiện chưa dòng nào ghi HSD, nên gợi ý đang dựa vào ngày nhập / ngày sản xuất. Khi nhập HSD vào sổ, trang tự dùng HSD.':'');
+function draw(){var q=$('q').value.toLowerCase(),c=$('ch').checked;$('out').innerHTML=gs.filter(function(g){return(!c||g.hasH)&&(!q||(g.sku+' '+g.a.map(function(x){return x.r.ten}).join(' ')).toLowerCase().indexOf(q)>=0)}).map(function(g){
+ return'<div class="card"><b>'+esc(g.sku)+'</b> · '+g.a.length+' dòng<table><tr><th>Thứ tự</th><th>Mã KK · tên</th><th>Ô</th><th>SL</th><th>Căn cứ</th><th></th></tr>'+g.a.map(function(x,i){var r=x.r,d=x.o.h,st='';if(d){var days=Math.round((d-now)/864e5);st=days<0?'<span class="x">Quá hạn</span>':days<=90?'<span class="w">Còn '+days+' ngày</span>':''}
+  var val=x.o.src==='HSD'?r.hsd:x.o.src==='ngày nhập'?r.nn:x.o.src==='NSX'?r.nsx:'—';
+  return'<tr><td>'+(i===0?'<span class="f">Lấy trước</span>':(i+1))+'</td><td><a href="index.html#'+esc(r.kk)+'">'+esc(r.kk)+'</a> · '+esc(r.ten)+'</td><td>'+esc(r.vt)+'</td><td>'+esc(r.sl)+' '+esc(r.dvt)+'</td><td>'+esc(x.o.src)+': '+esc(val)+'</td><td>'+st+'</td></tr>'}).join('')+'</table>'+(g.a.every(function(x){return x.o.k[0]===3})?'<div class="m">Chưa có ngày nào, chưa gợi ý được.</div>':'')+'</div>'}).join('')||'<div class="card m">Không có nhóm phù hợp.</div>'}
+$('q').oninput=draw;$('ch').onchange=draw;draw()})();</script></body></html>

@@ -57,7 +57,7 @@ var P=[
 {id:'robot',n:'Robot Tìm Đồ',what:'Tìm món đồ khi bạn không nhớ tên chuẩn.',say:['Bíp! Gõ tên bạn hay gọi đi.','Tôi hiểu cả tên dân gian!'],
  s:[['⌨','Gõ tên bạn hay gọi, kích thước hoặc vị trí.'],['👀','Nhìn các dòng hiện ra và chọn dòng đúng.'],['📍','Mở dòng đó để biết món nằm ở ô nào.']],url:'tim_kiem_nhap.html',btn:'Nhờ Robot tìm →',nt:'Bản nháp.'},
 {id:'owl',n:'Cú Từ Điển',what:'Đổi cách gọi dân gian thành tên thật.',say:['Cú cú! Bạn gọi nó là gì?','Mỗi món có nhiều tên đó nha.'],
- s:[['💬','Gõ từ bạn hay dùng (ví dụ "van xả").'],['🔄','Cú đổi sang tên thật hoặc model để tìm đúng.'],['📝','Cú chưa hiểu thì báo thủ kho để Cú học thêm.']],url:'tim_kiem_nhap.html',btn:'Hỏi Cú ở ô tìm kiếm →',nt:'Cú làm việc ngay trong ô tìm kiếm. Trang Từ điển riêng chưa có.'}];
+ s:[['💬','Gõ từ bạn hay dùng (ví dụ "van xả").'],['🔄','Cú đổi sang tên thật hoặc model để tìm đúng.'],['📝','Cú chưa hiểu thì bấm "Soạn đề xuất" rồi gửi thủ kho để Cú học thêm.']],url:'tu_dien.html',btn:'Hỏi Cú Từ Điển →',nt:'Bản nháp. Từ điển còn ít từ, chờ thủ kho duyệt thêm.'}];
 var zoo=document.getElementById('zoo');
 zoo.innerHTML=P.map(function(p,i){return '<button class="pet" data-i="'+i+'" aria-label="'+E(p.n)+'"><span class="say"></span>'+SV[p.id]+'<div class="sh"></div><div class="nm">'+E(p.n)+'</div><div class="ds">'+E(p.what)+'</div></button>'}).join('');
 /* ---------- bong bóng chào, lần lượt từng bạn ---------- */

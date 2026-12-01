@@ -19,7 +19,7 @@ button,a.b{background:#06283acc;color:#bdefff;border:1px solid #1fb6d8;border-ra
 <div id="mid"><h1>KHO STELLA</h1><p id="hello"></p><p id="stat"></p></div>
 <div id="info"></div>
 <div class="msg"><span id="err"></span><span id="hint">Chạm vào ong hoặc bộ lọc để xem · kéo để xoay · dựng hoàn toàn bằng code, hình đại diện</span></div>
-<div class="foot"><button id="bx">💥 Tháo rời</button><button id="ba" class="on">🔁 Tự động</button><a class="b" id="go" href="trang_chu.html">Vào kho →</a></div>
+<div class="foot"><button id="bx">💥 Tháo rời</button><button id="ba" class="on">🔁 Tự động</button><button id="bsw">🔄 Đổi món: KK-0157</button><a class="b" id="go" href="trang_chu.html">Vào kho →</a></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -75,6 +75,7 @@ function part(name,kids,ex,anchor){const g=new THREE.Group();kids.forEach(k=>g.a
  const lb=document.createElement('div');lb.className='lb';lb.textContent=name;document.body.appendChild(lb);
  parts.push({name:name,g:g,ex:new THREE.Vector3(ex[0],ex[1],ex[2]),anchor:new THREE.Vector3(anchor[0],anchor[1],anchor[2]),gl:gl,lb:lb});return g}
 const PI=Math.PI;
+function build153(){
 part('Thân lọc + điều áp',[solid(new THREE.BoxGeometry(70,86,70),[0,18,0])],[0,0,0],[0,60,36]);
 part('Nắp điều áp',[solid(new THREE.CylinderGeometry(30,30,44,24),[0,82,0])],[0,48,0],[30,82,0]);
 part('Núm điều áp',[solid(new THREE.CylinderGeometry(24,24,34,18),[0,121,0]),solid(new THREE.CylinderGeometry(14,14,6,14),[0,141,0])],[0,92,0],[24,130,0]);
@@ -86,6 +87,23 @@ part('Cổng ra',[solid(new THREE.CylinderGeometry(14,14,30,16),[50,18,0],[0,0,P
  const g=part('Đồng hồ PG-50',[dial,stem,ring,nd],[0,28,95],[26,0,68]);g.position.y=0;parts[parts.length-1].g.position.set(0,40,0);parts[parts.length-1].base=new THREE.Vector3(0,40,0)}
 part('Giá đỡ',[solid(new THREE.BoxGeometry(86,120,5),[0,8,-42])],[0,0,-100],[44,60,-42]);
 [-1,1].forEach(s=>part(s<0?'Ốc bắt giá đỡ':'',[solid(new THREE.CylinderGeometry(6,6,6,6),[s*30,70,-50],[PI/2,0,0]),solid(new THREE.CylinderGeometry(3,3,22,8),[s*30,70,-36],[PI/2,0,0])],[s*48,36,-130],[s*30,70,-52]));
+}
+
+function build157(){
+ part('Thân máy tạo chân không',[solid(new THREE.BoxGeometry(100,44,56),[0,0,0])],[0,0,0],[40,22,28]);
+ part('Van điện từ tích hợp',[solid(new THREE.BoxGeometry(34,34,46),[-30,36,0]),solid(new THREE.CylinderGeometry(6,6,14,10),[-30,60,0])],[-10,60,0],[-14,40,22]);
+ part('Cổng cấp khí (đầu cắm nhanh)',[solid(new THREE.CylinderGeometry(9,9,26,14),[-62,0,0],[0,0,PI/2]),solid(new THREE.CylinderGeometry(12,12,6,14),[-78,0,0],[0,0,PI/2])],[-60,0,0],[-76,0,0]);
+ part('Cổng chân không',[solid(new THREE.CylinderGeometry(9,9,26,14),[0,-34,0])],[0,-52,0],[8,-40,0]);
+ part('Cổng xả / giảm thanh',[solid(new THREE.CylinderGeometry(14,14,40,16),[70,6,0],[0,0,PI/2]),solid(new THREE.CylinderGeometry(15,15,4,16),[92,6,0],[0,0,PI/2])],[70,10,0],[88,6,0]);
+ part('Đầu nối điện',[solid(new THREE.BoxGeometry(18,12,16),[10,36,30])],[8,60,50],[14,36,38]);
+}
+const KINFO={
+ 'KK-0153':{txt:'Mỗi bộ gồm: thân lọc + điều áp, <b>đồng hồ PG-50</b>, <b>giá đỡ</b>, ốc (theo nhãn hộp).',ic:'🔧'},
+ 'KK-0157':{txt:'Máy tạo chân không Festo: <b>thân</b>, <b>van điện từ tích hợp</b>, cổng cấp khí, cổng chân không, cổng xả/giảm thanh (theo tra cứu hãng ghi trong sổ).',ic:'🌀'}};
+function swap(k){parts.forEach(p=>{item.remove(p.g);item.remove(p.gl);if(p.lb&&p.lb.parentNode)p.lb.parentNode.removeChild(p.lb)});parts.length=0;
+ regs.item.length=0;reg=regs.item;(k==='KK-0157'?build157:build153)();parts.forEach(p=>{if(!p.base)p.base=p.g.position.clone()});KK=k;row=((window.KHO_DATA&&KHO_DATA.rows)||[]).filter(r=>r.kk===KK)[0];
+ const bt=document.getElementById('bsw');if(bt)bt.textContent='🔄 Đổi món: '+(k==='KK-0153'?'KK-0157':'KK-0153');try{sessionStorage.setItem('lv_item',k)}catch(e){}}
+build153();
 parts.forEach(p=>{if(!p.base)p.base=p.g.position.clone()});
 const itemHit=new THREE.Mesh(new THREE.SphereGeometry(2.4,8,6),new THREE.MeshBasicMaterial({visible:false}));itemHit.userData.who='item';itemG.add(itemHit);
 
@@ -111,11 +129,13 @@ el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:yawU};mo
 el.addEventListener('pointermove',e=>{if(!drag)return;if(Math.abs(e.clientX-drag.x)>4)moved=true;yawU=drag.yaw+(e.clientX-drag.x)*.008});
 function tap(e){mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,camera);const h=ray.intersectObjects([beeHit,itemHit],false)[0];if(h)choose(h.object.userData.who)}
 el.addEventListener('pointerup',e=>{if(drag&&!moved)tap(e);drag=null});el.addEventListener('pointercancel',()=>{drag=null});
-const KK='KK-0153',row=((window.KHO_DATA&&KHO_DATA.rows)||[]).filter(r=>r.kk===KK)[0];
+let KK='KK-0153',row=((window.KHO_DATA&&KHO_DATA.rows)||[]).filter(r=>r.kk===KK)[0];
 function choose(w){pulse[w]=1;const I=$('info');I.style.display='block';
  if(w==='bee')I.innerHTML='<b>🐝 Ong Kho</b>: linh vật giữ nhịp kho. Cánh đập, râu dò đường, hạt phấn là các dòng dữ liệu bay quanh kho.<br><small>Hình dựng bằng code, không phải ảnh thật.</small>';
- else I.innerHTML='<b>🔧 '+esc(row?row.kk+' · '+row.ten:KK)+'</b>'+(row?'<br>'+esc(row.hang||'')+' · ô <b>'+esc(row.vt)+'</b> · '+esc(row.sl)+' '+esc(row.dvt)+' · KT '+esc(row.kt||'?'):'')+'<br>Mỗi bộ gồm: thân lọc + điều áp, <b>đồng hồ PG-50</b>, <b>giá đỡ</b>, ốc (theo nhãn hộp).<br><a href="index.html#'+KK+'">Mở thẻ vật tư →</a> · <a href="hologram_v2.html#'+KK+'">Hologram chi tiết →</a><br><small>Hình đại diện theo kích thước, không phải bản vẽ hãng.</small>';
+ else I.innerHTML='<b>'+KINFO[KK].ic+' '+esc(row?row.kk+' · '+row.ten:KK)+'</b>'+(row?'<br>'+esc(row.hang||'')+' · ô <b>'+esc(row.vt)+'</b> · '+esc(row.sl)+' '+esc(row.dvt)+' · KT '+esc(row.kt||'?'):'')+'<br>'+KINFO[KK].txt+'<br><a href="index.html#'+KK+'">Mở thẻ vật tư →</a> · <a href="hologram_v2.html#'+KK+'">Hologram chi tiết →</a><br><small>Hình đại diện theo kích thước, không phải bản vẽ hãng.</small>';
  clearTimeout(choose.t);choose.t=setTimeout(()=>{I.style.display='none'},9000)}
+document.getElementById('bsw').onclick=()=>{swap(KK==='KK-0153'?'KK-0157':'KK-0153');choose('item')};
+try{const sv=sessionStorage.getItem('lv_item');if(/[?&]item=0157/.test(location.search)||sv==='KK-0157')swap('KK-0157')}catch(e){}
 /* tháo rời / lắp lại: tự động theo chu kỳ hoặc bấm tay */
 let modeX='auto',kT=0,kC=0;
 $('bx').onclick=()=>{if(modeX==='auto'){modeX='man';$('ba').classList.remove('on');kT=kC<.5?1:0}else kT=kT?0:1;$('bx').textContent=kT?'🔧 Lắp lại':'💥 Tháo rời'};

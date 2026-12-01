@@ -78,7 +78,7 @@
  <label class="chk" title="Thiết bị điện: THAM KHẢO, không phải bản vẽ điện chính thức. Chấm đậm = Lợi nói rõ vị trí; chấm mờ = ước/đoán"><input type="checkbox" id="cDien"> ⚡ Điện kho (tham khảo)</label>
  <label class="chk"><input type="checkbox" id="cTy"> 🎨 Tô theo Type</label>
  <label class="chk"><input type="checkbox" id="cDim"> 🌫 Làm mờ xung quanh</label>
- <a class="b" id="bOld" href="kho_3D_toan_kho.html">Bản cũ (CSS 3D)</a>
+ <a class="b" id="bShip" href="spaceship_mode.html" title="Bay bằng phi thuyền, có tia laser dẫn đường">🚀 Phi thuyền</a><a class="b" id="bOld" href="kho_3D_toan_kho.html">Bản cũ (CSS 3D)</a>
 </div>
 <div id="hud"><span id="hMode">Quan sát 360°</span> · <span id="hAlt">Độ cao hiện tại: — mm</span><small id="hSub">Kéo: xoay · cuộn/chụm: zoom · chạm một dãy kệ để xem chi tiết</small></div>
 <div id="info"></div>
@@ -98,6 +98,7 @@ try{THREE=await import('three');({OrbitControls}=await import('three/addons/cont
 catch(e){const m=$('msg');m.style.display='flex';m.innerHTML='<div><h2>Không tải được thư viện Three.js</h2><p>Cần mạng để tải từ cdn.jsdelivr.net.</p><p><a class="b" href="kho_3D_toan_kho.html'+location.hash+'">Mở bản cũ (chạy offline)</a></p></div>';throw e}
 const KG=window.KG,M=.001,R0=KG.ROOM,CH=R0.CH||4830;
 $('bOld').href='kho_3D_toan_kho.html'+location.hash;
+{const q=location.hash.match(/to=([^&]+)/);$('bShip').href='spaceship_mode.html'+(q?'#to='+q[1]:'')}
 /* ---------- dữ liệu ---------- */
 const rows=(window.KHO_DATA&&window.KHO_DATA.rows)||[],cnt={},clCnt={};
 rows.forEach(r=>{const v=r.vt||'';cnt[v]=(cnt[v]||0)+1;const p=v.split('.');if(p.length>=2){const c=p[0]+'.'+p[1];clCnt[c]=(clCnt[c]||0)+1}});

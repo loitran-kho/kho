@@ -12,17 +12,20 @@
 #bar{height:5px;background:#16224a;border-radius:3px;margin-top:6px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#27d3ff,#ff3b6b)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(circle at 50% 50%,#fff0 0,#fff0 18%,#9fd0ff55 55%,#ffffffcc 100%)}
 #fl{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:#fff}
+#pad{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;display:flex;justify-content:space-between;padding:0 14px;pointer-events:none}#pad .p{display:grid;grid-template-columns:repeat(3,54px);gap:6px}#pad .u{display:flex;flex-direction:column;gap:6px;align-self:flex-end}#pad button{width:54px;height:54px;font-size:20px;color:#fff;background:#1d4ed8aa;border:1px solid #7aa7ff;border-radius:14px;pointer-events:auto;touch-action:none;backdrop-filter:blur(4px)}#pad.on{display:flex!important}
+#lg{position:fixed;right:10px;top:calc(56px + env(safe-area-inset-top));z-index:5;font-size:11.5px;background:#0a1230d9;border:1px solid #3f5bb8;border-radius:10px;padding:5px 8px;color:#cfe0ff}#lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-1px}
 #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:9;background:#03050ef0}
 #msg a{color:#7ac0ff}
 </style>
-<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_geo.js"></script><script src="kho_version.js"></script>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_geo.js"></script><script src="trong_luong.js" charset="utf-8"></script><script src="tai_trong.js" charset="utf-8"></script><script src="kho_version.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head><body>
 <canvas id="cv"></canvas><div id="fx"></div><div id="fl"></div>
 <div id="top"><a href="trang_chu.html">🏠</a><input id="to" list="dl" placeholder="Ô đích: F1.1.1.8 hoặc KK-0153" autocomplete="off"><datalist id="dl"></datalist>
-<button id="go">🚀 Bay</button><button id="pz">⏸</button><button id="sp">⏩ x1</button><button id="al">⚡ Alpha</button><button id="rs">↺ Về cửa</button></div>
+<button id="go">🚀 Bay</button><button id="pz">⏸</button><button id="sp">⏩ x1</button><button id="al">⚡ Alpha</button><button id="mn">🕹 Tay lái</button><button id="rs">↺ Về cửa</button></div>
+<div id="pad" style="display:none"><div class="u"><button data-k="up">⬆</button><button data-k="dn">⬇</button></div><div class="p"><button data-k="l">⟲</button><button data-k="f">▲</button><button data-k="r">⟳</button><button data-k="b" style="grid-column:2">▼</button></div></div>
 <div id="hud"><div id="st">Chọn ô đích rồi bấm 🚀 Bay.</div></div>
-<div id="msg"></div>
+<div id="lg">Tải kệ:<i style="background:#2a58d0"></i>&lt;60%<i style="background:#ffb020"></i>60–79%<i style="background:#ff3b3b"></i>≥80%</div><div id="msg"></div>
 <script type="module">
 const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let THREE;try{THREE=await import('three')}catch(e){const m=$('msg');m.style.display='flex';m.innerHTML='<div><h2>Không tải được Three.js</h2><p>Cần mạng để tải từ cdn.jsdelivr.net.</p><p><a href="kho_3D_three_v3.html">Mở bản 3D thường</a></p></div>';throw e}
@@ -51,7 +54,10 @@ Object.keys(KG.TIERS).forEach(cl=>{const R=KG.rect(cl),top=(KG.F12[cl]?2605:3500
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x2a58d0,transparent:true,opacity:.10,depthWrite:false}));
  const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x4fa0ff,transparent:true,opacity:.85}));
  const grp=new THREE.Group();grp.add(m,e);grp.position.set((R.x+R.w/2)*M,top/2,(R.y+R.h/2)*M);scene.add(grp);CL[cl]={m,e}});
-function lightCluster(cl){Object.keys(CL).forEach(k=>{const on=k===cl;CL[k].m.material.color.setHex(on?0xff8a1f:0x2a58d0);CL[k].m.material.opacity=on?.28:.10;CL[k].e.material.color.setHex(on?0xffb347:0x4fa0ff)})}
+const LOAD={};{try{const by={};rows.forEach(r=>{if(r.vt)(by[r.vt]=by[r.vt]||[]).push(r)});const T=window.TT;Object.keys(by).forEach(v=>{const t=T&&T.cell?T.cell(v,by[v],by[v][0].type):null;if(t&&t.pct!=null){const p=String(v).split('.'),c=p[0]+'.'+p[1];LOAD[c]=Math.max(LOAD[c]||0,t.pct)}})}catch(e){}}
+function lcol(cl){const p=LOAD[cl];return p>=80?[0xff3b3b,0xff7a7a,.22]:p>=60?[0xffb020,0xffd27a,.16]:[0x2a58d0,0x4fa0ff,.10]}
+function lightCluster(cl){Object.keys(CL).forEach(k=>{const on=k===cl,c=lcol(k);CL[k].m.material.color.setHex(on?0xff8a1f:c[0]);CL[k].m.material.opacity=on?.30:c[2];CL[k].e.material.color.setHex(on?0xffb347:c[1])})}
+lightCluster('');
 /* ---- phi thuyền ---- */
 const ship=new THREE.Group(),rotors=[];let engine;
 {const hull=new THREE.MeshBasicMaterial({color:0x9fd4ff}),dark=new THREE.MeshBasicMaterial({color:0x1b2a5c}),glow=new THREE.MeshBasicMaterial({color:0x35e0ff,blending:AM,transparent:true,depthWrite:false});
@@ -79,6 +85,9 @@ function wormhole(c){const g=new THREE.Group(),rs=[];for(let i=0;i<4;i++){const 
  const core=new THREE.Mesh(new THREE.CircleGeometry(.3,24),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.35,blending:AM,depthWrite:false,side:THREE.DoubleSide}));g.add(core);
  g.userData={rs,sp};g.visible=false;scene.add(g);return g}
 const wA=wormhole(0x8a5bff),wB=wormhole(0x35e0ff);
+/* cổng cố định trên hành lang chính (y = MY): đi vào cổng này → nhảy sang cổng kia */
+const FX=[wormhole(0xffb020),wormhole(0xffb020)],FP=[P3(1300,KG.MY,H*1000),P3(R0.W-1300,KG.MY,H*1000)];
+FX.forEach((w,i)=>{w.position.copy(FP[i]);w.rotation.y=Math.PI/2;w.visible=true;w.scale.setScalar(.9)});let fcool=0;
 /* ---- laser dẫn đường: ống phát sáng theo từng đoạn + hạt chạy ---- */
 const SEG=14,segs=[];{const cg=new THREE.CylinderGeometry(1,1,1,8,1,true);for(let i=0;i<SEG;i++){const core=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,blending:AM,depthWrite:false})),halo=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:0xff3b6b,transparent:true,opacity:.35,blending:AM,depthWrite:false}));core.visible=halo.visible=false;scene.add(core,halo);segs.push([core,halo])}}
 const ND=46,dotG=new THREE.BufferGeometry();dotG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(ND*3),3));const dots=new THREE.Points(dotG,new THREE.PointsMaterial({color:0xffe27a,size:.14,transparent:true,opacity:1,blending:AM,depthWrite:false}));dots.frustumCulled=false;scene.add(dots);
@@ -103,11 +112,12 @@ function fly(v){const c=parseTo(v);const l=c&&KG.locate(c);if(!l){say('Không t�
  say('Đang bay tới <b>'+esc(c)+'</b> · tầng '+l.k+' · cao ≈ '+Math.round(l.z)+' mm<small>Đường bay '+total.toFixed(1)+' m'+(gate?' · có cổng Wormhole ⚡':'')+'</small>')}
 function say(h){$('st').innerHTML=h+'<div id="bar"><i></i></div>'}
 /* ---- Alpha Jump ---- */
+const keys={};let prevMode='idle';
 let jt=-1;const fx=$('fx'),fl=$('fl');
-function startJump(){if(!gate||jt>=0||mode!=='fly'||jumped)return;jt=0;jumped=true}
+let jumpFn=null;function startJump(fn){if(jt>=0)return;jumpFn=fn;jt=0}
 function updJump(dt){if(jt<0)return;jt+=dt;const T=jt,ph1=.7,ph2=1.5;
  if(T<ph1){const k=T/ph1;camera.fov=62+60*k*k;fx.style.opacity=k;cv.style.filter='blur('+(k*5).toFixed(1)+'px)';fl.style.opacity=Math.max(0,(k-.8)*5)}
- else if(T<ph2){if(S<gate.sb-.01){S=gate.sb;ship.position.copy(at(S,new V3()));const d=dirAt(S,new V3());yaw=Math.atan2(d.x,d.z)}
+ else if(T<ph2){if(jumpFn){jumpFn();jumpFn=null}
   const k=(T-ph1)/(ph2-ph1);camera.fov=122-60*k;fx.style.opacity=1-k;cv.style.filter='blur('+((1-k)*5).toFixed(1)+'px)';fl.style.opacity=Math.max(0,1-k*2.2)}
  else{jt=-1;camera.fov=62;fx.style.opacity=0;fl.style.opacity=0;cv.style.filter='none'}
  camera.updateProjectionMatrix()}
@@ -118,9 +128,16 @@ ship.position.copy(P3(KG.O.x,KG.O.y-350,H*1000));yaw=Math.PI;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
  hov+=dt;const bob=Math.sin(hov*2.2)*.04;
  if(mode==='fly'&&!paused&&jt<0){const rem=total-S;let v=Math.min(2.4,1+rem*.6)*spd;if(rem<2.5)v=Math.max(.5,rem*.7)*spd;S=Math.min(total,S+v*dt);
-  if(gate&&!jumped&&S>=gate.sa)startJump();
+  if(gate&&!jumped&&S>=gate.sa){jumped=true;startJump(()=>{S=gate.sb;ship.position.copy(at(S,new V3()));const d=dirAt(S,new V3());yaw=Math.atan2(d.x,d.z)})}
   if(S>=total-.02){mode='land';}}
- if(mode==='fly'&&jt>=0){S+=dt*5}                                  /* lao vào cổng trong lúc Alpha */
+ if((mode==='fly')&&jt>=0){S+=dt*5}                                  /* lao vào cổng trong lúc Alpha */
+
+ if(mode==='man'&&jt<0){const f=(keys.f||keys.w||keys.arrowup?1:0)-(keys.b||keys.s||keys.arrowdown?.6:0),tn=(keys.l||keys.a||keys.arrowleft?1:0)-(keys.r||keys.d||keys.arrowright?1:0),boost=keys.shift?2:1;
+  yaw+=tn*dt*1.8;const v=f*3.2*boost;ship.position.x+=Math.sin(yaw)*v*dt;ship.position.z+=Math.cos(yaw)*v*dt;ship.position.y=Math.max(.45,Math.min(4.2,ship.position.y+((keys.up||keys.q||keys[' ']?1:0)-(keys.dn||keys.e?1:0))*dt*1.6));
+  collide(ship.position);ship.rotation.set(f*.12,yaw,tn*.3+Math.sin(hov*1.3)*.04);
+  if(total>0){let best=1e9,bs=0;for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((ship.position.x-a.x)*dx+(ship.position.z-a.z)*dz)/l2)),px=a.x+dx*u,pz=a.z+dz*u,dd=Math.hypot(ship.position.x-px,ship.position.z-pz);if(dd<best){best=dd;bs=cum[i-1]+u*Math.sqrt(l2)}}S=bs;
+   const pe=path[path.length-1];if(Math.hypot(ship.position.x-pe.x,ship.position.z-pe.z)<.8&&ship.position.y<2.4){mode='land';S=total;setMan(false,true)}}
+  fcool-=dt;if(fcool<=0)FP.forEach((q,i)=>{if(Math.hypot(ship.position.x-q.x,ship.position.z-q.z)<.55&&Math.abs(ship.position.y-q.y)<1){fcool=3;const o=FP[1-i],dd=new V3(R0.W*M/2-o.x,0,0);startJump(()=>{ship.position.set(o.x+(i?.9:-.9)*0,ship.position.y,o.z);yaw=Math.atan2(dd.x,dd.z);ship.position.x=o.x+Math.sin(yaw)*1.0;ship.position.z=o.z+Math.cos(yaw)*1.0;camP.copy(ship.position).addScaledVector(new V3(Math.sin(yaw),0,Math.cos(yaw)),-3).add(new V3(0,1.2,0))})}})}
  updJump(dt);
  if(mode==='fly'||mode==='land'){const p=at(S,d0);const d=dirAt(Math.min(S,total-.1),sh);const ty=Math.atan2(d.x,d.z);let dy=ty-yaw;while(dy>Math.PI)dy-=6.283;while(dy<-Math.PI)dy+=6.283;yaw+=dy*Math.min(1,dt*5);
   ship.position.x=p.x;ship.position.z=p.z;
@@ -130,28 +147,34 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
  ship.position.y+=0;rotors.forEach((r,i)=>r.rotation.z+=dt*(landed?3:22)*(i?1:-1));engine.scale.setScalar(.9+.25*Math.sin(t*30));
  /* laser */
  const rem=Math.max(0,total-S);segs.forEach(s=>s[0].visible=s[1].visible=false);
- if(mode==='fly'&&total>0&&jt<0){const sp=ship.position.clone().add(new V3(0,-.12,0)).add(d0.set(Math.sin(yaw),0,Math.cos(yaw)).multiplyScalar(.2));let prev=sp,n=0;
+ if((mode==='fly'||mode==='man')&&total>0&&jt<0){const sp=ship.position.clone().add(new V3(0,-.12,0)).add(d0.set(Math.sin(yaw),0,Math.cos(yaw)).multiplyScalar(.2));let prev=sp,n=0;
   for(let i=1;i<path.length&&n<SEG;i++){if(cum[i]<=S+.05)continue;setSeg(n++,prev,path[i]);prev=path[i]}
   const ar=dotG.attributes.position.array,gap=.55,ph=(t*1.8)%gap;let cnt=0;for(let i=0;i<ND;i++){const s=S+.4+ph+i*gap;if(s>total)break;at(s,tmpA);ar[i*3]=tmpA.x;ar[i*3+1]=tmpA.y-.05;ar[i*3+2]=tmpA.z;cnt++}
   for(let i=cnt;i<ND;i++){ar[i*3]=ar[i*3+1]=ar[i*3+2]=9999}dotG.attributes.position.needsUpdate=true;dots.visible=true}
  else dots.visible=false;
  /* cổng, bệ, vòng đích */
- [wA,wB].forEach((w,i)=>{if(!w.visible)return;const u=w.userData;u.rs.forEach((r,k)=>r.rotation.z=t*(1+k*.4)*(i?-1:1));u.sp.rotation.z=-t*2.2*(i?-1:1);w.scale.setScalar(.95+.05*Math.sin(t*3+i))});
+ [wA,wB,FX[0],FX[1]].forEach((w,i)=>{if(!w.visible)return;const u=w.userData;u.rs.forEach((r,k)=>r.rotation.z=t*(1+k*.4)*(i?-1:1));u.sp.rotation.z=-t*2.2*(i?-1:1);w.scale.setScalar(.95+.05*Math.sin(t*3+i))});
  padRings[0].rotation.z=t;padRings[1].scale.setScalar(1+.08*Math.sin(t*3));padRings[2].scale.setScalar(1+.25*((t*.6)%1));padRings[2].material.opacity=.9*(1-((t*.6)%1));tgtMark.rotation.y=t*2;tgtMark.rotation.x=Math.sin(t)*.4;
  /* camera bám phía sau */
  const fw=d0.set(Math.sin(yaw),0,Math.cos(yaw));const wantP=ship.position.clone().addScaledVector(fw,landed?-2.4:-3).add(new V3(0,landed?1.3:1.2,0));
  camP.lerp(wantP,Math.min(1,dt*(jt>=0?12:3.2)));camera.position.copy(camP);camL.copy(ship.position).addScaledVector(fw,1.4);camera.lookAt(camL);stars.position.copy(camera.position);
- if(mode==='fly'||mode==='land'){const b=document.querySelector('#bar i');if(b)b.style.width=(total?Math.min(100,S/total*100):0).toFixed(1)+'%'}
+ if(mode==='fly'||mode==='land'||mode==='man'){const b=document.querySelector('#bar i');if(b)b.style.width=(total?Math.min(100,S/total*100):0).toFixed(1)+'%'}
  renderer.render(scene,camera)}
 function arrived(){const here=rows.filter(r=>String(r.vt||'').toUpperCase().replace(/-/g,'.')===code);
  say('✅ Đã hạ cánh tại <b>'+esc(code)+'</b> · tầng '+loc.k+' (≈ '+Math.round(loc.z)+' mm)'+(here.length?'<small>Trong ô này: '+here.slice(0,4).map(r=>'<a style="color:#7ac0ff" href="index.html#'+esc(r.kk)+'">'+esc(r.kk)+'</a> '+esc(r.ten)).join(' · ')+(here.length>4?' …+'+(here.length-4):'')+'</small>':'<small>Ô này chưa có dòng nào trong sổ kiểm kê.</small>')+'<small>Vòng đỏ = độ cao tầng cần với tới. Bấm ↺ Về cửa để cất cánh.</small>')}
+function collide(p){const pad=.4;p.x=Math.max(pad,Math.min(R0.W*M-pad,p.x));p.z=Math.max(pad,Math.min(R0.D*M-pad,p.z));
+ Object.keys(KG.TIERS).forEach(cl=>{const R=KG.rect(cl),top=(KG.F12[cl]?2605:3500)*M+.3;if(p.y>top)return;const x0=R.x*M-pad,x1=(R.x+R.w)*M+pad,z0=R.y*M-pad,z1=(R.y+R.h)*M+pad;if(p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1){const d=[p.x-x0,x1-p.x,p.z-z0,z1-p.z],m=Math.min.apply(0,d),i=d.indexOf(m);if(i===0)p.x=x0;else if(i===1)p.x=x1;else if(i===2)p.z=z0;else p.z=z1}})}
+function setMan(on,quiet){const b=$('mn');b.classList.toggle('on',on);$('pad').classList.toggle('on',on);if(on){prevMode=mode;mode='man';paused=false;if(!quiet)say('🕹 Tay lái: ▲▼ tiến/lùi · ◀▶ xoay · ⬆⬇ lên/xuống (máy tính: W A S D, Q/E, Shift = tăng tốc). Bay vào cổng cam để nhảy sang đầu kia hành lang.'+(total?'<small>Laser vẫn dẫn tới '+esc(code)+'. Lại gần vòng hạ cánh để tàu tự hạ.</small>':''))}else if(mode==='man')mode=total?'fly':'idle'}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(k)>=0&&mode==='man')e.preventDefault()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+$('pad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){keys[b.dataset.k]=1;b.setPointerCapture&&b.setPointerCapture(e.pointerId)}});['pointerup','pointercancel'].forEach(ev=>$('pad').addEventListener(ev,e=>{const b=e.target.closest('button');if(b)keys[b.dataset.k]=0}));
+$('mn').onclick=()=>setMan(mode!=='man');
 /* ---- nút ---- */
 $('go').onclick=()=>fly($('to').value);$('to').onkeydown=e=>{if(e.key==='Enter')fly($('to').value)};
 $('pz').onclick=()=>{paused=!paused;$('pz').classList.toggle('on',paused);$('pz').textContent=paused?'▶':'⏸'};
 $('sp').onclick=()=>{spd=spd===1?2:spd===2?.5:1;$('sp').textContent='⏩ x'+spd};
 $('al').onclick=()=>{if(!gate){say('Chưa có cổng Wormhole: chọn ô đích xa hơn (đường bay ≥ 4,5 m).');return}if(mode==='fly'&&!jumped){S=Math.max(S,gate.sa-.4)}};
-$('rs').onclick=()=>{mode='idle';landed=false;S=0;total=0;jt=-1;jumped=false;camera.fov=62;camera.updateProjectionMatrix();fx.style.opacity=0;fl.style.opacity=0;cv.style.filter='none';wA.visible=wB.visible=padG.visible=tgtMark.visible=false;lightCluster('');ship.position.copy(P3(KG.O.x,KG.O.y-350,H*1000));yaw=Math.PI;ship.rotation.set(0,yaw,0);say('Đã về cửa cuốn. Chọn ô đích rồi bấm 🚀 Bay.')}
+$('rs').onclick=()=>{setMan(false,true);mode='idle';landed=false;S=0;total=0;jt=-1;jumped=false;camera.fov=62;camera.updateProjectionMatrix();fx.style.opacity=0;fl.style.opacity=0;cv.style.filter='none';wA.visible=wB.visible=padG.visible=tgtMark.visible=false;lightCluster('');ship.position.copy(P3(KG.O.x,KG.O.y-350,H*1000));yaw=Math.PI;ship.rotation.set(0,yaw,0);say('Đã về cửa cuốn. Chọn ô đích rồi bấm 🚀 Bay.')}
 const hm=location.hash.match(/to=([^&]+)/);if(hm){$('to').value=decodeURIComponent(hm[1]);setTimeout(()=>fly($('to').value),600)}
 loop();
-window.__ss={fly,get S(){return S},get mode(){return mode},get total(){return total},get gate(){return gate},get err(){return null}};
+window.__ss={fly,setMan,keys,get pos(){return ship.position},get yaw(){return yaw},get S(){return S},get mode(){return mode},get total(){return total},get gate(){return gate},get err(){return null}};
 </script></body></html>

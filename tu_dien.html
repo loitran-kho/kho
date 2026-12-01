@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NHÁP · Cú Từ Điển</title>
+<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f2f5fa;color:#1d2a44}
+header{background:#5a3a14;color:#fff;padding:12px 16px;font-weight:700}header a{color:#ffe2b8;font-weight:400;margin-left:8px}main{max-width:820px;margin:auto;padding:10px 14px 60px}
+.card{background:#fff;border:1px solid #cfd8e8;border-radius:12px;padding:12px;margin:8px 0}.m{color:#5b6b85;font-size:13px}
+input,button{font:inherit;border:1px solid #345;border-radius:8px;padding:9px;max-width:100%}button{background:#fff;font-weight:700;cursor:pointer}
+.k{display:inline-block;background:#eef3ff;border:1px solid #b9c8ee;border-radius:999px;padding:1px 9px;margin:2px;font-size:13px}.hit{background:#e8f7ec;border-color:#9ccfa8}
+a{color:#1d4ed8}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #dde;padding:6px;text-align:left;vertical-align:top}</style>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="tu_dien_dan_gian.js" charset="utf-8"></script></head><body>
+<header>NHÁP · 🦉 Cú Từ Điển: tên bạn gọi → tên thật <a href="cam_nang_pets.html">🐾</a><a href="trang_chu.html">🏠</a></header><main>
+<div class="card"><div class="m">Gõ cách bạn hay gọi một món (ví dụ <i>van tiết lưu</i>). Cú cho biết từ khoá kỹ thuật tương ứng và các dòng trong sổ kiểm kê khớp từ khoá đó. Từ điển đang là <b>bản mẫu</b>, chờ Lợi duyệt thêm từ.</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><input id="q" placeholder="Gõ tên dân gian…" style="flex:1 1 220px"><button id="go">🔎 Hỏi Cú</button></div><div id="out" style="margin-top:8px"></div></div>
+<div class="card"><b>Cú đã biết <span id="n"></span> cách gọi</b><table id="all"></table></div>
+<div class="card"><b>Cú chưa biết từ bạn gõ?</b><div class="m">Bấm nút dưới, Cú soạn sẵn 1 dòng đề xuất. Dán vào Zalo gửi thủ kho (trang này không tự ghi vào dữ liệu).</div>
+<div style="margin-top:6px"><button id="sg">📝 Soạn đề xuất</button></div><textarea id="tx" readonly style="width:100%;margin-top:6px;display:none;border:1px solid #345;border-radius:8px;padding:8px;font:inherit" rows="3"></textarea></div></main>
+<script>(function(){function $(i){return document.getElementById(i)}function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function na(s){return String(s||'').toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[̀-ͯ]/g,'')}
+var D=window.TU_DIEN_DG||{},R=(window.KHO_DATA&&KHO_DATA.rows)||[],keys=Object.keys(D);
+var H=R.map(function(r){return{r:r,t:na([r.ten,r.model,r.hang,r.sku].join(' '))}});
+function match(kw){kw=kw.map(na).filter(function(k){return k.length>=3});return H.filter(function(h){return kw.some(function(k){return h.t.indexOf(k)>=0})}).map(function(h){return h.r})}
+$('n').textContent=keys.length;
+$('all').innerHTML='<tr><th>Bạn gọi</th><th>Từ khoá kỹ thuật</th><th>Số dòng khớp</th></tr>'+keys.map(function(k){return'<tr><td><b>'+esc(k)+'</b></td><td>'+D[k].map(function(v){return'<span class="k">'+esc(v)+'</span>'}).join('')+'</td><td>'+match(D[k]).length+'</td></tr>'}).join('');
+function ask(){var q=na($('q').value).trim();$('tx').style.display='none';if(!q){$('out').innerHTML='';return}
+ var hit=keys.filter(function(k){return q.indexOf(k)>=0||k.indexOf(q)>=0}).sort(function(a,b){return b.length-a.length});
+ if(!hit.length){$('out').innerHTML='🦉 Cú chưa biết "<b>'+esc($('q').value)+'</b>". Bấm <b>Soạn đề xuất</b> bên dưới để Cú học thêm.';return}
+ var kw=[];hit.forEach(function(k){D[k].forEach(function(v){if(kw.indexOf(v)<0)kw.push(v)})});var m=match(kw);
+ $('out').innerHTML='🦉 Cú hiểu: '+hit.map(function(k){return'<span class="k hit">'+esc(k)+'</span>'}).join('')+' → từ khoá: '+kw.map(function(v){return'<span class="k">'+esc(v)+'</span>'}).join('')+'<div style="margin-top:6px">Khớp <b>'+m.length+'</b> dòng'+(m.length?':':'.')+'</div>'+
+ m.slice(0,12).map(function(r){return'<div>• <a href="index.html#'+esc(r.kk)+'">'+esc(r.kk)+'</a> · '+esc(r.ten)+' · ô <b>'+esc(r.vt)+'</b></div>'}).join('')+(m.length>12?'<div class="m">…và '+(m.length-12)+' dòng nữa. Xem đủ ở <a href="tim_kiem_nhap.html">Tìm kiếm thông minh</a>.</div>':'')+'<div class="m" style="margin-top:6px">Khớp theo từ khoá nên có thể thừa. Hãy đối chiếu tên và model trước khi lấy.</div>'}
+$('go').onclick=ask;$('q').onkeydown=function(e){if(e.key==='Enter')ask()};
+$('sg').onclick=function(){var v=$('q').value.trim();var t=$('tx');t.style.display='block';t.value='[Đề xuất từ điển] Cách gọi: "'+(v||'………')+'" → từ khoá/model: ………  (ví dụ món: KK-……)';t.select();try{document.execCommand('copy')}catch(e){}};
+})();</script></body></html>
