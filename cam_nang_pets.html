@@ -1,0 +1,78 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NHÁP · Vườn thú cưng kho</title>
+<style>
+:root{--bg:#0b1230;--bg2:#1a1f4a;--fg:#eef2ff;--mute:#a9b6e8;--card:#141c46;--line:#3a4a9a;--ac:#ffd24a}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{font:16px/1.5 system-ui,sans-serif;color:var(--fg);background:radial-gradient(ellipse at 20% 0,#2a2a7a 0,transparent 50%),radial-gradient(ellipse at 90% 100%,#3b1560 0,transparent 55%),var(--bg);min-height:100vh}
+header{display:flex;gap:10px;align-items:center;padding:12px 16px;flex-wrap:wrap}header a{color:#cfe0ff;text-decoration:none;font-weight:700;background:#ffffff14;border:1px solid var(--line);border-radius:10px;padding:7px 11px}
+h1{font-size:20px;margin:0;flex:1 1 220px}
+main{max-width:980px;margin:auto;padding:0 14px 60px}.sub{color:var(--mute);margin:0 0 16px}
+.zoo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.pet{position:relative;background:linear-gradient(#ffffff10,#ffffff05);border:1px solid var(--line);border-radius:18px;padding:34px 8px 12px;text-align:center;cursor:pointer;color:inherit;font:inherit;-webkit-appearance:none}
+.pet:focus-visible,.pet:hover{border-color:var(--ac);outline:none}
+.pet svg{width:104px;height:104px;display:block;margin:0 auto;animation:fl 3.4s ease-in-out infinite}
+.pet:nth-child(2) svg{animation-delay:-.8s}.pet:nth-child(3) svg{animation-delay:-1.6s}.pet:nth-child(4) svg{animation-delay:-2.2s}.pet:nth-child(5) svg{animation-delay:-2.8s}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.sh{width:64px;height:8px;border-radius:50%;background:#00000066;margin:2px auto 8px;animation:sh 3.4s ease-in-out infinite}@keyframes sh{0%,100%{transform:scaleX(1);opacity:.6}50%{transform:scaleX(.7);opacity:.35}}
+.nm{font-weight:800}.ds{font-size:13px;color:var(--mute)}
+.say{position:absolute;left:50%;top:4px;transform:translateX(-50%) scale(.9);background:#fff;color:#1d2a44;font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:12px;white-space:normal;width:max-content;max-width:94%;line-height:1.25;opacity:0;transition:.25s;pointer-events:none}
+.say:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#fff}
+.say.on{opacity:1;transform:translateX(-50%) scale(1)}
+.eye{transform-box:fill-box;transform-origin:center;animation:bl 4.6s infinite}@keyframes bl{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.wing{transform-box:fill-box;transform-origin:50% 100%;animation:wg .16s linear infinite alternate}@keyframes wg{to{transform:rotate(14deg) scaleY(.85)}}
+.spark{animation:sp 1.1s steps(2) infinite}@keyframes sp{50%{opacity:.35}}
+#ov{position:fixed;inset:0;background:#02040dcc;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}#ov.on{display:flex}
+#pop{background:var(--card);border:2px solid var(--ac);border-radius:20px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:16px 16px 18px;position:relative}
+#pop .x{position:absolute;right:10px;top:8px;font-size:22px;background:none;border:0;color:var(--fg);cursor:pointer;padding:6px 10px}
+#pop .hd{display:flex;gap:10px;align-items:center}#pop .hd svg{width:72px;height:72px;flex:none}#pop h2{margin:0;font-size:20px}#pop .what{color:var(--mute);font-size:14px}
+.st{display:flex;gap:12px;align-items:flex-start;background:#ffffff0e;border-radius:14px;padding:10px 12px;margin:10px 0}
+.st i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ac);color:#1d2a44;font:800 18px/34px system-ui;text-align:center;font-style:normal}
+.st b{display:block}.st .ic{font-size:26px;flex:none;line-height:1.1}
+.go{display:block;text-align:center;background:var(--ac);color:#1d2a44;font-weight:800;text-decoration:none;border-radius:12px;padding:11px;margin-top:6px}
+.note{font-size:12.5px;color:var(--mute);margin-top:8px}
+@media(prefers-reduced-motion:reduce){.pet svg,.sh,.eye,.wing,.spark{animation:none}}
+</style></head><body>
+<header><a href="trang_chu.html">🏠</a><h1>🐾 Vườn thú cưng của kho <small style="font-weight:400;color:var(--mute)">· NHÁP</small></h1></header>
+<main><p class="sub">Quên cách dùng? Chạm vào một bạn thú. Mỗi bạn chỉ cho bạn <b>3 bước</b>.</p>
+<div class="zoo" id="zoo"></div>
+<p class="note">Các bạn thú đều do Claude tự vẽ (nhân vật riêng của kho). Bạn Tia Chớp thay chỗ cho nhân vật phim hoạt hình đã có bản quyền.</p></main>
+<div id="ov"><div id="pop" role="dialog" aria-modal="true"></div></div>
+<script>
+(function(){
+var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+/* ---------- hình vẽ SVG (tự vẽ, không ảnh ngoài) ---------- */
+var SV={
+bee:'<svg viewBox="0 0 100 100"><ellipse class="wing" cx="36" cy="30" rx="13" ry="19" fill="#bfe6ff" opacity=".75" transform="rotate(-25 36 40)"/><ellipse class="wing" cx="64" cy="30" rx="13" ry="19" fill="#bfe6ff" opacity=".75" transform="rotate(25 64 40)"/><path d="M42 21 38 10M58 21 62 10" stroke="#3b2a12" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="9" r="3" fill="#3b2a12"/><circle cx="62" cy="9" r="3" fill="#3b2a12"/><ellipse cx="50" cy="60" rx="30" ry="29" fill="#ffd24a"/><path d="M22 56q28 8 56 0v8q-28 9-56 0zM24 72q26 8 52 0v8q-26 8-52 0z" fill="#3b2a12"/><ellipse class="eye" cx="40" cy="45" rx="5" ry="6.5" fill="#1d2a44"/><ellipse class="eye" cx="60" cy="45" rx="5" ry="6.5" fill="#1d2a44"/><circle cx="41.5" cy="43" r="1.8" fill="#fff"/><circle cx="61.5" cy="43" r="1.8" fill="#fff"/><path d="M43 52q7 6 14 0" stroke="#1d2a44" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="31" cy="52" r="4" fill="#ff9a8a" opacity=".7"/><circle cx="69" cy="52" r="4" fill="#ff9a8a" opacity=".7"/></svg>',
+bolt:'<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="34" fill="#7fe3ff"/><circle cx="50" cy="56" r="34" fill="none" stroke="#e8fbff" stroke-width="3" opacity=".8"/><path class="spark" d="M52 4 36 32h12L42 50 64 24H52z" fill="#ffd24a" stroke="#c98a00" stroke-width="2" stroke-linejoin="round"/><g class="eye"><path d="M33 52l4-9 4 9-4 9z" fill="#1d2a44"/><path d="M59 52l4-9 4 9-4 9z" fill="#1d2a44"/></g><circle cx="37" cy="50" r="1.6" fill="#fff"/><circle cx="63" cy="50" r="1.6" fill="#fff"/><path d="M42 68q8 7 16 0" stroke="#1d2a44" stroke-width="3" fill="none" stroke-linecap="round"/><path class="spark" d="M12 70l10-5-4 9 10-3M88 70 78 65l4 9-10-3" stroke="#ffd24a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ghost:'<svg viewBox="0 0 100 100"><path d="M20 90V48C20 26 34 12 50 12s30 14 30 36v42l-10-8-10 8-10-8-10 8-10-8z" fill="#f2f5ff"/><path d="M20 90V48C20 26 34 12 50 12s30 14 30 36v42l-10-8-10 8-10-8-10 8-10-8z" fill="none" stroke="#9fb4ff" stroke-width="3"/><ellipse class="eye" cx="39" cy="46" rx="6" ry="8" fill="#243b8a"/><ellipse class="eye" cx="61" cy="46" rx="6" ry="8" fill="#243b8a"/><circle cx="41" cy="43" r="2" fill="#fff"/><circle cx="63" cy="43" r="2" fill="#fff"/><ellipse cx="50" cy="62" rx="5" ry="6" fill="#243b8a"/><circle cx="29" cy="58" r="5" fill="#ffb3c7" opacity=".8"/><circle cx="71" cy="58" r="5" fill="#ffb3c7" opacity=".8"/></svg>',
+robot:'<svg viewBox="0 0 100 100"><path d="M50 8v12" stroke="#9fb4ff" stroke-width="4"/><circle class="spark" cx="50" cy="8" r="5" fill="#ff5d7a"/><rect x="18" y="20" width="64" height="50" rx="14" fill="#c9d6ff"/><rect x="26" y="30" width="48" height="28" rx="9" fill="#101a44"/><rect class="eye" x="33" y="38" width="9" height="12" rx="4" fill="#35e0ff"/><rect class="eye" x="58" y="38" width="9" height="12" rx="4" fill="#35e0ff"/><path d="M42 54h16" stroke="#35e0ff" stroke-width="3" stroke-linecap="round"/><rect x="30" y="74" width="40" height="18" rx="6" fill="#9fb4ff"/><rect x="10" y="34" width="8" height="20" rx="4" fill="#9fb4ff"/><rect x="82" y="34" width="8" height="20" rx="4" fill="#9fb4ff"/></svg>',
+owl:'<svg viewBox="0 0 100 100"><path d="M24 22 32 36M76 22 68 36" stroke="#7a4b24" stroke-width="7" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="34" ry="36" fill="#a9703a"/><ellipse cx="50" cy="70" rx="20" ry="22" fill="#e9c79a"/><circle cx="36" cy="46" r="15" fill="#fff6e4"/><circle cx="64" cy="46" r="15" fill="#fff6e4"/><circle class="eye" cx="36" cy="47" r="8" fill="#243b8a"/><circle class="eye" cx="64" cy="47" r="8" fill="#243b8a"/><circle cx="38.5" cy="44" r="2.6" fill="#fff"/><circle cx="66.5" cy="44" r="2.6" fill="#fff"/><path d="M45 56l5 10 5-10z" fill="#ff9d2e"/><path d="M26 80q-6-14 0-26M74 80q6-14 0-26" stroke="#7a4b24" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'};
+/* ---------- nội dung (3 bước, không thuật ngữ) ---------- */
+var P=[
+{id:'bee',n:'Ong Hologram',what:'Cho bạn xem bên trong một món đồ.',say:['Vo ve! Muốn xem ruột món đồ không?','Chạm vào tôi nè!'],
+ s:[['👆','Mở trang Linh vật, chạm vào món đồ ở bên phải.'],['💥','Bấm nút "Tháo rời" để các bộ phận bay ra.'],['🏷','Nhìn nhãn nhỏ cạnh mỗi bộ phận để biết nó tên gì.']],url:'linh_vat.html',btn:'Gặp Ong và món đồ →',nt:'Hiện mới có món bộ lọc KK-0153. Món khác sẽ thêm dần.'},
+{id:'bolt',n:'Tia Chớp Phi thuyền',what:'Chở bạn tới đúng ô cần lấy hàng.',say:['Zzzt! Cần tìm đồ gì không?','Lên tàu, bay thôi!'],
+ s:[['⌨','Gõ tên ô (ví dụ F1.1.1.8) hoặc mã KK-0153 vào ô trên cùng.'],['🚀','Bấm nút "Bay". Tàu tự cất cánh.'],['🔴','Đi theo tia sáng đỏ. Tàu tự hạ xuống đúng ô, kèm danh sách món trong ô.']],url:'spaceship_mode.html#to=KK-0153',btn:'Lên tàu thử →',nt:'Bản nháp, tàu đang tự lái.'},
+{id:'ghost',n:'Ma Săn Việc',what:'Nhắc những việc kho còn nợ.',say:['Huuu… còn 3 con quái cần bắt!','Ai bỏ quên món đồ rồi?'],
+ s:[['🚪','Mở Nhà huấn luyện.'],['👾','Xem 3 con quái: món cần xác nhận, món thất lạc, ô quá tải.'],['✅','Chọn một con rồi làm theo gợi ý để "bắt" nó.']],url:'nha_huan_luyen_nhap.html',btn:'Vào Nhà huấn luyện →',nt:'Bản nháp. Chỉ nhắc việc, không tự sửa dữ liệu.'},
+{id:'robot',n:'Robot Tìm Đồ',what:'Tìm món đồ khi bạn không nhớ tên chuẩn.',say:['Bíp! Gõ tên bạn hay gọi đi.','Tôi hiểu cả tên dân gian!'],
+ s:[['⌨','Gõ tên bạn hay gọi, kích thước hoặc vị trí.'],['👀','Nhìn các dòng hiện ra và chọn dòng đúng.'],['📍','Mở dòng đó để biết món nằm ở ô nào.']],url:'tim_kiem_nhap.html',btn:'Nhờ Robot tìm →',nt:'Bản nháp.'},
+{id:'owl',n:'Cú Từ Điển',what:'Đổi cách gọi dân gian thành tên thật.',say:['Cú cú! Bạn gọi nó là gì?','Mỗi món có nhiều tên đó nha.'],
+ s:[['💬','Gõ từ bạn hay dùng (ví dụ "van xả").'],['🔄','Cú đổi sang tên thật hoặc model để tìm đúng.'],['📝','Cú chưa hiểu thì báo thủ kho để Cú học thêm.']],url:'tim_kiem_nhap.html',btn:'Hỏi Cú ở ô tìm kiếm →',nt:'Cú làm việc ngay trong ô tìm kiếm. Trang Từ điển riêng chưa có.'}];
+var zoo=document.getElementById('zoo');
+zoo.innerHTML=P.map(function(p,i){return '<button class="pet" data-i="'+i+'" aria-label="'+E(p.n)+'"><span class="say"></span>'+SV[p.id]+'<div class="sh"></div><div class="nm">'+E(p.n)+'</div><div class="ds">'+E(p.what)+'</div></button>'}).join('');
+/* ---------- bong bóng chào, lần lượt từng bạn ---------- */
+var bub=[].slice.call(zoo.querySelectorAll('.say')),k=0;
+function hello(){var i=k++%P.length,b=bub[i],m=P[i].say;b.textContent=m[Math.floor(Math.random()*m.length)];b.classList.add('on');setTimeout(function(){b.classList.remove('on')},2600)}
+setTimeout(hello,900);setInterval(hello,3400);
+/* ---------- cửa sổ hướng dẫn ---------- */
+var ov=document.getElementById('ov'),pop=document.getElementById('pop');
+function open(i){var p=P[i];pop.innerHTML='<button class="x" aria-label="Đóng">✕</button><div class="hd">'+SV[p.id]+'<div><h2>'+E(p.n)+'</h2><div class="what">'+E(p.what)+'</div></div></div>'+
+ p.s.map(function(s,j){return '<div class="st"><i>'+(j+1)+'</i><div class="ic">'+s[0]+'</div><div>'+E(s[1])+'</div></div>'}).join('')+
+ '<a class="go" href="'+E(p.url)+'">'+E(p.btn)+'</a><div class="note">'+E(p.nt)+'</div>';ov.classList.add('on');pop.querySelector('.x').focus();try{sessionStorage.setItem('kho_pet',p.id)}catch(e){}}
+function close(){ov.classList.remove('on')}
+zoo.addEventListener('click',function(e){var b=e.target.closest('.pet');if(b)open(+b.getAttribute('data-i'))});
+ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.x'))close()});
+addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+var h=location.hash.replace('#','');P.forEach(function(p,i){if(p.id===h)open(i)});
+})();
+</script></body></html>
