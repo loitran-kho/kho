@@ -1,7 +1,9 @@
-/* kho_version.js — dán dấu phiên bản góc dưới-phải mọi trang. Mỗi lần giao bản mới chỉ sửa dòng KHO_VER. */
-(function(){var V='2026-12-01 16:40 · phi thuyền tay lái+cổng cố định+màu tải · linh vật KK-0157 · Cú Từ Điển · FEFO nháp';
+/* kho_version.js — dấu phiên bản (nhỏ, nằm dưới mọi nút). Chạm vào để xem đầy đủ. Mỗi lần giao bản mới chỉ sửa dòng V. */
+(function(){var V='2026-12-03 07:10 · nạp ô F1.1.1.13 (KK-0167…0176, 10 vật tư) + ảnh + lưới ảnh';
 window.KHO_VER=V;
-function add(){if(document.getElementById('khoVer'))return;var d=document.createElement('div');d.id='khoVer';d.textContent='v '+V;
- d.style.cssText='position:fixed;right:8px;bottom:4px;z-index:2;font:11px system-ui,sans-serif;color:#7a8696;background:#ffffffcc;padding:1px 6px;border-radius:6px;pointer-events:none';
+function add(){if(document.getElementById('khoVer'))return;var d=document.createElement('div');d.id='khoVer';
+ var m=V.match(/^\d{4}-(\d\d)-(\d\d) (\d\d:\d\d)/),s=m?m[2]+'/'+m[1]+' '+m[3]:V.slice(0,12),open=false,t=0;d.textContent='v '+s;
+ d.style.cssText='position:fixed;left:6px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:1;font:10px system-ui,sans-serif;color:#7a8696;background:#ffffffb0;padding:1px 6px;border-radius:6px;max-width:92vw;line-height:1.3;cursor:pointer';
+ d.addEventListener('click',function(){open=!open;d.textContent=open?'v '+V:'v '+s;d.style.zIndex=open?'99':'1';clearTimeout(t);if(open)t=setTimeout(function(){open=false;d.textContent='v '+s;d.style.zIndex='1'},5000)});
  (document.body||document.documentElement).appendChild(d)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add()})();
