@@ -1,24 +1,71 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NHÁP · Bản giao hưởng kho</title>
-<style>:root{--bg:#f4f6f8;--c:#fff;--t:#1c2733;--m:#6b7785;--l:#d8dee5}@media(prefers-color-scheme:dark){:root{--bg:#10161d;--c:#18212b;--t:#e6edf3;--m:#93a0ad;--l:#2a3643}}
-body{font:15px system-ui,sans-serif;margin:0;background:var(--bg);color:var(--t)}header{background:#b45309;color:#fff;padding:12px 16px}main{padding:12px 16px;max-width:760px;margin:auto}.warn{background:#fff3cd;color:#4a3b00;border:1px solid #e0b84a;padding:8px 10px;border-radius:8px;margin-bottom:12px;font-size:13px}
-.mv{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--m);margin:16px 0 4px}a.c{display:flex;gap:12px;align-items:center;background:var(--c);border:1px solid var(--l);border-radius:12px;padding:11px 14px;margin:6px 0;color:inherit;text-decoration:none}a.c span.i{font-size:24px}a.c b{display:block}a.c small{color:var(--m)}a.big{border:2px solid #1f6feb}#q{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px;border:2px solid #1f6feb;border-radius:12px;background:var(--c);color:var(--t)}.kz{background:var(--c);border:2px dashed #2e8b57;border-radius:14px;padding:12px 14px;margin:8px 0}.kz .q{font-size:17px;font-weight:700;margin:6px 0}.kz button{font:inherit;padding:6px 12px;border:1px solid var(--l);border-radius:10px;background:var(--c);color:var(--t);cursor:pointer;margin-right:6px}.kz button.ok{background:#2e8b57;color:#fff;border-color:#2e8b57}.kz .s{color:var(--m);font-size:12px;margin-top:6px}.kz a{color:#1f6feb}</style></head><body>
-<header><b>NHÁP · Bản giao hưởng kho — thứ tự trang chủ theo nhịp điệu</b></header><main>
-<div class="warn"><b>BẢN NHÁP</b> bố cục trang chủ mới. Trang chủ thật <b>chưa đổi</b>. Bấm từng thẻ để mở trang tương ứng (các trang NHÁP đều chạy độc lập).</div>
-<div class="mv">I · Mở đầu — cần gấp (allegro)</div>
-<input id="q" placeholder="🔎 Gõ gì cũng được: phi 6 ren 10, van góc xiên, F1.1.1.3…" onkeydown="if(event.key==='Enter')location.href='tim_kiem_nhap.html?q='+encodeURIComponent(this.value)">
-<a class="c big" href="kho_3D_three.html"><span class="i">🧭</span><span><b>Bản đồ & dịch chuyển tức thời</b><small>Tìm xong bấm ⚡ là tới nơi</small></span></a>
-<a class="c big" href="dien_kho_3D_nhap.html"><span class="i">⚡</span><span><b>Điện kho 3D</b><small>Thiết bị điện, dây, đèn, quạt, camera</small></span></a>
-<a class="c" href="index.html"><span class="i">⏳</span><span><b>Cận hạn & cảnh báo</b><small>Hạn dùng, tải trọng, vật tư thiếu kích thước</small></span></a>
-<div class="mv">II · Giai điệu chính — làm việc hằng ngày (andante)</div>
-<a class="c" href="index.html"><span class="i">📦</span><span><b>Thẻ vật tư & nhật ký xuất nhập</b><small>Trang chủ hiện tại (giữ nguyên)</small></span></a>
-<a class="c" href="tim_kiem_nhap.html"><span class="i">📖</span><span><b>Từ điển & tìm theo ngoại quan</b><small>Gọi là gì? · tên dân gian ↔ model</small></span></a>
-<div class="mv">III · Chiến lược — nổi bật nhưng không chen lên đầu (adagio)</div>
-<a class="c" href="danh_gia_tang.html"><span class="i">🩺</span><span><b>Bác sĩ khám kệ</b><small>Đánh giá box so với tầng, đề xuất xu hướng</small></span></a>
-<a class="c" href="khu_tu_tri_nhap.html"><span class="i">🔒</span><span><b>Khoá ô & tem niêm phong</b><small>Chống vật tư lạ, khu tự trị F11/F12</small></span></a>
-<a class="c" href="thong_ke_tra_cuu.html"><span class="i">👻</span><span><b>Bóng ma thợ săn</b><small>Từ khoá được tìm, kể cả tìm không ra</small></span></a>
-<div class="mv">IV · Hồi tưởng — coda</div>
-<a class="c" href="vat_tu_qua_khu.html"><span class="i">🕯️</span><span><b>Em của ngày hôm qua</b><small>Vật tư đã ngưng / đứt hàng</small></span></a>
-<div class="mv">V · Kaizen mỗi ngày — cải tiến nhỏ, đều đặn</div>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Trang chủ kho</title>
+<style>
+:root{--bg:#f2f4f8;--c:#fff;--t:#1c2733;--m:#6b7785;--l:#dbe1ea;--ac:#1f6feb;--r:12px}
+@media(prefers-color-scheme:dark){:root{--bg:#0f151c;--c:#18212b;--t:#e6edf3;--m:#93a0ad;--l:#2a3643}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden}body{margin:0;font:15px/1.4 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--t)}
+::-webkit-scrollbar{display:none}*{scrollbar-width:none}
+header{background:linear-gradient(135deg,#0b3b66,#1f6feb);color:#fff;padding:14px 16px calc(14px);position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:17px}header small{opacity:.8}
+main{max-width:760px;margin:auto;padding:12px 14px 60px}
+.warn{background:#fff3cd;color:#4a3b00;border:1px solid #e0b84a;padding:8px 10px;border-radius:var(--r);margin-bottom:10px;font-size:13px}
+.mv{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--m);margin:20px 2px 6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+a.c{display:flex;gap:10px;align-items:center;background:var(--c);border:1px solid var(--l);border-radius:var(--r);padding:11px 12px;color:inherit;text-decoration:none;min-width:0;transition:transform .15s,box-shadow .15s,border-color .15s}
+a.c:hover,a.c:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px #1f6feb33;border-color:var(--ac)}
+a.c span.i{font-size:24px;flex:none}a.c b{display:block}a.c small{color:var(--m);display:block}a.c>span:last-child{min-width:0}
+a.wow{background:linear-gradient(135deg,#0d2a4a,#173d6e);color:#eaf6ff;border-color:#35e6ff66}a.wow small{color:#9fc6e6}a.wow:hover{box-shadow:0 0 22px #35e6ff88;border-color:#35e6ff}
+.full{grid-column:1/-1}
+#q{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--l);border-radius:var(--r);background:var(--c);color:var(--t);margin-bottom:8px}
+.w{background:var(--c);border:1px solid var(--l);border-radius:var(--r);padding:10px 12px}.w h3{margin:0 0 6px;font-size:14px}
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--l)}.tl li{position:relative;margin:0 0 8px;font-size:13px}.tl li:before{content:"";position:absolute;left:-20px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--ac)}.tl .x:before{background:#e65100}.tl small{color:var(--m)}
+.fb{display:flex;gap:6px;flex-wrap:wrap}.fb a{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;border:1px solid var(--l);text-decoration:none;color:inherit;font-size:13px}.fb a b{font-size:15px}.fb a.r{border-color:#d94040;color:#b71c1c}.fb a.y{border-color:#e9a21c}.fb a.g{border-color:#2ea05a;color:#1b7a3a}.fb a:hover{background:#1f6feb14}
+.kz{background:var(--c);border:2px dashed #2e8b57;border-radius:14px;padding:12px 14px;margin:8px 0}.kz .q{font-size:17px;font-weight:700;margin:6px 0}.kz button{font:inherit;padding:6px 12px;border:1px solid var(--l);border-radius:10px;background:var(--c);color:var(--t);cursor:pointer;margin-right:6px}.kz button.ok{background:#2e8b57;color:#fff;border-color:#2e8b57}.kz .s{color:var(--m);font-size:12px;margin-top:6px}.kz a{color:#1f6feb}
+</style></head><body>
+<header><b>🏭 Kho STELLA</b><span><button id="gxb" title="Giao diện Thiên hà Kho Lỏ (tắt/bật)" aria-pressed="false" style="background:transparent;border:1px solid #ffffff88;color:#fff;border-radius:999px;padding:4px 10px;margin-right:8px;font:inherit">🌌</button><small id="vv"></small></span></header><main>
+
+
+<div class="mv">Tầng 1 · Mới & xịn</div>
+<div class="grid">
+<a class="c wow" href="kho_3D_three.html"><span class="i">🧭</span><span><b>Đột kích 3D</b><small>đi bộ · tí hon · cổng dịch chuyển</small></span></a>
+<a class="c wow" href="hologram.html#KK-0137"><span class="i">🔷</span><span><b>Hologram</b><small>xem hình vật tư xoay</small></span></a>
+<a class="c wow" href="kho_3D_three.html#dien=1"><span class="i">⚡</span><span><b>Điện kho 3D</b><small>thiết bị điện, dây, đèn</small></span></a>
+<a class="c wow" href="thong_ke_tra_cuu.html"><span class="i">👻</span><span><b>Bóng ma thợ săn</b><small>từ khoá tìm không ra</small></span></a>
+<a class="c wow full" href="co_van_vi_tri.html"><span class="i">⚛️</span><span><b>Cố vấn vị trí & Linh hồn vật tư</b><small>nặng dưới nhẹ trên · hàng hay tìm gần cửa · vật tư đi kèm</small></span></a>
+</div>
+
+<div class="mv">Tầng 2 · Làm việc hằng ngày</div>
+<input id="q" placeholder="🔎 Gõ gì cũng được: phi 6 ren 10, van góc xiên, F1.1.1.3…" enterkeyhint="search">
+<div class="grid">
+<a class="c" href="tim_duong.html"><span class="i">🗺️</span><span><b>Bản đồ & chỉ đường</b><small>la bàn, khoá mục tiêu</small></span></a>
+<a class="c" href="index.html"><span class="i">📦</span><span><b>Thẻ vật tư</b><small>nhật ký xuất nhập</small></span></a>
+<a class="c full" href="lay_hang_nhap.html"><span class="i">🧺</span><span><b>Lấy nhiều món một chuyến</b><small>chọn nhiều KK · sắp lộ trình ngắn nhất · bay theo từng ô</small></span></a>
+<a class="c full" href="tim_kiem_nhap.html"><span class="i">📖</span><span><b>Tìm theo ngoại quan & từ điển</b><small>màu · bề mặt · vật liệu · tên dân gian ↔ model</small></span></a>
+</div>
+
+<div class="mv">Dòng thời gian · 5 thao tác gần nhất</div>
+<div class="w"><ul class="tl" id="tl"></ul><small style="color:var(--m)">Lấy từ nhật ký lưu trên máy này (📖 Nhật ký trong thẻ vật tư).</small></div>
+
+<div class="mv">Vòng lặp phản hồi · cần xử lý hôm nay</div>
+<div class="w"><div class="fb" id="fb"></div><small id="fbn" style="color:var(--m);display:block;margin-top:6px"></small></div>
+
+<div class="mv">Tầng 3 · Quản trị & chiến lược</div>
+<div class="grid">
+<a class="c" href="danh_gia_tang.html"><span class="i">🩺</span><span><b>Bác sĩ khám kệ</b><small>box so với tầng</small></span></a>
+<a class="c" href="khu_tu_tri_nhap.html"><span class="i">🔒</span><span><b>Khoá ô & tem</b><small>khu tự trị F11/F12</small></span></a>
+<a class="c" href="vat_tu_qua_khu.html"><span class="i">🕯️</span><span><b>Em của ngày hôm qua</b><small>vật tư ngưng/đứt hàng</small></span></a>
+<a class="c" href="ke_hoach_vu_tru.html"><span class="i">🌌</span><span><b>Kế hoạch vũ trụ</b><small>quỹ đạo · giãn nở · hố sâu</small></span></a>
+<a class="c" href="tu_dien.html"><span class="i">🦉</span><span><b>Cú Từ Điển</b><small>tên dân gian → tên thật (nháp)</small></span></a>
+<a class="c" href="fefo_nhap.html"><span class="i">📅</span><span><b>Lấy cái nào trước</b><small>HSD / nhập trước xuất trước (nháp)</small></span></a>
+<a class="c" href="cam_nang_pets.html"><span class="i">🐾</span><span><b>Vườn thú cưng</b><small>cẩm nang 3 bước cùng các bạn thú (nháp)</small></span></a>
+<a class="c" href="spaceship_mode.html"><span class="i">🚀</span><span><b>Phi thuyền kho</b><small>laser dẫn đường · Alpha Jump (nháp)</small></span></a>
+<a class="c" href="linh_vat.html"><span class="i">🐝</span><span><b>Linh vật của kho</b><small>ong + bộ lọc tháo rời (nháp)</small></span></a>
+<a class="c" href="nha_huan_luyen_nhap.html"><span class="i">🏋️</span><span><b>Nhà huấn luyện</b><small>quái · entropy · Kaizen (nháp)</small></span></a>
+<a class="c" href="vu_tru_bo_sung_nhap.html"><span class="i">✨</span><span><b>6 công cụ vũ trụ</b><small>hố đen · vật chất tối… (nháp)</small></span></a>
+<a class="c" href="phieu_khan_cap_nhap.html"><span class="i">🧾</span><span><b>Phiếu lấy hàng khẩn</b><small>in cho ca đêm / bảo vệ (nháp)</small></span></a>
+</div>
+
+<div class="mv">Kaizen mỗi ngày</div>
 <div class="kz" id="kz"><div class="s">🌱 KAIZEN mỗi ngày · <span id="kzd"></span></div><div class="q" id="kzq"></div><div id="kzl" class="s"></div>
 <div style="margin-top:8px"><button id="kzok">✅ Hôm nay mình đã thử</button><button id="kzn">🔀 Gợi ý khác</button></div><div class="s" id="kzs"></div></div>
 <script>
@@ -55,4 +102,25 @@ function show(){var i=(day+off)%Q.length,q=Q[i];$('kzd').textContent=d.toLocaleD
 $('kzok').onclick=function(){var D=done();if(D[key])delete D[key];else D[key]=1;ls('kho_kaizen_done',JSON.stringify(D));show()};
 $('kzn').onclick=function(){off++;show()};show()})();
 </script>
-</main><script src="kho_version.js"></script></body></html>
+
+</main>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="trong_luong.js" charset="utf-8"></script><script src="tai_trong.js" charset="utf-8"></script><script src="kho_version.js"></script>
+<script>
+(function(){function $(i){return document.getElementById(i)}function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+$('q').addEventListener('keydown',function(e){if(e.key==='Enter')location.href='tim_kiem_nhap.html?q='+encodeURIComponent(this.value)});
+/* Timeline */
+var nk=[];try{nk=JSON.parse(localStorage.getItem('nhat_ky_xnt')||'[]')}catch(e){}
+var t=nk.slice(-5).reverse();$('tl').innerHTML=t.length?t.map(function(e){return '<li class="'+(e.act==='LECH'?'x':'')+'"><b>'+(e.act==='LECH'?'Báo lệch':'Xuất')+'</b> '+esc(e.qty)+' '+esc(e.dvt)+' · <a href="index.html#'+esc(e.kk)+'">'+esc(e.kk)+'</a><br><small>'+esc(e.d)+' '+esc(e.t)+' · '+esc(e.who||'?')+(e.act==='LECH'?' · sổ '+esc(e.so):'')+'</small></li>'}).join(''):'<li><small>Chưa có thao tác nào trên máy này.</small></li>';
+/* Feedback loop */
+function pd(v){v=(v||'').trim();var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);if(m)return new Date(+m[3],+m[2]-1,+m[1]);m=/^(\d{1,2})\/(\d{4})$/.exec(v);if(m)return new Date(+m[2],+m[1],0);return null}
+var R=(window.KHO_DATA&&KHO_DATA.rows)||[],today=new Date();today.setHours(0,0,0,0);var exp=0,soon=0,pend=0,nokt=0,low=0,over=0;
+R.forEach(function(r){var d=pd(r.hsd);if(d){var n=Math.round((d-today)/864e5);if(n<0)exp++;else if(n<30)soon++}
+ if(r.tt&&r.tt!=='Đạt')pend++;if(!r.kt)nokt++;if(/xác nhận/i.test(r.cx||'')||r.cc==='Thấp')low++});
+try{var by={};R.forEach(function(r){(by[r.vt]=by[r.vt]||[]).push(r)});Object.keys(by).forEach(function(v){var c=TT.cell(v,by[v],by[v][0].type);if(c&&c.pct>100)over++})}catch(e){}
+function chip(cls,n,txt,h){return '<a class="'+(n?cls:'g')+'" href="'+h+'"><b>'+n+'</b> '+txt+'</a>'}
+$('fb').innerHTML=chip('r',exp,'quá hạn dùng','index.html')+chip('y',soon,'sắp hết hạn (<30 ngày)','index.html')+chip('y',pend,'chờ xử lý','index.html')+chip('y',low,'cần xác nhận','index.html')+chip('y',nokt,'thiếu kích thước','index.html')+chip('r',over,'ô quá tải (ước)','danh_gia_tang.html');
+$('fbn').textContent=R.length+' dòng. Số "quá tải" dùng kg ƯỚC; hạn dùng chỉ tính dòng có ghi HSD ('+R.filter(function(r){return r.hsd}).length+' dòng).';
+var vv=window.KHO_VERSION||'';
+})();
+</script>
+<script src="kho_thien_ha.js"></script><script>document.getElementById("gxb").onclick=function(){KHO_GALAXY.toggle()};</script><script src="onboarding_tour.js"></script></body></html>

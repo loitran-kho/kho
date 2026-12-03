@@ -4,12 +4,39 @@
    Lưu "đã xem" trong localStorage 'kho_tour_done' (nếu trình duyệt chặn thì chỉ không nhớ, không lỗi). Không đổi dữ liệu, không gọi mạng. Linh vật dùng biểu tượng emoji (không dùng nhân vật có bản quyền). */
 (function(){
 var KEY='kho_tour_done',AUTO=!!window.KHO_TOUR_AUTO;
-var STEPS=[
- {sel:'#f',who:'🐝',name:'Ong Tìm Đồ',t:'Bước 1 · Tìm vật tư',m:'Gõ <b>mã KK</b>, <b>vị trí</b> hoặc <b>tên vật tư</b> vào ô này rồi bấm Tìm.'},
- {sel:'.plan',who:'⚡',name:'Tia Chớp',t:'Bước 2 · Mặt bằng kho',m:'Đây là bản đồ kho. Ô <b>tô cam</b> là nơi có món bạn tìm. Chạm vào ô để xem vật tư bên trong.'},
- {sel:'a.hlink',who:'🚀',name:'Phi thuyền',t:'Bước 3 · Vào kho 3D',m:'Bấm để vào kho 3D. Sau khi tìm một món, bấm <b>Đường đi 3D</b> để phi thuyền bay tới đúng ô.'},
- {sel:'#faqb',who:'🦉',name:'Cú Từ Điển',t:'Bước 4 · Cẩm nang',m:'Quên cách dùng? Bấm nút <b>❗ Cẩm nang</b> ở góc dưới, các linh vật sẽ hướng dẫn lại.'}
-];
+var PAGES={
+ index:[
+  {sel:'#f',who:'🐝',name:'Ong Tìm Đồ',t:'Bước 1 · Tìm vật tư',m:'Gõ <b>mã KK</b>, <b>vị trí</b> hoặc <b>tên vật tư</b> vào ô này rồi bấm Tìm. Muốn thu hẹp thì gõ nhiều ý, cách nhau bằng <b>dấu phẩy</b>.',ex:'<b>phi 8, ren ngoài</b> · <b>KK-0036</b> · <b>F1.1.1.12</b> · <b>van góc xiên</b>'},
+  {sel:'#plsel',who:'🗂',name:'Thủ Thư',t:'Lọc theo phòng ban',m:'Chọn nhóm vật tư theo danh mục của phòng KTBT/QA, rồi gõ thêm từ khoá nếu muốn.',ex:'Chọn <b>Ống, van và phụ kiện đường ống</b> rồi gõ <b>van</b> → chỉ còn các loại van.'},
+  {sel:'.plan',who:'⚡',name:'Tia Chớp',t:'Bước 2 · Mặt bằng kho',m:'Đây là bản đồ kho. Ô <b>tô cam</b> là nơi có món bạn tìm. Chạm vào cụm để xem các ô bên trong và bảng thông tin cụm.',ex:'Tìm <b>KK-0036</b> → cụm <b>F1.1</b> sáng cam → chạm vào đó để thấy ô F1.1.1.x.'},
+  {sel:'a.hlink',who:'🚀',name:'Phi thuyền',t:'Bước 3 · Vào kho 3D',m:'Bấm để vào kho 3D. Sau khi tìm một món, bấm <b>Đường đi 3D</b> hoặc <b>🚀 chỉ đường</b> để phi thuyền bay tới đúng ô.',ex:'Tìm <b>SDE3</b> → bấm <b>🚀 chỉ đường</b> → tàu bay tới ô F1.1.1.12 và hạ cánh.'},
+  {sel:'#faqb',who:'🦉',name:'Cú Từ Điển',t:'Bước 4 · Cẩm nang',m:'Quên cách dùng? Bấm nút <b>❗ Cẩm nang</b> ở góc dưới, các linh vật sẽ hướng dẫn lại.',ex:'Muốn xem lại bài này: Cẩm nang → <b>🎓 Chạy lại hướng dẫn</b>.'}
+ ],
+ trang_chu:[
+  {sel:'#q',who:'🐝',name:'Ong Tìm Đồ',t:'Bước 1 · Gõ gì cũng được',m:'Ô tìm nhanh ngay trang chủ: gõ tên, mã KK, vị trí hay kích thước.',ex:'Gõ <b>phi 6 ren 10</b> hoặc <b>F1.1.1.3</b> rồi Enter.'},
+  {sel:'.c.wow',who:'🚀',name:'Phi thuyền',t:'Bước 2 · Các tính năng mới',m:'Các thẻ sáng viền là tính năng mới nhất (đột kích 3D, hologram, điện kho 3D...). Chạm vào thẻ để mở.',ex:'Chạm <b>Đột kích 3D</b> → đi bộ trong kho, qua cổng dịch chuyển.'},
+  {sel:'#kz',who:'🌱',name:'Mầm Kaizen',t:'Bước 3 · Kaizen mỗi ngày',m:'Mỗi ngày một việc nhỏ để kho tốt hơn. Làm xong bấm <b>Hôm nay mình đã thử</b> để tích chuỗi ngày.',ex:'Hôm nay: xem từ khoá tìm không ra → bấm <b>Mở trang liên quan</b> → làm → bấm ✅.'}
+ ],
+ spaceship:[
+  {sel:'#to',who:'🧭',name:'Hoa Tiêu',t:'Bước 1 · Chọn điểm đến',m:'Gõ ô đích (dạng F1.1.1.8) hoặc mã KK rồi bấm 🚀 Bay.',ex:'Gõ <b>F1.1.1.12</b> hoặc <b>KK-0163</b> → bấm <b>Bay</b>.'},
+  {sel:'#sp',who:'⏩',name:'Cần Tốc Độ',t:'Bước 2 · Tốc độ',m:'Đổi tốc độ bay x1 / x2 / x0.5. Muốn nhìn kỹ thì giảm tốc.',ex:'Bấm tới khi hiện <b>x0.5</b> để bay chậm một nửa.'},
+  {sel:'#al',who:'⚡',name:'Tia Chớp',t:'Bước 3 · Alpha Jump',m:'Nhảy tức thời qua cổng Wormhole khi đường bay đủ dài (≥ 4,5 m).',ex:'Chọn ô đích xa cửa, bấm <b>Alpha</b> → tàu lao vào cổng và nhảy tới gần đích.'},
+  {sel:'#mn',who:'🕹',name:'Cần Lái',t:'Bước 4 · Tay lái',m:'Tự lái tàu: mũi tên hoặc W A S D; Q/E lên xuống; Shift tăng tốc.',ex:'Bấm <b>Tay lái</b> rồi bay vào vòng cam để dịch chuyển sang đầu kia hành lang.'},
+  {sel:'#cn',who:'🎬',name:'Tiểu Thượng Đế',t:'Bước 5 · Ngắm cảnh',m:'Tàu bay chậm, camera trôi nhẹ. Kéo để xoay quanh tàu, cuộn chuột hoặc chụm 2 ngón để zoom.',ex:'Bấm <b>Ngắm cảnh</b> → kéo ngang để quay một vòng quanh tàu.'}
+ ],
+ quan_tri:[
+  {sel:'#nav',who:'🗂',name:'Quản Gia',t:'Bước 1 · Bốn mục quản trị',m:'Đối soát 3 lớp, Vô danh, Góp ý & xếp hạng, Thiết bị dự phòng. Chọn mục ở thanh này.',ex:'Bấm <b>1 · Đối soát 3 lớp</b> để so sổ sách với thực tế.'},
+  {sel:'#onlyL',who:'🔍',name:'Mắt Cú',t:'Bước 2 · Chỉ xem dòng lệch',m:'Tích để ẩn các dòng khớp, chỉ còn dòng sổ ≠ thực tế (tô đỏ).',ex:'Tích ô này → chỉ thấy dòng như <b>KK-0002: Sổ 7 ≠ Thực tế 6</b>.'},
+  {sel:'#csv1',who:'📄',name:'Thư Ký',t:'Bước 3 · Xuất báo cáo',m:'Tải báo cáo đối soát ra CSV để gửi người phụ trách.',ex:'Bấm <b>Xuất báo cáo đối soát (CSV)</b> → mở bằng Excel.'}
+ ],
+ lay_hang:[
+  {sel:'#q',who:'🧺',name:'Giỏ Lấy Hàng',t:'Bước 1 · Thêm món cần lấy',m:'Gõ mã KK hoặc ô, bấm Thêm. Thêm nhiều món để trang tự xếp lộ trình ngắn nhất.',ex:'Thêm <b>KK-0036</b>, <b>KK-0163</b>, <b>KK-0100</b> → thấy thứ tự đi và thời gian ước tính.'},
+  {sel:'#rt',who:'🚪',name:'Cửa Kho',t:'Bước 2 · Quay về cửa',m:'Tích nếu muốn tính cả đường quay lại cửa.',ex:'Tích → quãng đường và thời gian cộng thêm lượt về.'},
+  {sel:'#pr',who:'🖨',name:'Máy In',t:'Bước 3 · In phiếu',m:'In phiếu lấy hàng để mang theo, hoặc bấm Bay cả lộ trình để xem trong phi thuyền.',ex:'Bấm <b>In</b> → phiếu có thứ tự ô và số huy hiệu.'}
+ ]
+};
+function pageKey(){var n=(location.pathname.split('/').pop()||'index').replace(/\.html?$/,'');return /^index/.test(n)||n===''?'index':/^trang_chu/.test(n)?'trang_chu':/^spaceship/.test(n)?'spaceship':/^quan_tri/.test(n)?'quan_tri':/^lay_hang/.test(n)?'lay_hang':'index'}
+var STEPS=PAGES[pageKey()]||PAGES.index;
 function css(){if(document.getElementById('tourcss'))return;var s=document.createElement('style');s.id='tourcss';s.textContent=
  '#tourb{position:fixed;inset:0;z-index:2147483000;background:transparent}'+
  '#tours{position:fixed;z-index:2147483001;border-radius:10px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.72),0 0 0 3px #ffd54a,0 0 18px 6px rgba(255,213,74,.7);transition:all .25s ease;animation:tourp 1.2s ease-in-out infinite}'+
@@ -19,7 +46,7 @@ function css(){if(document.getElementById('tourcss'))return;var s=document.creat
  '#tourt .h{display:flex;gap:10px;align-items:center;margin-bottom:6px}#tourt .w{font-size:34px;line-height:1}#tourt b.t{font-size:16px}#tourt small{display:block;color:#667085;font-size:12px}'+
  '#tourt .m{margin:4px 0 10px}#tourt .r{display:flex;gap:8px;align-items:center}#tourt .sp{flex:1}'+
  '#tourt button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #1d4ed8;background:#fff;color:#1d4ed8;font:600 15px system-ui;cursor:pointer}#tourt button.p{background:#1d4ed8;color:#fff}#tourt button.s{border-color:#98a2b3;color:#667085}'+
- '#tourt .dots{color:#98a2b3;font-size:12px}';
+ '#tourt .dots{color:#98a2b3;font-size:12px}#tourt .ex{background:#fff8e1;border-left:4px solid #ffb300;border-radius:8px;padding:6px 10px;margin:0 0 10px;font-size:14px}#tourfab{position:fixed;left:10px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:2147482000;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid #5b78d6;background:#0e1633e6;color:#cfe0ff;font:700 14px system-ui;cursor:pointer}';
  document.head.appendChild(s)}
 var i=0,list=[],on=false,els={};
 function done(v){try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}}
@@ -36,7 +63,7 @@ function place(){if(!on)return;var s=list[i],el=document.querySelector(s.sel);if
 function show(){var s=list[i],el=document.querySelector(s.sel);
  try{el.scrollIntoView({block:'center',behavior:'auto'})}catch(e){}
  var last=i===list.length-1;
- els.t.innerHTML='<div class="h"><div class="w">'+s.who+'</div><div><b class="t">'+s.t+'</b><small>'+s.name+' nói:</small></div></div><div class="m">'+s.m+'</div><div class="r"><span class="dots">'+(i+1)+' / '+list.length+'</span><span class="sp"></span>'+(i>0?'<button type="button" id="tkb">‹ Quay lại</button>':'')+'<button type="button" class="p" id="tkn">'+(last?'Xong ✔':'Tiếp ›')+'</button></div><div class="r" style="margin-top:8px"><button type="button" class="s" id="tks" style="min-height:34px;font-size:13px">Bỏ qua hướng dẫn</button></div>';
+ els.t.innerHTML='<div class="h"><div class="w">'+s.who+'</div><div><b class="t">'+s.t+'</b><small>'+s.name+' nói:</small></div></div><div class="m">'+s.m+'</div>'+(s.ex?'<div class="ex">💡 <b>Ví dụ:</b> '+s.ex+'</div>':'')+'<div class="r"><span class="dots">'+(i+1)+' / '+list.length+'</span><span class="sp"></span>'+(i>0?'<button type="button" id="tkb">‹ Quay lại</button>':'')+'<button type="button" class="p" id="tkn">'+(last?'Xong ✔':'Tiếp ›')+'</button></div><div class="r" style="margin-top:8px"><button type="button" class="s" id="tks" style="min-height:34px;font-size:13px">Bỏ qua hướng dẫn</button></div>';
  var b=document.getElementById('tkb'),n=document.getElementById('tkn');if(b)b.onclick=function(){go(-1)};n.onclick=function(){go(1)};document.getElementById('tks').onclick=function(){close(true)};
  setTimeout(place,40);n.focus()}
 function go(d){var j=i+d;if(j<0)return;if(j>=list.length){close(true);return}i=j;show()}
@@ -49,6 +76,10 @@ function start(force){if(on)return;if(!force&&seen())return;css();
  document.body.appendChild(b);document.body.appendChild(s);document.body.appendChild(t);els={b:b,s:s,t:t};
  document.addEventListener('keydown',key,true);addEventListener('resize',place);addEventListener('scroll',place,true);show()}
 window.KHO_TOUR={start:start,close:function(){close(false)},reset:function(){done(false)},seen:seen,steps:STEPS};
-function init(){var q=/[?&]tour=1\b/.test(location.search);if(q)setTimeout(function(){start(true)},500);else if(AUTO)setTimeout(function(){start(false)},900)}
+function addBtn(){var f=document.querySelector('#faq .fq');if(!f||document.getElementById('faqtour'))return;
+ var d=document.createElement('div');d.style.cssText='margin-top:14px';d.innerHTML='<button type="button" id="faqtour" style="min-height:44px;padding:0 14px;border:1.5px solid #1d3fa8;border-radius:10px;background:transparent;color:inherit;font:600 15px system-ui;cursor:pointer">🎓 Chạy lại hướng dẫn</button>';f.appendChild(d);
+ document.getElementById('faqtour').onclick=function(){var m=document.getElementById('faq');if(m)m.className='';document.body.style.overflow='';setTimeout(function(){start(true)},120)}}
+function fab(){if(pageKey()==='index'||document.getElementById('tourfab'))return;css();var b=document.createElement('button');b.id='tourfab';b.type='button';b.textContent='🎓 Hướng dẫn';b.onclick=function(){start(true)};document.body.appendChild(b)}
+function init(){addBtn();fab();var q=/[?&]tour=1\b/.test(location.search);if(q)setTimeout(function(){start(true)},500);else if(AUTO)setTimeout(function(){start(false)},900)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

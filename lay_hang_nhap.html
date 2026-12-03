@@ -60,4 +60,4 @@ function draw(){save();var S=stops(),n=S.list.length,h='';
 $('add').onclick=function(){var r=find($('a').value);if(!r){alert('Không thấy mã. Chọn từ danh sách gợi ý (dạng KK-xxxx · tên).');return}L.push({k:r.kk,q:$('q').value||'1',u:false});$('a').value='';$('q').value='';draw()};
 $('clr').onclick=function(){L=[];DONE={};draw()};$('md').onchange=draw;$('rt').onchange=draw;
 window.__lh={plan:plan,stops:stops,cost:cost,D:D,START:START,L:function(){return L},set:function(a){L=a;draw()},opt:opt,nn:nn};
-draw()})();</script></body></html>
+draw()})();</script><script src="onboarding_tour.js"></script></body></html>
