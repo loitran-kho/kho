@@ -1,0 +1,63 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NHÁP · Lấy nhiều món một chuyến</title>
+<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f2f5fa;color:#1d2a44;padding-bottom:70px}
+header{background:#14365e;color:#fff;padding:12px 16px;font-weight:700}header a{color:#bcd7ff;font-weight:400;margin-left:8px}main{max-width:860px;margin:auto;padding:10px 14px}
+.card{background:#fff;border:1px solid #cfd8e8;border-radius:12px;padding:12px;margin:8px 0}.m{color:#5b6b85;font-size:13px}
+input,select,button,textarea{font:inherit;border:1px solid #345;border-radius:8px;padding:9px;max-width:100%}button{background:#fff;font-weight:700;cursor:pointer}button.p{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #dde;padding:6px;text-align:left;vertical-align:top}
+.n{display:inline-block;min-width:26px;height:26px;border-radius:50%;background:#1d4ed8;color:#fff;text-align:center;font-weight:800;line-height:26px}
+.u{background:#d97706}.dn td{opacity:.45;text-decoration:line-through}
+.cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin:6px 0}.cmp div{background:#eef3ff;border-radius:10px;padding:8px}.cmp b{display:block;font-size:20px}.cmp .best{background:#dcfce7}
+a.go{display:inline-block;border:1.5px solid #1d4ed8;border-radius:999px;padding:3px 10px;text-decoration:none;color:#1d4ed8;font-weight:700;font-size:13px;white-space:nowrap}
+.warn{background:#fff3cd;border:1px solid #e0b84a;border-radius:8px;padding:6px 9px;font-size:13px;color:#4a3b00;margin-top:6px}
+</style>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_geo.js"></script><script src="kho_version.js"></script></head><body>
+<header>NHÁP · 🧺 Lấy nhiều món một chuyến <a href="trang_chu.html">🏠</a></header><main>
+<div class="card"><div class="m">Chọn các món cần lấy. Trang <b>sắp thứ tự ô đi qua cho quãng đường ngắn nhất</b> (tính theo <b>đường đi thật trong hành lang</b>, không đi xuyên kệ). Trang chỉ <b>gợi ý lộ trình</b>: <b>không trừ tồn, không ghi nhận xuất kho</b>, phải làm ở WMS.</div>
+<div class="row"><input id="a" list="dl" placeholder="Gõ mã KK hoặc tên vật tư" style="flex:2 1 220px"><datalist id="dl"></datalist><input id="q" type="number" min="1" placeholder="SL" style="width:80px"><button id="add" class="p">+ Thêm</button></div>
+<div class="row"><label>Cách xếp: <select id="md"><option value="short">Quãng đường ngắn nhất</option><option value="urg">Món gấp ⚡ lấy trước, rồi ngắn nhất</option></select></label><label><input type="checkbox" id="rt"> tính cả quãng quay về cửa</label><button id="clr">Xóa hết</button></div></div>
+<div id="out"></div></main>
+<script>(function(){
+function $(i){return document.getElementById(i)}function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var R=(window.KHO_DATA&&KHO_DATA.rows)||[],KG=window.KG,L=[];try{L=JSON.parse(sessionStorage.getItem('lh')||'[]')}catch(e){}
+var DONE={};try{DONE=JSON.parse(sessionStorage.getItem('lh_done')||'{}')}catch(e){}
+$('dl').innerHTML=R.map(function(r){return '<option value="'+esc(r.kk+' · '+r.ten)+'">'}).join('');
+function save(){try{sessionStorage.setItem('lh',JSON.stringify(L));sessionStorage.setItem('lh_done',JSON.stringify(DONE))}catch(e){}}
+function find(s){var k=(/KK-\d{4}/i.exec(s)||[])[0];return R.filter(function(r){return r.kk===(k||'').toUpperCase()})[0]}
+function tang(vt){var p=String(vt).split('.');return p[2]?'tầng '+p[2]:''}
+var START={x:KG.O.x,y:KG.O.y-350,sx:KG.O.x,sy:KG.O.y-350,code:'CỬA'};
+/* ---------- khoảng cách đi bộ thật giữa 2 điểm (m) ---------- */
+var cache={};function D(a,b){var k=a.code+'>'+b.code;if(cache[k]!=null)return cache[k];var v=KG.route({x:a.sx,y:a.sy},[b.code]).len/1000;cache[k]=v;return v}
+function cost(order,from){var c=0,p=from;order.forEach(function(s){c+=D(p,s);p=s});return c}
+/* ---------- tối ưu: ≤8 điểm vét cạn (đúng tối ưu); nhiều hơn: gần nhất + 2-opt ---------- */
+function perms(a){if(a.length<=1)return[a];var o=[];a.forEach(function(x,i){perms(a.slice(0,i).concat(a.slice(i+1))).forEach(function(p){o.push([x].concat(p))})});return o}
+function nn(S,from){var left=S.slice(),p=from,o=[];while(left.length){var bi=0,bd=1e9;left.forEach(function(q,i){var d=D(p,q);if(d<bd){bd=d;bi=i}});p=left.splice(bi,1)[0];o.push(p)}return o}
+function opt(S,from){if(S.length<2)return S.slice();
+ if(S.length<=8){var best=null,bc=1e9;perms(S).forEach(function(p){var c=cost(p,from);if(c<bc-1e-9){bc=c;best=p}});return best}
+ var o=nn(S,from),imp=true,it=0;while(imp&&it++<60){imp=false;var c0=cost(o,from);for(var i=0;i<o.length-1;i++)for(var j=i+1;j<o.length;j++){var t=o.slice(0,i).concat(o.slice(i,j+1).reverse(),o.slice(j+1));var c1=cost(t,from);if(c1<c0-1e-6){o=t;c0=c1;imp=true}}}return o}
+function plan(stops,mode){var u=mode==='urg'?stops.filter(function(s){return s.urg}):[],r=stops.filter(function(s){return u.indexOf(s)<0});
+ var a=opt(u,START),from=a.length?a[a.length-1]:START;return a.concat(opt(r,from))}
+/* ---------- gom theo ô ---------- */
+function stops(){var m={},bad=[];L.forEach(function(x,i){var r=find(x.k);if(!r){return}var l=KG.locate(String(r.vt));if(!l){bad.push(r);return}
+ var s=m[l.code]||(m[l.code]={code:l.code,sx:l.sx,sy:l.sy,fx:l.fx,fy:l.fy,z:l.z,k:l.k,items:[],urg:false});s.items.push({r:r,q:x.q,i:i});if(x.u)s.urg=true});
+ return{list:Object.keys(m).map(function(k){return m[k]}),bad:bad}}
+function draw(){save();var S=stops(),n=S.list.length,h='';
+ if(!L.length){$('out').innerHTML='<div class="card m">Chưa có món nào. Thêm món ở trên.</div>';return}
+ var inOrder=S.list,ord=n?plan(S.list,$('md').value):[];
+ var cIn=n?cost(inOrder,START):0,cNN=n?cost(nn(S.list,START),START):0,cOp=n?cost(ord,START):0,RT=$('rt').checked&&n?D(START,ord[ord.length-1]):0;cOp+=RT;
+ h+='<div class="card"><b>Các món đã chọn ('+L.length+')</b><table><tr><th>Món</th><th>SL</th><th>⚡ gấp</th><th></th></tr>'+L.map(function(x,i){var r=find(x.k);return r?'<tr><td>'+esc(r.kk)+' · '+esc(r.ten)+'<br><span class="m">ô '+esc(r.vt)+'</span></td><td>'+esc(x.q)+' '+esc(r.dvt)+'</td><td><input type="checkbox" data-u="'+i+'"'+(x.u?' checked':'')+'></td><td><button data-d="'+i+'">✕</button></td></tr>':''}).join('')+'</table></div>';
+ if(S.bad.length)h+='<div class="warn">Chưa dựng được vị trí cho: '+S.bad.map(function(r){return esc(r.kk)+' ('+esc(r.vt)+')'}).join(', ')+'. Các món này không có trong lộ trình.</div>';
+ if(n){h+='<div class="card"><b>Lộ trình đề xuất ('+n+' điểm dừng)</b><div class="cmp"><div>Theo thứ tự nhập<b>'+cIn.toFixed(1)+' m</b></div><div>Gần nhất (cũ)<b>'+cNN.toFixed(1)+' m</b></div><div class="best">Đề xuất<b>'+cOp.toFixed(1)+' m</b></div></div><div class="m">⏱ Ước tính đi bộ ≈ <b>'+Math.max(1,Math.round(cOp/1.1))+' giây</b> (1,1 m/s, chưa tính thời gian lấy hàng)'+(RT?' · đã gồm quãng quay về cửa '+RT.toFixed(1)+' m':'')+'. Tính từ cửa cuốn'+(RT?'.':', chỉ đi tới các ô (không tính quãng quay về).')+' Dùng đường hành lang thật.'+(n<=8?' Với '+n+' điểm trang xét hết mọi thứ tự nên đây là thứ tự ngắn nhất.':' Với nhiều điểm trang dùng gần nhất + cải tiến 2-opt (rất gần tối ưu).')+'</div>';
+  var p=START;h+='<table><tr><th>#</th><th>Ô · tầng</th><th>Lấy gì</th><th>Đi thêm</th><th></th></tr>'+ord.map(function(s,i){var d=D(p,s);p=s;var dn=DONE[s.code];
+   return '<tr class="'+(dn?'dn':'')+'"><td><span class="n'+(s.urg?' u':'')+'">'+(i+1)+'</span></td><td><b>'+esc(s.code)+'</b><br><span class="m">tầng '+s.k+' · cao ≈ '+Math.round(s.z)+' mm</span></td><td>'+s.items.map(function(it){return esc(it.r.kk)+' · '+esc(it.r.ten)+' × '+esc(it.q)+' '+esc(it.r.dvt)}).join('<br>')+'</td><td>'+d.toFixed(1)+' m</td><td><label><input type="checkbox" data-c="'+esc(s.code)+'"'+(dn?' checked':'')+'> đã lấy</label><br><a class="go" href="spaceship_mode.html#to='+encodeURIComponent(s.code)+'" target="_blank" rel="noopener">🚀 bay tới</a></td></tr>'}).join('')+'</table>'+
+  '<div class="row" style="margin-top:8px"><a class="go" id="fa" style="padding:9px 14px" target="_blank" rel="noopener">🚀 Bay cả lộ trình</a><button class="p" id="pr">🖨 In phiếu theo lộ trình</button><button id="cp">📋 Chép danh sách</button></div></div>'}
+ $('out').innerHTML=h;
+ [].forEach.call($('out').querySelectorAll('[data-d]'),function(b){b.onclick=function(){L.splice(+b.getAttribute('data-d'),1);draw()}});
+ [].forEach.call($('out').querySelectorAll('[data-u]'),function(c){c.onchange=function(){L[+c.getAttribute('data-u')].u=c.checked;draw()}});
+ [].forEach.call($('out').querySelectorAll('[data-c]'),function(c){c.onchange=function(){DONE[c.getAttribute('data-c')]=c.checked;draw()}});
+ var pr=$('pr');if(pr)pr.onclick=function(){var q=[];ord.forEach(function(s){s.items.forEach(function(it){q.push({k:it.r.kk,q:String(it.q)})})});try{sessionStorage.setItem('pkc',JSON.stringify(q))}catch(e){}location.href='phieu_khan_cap_nhap.html'};
+ var fa=$('fa');if(fa)fa.href='spaceship_mode.html#route='+encodeURIComponent(ord.map(function(s){return s.code}).join(','));var cp=$('cp');if(cp)cp.onclick=function(){var t=ord.map(function(s,i){return(i+1)+'. '+s.code+' (tầng '+s.k+'): '+s.items.map(function(it){return it.r.kk+' '+it.r.ten+' x'+it.q}).join('; ')}).join('\n');try{navigator.clipboard.writeText(t);cp.textContent='✔ Đã chép'}catch(e){window.prompt('Chép:',t)}}}
+$('add').onclick=function(){var r=find($('a').value);if(!r){alert('Không thấy mã. Chọn từ danh sách gợi ý (dạng KK-xxxx · tên).');return}L.push({k:r.kk,q:$('q').value||'1',u:false});$('a').value='';$('q').value='';draw()};
+$('clr').onclick=function(){L=[];DONE={};draw()};$('md').onchange=draw;$('rt').onchange=draw;
+window.__lh={plan:plan,stops:stops,cost:cost,D:D,START:START,L:function(){return L},set:function(a){L=a;draw()},opt:opt,nn:nn};
+draw()})();</script></body></html>
