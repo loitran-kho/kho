@@ -385,7 +385,7 @@ function stOf(r){return (r.vt||'').indexOf('F12.')===0?'wait':(/giao th[aẳ]ng|
 function chipsHTML(rs){var c={'':rs.length,xnk:0,wait:0,ntt:0};rs.forEach(function(r){c[stOf(r)]++});
  return '<div class="chips">'+[['','Tất cả'],['xnk','Trên kệ (XNK)'],['wait','Chờ nhập (F12)'],['ntt','Giao thẳng (NTT)']].map(function(a){return '<button type="button" class="'+(STAT===a[0]?'on':'')+'" data-st="'+a[0]+'">'+a[1]+' · '+c[a[0]]+'</button>'}).join('')+'</div>'}
 function search(t){
-  var tk=fold(t).split(/\s+/).filter(Boolean); if(!tk.length)return '';
+  var tk=fold(t).split(/\s+/).filter(Boolean); if(!tk.length&&!(window.KHO_SEARCH&&KHO_SEARCH.hasPL()))return '';
   var all=window.KHO_SEARCH?KHO_SEARCH.filter(t):DATA.filter(function(r){var h=hay(r);return tk.every(function(k){return h.indexOf(k)>=0})});
   var rs=STAT?all.filter(function(r){return stOf(r)===STAT}):all;
   HL={};rs.forEach(function(r){HL[r.vt]=(HL[r.vt]||0)+1});
@@ -558,4 +558,4 @@ loadSheet();
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.className==='on')close()});
 })();
 </script>
-<script src="index_plus.js" charset="utf-8"></script><script src="kho_thien_ha.js"></script><script src="tim_nang_cap.js"></script></body></html>
+<script src="index_plus.js" charset="utf-8"></script><script src="kho_thien_ha.js"></script><script src="kho_phanloai_QA.js"></script><script src="tim_nang_cap.js"></script></body></html>

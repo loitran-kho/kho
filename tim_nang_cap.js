@@ -41,10 +41,13 @@ function parse(raw){
 function H(r){return (window.hay?hay(r):fold([r.kk,r.vt,r.ten,r.sku,r.model,r.hang,r.gc].join(' ')))+' '+fold(r.kt)}
 var last={mode:'none',all:[],cons:[],need:0};
 /* ---- lọc ---- */
+var PL='';
+function plOf(r){return (window.KHO_PL&&KHO_PL[r.kk]||[])[0]||''}
 function filter(t){
  var cons=parse(t);last={mode:'none',all:[],cons:cons,need:cons.length,raw:t};
- if(!cons.length)return [];
- var rows=(window.DATA||[]).map(function(r){var h=H(r),hit=cons.filter(function(c){return c.test(h)});return{r:r,hit:hit.length,miss:cons.filter(function(c){return hit.indexOf(c)<0}).map(function(c){return c.label})}});
+ var base=PL?(window.DATA||[]).filter(function(r){return plOf(r)===PL}):(window.DATA||[]);
+ if(!cons.length){if(PL){last.mode='exact';last.all=base;return base}return []}
+ var rows=base.map(function(r){var h=H(r),hit=cons.filter(function(c){return c.test(h)});return{r:r,hit:hit.length,miss:cons.filter(function(c){return hit.indexOf(c)<0}).map(function(c){return c.label})}});
  var full=rows.filter(function(x){return x.hit===cons.length});
  if(full.length){last.mode='exact';last.all=full.map(function(x){return x.r});return last.all}
  if(cons.length>=2){var part=rows.filter(function(x){return x.hit>=cons.length-1&&x.hit>0}).sort(function(a,b){return b.hit-a.hit});
@@ -57,7 +60,7 @@ function facets(all,t){var q=fold(t),res=[];if(all.length<2)return res;
  FAC.forEach(function(f){if(q.indexOf(fold(f[0]))>=0)return;var n=all.filter(function(r){return f[1].test(H(r))}).length;if(n>0&&n<all.length)res.push({k:f[0],n:n})});return res}
 /* ---- khung hiện trên đầu kết quả ---- */
 function banner(all,t){
- if(!last||last.raw!==t)return '';var h='',n=all.length,cons=last.cons.map(function(c){return c.label}).join(' · ');
+ if(!last||last.raw!==t)return '';if(!last.cons.length)return '<div class="sub" style="padding:6px 2px">Nhóm phòng ban: <b>'+esc(PL)+'</b> · '+all.length+' món</div>';var h='',n=all.length,cons=last.cons.map(function(c){return c.label}).join(' · ');
  var st='border-radius:12px;padding:10px 12px;margin:0 0 12px;border:1.5px solid';
  if(last.mode==='partial'){
   h+='<div style="'+st+' #b54708;background:rgba(247,144,9,.12)"><b>⚠ Không có món nào đủ cả '+last.need+' ý: '+esc(cons)+'.</b><br><span style="font-size:14px">Dưới đây là món khớp '+(last.need-1)+'/'+last.need+' ý (kèm ý còn thiếu). Có thể món bạn cần <b>chưa được kiểm kê</b>.</span></div>';}
@@ -71,5 +74,16 @@ function banner(all,t){
  if(fc.length&&last.mode==='exact'&&n>=2)h+='<div style="margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:13px;opacity:.8">Thu hẹp thêm:</span>'+fc.map(function(f){return '<button type="button" data-fk="'+esc(f.k)+'" style="min-height:36px;padding:0 12px;border:1px solid #1d4ed8;border-radius:999px;background:transparent;color:inherit;font:600 14px system-ui;cursor:pointer">+ '+esc(f.k)+' ('+f.n+')</button>'}).join('')+'</div>';
  return h}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fk]');if(!b)return;var q=document.getElementById('q'),f=document.getElementById('f');if(!q||!f)return;q.value=(q.value.trim()+', '+b.getAttribute('data-fk'));f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))});
-window.KHO_SEARCH={filter:filter,banner:banner,parse:parse,last:function(){return last}};
+/* ---- ô lọc "Phân loại phòng ban" (danh mục KTBT/QA) ---- */
+function plUI(){
+ if(!window.KHO_PL||document.getElementById('plsel'))return;var f=document.getElementById('f');if(!f)return;
+ var cnt={};(window.DATA||[]).forEach(function(r){var k=plOf(r);if(k)cnt[k]=(cnt[k]||0)+1});
+ var names=(window.KHO_PL_LIST||[]).filter(function(k){return cnt[k]});if(cnt['Cần xác nhận'])names.push('Cần xác nhận');
+ var d=document.createElement('div');d.style.cssText='margin:8px 0';
+ d.innerHTML='<select id="plsel" aria-label="Phân loại phòng ban" style="width:100%;min-height:44px;font-size:16px;padding:0 10px;border-radius:12px;border:1px solid #c9ced8"><option value="">🗂 Phân loại phòng ban: tất cả</option>'+names.map(function(k){return '<option value="'+esc(k)+'">'+(k==='Cần xác nhận'?'❓ ':'')+esc(k)+' ('+cnt[k]+')</option>'}).join('')+'</select>';
+ f.parentNode.insertBefore(d,f.nextSibling);
+ d.firstChild.addEventListener('change',function(){PL=this.value;if(window.render)render()});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',plUI);else plUI();
+window.KHO_SEARCH={filter:filter,banner:banner,parse:parse,last:function(){return last},hasPL:function(){return !!PL}};
 })();

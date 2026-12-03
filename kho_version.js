@@ -1,5 +1,5 @@
 /* kho_version.js — dấu phiên bản (nhỏ, nằm dưới mọi nút). Chạm vào để xem đầy đủ. Mỗi lần giao bản mới chỉ sửa dòng V. */
-(function(){var V='2026-12-03 13:40 · NHÁP tìm nâng cấp: nhiều ý phẩy, đồng nghĩa, huy hiệu, Level 2';
+(function(){var V='2026-12-03 19:05 · NHÁP phân loại phòng ban (22 nhóm KTBT/QA) + ô lọc';
 window.KHO_VER=V;
 function add(){if(document.getElementById('khoVer'))return;var d=document.createElement('div');d.id='khoVer';
  var m=V.match(/^\d{4}-(\d\d)-(\d\d) (\d\d:\d\d)/),s=m?m[2]+'/'+m[1]+' '+m[3]:V.slice(0,12),open=false,t=0;d.textContent='v '+s;
