@@ -28,4 +28,4 @@ function draw(){var d=new Date(),p=function(n){return('0'+n).slice(-2)};$('meta'
 $('add').onclick=function(){var r=find($('a').value);if(!r){alert('Không thấy mã. Chọn từ danh sách gợi ý (có dạng KK-xxxx · tên).');return}L.push({k:r.kk,q:$('q').value||'1'});try{sessionStorage.setItem('pkc',JSON.stringify(L))}catch(e){}$('a').value='';$('q').value='';draw()};
 $('clr').onclick=function(){L=[];try{sessionStorage.removeItem('pkc')}catch(e){}draw()};
 ['who','bp','why'].forEach(function(i){$(i).oninput=draw});$('pr').onclick=function(){draw();window.print()};draw();
-})();</script></body></html>
+})();</script><script src="onboarding_tour.js"></script></body></html>

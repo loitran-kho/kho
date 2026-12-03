@@ -129,4 +129,4 @@ document.getElementById('go').onclick=function(){doSearch(document.getElementByI
 document.getElementById('q').onkeydown=function(e){if(e.key==='Enter')document.getElementById('go').click()};
 document.querySelectorAll('#ex a').forEach(function(a){a.onclick=function(){document.getElementById('q').value=a.dataset.q;doSearch(a.dataset.q)}});
 (function(){var m=location.hash.match(/q=([^&]+)/),g=location.hash.match(/go=([^&]+)/);if(m){var q=decodeURIComponent(m[1]);document.getElementById('q').value=q;doSearch(q)}else if(g){var c=decodeURIComponent(g[1]).split(',');doSearch(c[0]);go(c)}else if(location.hash.match(/alt=([^&]+)/)){var c2=decodeURIComponent(location.hash.match(/alt=([^&]+)/)[1]).split(',');doSearch(c2[0]);goAlt(c2)}else draw()})();
-</script></body></html>
+</script><script src="onboarding_tour.js"></script></body></html>

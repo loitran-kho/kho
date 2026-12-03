@@ -27,4 +27,4 @@ function ask(){var q=na($('q').value).trim();$('tx').style.display='none';if(!q)
  m.slice(0,12).map(function(r){return'<div>• <a href="index.html#'+esc(r.kk)+'">'+esc(r.kk)+'</a> · '+esc(r.ten)+' · ô <b>'+esc(r.vt)+'</b></div>'}).join('')+(m.length>12?'<div class="m">…và '+(m.length-12)+' dòng nữa. Xem đủ ở <a href="tim_kiem_nhap.html">Tìm kiếm thông minh</a>.</div>':'')+'<div class="m" style="margin-top:6px">Khớp theo từ khoá nên có thể thừa. Hãy đối chiếu tên và model trước khi lấy.</div>'}
 $('go').onclick=ask;$('q').onkeydown=function(e){if(e.key==='Enter')ask()};
 $('sg').onclick=function(){var v=$('q').value.trim();var t=$('tx');t.style.display='block';t.value='[Đề xuất từ điển] Cách gọi: "'+(v||'………')+'" → từ khoá/model: ………  (ví dụ món: KK-……)';t.select();try{document.execCommand('copy')}catch(e){}};
-})();</script></body></html>
+})();</script><script src="onboarding_tour.js"></script></body></html>

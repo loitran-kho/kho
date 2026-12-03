@@ -452,7 +452,7 @@ function render(){
   else if(k){var r=DATA.filter(function(x){return x.kk===k})[0];
     html=r?card(r):'<div class="card"><div class="head"><div class="code">'+k+'</div></div><div class="empty">Mã này chưa có trong dữ liệu (cập nhật '+UPDATED+'). Có thể nhãn mới kiểm kê sau ngày đó.</div></div>';}
   else if(l){html=locView(l);}
-  else if(q.value.trim()){html=search(q.value);}
+  else if(q.value.trim()||(window.KHO_SEARCH&&KHO_SEARCH.hasPL())){html=search(q.value);}
   else html=home();
   if(h&&html.indexOf('class="back hm"')<0)html='<a class="back hm" href="#">🏠 Trang chủ</a>'+html;
   out.innerHTML=html; window.scrollTo(0,0);
@@ -558,4 +558,4 @@ loadSheet();
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.className==='on')close()});
 })();
 </script>
-<script src="index_plus.js" charset="utf-8"></script><script src="kho_thien_ha.js"></script><script src="onboarding_tour.js"></script><script src="cum_ke_panel.js"></script><script src="kho_phanloai_QA.js"></script><script src="tim_nang_cap.js"></script></body></html>
+<script src="index_plus.js" charset="utf-8"></script><script src="kho_thien_ha.js"></script><script src="kho_sfx.js"></script><script src="onboarding_tour.js"></script><script src="cum_ke_panel.js"></script><script src="kho_phanloai_QA.js"></script><script src="tim_nang_cap.js"></script></body></html>

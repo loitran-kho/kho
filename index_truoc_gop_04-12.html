@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tra cứu kiểm kê</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: thẻ nhãn một cột trên điện thoại, giống tờ nhãn KK; ô huy hiệu đỏ tròn như tem dán trên ô box */
+:root{--bg:#f3f4f6;--card:#ffffff;--fg:#14202e;--mute:#5a6675;--line:#d4d9e0;--ink:#1d3fa8;--badge:#c8202b;--badgefg:#ffffff;--warn:#8a5a00;--warnbg:#fff3d1;--ok:#17653a;--okbg:#e2f4e8;
+--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141c;--card:#17202b;--fg:#e8edf3;--mute:#9aa6b5;--line:#2c3846;--ink:#8fb0ff;--badge:#e04a54;--badgefg:#ffffff;--warn:#f2c46b;--warnbg:#3a2e12;--ok:#7fd6a1;--okbg:#14301f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141c;--card:#17202b;--fg:#e8edf3;--mute:#9aa6b5;--line:#2c3846;--ink:#8fb0ff;--badge:#e04a54;--badgefg:#ffffff;--warn:#f2c46b;--warnbg:#3a2e12;--ok:#7fd6a1;--okbg:#14301f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.45;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0}
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.search input:focus{outline:2px solid var(--ink);outline-offset:1px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:6px;padding:12px 16px;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.head{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.code{font-family:var(--mono);font-weight:600;font-size:26px;letter-spacing:.01em}
+.loc{font-family:var(--mono);font-size:15px;color:var(--ink);font-weight:600;text-decoration:none}
+.badge{flex:none;width:52px;height:52px;border-radius:50%;background:var(--badge);color:var(--badgefg);display:grid;place-items:center;font-weight:600;font-size:22px}
+.name{padding:14px 16px 4px;font-size:21px;font-weight:600;line-height:1.3;text-wrap:balance}
+.sub{padding:0 16px;color:var(--mute);font-size:14px}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:16px}.qcol{min-width:0;flex:1}.pic{flex:none;display:block;line-height:0}.pic img{width:104px;height:104px;object-fit:cover;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.12)}
+.qty{display:flex;align-items:baseline;gap:8px;padding:12px 16px 4px}
+.qty b{font-size:44px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+.qty span{font-size:18px;color:var(--mute)}
+.qd{padding:0 16px 12px;color:var(--mute);font-size:14px}
+dl{margin:0;padding:6px 16px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}
+dt{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.full{grid-column:1/-1}
+.note{margin:0 16px 14px;padding:10px 12px;border-radius:6px;font-size:14px;background:var(--warnbg);color:var(--warn)}
+.note.ok{background:var(--okbg);color:var(--ok)}
+.note strong{display:block;margin-bottom:2px}
+.plain{margin:0 16px 14px;font-size:14px;color:var(--mute)}
+.list{display:flex;flex-direction:column}
+.row{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.row:first-child{border-top:0}
+.row .badge{width:36px;height:36px;font-size:16px}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600;overflow-wrap:anywhere}
+.row .t small{color:var(--mute);font-family:var(--mono)}
+.row .n{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
+.sum{padding:12px 16px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.empty{padding:20px 16px;color:var(--mute)}
+.pill{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;padding:3px 8px;border-radius:999px;background:var(--okbg);color:var(--ok)}
+.foot{font-size:13px;color:var(--mute)}.dlb{font:600 13px inherit;font-family:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+a{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 12px}
+.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok)}
+.chip.warn{background:var(--warnbg);color:var(--warn)}
+.open{display:block;width:calc(100% - 32px);margin:4px 16px 16px;padding:14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font:600 16px var(--sans);cursor:pointer}
+.zone{padding:0 16px;margin:0 0 8px}.fun{margin:0;padding:8px 16px 12px 32px;color:var(--fg);font-size:15px}
+.plan{width:100%;height:auto;display:block}.plan a{cursor:pointer}.plan .pl{fill:var(--card);stroke:var(--mute);stroke-width:1}.plan .pl.has{fill:var(--okbg);stroke:var(--ok)}.plan .pl.hl{fill:#ffb347;stroke:#b36b00;stroke-width:2}
+.plan .bk{fill:rgba(128,128,128,.3)}.plan .bf.cg{fill:#2ea05a}.plan .bf.cy{fill:#e9a21c}.plan .bf.cr{fill:#d94040}.plan .bf.cx{fill:#8b0000}.plan .pt{font:600 15px var(--sans);fill:var(--fg)}.plan .ps{font:12px var(--sans);fill:var(--mute)}.plan a:hover .pl{stroke:var(--ink);stroke-width:2}
+.back{display:inline-block;margin:0 6px 8px 0;font-weight:600;border:1.5px solid var(--line);border-radius:10px;padding:8px 13px;background:var(--card);text-decoration:none}.back:hover{border-color:#1976d2}
+.legend.dl{margin:10px 0 0}.legend.dl b{width:100%;font-weight:600}.legend.dl i{width:16px;height:10px;border-radius:2px}
+.list .row{border:1.5px solid var(--line);border-radius:10px;margin:0 0 8px;background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.chips button{border:1.5px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px}.chips button.on{background:#1976d2;border-color:#1976d2;color:#fff}
+.td{border:2px solid #f9a825;background:#fff8e1;color:#4e3b00;border-radius:12px;padding:8px 12px;margin:10px 0}.td ul{margin:6px 0 0;padding-left:18px}.kn{border:2px solid #d32f2f;background:#ffebee;color:#7f0000;border-radius:12px;padding:8px 12px;margin:10px 0;font-weight:600}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;color:var(--mute)}.crumb span{border:1.5px solid var(--line);border-radius:8px;padding:4px 9px;background:var(--card)}.crumb b{color:inherit}
+.q3{float:right;border:1.5px solid #1976d2;background:var(--card);color:#1976d2;border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;font-size:14px}
+.m3{margin:10px 0}.m3 iframe{width:100%;height:420px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.qa{display:flex;gap:8px;margin:10px 0}.qa button{flex:1;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:10px;font:inherit;font-weight:600}
+.elev{padding:4px 12px 14px;overflow-x:auto}.tang{display:flex;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}.tang.foc{background:var(--warnbg)}
+.tl{flex:none;width:30px;font:600 13px var(--mono);color:var(--mute)}.trows{display:flex;flex-direction:column;gap:3px}.cells{display:flex;gap:3px}
+.cell{flex:none;min-width:34px;text-align:center;padding:7px 2px;border:1px solid var(--line);border-radius:4px;font:600 13px var(--mono);text-decoration:none;color:var(--mute);background:var(--bg)}
+.cell.has{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.cell.hl{background:#ffb347;color:#3a2300;border-color:#b36b00}
+#lb{display:none;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.88);flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;touch-action:pinch-zoom}
+#lb.on{display:flex}#lbi{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px;background:#222}
+#lbx{position:absolute;top:10px;right:12px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#111;font-size:32px;line-height:1;cursor:pointer}
+#lbc{color:#fff;font-size:15px;text-align:center;max-width:92vw}#lbo{color:#9bbcff;font-size:14px}
+.pic{cursor:zoom-in}
+.badge{display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1}.badge .tm{font-size:8px;font-weight:600;letter-spacing:.08em;opacity:.9;margin-bottom:1px}.row .badge .tm{font-size:6.5px}
+.need{color:#b00000;font-weight:800}@media (prefers-color-scheme:dark){.need{color:#ff8a8a}}
+.plan .wn{fill:#d94040;font-weight:700}
+.chip{background:rgba(128,128,128,.15)!important;color:var(--mute)!important}.q3{border-color:var(--line)!important;color:var(--fg)!important}
+details.tech{margin-top:6px}details.tech summary{font-size:12px;color:var(--mute);cursor:pointer}
+@media (max-width:600px){.plan{width:100%;height:auto}.plan .ps{font-size:17px}.plan .pt{font-size:21px}}
+.lech{margin:8px 0;padding:7px 10px;border-radius:8px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.6);font-size:13px}.lech.ok{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.5)}.qnote{font-size:11.5px;color:#888;margin:4px 0 6px}
+.idl{display:flex;flex-wrap:wrap;gap:4px 14px}.idl b{font-weight:600}.tem{font-size:12px;color:#888;margin:2px 0 6px}.miss2{font-size:12.5px;color:#888;margin:8px 0}.miss2 strong{margin-right:6px}
+.noimg{flex:none;width:104px;height:104px;border-radius:12px;border:1px dashed rgba(128,128,128,.55);background:rgba(128,128,128,.15);display:flex;align-items:center;justify-content:center;text-align:center;font:12px/1.2 sans-serif;color:#888}
+.cap{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:6px}.cap small{color:var(--mute);font-size:12.5px}.capt{font-size:14.5px}
+.bar{height:12px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
+.bar i.cg,.legend i.cg{background:#2ea05a}.bar i.cy,.legend i.cy{background:#e9a21c}.bar i.cr,.legend i.cr{background:#d94040}
+.bar i.cx,.legend i.cx{background:repeating-linear-gradient(135deg,#8b0000 0 8px,#b30000 8px 16px)}
+.warn{color:#b00000;font-weight:700;font-size:14px}@media (prefers-color-scheme:dark){.warn{color:#ff8a8a}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--mute)}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:14px;height:14px;border-radius:3px;border:1px solid var(--line);display:inline-block}.legend i.has{background:var(--okbg);border-color:var(--ok)}.legend i.hlg{background:#ffb347;border-color:#b36b00}
+.plan .pl.cg{fill:rgba(46,160,90,.45);stroke:#2ea05a}.plan .pl.cy{fill:rgba(233,162,28,.5);stroke:#d99a1e}.plan .pl.cr{fill:rgba(217,64,64,.5);stroke:#d94040}.plan .pl.cx{fill:rgba(139,0,0,.62);stroke:#8b0000}
+.plan .pl.w{fill:var(--card)}.plan .wv.cg{fill:#8fd4a8}.plan .wv.cy{fill:#f2c46a}.plan .wv.cr{fill:#e88a8a}.plan .wv.cx{fill:#c24a4a}
+.plan .rs{animation:rs 1.4s ease-out}.plan .wv{animation:wx var(--sp,6s) linear infinite}
+@keyframes rs{from{transform:translateY(var(--h))}}@keyframes wx{to{transform:translateX(var(--w))}}
+@media (prefers-reduced-motion:reduce){.plan .rs,.plan .wv{animation:none}}
+.cell.cg{background:rgba(46,160,90,.4);color:var(--fg);border-color:#2ea05a}.cell.cy{background:rgba(233,162,28,.5);color:var(--fg);border-color:#d99a1e}.cell.cr{background:rgba(217,64,64,.5);color:var(--fg);border-color:#d94040}.cell.cx{background:rgba(139,0,0,.6);color:var(--fg);border-color:#8b0000}
+.cell.w{position:relative;overflow:hidden;isolation:isolate;background:var(--bg)}
+.cell.w>span{position:relative;z-index:2}
+.cell .wt{position:absolute;left:0;right:0;bottom:0;height:var(--lv);z-index:1;animation:rise 1.4s ease-out}
+.cell .wt::before{content:'';position:absolute;left:50%;margin-left:-80px;top:-4px;width:160px;height:160px;border-radius:44%;background:inherit;animation:wv var(--sp,7s) linear infinite;animation-delay:var(--dl,0s)}
+.cell.cg .wt{background:#8fd4a8}.cell.cy .wt{background:#f2c46a}.cell.cr .wt{background:#e88a8a}.cell.cx .wt{background:#c24a4a}
+.cell.w.cg,.cell.w.cy,.cell.w.cr,.cell.w.cx{background:var(--bg)}
+@keyframes rise{from{height:0}to{height:var(--lv)}}@keyframes wv{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cell .wt,.cell .wt::before{animation:none}}
+.boxpic img{width:84px;height:84px;object-fit:cover}
+#faqb{position:fixed;right:14px;bottom:14px;z-index:90;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#e8710a;color:#fff;font-size:16px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer}
+#faq{display:none;position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:14px}
+#faq.on{display:flex}#faq .fq{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:16px 18px;position:relative}
+#faq h2{margin:0 36px 10px 0;font-size:18px}#faq h3{margin:14px 0 4px;font-size:15px}#faq p{margin:0;font-size:14.5px;line-height:1.5}
+#faq .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}#faq .tb{flex:1 1 30%;min-height:44px;padding:4px 6px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);font-size:15px;font-weight:600;cursor:pointer}
+#faq .tb.on{background:#e8710a;border-color:#e8710a;color:#fff}#faq .pn{display:none}#faq .pn.on{display:block}
+#faq .box{border-radius:10px;padding:10px 12px;margin:8px 0;border-left:5px solid}#faq .bo{background:rgba(232,113,10,.12);border-color:#e8710a}#faq .bg{background:rgba(31,140,70,.13);border-color:#1f8c46}
+#faq .box b{display:block;font-size:16px;margin-bottom:2px}#faq .box p{font-size:16px}
+#faqx{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:var(--line);color:var(--fg);font-size:26px;line-height:1;cursor:pointer}
+.gal{margin:10px 16px 4px}.gal summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.galg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.galg .pic{position:relative;line-height:0}.galg .pic img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:10px}
+.galg .pic span{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.68);color:#fff;font:600 11px var(--mono);padding:2px 5px;border-radius:4px;line-height:1.25}
+.lnk{font-size:13px;margin-left:4px}
+details.dup{margin:6px 0 2px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+details.dup summary{cursor:pointer;font-weight:600}
+details.dup ul{margin:6px 0 2px;padding-left:18px}
+details.dup li{margin:3px 0;line-height:1.45}
+.dtot{margin-top:4px;color:var(--muted,#666);font-size:13px}
+.plan .pl.hss{stroke:#f2b705!important;stroke-width:3.5!important}.plan .pl.hse{stroke:#d32f2f!important;stroke-width:3.5!important}
+.card.hss{border-color:#f2b705;box-shadow:0 0 0 3px rgba(242,183,5,.3)}.card.hse{border-color:#d32f2f;box-shadow:0 0 0 3px rgba(211,47,47,.3)}
+.row.hss{border-left:5px solid #f2b705}.row.hse{border-left:5px solid #d32f2f}
+.pill.hspe{background:#fde3e3;color:#a11}.pill.hsps{background:#fff3c4;color:#7a5b00}
+a.row.hlink .n{white-space:normal;font-weight:500;color:var(--mute);font-size:13px}a.row.hlink{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+.hfs{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 12px}.hf{font:600 13px var(--sans);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}.hf.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hrow .n small{display:block;font-weight:400;font-size:12px}
+details.dupbox{margin:0 16px 12px}details.dupbox summary{display:inline-block;cursor:pointer;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+details.dupbox[open] summary{border-radius:12px}details.dupbox ol{margin:8px 0 0;padding:10px 12px 10px 30px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.5}details.dupbox li{margin:6px 0}
+.card{margin-bottom:14px}a.row.hlink{margin:0 0 14px}.hdr+.dstat{margin-bottom:10px}.plan{margin-bottom:0}
+/* chống tràn ngang trên điện thoại (30/11) */html,body{max-width:100%;overflow-x:hidden}img,iframe,svg{max-width:100%}.legend{flex-wrap:wrap}.card,.cap{max-width:100%}
+/* ==== chỉnh giao diện 02/12 ==== */
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+.head .loc+.loc{font-family:var(--sans);font-size:14px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:5px 11px;display:inline-block;margin:4px 6px 0 0!important}
+.head .loc:first-of-type{display:inline-block;margin:2px 0 2px}
+#faqb,#nkb{bottom:calc(14px + env(safe-area-inset-bottom))!important}
+@media(max-width:420px){#faqb,#nkb{font-size:15px!important;padding:0 12px!important;min-height:42px!important}#nkb{right:136px!important}}
+</style>
+</head><body>
+<div class="wrap">
+<div class="hdr"><h1>Tra cứu kiểm kê kho</h1><button id="gxb" type="button" title="Giao diện Thiên hà (tắt/bật)" onclick="window.KHO_GALAXY&&KHO_GALAXY.toggle()" style="align-self:center;margin-right:6px;padding:6px 10px;border:1px solid #8aa;border-radius:10px;background:transparent;color:inherit;font:inherit">🌌</button><a href="trang_chu.html" style="align-self:center;margin-right:8px;padding:6px 10px;border:1px solid #8aa;border-radius:10px;text-decoration:none;color:inherit;font-weight:700;white-space:nowrap">🏠 Trang chủ</a><div class="hbt" id="hbt"></div></div><div class="dstat" id="dstat"></div><div id="hpop" class="hpop" hidden></div>
+<form class="search" id="f" autocomplete="off"><input id="q" type="search" placeholder="Mã KK, vị trí, tên hoặc SKU" inputmode="search" aria-label="Tìm vật tư"><button type="submit">Tìm</button></form>
+<div id="out"></div>
+<p class="foot" id="foot"></p>
+<p class="foot" id="offl" hidden><button type="button" id="dl" class="dlb">⬇ Tải data.js cho bản offline</button> <span id="dlmsg"></span></p>
+</div>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="vi_tri.js" charset="utf-8"></script><script src="ten_day_du.js" charset="utf-8"></script><script src="tai_trong.js" charset="utf-8"></script><script src="tra_cuu_log.js" charset="utf-8"></script><script src="trong_luong.js" charset="utf-8"></script><script src="lanh_tho.js" charset="utf-8"></script><script src="tuong_duong.js" charset="utf-8"></script><script src="di_kem.js" charset="utf-8"></script>
+<script>
+var DATA=[{"kk": "KK-0042", "vt": "F1.1.1.3", "hh": "25", "sku": "KN-0032", "type": "Type 1", "lo": "153003", "ten": "QS-1/4-6", "sl": "50", "dvt": "Cái", "sld": "5 box × 10/box", "nn": "26/10/2026", "nsx": "11/2024", "hsd": "", "mc": "Mới", "tt": "Đạt", "mnh": "Không", "kt": "Ø16 × 23 mm", "nk": "Lợi", "dt": "KHO", "ngk": "27/10/2026", "cc": "Cao", "gc": "Phiếu nhập kho 26/10/2026. Túi in FESTO QS-1/4-6, Mat.-No. 153003, Series 11-2024, Made in Japan; tem nhập kho A01-02-9. Chưa có nhãn kiểm kê cho loại này.", "ai": "Rõ", "cx": "", "hang": "Festo", "model": "QS-1/4-6", "ncc": "Hùng Phát", "loai": "Phiếu nhập"},{"kk": "KK-0001", "vt": "F1.1.1.1", "hh": "1", "sku": "QH-0001", "type": "Type 1", "lo": "", "ten": "Que hàn inox KISWEL KST-308 (E308-16), Ø2.6 × 300 mm, 2 kg/hộp", "sl": "4", "dvt": "Hộp", "sld": "4 box × 1/box + 0 lẻ", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Không", "kt": "312 × 64 × 64 mm", "nk": "Lợi", "dt": "", "ngk": "20/10/2026", "cc": "Vừa", "gc": "Lô in trên hộp (đọc từ ảnh, nhãn KK không ghi): 3 hộp 4Z6032/211 + 1 hộp 4X6032/258. 1 hộp đã mở (còn bịch que bên trong) và 1 nắp hộp để rời. Mã tạm viết tay (số thứ tự chung): 01.", "ai": "Cần xác nhận", "cx": "(1) Kích thước viết tay \"312 × 64 × 64\": chữ số cuối khó đọc (64 hay 69?). (2) Ô Tên vật tư để trống; tên lấy từ bao bì ở cột AJ. (3) SKU trên nhãn ghi \"-01\"; nhóm QH (Que hàn) do Claude bổ sung, số đệm đủ 4 chữ số → QH-0001. (4) Số box × SL/box ghi 4 × 0 + 0 nên SL/box = 0 (đúng như nhãn).", "hang": "Kiswel", "model": "KST-308", "ncc": ""}, {"kk": "KK-0002", "vt": "F1.1.1.1", "hh": "2", "sku": "QH-0002", "type": "Type 1", "lo": "", "ten": "Que hàn inox KISWEL KST-308 (E308-16), Ø3.2 × 350 mm, 2 kg/hộp", "sl": "4", "dvt": "Hộp", "sld": "4 box × 1/box + 0 lẻ", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Không", "kt": "360 × 57 × 57 mm", "nk": "Lợi", "dt": "", "ngk": "20/10/2026", "cc": "Vừa", "gc": "Lô in trên hộp (đọc từ ảnh, nhãn KK không ghi): 4X6033/247 cả 4 hộp, đều nguyên. Mã tạm viết tay (số thứ tự chung): 02.", "ai": "Cần xác nhận", "cx": "(1) Kích thước viết tay \"360 × 57 × 57\": chữ số đầu và giữa khó đọc (360 hay 350?). (2) Ô Tên vật tư để trống; tên lấy từ bao bì ở cột AJ. (3) SKU trên nhãn ghi \"-02\"; nhóm QH (Que hàn) do Claude bổ sung, số đệm đủ 4 chữ số → QH-0002. (4) Số box × SL/box ghi 4 × 0 + 0 nên SL/box = 0 (đúng như nhãn).", "hang": "Kiswel", "model": "KST-308", "ncc": ""}, {"kk": "KK-0003", "vt": "F1.1.1.2", "hh": "1", "sku": "QH-0003", "type": "Type 1", "lo": "", "ten": "Que hàn thép mềm FAMILIARC RB-26 (E6013), Ø3.2 × 350 mm, 5 kg/hộp", "sl": "3", "dvt": "Hộp", "sld": "3 box × /box", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "", "mnh": "Không", "kt": "356 × 82 × 50 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Mã in phun trên 2 hộp đỏ (chưa rõ là mã lô nên không điền cột Mã lô): hộp trái 45107A / 26G4TC3 / 11:14:44; hộp giữa 42040 / 29R4RC4 (một phần bị nhãn che); hộp đen không thấy mã. Nhãn KK để trống ô Tình trạng (nhãn cũ ngày 05/10/26 ghi \"Còn tốt\"). Ảnh khay chụp thêm: IMG_8663.jpg. Mã tạm viết tay (số thứ tự chung): 03.", "ai": "Cần xác nhận", "cx": "(1) Hộp đen KOBELCO \"Made in Vietnam\" (AWS A5.1 E6013 / JIS Z3211 E4313, High Titania, Mild Steel): mặt nhìn thấy trong ảnh KHÔNG ghi Ø × dài. Hai hộp đỏ FAMILIARC RB-26 ghi rõ 3.2 × 350 mm, NET 5 kg (Thai Kobelco, under licence Kobe Steel). Chưa xác nhận hộp đen cùng quy cách; nhãn thùng trong khay (IMG_8663) lại ghi \"Que hàn sắt 2.6mm\" và \"3.2mm\". (2) Kích thước viết tay \"356 × 8? × 50\": số giữa bị viết đè, đọc là 82 (có thể 102); tỉ lệ hộp trong ảnh khoảng 356 × 78 nên ghi 82. (3) Ô Tên vật tư để trống; tên lấy từ bao bì. (4) SKU trên nhãn ghi \"-03\"; nhóm QH do Claude bổ sung → QH-0003. (5) Ô Tình trạng không tick; Số box × SL/box ghi \"3 box × __/box + __ lẻ\" nên SL/box để trống.", "hang": "Kobelco (FAMILIARC)", "model": "RB-26", "ncc": ""}, {"kk": "KK-0004", "vt": "F1.1.1.2", "hh": "2", "sku": "XL-0001", "type": "Type 1", "lo": "", "ten": "Xi lanh STNC TGC100X100-S (Standard Cylinder Series)", "sl": "1", "dvt": "Cái", "sld": "1 box × /box", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Chờ xử lý", "mnh": "Không", "kt": "310 × 125 × 120 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Post-it trên hộp (đọc được, chưa chắc): \"Gửi lại? Nhập kho lại cho A. (lí do lấy — cho máy EVM ko được?) 07.10.26\" + chữ ký. Nhãn cũ ngày 05/10/26 dán trên hộp: SKU 04, huy hiệu 2, SL 1 cái, \"Còn tốt\". Ảnh khay: IMG_8663.jpg. Nhãn máy: MODEL TGC100X100-S, mã GU03000001B. Mã tạm viết tay (số thứ tự chung): 04.", "ai": "Cần xác nhận", "cx": "(1) Post-it cho thấy xi lanh có thể là hàng đã cấp rồi trả lại kho ngày 07/10/26; nhãn KK tick \"Chờ xử lý\" (nhãn cũ ghi \"Còn tốt\"). Cần bạn xác nhận tình trạng thật. (2) Kích thước viết tay \"310 × 12? × ?20\": số giữa và số đầu của số cuối khó đọc (420 hay 120). Ghi 310 × 125 × 120 vì tỉ lệ hộp trong ảnh khoảng 310 × 125 × 120, không phải 420. (3) SKU trên nhãn ghi \"-04\"; nhóm XL do Claude bổ sung. Nhóm XL chưa có mã nào nên đề xuất XL-0001 (số 04 là số của xưởng, không phải số trong nhóm) — chờ bạn duyệt. (4) Số huy hiệu viết \"2\" kèm dấu gạch/nét thừa phía sau; đọc 2. (5) Ô Tên vật tư để trống; tên lấy từ nhãn máy. (6) KL xi lanh CHƯA tra cứu nên để trống (không có kết nối internet trong phiên này).", "hang": "STNC", "model": "TGC100X100-S", "ncc": ""}, {"kk": "KK-0005", "vt": "F1.1.1.3", "hh": "1", "sku": "KN-0018", "type": "Type 1", "lo": "", "ten": "CO KHÍ NÉN Ø6 REN 10 FESTO", "sl": "2", "dvt": "Cái", "sld": "", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "30 × 30 × 12 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Túi ghi tay mực xanh \"Ø6 R10\". Tên viết tay trên nhãn KK có chữ FESTO nhưng bao/túi không thấy in hãng nên để trống cột Hãng. Không có nhãn giấy cũ trong ảnh. [25/10] Gộp SKU: trước là KN-0001, nay KN-0018 (cùng sản phẩm co khí nén Ø6 ren ngoài 10 với KK-0023). Mã tạm viết tay (số thứ tự chung): 05.", "ai": "Rõ", "cx": "(1) SKU trên nhãn ghi \"-05\"; nhóm KN do Claude bổ sung → KN-0001.", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0006", "vt": "F1.1.1.3", "hh": "2", "sku": "KN-0002", "type": "Type 1", "lo": "", "ten": "KHÓA KHÍ NÉN Ø10", "sl": "4", "dvt": "Cái", "sld": "", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "70 × 33 × 18 mm", "nk": "Lợi", "dt": "Mr. Kiên", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn cũ trong ảnh: \"Khóa khí nén Ø10\", SL 4, \"Còn tốt\", ngày nhập 09/6/26, người dự trù Mr. Kiên. Ảnh thấy 4 khóa, khớp SL. Mã tạm viết tay (số thứ tự chung): 06.", "ai": "Rõ", "cx": "(1) SKU trên nhãn ghi \"-06\"; nhóm KN do Claude bổ sung → KN-0002.", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0007", "vt": "F1.1.1.3", "hh": "3", "sku": "KN-0003", "type": "Type 1", "lo": "", "ten": "QS-1/8-6-100", "sl": "27", "dvt": "Cái", "sld": "", "nn": "22/09/2026", "nsx": "", "hsd": "", "mc": "Mới", "tt": "Đạt", "mnh": "Không", "kt": "Ø12 × 22 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn KK tick cả Hộp và Trụ nhưng chỉ ghi kích thước Trụ (Ø12 × 22) → lấy dạng Trụ. Nhãn cũ: \"QS-1/8-6-100 Ø6 ren 10\", SL 27, ngày kiểm 05/10/26, ngày nhập 22/9/26. Túi in FESTO QS-1/8-6-100. Mã tạm viết tay (số thứ tự chung): 07.", "ai": "Rõ", "cx": "(1) SKU trên nhãn ghi \"-07\"; nhóm KN do Claude bổ sung → KN-0003.", "hang": "Festo", "model": "QS-1/8-6-100", "ncc": ""}, {"kk": "KK-0008", "vt": "F1.1.1.3", "hh": "4", "sku": "KN-0004", "type": "Type 1", "lo": "", "ten": "GR-QS-6", "sl": "3", "dvt": "Cái", "sld": "", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Không", "kt": "52.5 × 41 × 17 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn cũ: \"Tiết lưu Ø6 GR-QS-6\", SL 4, ngày kiểm 05.10.26, \"Còn tốt\". Ảnh thấy 3 túi Festo GR-QS-6 (và 1 túi nylon trống phía trên). Ô Tình trạng trên nhãn KK không tick. Mã tạm viết tay (số thứ tự chung): 08.", "ai": "Rõ", "cx": "(1) Đã xác nhận: Tình trạng = Đạt, SL 3 theo nhãn KK. (2) Cao 17 lấy theo KK-0018 (cùng loại GR-QS-6, ghi 53 × 41 × 17); số cuối trên KK-0008 đọc không chắc. (3) Cùng mã GR-QS-6 với KK-0018 → dùng chung KN-0004 (SKU trên nhãn ghi \"-08\").", "hang": "Festo", "model": "GR-QS-6", "ncc": ""}, {"kk": "KK-0009", "vt": "F1.1.1.3", "hh": "5", "sku": "KN-0005", "type": "Type 1", "lo": "", "ten": "AS2002F-06A", "sl": "16", "dvt": "Cái", "sld": "1 box × 10/box + 6 lẻ", "nn": "", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Không", "kt": "43 × 20 × 12 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn KK ghi \"__ box × 10/box + 6 lẻ\" (ô số box để trống; 10 + 6 = 16 khớp tổng). Ảnh: 6 chiếc rời + 1 túi in SMC AS2002F-06A (ghi tay \"10\"). Nhãn cũ: SL 6 và SL 10, \"Còn tốt\", ngày kiểm 05.10.26, ngày nhập 11.08.26. Nhãn STELLA: \"Nối khí nén Ø6\", mã AS2002F-06A, hãng SMC, SL 16. Mã tạm viết tay (số thứ tự chung): 09.", "ai": "Rõ", "cx": "(1) Ô số box trên nhãn để trống → Claude điền 1 (1 × 10 + 6 = 16) theo yêu cầu của bạn. (2) Ô Ngày nhập không rõ không tick và nhãn KK không ghi ngày (nhãn cũ ghi 11.08.26) → để trống. (3) SKU trên nhãn ghi \"-09\"; nhóm KN → KN-0005.", "hang": "SMC", "model": "AS2002F-06A", "ncc": ""}, {"kk": "KK-0010", "vt": "F1.1.1.3", "hh": "6", "sku": "KN-0006", "type": "Type 1", "lo": "", "ten": "GRLA-1/8-QS-6-RS-D", "sl": "14", "dvt": "Cái", "sld": "", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Mới", "tt": "Đạt", "mnh": "Không", "kt": "44 × 33 × 14 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn cũ: SL 14, ngày kiểm 05/10/26, \"Còn tốt\". Ảnh: 4 túi lẻ và 3 bó túi buộc dây thun, đều in FESTO GRLA-1/8-QS-6-RS-D. Mã tạm viết tay (số thứ tự chung): 10.", "ai": "Rõ", "cx": "(1) SKU trên nhãn ghi \"-10\"; nhóm KN do Claude bổ sung → KN-0006.", "hang": "Festo", "model": "GRLA-1/8-QS-6-RS-D", "ncc": ""}, {"kk": "KK-0011", "vt": "F1.1.1.3", "hh": "7", "sku": "KN-0007", "type": "Type 1", "lo": "", "ten": "GRLA-1/8-QS-8-RS-D", "sl": "65", "dvt": "Cái", "sld": "", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Không", "kt": "", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn cũ: \"Tiết lưu Ø6 ren 10\", SL 70, ngày kiểm 0?.10.26 (chữ số đầu khó đọc), \"Còn tốt\". Ảnh: 5 túi lẻ và nhiều bó túi buộc dây thun, in FESTO GRLA-1/8-QS-8-RS-D. [25/10] Nhãn cũ ghi Ø6 nhưng hàng toàn QS-8 → cần xác nhận nguồn gốc; xem F1.1.1.4. Mã tạm viết tay (số thứ tự chung): 11.", "ai": "Cần xác nhận", "cx": "(1) Đã chốt: lấy theo nhãn KK mới (SL 65, tên QS-8). (2) Kích thước Hộp \"4?×35×14\": số Dài đọc không chắc (44/49/19) nên để trống. (3) SKU trên nhãn ghi \"-11\"; nhóm KN → KN-0007.", "hang": "Festo", "model": "GRLA-1/8-QS-8-RS-D", "ncc": ""}, {"kk": "KK-0012", "vt": "F1.1.1.3", "hh": "8", "sku": "KN-0008", "type": "Type 1", "lo": "", "ten": "NPQE-D-R12-Q6-P5 (Ø6 R21)", "sl": "44", "dvt": "Cái", "sld": "4 box × 10/box + 4 lẻ", "nn": "03/09/2026", "nsx": "", "hsd": "", "mc": "Mới", "tt": "Đạt", "mnh": "Không", "kt": "Ø26 × 22 mm", "nk": "Lợi", "dt": "Kho", "ngk": "23/10/2026", "cc": "Cao", "gc": "Nhãn KK có dấu \"?\" cạnh dòng Số box × SL/box + lẻ (4 × 10 + 4). Nhãn cũ: \"Nối Ø6 ren ngoài 21\", SL 49, ngày kiểm 05.10.26, \"Tốt, mới\", ngày nhập 03.9.26, người dự trù \"Kho\". Túi in 5 piece(s). Mã tạm viết tay (số thứ tự chung): 12.", "ai": "Rõ", "cx": "(1) Đã xác nhận: 4 × 10 + 4 = 44 (dấu \"?\" do chưa hiểu công thức, nay đã rõ). Nhãn cũ ghi 49. (2) Ký tự thứ 2 của tên viết tay giống P/2; túi in NPQE nên ghi NPQE. (3) SKU trên nhãn ghi \"-12\"; nhóm KN → KN-0008.", "hang": "Festo", "model": "NPQE-D-R12-Q6-P5", "ncc": ""}, {"kk": "KK-0013", "vt": "F1.1.1.3", "hh": "10", "sku": "KN-0009", "type": "Type 1", "lo": "", "ten": "QS-3/8-6 (Nối Ø6 ren 17)", "sl": "99", "dvt": "Cái", "sld": "9 box × 10/box + 9 lẻ", "nn": "22/09/2026", "nsx": "", "hsd": "", "mc": "Mới", "tt": "Đạt", "mnh": "Không", "kt": "Ø17 × 25 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Ô Số lượng trên nhãn KK: \"107\" bị gạch, viết lại 99 (= 9 × 10 + 9). Nhãn cũ: \"Nối Ø6 ren 17\", SL 100 + 7 cái lẻ, ngày nhập 22/9/26. Mã tạm viết tay (số thứ tự chung): 14.", "ai": "Rõ", "cx": "(1) Đã xác nhận: 99 đúng, số 107 bị gạch là sai. (2) SKU trên nhãn KK-0013 ghi \"-14\" (còn nhãn KK-0014 ghi \"-13\"); nhóm KN → KN-0009.", "hang": "Festo", "model": "QS-3/8-6", "ncc": ""}, {"kk": "KK-0014", "vt": "F1.1.1.3", "hh": "9", "sku": "KN-0010", "type": "Type 1", "lo": "", "ten": "QSS-6-100", "sl": "100", "dvt": "Cái", "sld": "", "nn": "07/09/2026", "nsx": "", "hsd": "", "mc": "Mới", "tt": "Đạt", "mnh": "Không", "kt": "Ø35 × 18 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Túi in FESTO QSS-6-100, Mat.-No. 130789; ghi tay xanh trên túi \"7.9.26\". Nhãn cũ: \"Nối ren lưng Ø6\", SL 100, ngày kiểm 05/10/26, \"Mới, tốt\", ngày nhập 7/9/26. Mã tạm viết tay (số thứ tự chung): 13.", "ai": "Rõ", "cx": "(1) SKU trên nhãn KK-0014 ghi \"-13\" (còn nhãn KK-0013 ghi \"-14\"); nhóm KN do Claude bổ sung → KN-0010.", "hang": "Festo", "model": "QSS-6-100", "ncc": ""}, {"kk": "KK-0015", "vt": "F1.1.1.3", "hh": "11", "sku": "KN-0011", "type": "Type 1", "lo": "", "ten": "QSS-6", "sl": "50", "dvt": "Cái", "sld": "5 box × 10/box", "nn": "03/09/2026", "nsx": "", "hsd": "", "mc": "Mới", "tt": "Đạt", "mnh": "Không", "kt": "", "nk": "Lợi", "dt": "Kho", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Túi in FESTO QSS-6, Mat.-No. 153158. Nhãn cũ: \"Nối ren lưng khí nén Ø6\", SL 50, ngày kiểm 05/10/26, \"Mới, tốt\", ngày nhập 03/9/26, người dự trù \"Kho\". Mã tạm viết tay (số thứ tự chung): 15.", "ai": "Cần xác nhận", "cx": "(1) Đường kính Ø trên nhãn viết đè lên nhau (dạng \"2? ×\") nên để trống; chiều dài 35. (2) SKU trên nhãn ghi \"-15\"; nhóm KN do Claude bổ sung → KN-0011.", "hang": "Festo", "model": "QSS-6", "ncc": ""}, {"kk": "KK-0016", "vt": "F1.1.1.3", "hh": "12", "sku": "KN-0012", "type": "Type 1", "lo": "", "ten": "NỐI KHÍ NÉN 6R5", "sl": "20", "dvt": "Cái", "sld": "", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "Ø12 × 19 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn KK để trống ô Số huy hiệu; số 12 lấy từ nhãn cũ và nhãn đỏ trong ảnh. Nhãn cũ: \"Nối khí nén 6R5\", SL 30, ngày kiểm 05/10/26, \"Còn tốt\". Túi ghi tay mực xanh \"6R5\". Mã tạm viết tay (số thứ tự chung): 16.", "ai": "Rõ", "cx": "(1) Đã xác nhận: số huy hiệu 12 đúng (nhãn KK để sót). (2) SL nhãn KK ghi 20, nhãn cũ ghi 30 → lấy 20. (3) SKU trên nhãn ghi \"-16\"; nhóm KN → KN-0012.", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0017", "vt": "F1.1.1.3", "hh": "13", "sku": "KN-0013", "type": "Type 1", "lo": "", "ten": "Nối ren trong 6R10", "sl": "12", "dvt": "Cái", "sld": "", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "Ø16 × 26 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn cũ: \"Nối ren trong 6R10\", SL 12, ngày kiểm 05/10/26, \"Còn tốt\". Túi ghi tay mực xanh \"Nối ren trong 12 6R10\". Mã tạm viết tay (số thứ tự chung): 17.", "ai": "Rõ", "cx": "(1) SKU trên nhãn ghi \"-17\"; nhóm KN do Claude bổ sung → KN-0013.", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0018", "vt": "F1.1.1.3", "hh": "15", "sku": "KN-0004", "type": "Type 1", "lo": "", "ten": "GR-QS-6", "sl": "4", "dvt": "Cái", "sld": "", "nn": "14/03/2025", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Không", "kt": "53 × 41 × 17 mm", "nk": "Lợi", "dt": "Kho", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn cũ: \"GR-QS-6\", SL 4, ngày kiểm 05/10/26, \"Tốt\", ngày nhập 14/3/25, người dự trù Kho. Ảnh: 4 túi Festo GR-QS-6 (2 túi in nhãn, 2 túi nhãn trắng) và 1 túi zip lớn ghi tay mực xanh. Mã tạm viết tay (số thứ tự chung): 18.", "ai": "Rõ", "cx": "(1) SKU trên nhãn ghi \"-18\"; cùng mã GR-QS-6 với KK-0008 → dùng chung KN-0004 (hai dòng giữ nguyên, huy hiệu 4 và 15). (2) Số Dài \"53\" đọc gần như 52/53; KK-0008 ghi 52.5.", "hang": "Festo", "model": "GR-QS-6", "ncc": ""}, {"kk": "KK-0019", "vt": "F1.1.1.3", "hh": "14", "sku": "KN-0014", "type": "Type 1", "lo": "", "ten": "QSY-6", "sl": "37", "dvt": "Cái", "sld": "", "nn": "27/08/2026", "nsx": "", "hsd": "", "mc": "Mới", "tt": "Đạt", "mnh": "Không", "kt": "38 × 25 × 14 mm", "nk": "Lợi", "dt": "Kho", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn cũ: \"Y khí nén Ø6\", SL 50 kèm ghi chú \"-4 = 45\", ngày kiểm 05/10/26, \"Mới\", ngày nhập 27/8/26, người dự trù Kho. Túi in FESTO QSY-6 (Mat.-No. 153149). Mã tạm viết tay (số thứ tự chung): 19.", "ai": "Cần xác nhận", "cx": "(1) SL: nhãn KK ghi 37, nhãn cũ ghi 50 (ghi chú \"-4 = 45\") → lấy 37 theo nhãn KK, bạn xác nhận. (2) SKU trên nhãn ghi \"-19\"; nhóm KN do Claude bổ sung → KN-0014.", "hang": "Festo", "model": "QSY-6", "ncc": ""}, {"kk": "KK-0020", "vt": "F1.1.1.3", "hh": "16", "sku": "KN-0015", "type": "Type 1", "lo": "", "ten": "QSR-1/8-6", "sl": "6", "dvt": "Cái", "sld": "", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Không", "kt": "Ø16 × 38 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn cũ: \"Nối xoay 6R10, QSR-1/8-6\", SL 6, ngày kiểm 05/10/26, \"Còn tốt\". Ảnh: 6 túi, mỗi túi in FESTO QSR-1/8-6 (Mat.-nr 153402). Mã tạm viết tay (số thứ tự chung): 20.", "ai": "Rõ", "cx": "(1) SKU trên nhãn ghi \"-20\"; nhóm KN do Claude bổ sung → KN-0015.", "hang": "Festo", "model": "QSR-1/8-6", "ncc": ""}, {"kk": "KK-0021", "vt": "F1.1.1.3", "hh": "17", "sku": "KN-0016", "type": "Type 1", "lo": "", "ten": "CO REN TRONG FESTO Ø6 R10", "sl": "3", "dvt": "Cái", "sld": "", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "27 × 21 × 16 mm", "nk": "", "dt": "", "ngk": "", "cc": "", "gc": "Nhãn KK để trống Người kiểm, Ngày kiểm và Mức chắc chắn. Nhãn cũ: \"Co ren trong Festo Ø6 R10\", SL 3, ngày kiểm 05/10/26, \"Còn tốt\". Túi ghi tay \"3 cái co ren trong 6R10\". Mã tạm viết tay (số thứ tự chung): 21.", "ai": "Cần xác nhận", "cx": "(1) Nhãn KK chưa ghi Người kiểm, Ngày kiểm và Mức chắc chắn → để trống, bạn bổ sung. (2) SKU trên nhãn ghi \"-21\"; nhóm KN do Claude bổ sung → KN-0016.", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0022", "vt": "F1.1.1.3", "hh": "18", "sku": "KN-0017", "type": "Type 1", "lo": "", "ten": "CO KHÍ NÉN Ø6R5", "sl": "1", "dvt": "Cái", "sld": "", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "21 × 24 × 11 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn cũ: \"Co khí nén Ø6R5\", SL \"10\" (chữ số khó đọc), ngày kiểm 05/10/26, \"Còn tốt\". Ảnh: 1 chiếc trong túi zip nhỏ và 1 túi zip lớn ghi tay \"Co khí nén 6R5\" (không thấy hàng bên trong). Mã tạm viết tay (số thứ tự chung): 22.", "ai": "Cần xác nhận", "cx": "(1) SL: nhãn KK ghi 1, nhãn cũ ghi 10 (khó đọc) → lấy 1 theo nhãn KK, bạn xác nhận. (2) Dấu tick Tình trạng nằm lệch ngoài ô Đạt, đang hiểu là Đạt. (3) SKU trên nhãn ghi \"-22\"; nhóm KN do Claude bổ sung → KN-0017.", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0023", "vt": "F1.1.1.3", "hh": "1 + 19", "sku": "KN-0018", "type": "Type 1", "lo": "", "ten": "CO KHÍ NÉN Ø6 REN NGOÀI 10", "sl": "34", "dvt": "Cái", "sld": "1 box × 33/box + 1 lẻ", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "29 × 26 × 13 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Nhãn KK ghi 2 số huy hiệu \"1 + 19\"; ĐVT để trống (điền Cái theo nhãn cũ); 33 cái/túi lớn (huy hiệu 1) + 1 cái lẻ (huy hiệu 19) = 34. Nhãn cũ 1: \"Co khí nén Ø6 ren ngoài 10\", SKU 05, huy hiệu 01, SL 42, \"Còn tốt\". Nhãn cũ 2: \"Co khí nén Ø6 ren 10\", SKU 22, huy hiệu 19, SL 1, ngày kiểm 05/10/26, \"Tốt\". [25/10] SKU KN-0018 gộp cả KK-0005 (2 cái): tổng 36 cái. Mã tạm viết tay (số thứ tự chung): 23.", "ai": "Cần xác nhận", "cx": "(1) SL: nhãn KK ghi 34 (33 + 1), nhãn cũ ghi 42 + 1 = 43 → lấy 34, bạn xác nhận. (2) Số huy hiệu 1 cũng đang dùng ở KK-0005 → có thể cùng nhóm hàng với KK-0005 (Co khí nén Ø6 ren 10); chưa gộp SKU, bạn xác nhận. (3) Ô số box để trống → Claude điền 1 theo yêu cầu. (4) SKU trên nhãn ghi \"-23\"; nhóm KN do Claude bổ sung → KN-0018.", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0024", "vt": "F1.1.1.3", "hh": "20", "sku": "KN-0019", "type": "Type 1", "lo": "", "ten": "QSL-4", "sl": "20", "dvt": "Cái", "sld": "2 box × 10/box", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Mới", "tt": "Đạt", "mnh": "Không", "kt": "22 × 22 × 11 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Túi in FESTO QSL-4 (Mat.-No. 153070); túi nhãn trắng ghi tay \"NR-20\" chứa nhiều chiếc, 2 chiếc để rời. Mã tạm viết tay (số thứ tự chung): 24.", "ai": "Rõ", "cx": "(1) SKU trên nhãn ghi \"-24\"; nhóm KN do Claude bổ sung → KN-0019.", "hang": "Festo", "model": "QSL-4", "ncc": ""}, {"kk": "KK-0025", "vt": "F1.1.1.3", "hh": "21", "sku": "KN-0020", "type": "Type 1", "lo": "", "ten": "T KHÍ NÉN Ø6 (FESTO)", "sl": "4", "dvt": "Cái", "sld": "4 lẻ", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "40 × 27 × 14 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Tên viết tay có chữ FESTO nhưng ảnh không thấy hãng in trên sản phẩm nên để trống cột Hãng. Ảnh thấy 4 chiếc T. Mã tạm viết tay (số thứ tự chung): 25.", "ai": "Rõ", "cx": "(1) SKU trên nhãn ghi \"-25\"; nhóm KN do Claude bổ sung → KN-0020.", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0026", "vt": "F1.1.1.3", "hh": "22", "sku": "KN-0021", "type": "Type 1", "lo": "", "ten": "GRLA-M5-QS-6-RS-D", "sl": "2", "dvt": "Cái", "sld": "2 lẻ", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Không", "kt": "33 × 29 × 13 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Ảnh thấy 2 túi in FESTO GRLA-M5-QS-6-RS-D (Mat.-Nr. 197578), mỗi túi 1 chiếc. Mã tạm viết tay (số thứ tự chung): 26.", "ai": "Rõ", "cx": "(1) SKU trên nhãn ghi \"-26\"; nhóm KN do Claude bổ sung → KN-0021.", "hang": "Festo", "model": "GRLA-M5-QS-6-RS-D", "ncc": ""}, {"kk": "KK-0027", "vt": "F1.1.1.3", "hh": "23", "sku": "KN-0022", "type": "Type 1", "lo": "", "ten": "NỐI KHÍ NÉN FESTO Ø6R17", "sl": "1", "dvt": "Cái", "sld": "1 lẻ", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "Ø19 × 25 mm", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Túi ghi tay mực xanh \"Ø6 R17\"; không thấy hãng in trên túi nên để trống cột Hãng. Mã tạm viết tay (số thứ tự chung): 27.", "ai": "Rõ", "cx": "(1) Tên có chữ FESTO và dạng \"Ø6 R17\" giống KK-0013 (QS-3/8-6) nhưng chưa xác nhận cùng loại nên chưa gộp SKU. (2) SKU trên nhãn ghi \"-27\"; nhóm KN do Claude bổ sung → KN-0022.", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0028", "vt": "F1.1.1.3", "hh": "24", "sku": "KN-0006", "type": "Type 1", "lo": "", "ten": "GRLA-1/8-QS-6-RS-D", "sl": "1", "dvt": "Cái", "sld": "1 lẻ", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "", "nk": "Lợi", "dt": "", "ngk": "23/10/2026", "cc": "Vừa", "gc": "Túi in FESTO GRLA-1/8-QS-6-RS-D (Mat.-Nr. 197581), ghi tay mực xanh \"Ø6 Ren 10\". Mã tạm viết tay (số thứ tự chung): 28.", "ai": "Cần xác nhận", "cx": "(1) SKU trên nhãn ghi \"-28\"; cùng mã GRLA-1/8-QS-6-RS-D với KK-0010 → dùng chung KN-0006. (2) Kích thước Hộp \"4?×3?×14\": hai số đầu đọc không chắc (43/44, 34/39) nên để trống; KK-0010 cùng loại ghi 44 × 33 × 14.", "hang": "Festo", "model": "GRLA-1/8-QS-6-RS-D", "ncc": ""}, {"kk": "KK-0029", "vt": "F1.1.1.4", "hh": "1", "sku": "KN-0023", "type": "Type 1", "lo": "", "ten": "NỐI KHÍ NÉN 2 ĐẦU Ø8 REN LƯNG 16 FESTO", "sl": "66", "dvt": "Cái", "sld": "1 box × 66/box", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "Ø22 × 37 mm", "nk": "Lợi", "dt": "KHO", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Túi trong ghi tay \"74 cái → 66\"; nhãn chốt 66. Mã tạm viết tay: 29.", "ai": "Rõ", "cx": "(1) Không thấy hãng/model in trên túi; chữ \"FESTO\" chỉ do người ghi tay. (2) KK-0041 (1 cái, Mới) có cùng kích thước Ø22 × 37 → dùng chung KN-0023.", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0030", "vt": "F1.1.1.4", "hh": "2", "sku": "KN-0024", "type": "Type 1", "lo": "", "ten": "HE-3-QS-8", "sl": "8", "dvt": "Cái", "sld": "8 box × 1/box", "nn": "không rõ", "nsx": "06/2025", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Không", "kt": "56 × 42 × 18 mm", "nk": "Lợi", "dt": "", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Túi in FESTO HE-3-QS-8, Mat.-No. 153476, Series 06-2025, Made in Japan. Túi lớn ghi tay \"10 cái\". Mã tạm viết tay: 30.", "ai": "Cần xác nhận", "cx": "(1) Túi lớn ghi tay \"10 cái\" nhưng nhãn ghi 8 (8 box × 1); ảnh đếm được 8 túi nhỏ → giữ 8, cần đếm lại tại kệ nếu nghi thiếu 2. (2) Ngày nhập: nhãn tick \"không rõ\".", "hang": "Festo", "model": "HE-3-QS-8", "ncc": ""}, {"kk": "KK-0031", "vt": "F1.1.1.4", "hh": "3", "sku": "KN-0025", "type": "Type 1", "lo": "", "ten": "CO KHÍ NÉN Ø8 REN NGOÀI 13 / QSL-1/4-8-50", "sl": "37", "dvt": "Cái", "sld": "1 box × 37/box", "nn": "27/08/2026", "nsx": "11/2025", "hsd": "", "mc": "Mới", "tt": "Đạt", "mnh": "Không", "kt": "35 × 32 × 16 mm", "nk": "Lợi", "dt": "KHO", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Túi in FESTO QSL-1/4-8-50, Series 11-2025, Made in Japan. Giấy băng keo ghi \"Co Ø8 ren ngoài 13 – 27.8.26\". Mã tạm viết tay: 31.", "ai": "Cần xác nhận", "cx": "(1) Ô \"Loại phiếu\" trên nhãn KHÔNG được tick (các nhãn khác đều tick Kiểm kê) → coi là Kiểm kê, nhờ xác nhận. (2) Kích thước Hộp 35 × 32 × 16: số thứ hai đọc 32 (có thể 31/33). (3) Mat.-Nr. in trên túi đọc chưa rõ nên chưa ghi.", "hang": "Festo", "model": "QSL-1/4-8-50", "ncc": ""}, {"kk": "KK-0032", "vt": "F1.1.1.4", "hh": "4", "sku": "KN-0026", "type": "Type 1", "lo": "", "ten": "CO KHÍ NÉN FESTO Ø8 REN NGOÀI 17", "sl": "28", "dvt": "Cái", "sld": "1 box × 25/box + 3 lẻ", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "18.3 × 33.6 × 19.5 mm", "nk": "Lợi", "dt": "KHO", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Ảnh có 2 túi ghi tay: túi lớn \"Co 8R17 – 25\", túi nhỏ \"12? 8R17 Co\" (chỉ vài cái). Nhãn chốt 28 = 25 + 3 lẻ. Mã tạm viết tay: 32.", "ai": "Cần xác nhận", "cx": "(1) Chữ trên túi nhỏ đọc là \"12\" nhưng trong túi chỉ vài cái; nhãn ghi 3 lẻ → giữ 3, nhờ đếm lại. (2) Chiều dài Hộp \"18.3\" đọc chưa chắc (có thể 28.3).", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0033", "vt": "F1.1.1.4", "hh": "5", "sku": "KN-0027", "type": "Type 1", "lo": "", "ten": "NPQE-D-R12-Q8-P5 (Ø8R21)", "sl": "42", "dvt": "Cái", "sld": "6 box × 5/box + 12 lẻ", "nn": "20/08/2026", "nsx": "04/2026", "hsd": "", "mc": "Mới", "tt": "Đạt", "mnh": "Không", "kt": "Ø24.1 × 27 mm", "nk": "Lợi", "dt": "KHO", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Túi in FESTO NPQE-D-R12-Q8-P5, Mat.-No. 8112930, Series 04-2026, 5 piece(s), Made in China; băng ghi \"20.8.26\". Còn 1 túi lẻ ghi tay \"8R21 (8 cái)\" và phiếu STELLA \"Nhãn thông tin vật tư\". Mã tạm viết tay: 33.", "ai": "Cần xác nhận", "cx": "(1) Tên viết tay đọc \"NPQE-D-R1L-Q8-L5\"; đã chép theo chữ in trên túi (R12-Q8-P5). (2) Ô NCC viết tay \"hãng EHAT\" (chữ đọc chưa chắc) → ghi vào cột NCC để bạn xác minh. (3) 6 box × 5 + 12 lẻ = 42, nhưng túi lẻ ghi 8 cái và ảnh thấy khoảng 7 túi Festo → cần đếm lại (có thể 35 + 8 = 43 hoặc 38). (4) Ø \"24.1\" đọc chưa chắc.", "hang": "Festo", "model": "NPQE-D-R12-Q8-P5", "ncc": "hãng EHAT (đọc chưa chắc)"}, {"kk": "KK-0034", "vt": "F1.1.1.4", "hh": "6", "sku": "KN-0007", "type": "Type 1", "lo": "", "ten": "GRLA-1/8-QS-8-RS-D", "sl": "6", "dvt": "Cái", "sld": "6 box × 1/box", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "44.1 × 35 × 14 mm", "nk": "Lợi", "dt": "KHO", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Ảnh: 6 túi FESTO GRLA-1/8-QS-8-RS-D (Mat.-Nr. 534337, Serie S908) + 1 túi lớn ghi tay \"Tiết lưu 8R10 / 7 cái\". Mã tạm viết tay: 34.", "ai": "Cần xác nhận", "cx": "(1) Túi lớn ghi \"7 cái\" nhưng nhãn ghi 6 và ảnh đếm được 6 túi → giữ 6. (2) Cùng model với KK-0011 (F1.1.1.3) → dùng chung KN-0007; hàng QS-8 có ở cả 2 box.", "hang": "Festo", "model": "GRLA-1/8-QS-8-RS-D", "ncc": ""}, {"kk": "KK-0035", "vt": "F1.1.1.4", "hh": "7", "sku": "KN-0028", "type": "Type 1", "lo": "", "ten": "CO KHÍ NÉN FESTO 2 ĐẦU Ø8 - Ø8", "sl": "8", "dvt": "Cái", "sld": "1 box × 8/box", "nn": "17/02/2025", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "30 × 30 × 15.75 mm", "nk": "Lợi", "dt": "KHO", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Túi dán \"Ngày nhập kho 17/02/2025\", ghi tay \"Co Ø8-8 / 8\". Ảnh đếm được 8 cái. Mã tạm viết tay: 35.", "ai": "Rõ", "cx": "Chiều cao Hộp ghi \"15.75\" (hai số lẻ) — giữ đúng chữ.", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0036", "vt": "F1.1.1.4", "hh": "8", "sku": "KN-0029", "type": "Type 1", "lo": "", "ten": "NỐI KHÍ NÉN STNC Ø8 REN NGOÀI 21", "sl": "6", "dvt": "Cái", "sld": "1 box × 6/box", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "Ø24.2 × 24.8 mm", "nk": "Lợi", "dt": "", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Hàng đồng thau, đầu trắng. Túi ghi tay \"12c\". Ảnh đếm được 6 cái. Mã tạm viết tay: 36.", "ai": "Cần xác nhận", "cx": "(1) Túi ghi tay \"12c\" nhưng nhãn 6 và ảnh thấy 6 cái → giữ 6, nhờ xác nhận. (2) \"STNC\" chỉ do người ghi tay, không thấy in trên hàng nên để trống cột Hãng.", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0037", "vt": "F1.1.1.4", "hh": "9", "sku": "KN-0030", "type": "Type 1", "lo": "", "ten": "NỐI KHÍ NÉN FESTO Ø8 REN NGOÀI 17", "sl": "11", "dvt": "Cái", "sld": "1 box × 11/box", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Có", "kt": "Ø19.5 × 25.4 mm", "nk": "Lợi", "dt": "KHO", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Túi ghi tay \"8R17 / 16\". Ảnh có khoảng 11–12 cái. Mã tạm viết tay: 37.", "ai": "Cần xác nhận", "cx": "Túi ghi 16 nhưng nhãn ghi 11 → cần đếm lại tại kệ (có thể đã xuất 5 cái).", "hang": "", "model": "", "ncc": ""}, {"kk": "KK-0038", "vt": "F1.1.1.4", "hh": "10", "sku": "XL-0002", "type": "Type 1", "lo": "", "ten": "FK-M8", "sl": "3", "dvt": "Cái", "sld": "1 box × 1/box + 2 lẻ", "nn": "không rõ", "nsx": "05/2022", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Không", "kt": "Ø19 × 49.1 mm", "nk": "Lợi", "dt": "", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Túi in FESTO FK-M8, Mat.-No. 2062, Series 05-2022:43, Made in Hungary. Túi ghi tay \"3 cái … ④\". Mã tạm viết tay: 38.", "ai": "Rõ", "cx": "Nhóm XL (phụ kiện xi lanh) do Claude đề xuất cho khớp nối ty; đổi nhóm nếu bạn có quy ước khác.", "hang": "Festo", "model": "FK-M8", "ncc": ""}, {"kk": "KK-0039", "vt": "F1.1.1.4", "hh": "11", "sku": "KN-0031", "type": "Type 1", "lo": "153215", "ten": "QSLV2-1/4-8", "sl": "2", "dvt": "Cái", "sld": "2 box × 1/box", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Không", "kt": "49.7 × 37.2 × 19.1 mm", "nk": "Lợi", "dt": "", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Túi in FESTO QSLV2-1/4-8, Mat.-nr. 153215, Serie M4P2. Mã tạm viết tay: 39.", "ai": "Rõ", "cx": "Mã lô \"153215\" trên nhãn thực ra là Mat.-nr in trên túi.", "hang": "Festo", "model": "QSLV2-1/4-8", "ncc": ""}, {"kk": "KK-0040", "vt": "F1.1.1.4", "hh": "12", "sku": "XL-0003", "type": "Type 1", "lo": "3110", "ten": "SG-M6", "sl": "3", "dvt": "Bộ", "sld": "3 box × 1/box", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Cũ", "tt": "Đạt", "mnh": "Không", "kt": "31.2 × 17 × 13 mm", "nk": "Lợi", "dt": "", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Túi in FESTO SG-M6, Mat.-Nr. 3110, Serie M1; mỗi túi có kèm êcu. Ảnh có thêm 1 túi ghi tay \"SG-M6 / 4 cái\". Mã tạm viết tay: 40.", "ai": "Cần xác nhận", "cx": "(1) Mã lô \"3110\" trên nhãn thực ra là Mat.-Nr. in trên túi. (2) Nhãn ghi 3 bộ, ảnh có 3 túi Festo + 1 túi ghi tay \"4 cái\" → cần đếm lại (3 hay 4). (3) ĐVT viết \"BỘ\".", "hang": "Festo", "model": "SG-M6", "ncc": ""}, {"kk": "KK-0041", "vt": "F1.1.1.4", "hh": "13", "sku": "KN-0023", "type": "Type 1", "lo": "", "ten": "NỐI REN LƯNG FESTO Ø8 REN 16? (17?)", "sl": "1", "dvt": "Cái", "sld": "1 box × 1/box", "nn": "không rõ", "nsx": "", "hsd": "", "mc": "Mới", "tt": "Đạt", "mnh": "Có", "kt": "Ø22 × 37 mm", "nk": "Lợi", "dt": "", "ngk": "27/10/2026", "cc": "Vừa", "gc": "Nối 2 đầu ren lưng, 1 cái Mới (đầu xanh, đai ốc inox). Mã tạm viết tay: 41.", "ai": "Cần xác nhận", "cx": "(1) Người ghi chưa chắc ren \"16? (17?)\". (2) Hình dáng và kích thước Ø22 × 37 giống KK-0029 (66 cái, Cũ) → dùng chung KN-0023, chưa tách vì nhãn không ghi khác.", "hang": "", "model": "", "ncc": ""}];
+var UPDATED="30/10/2026", SRC="Kho_Tich_luy_NHAN_KK_v17";
+if(window.KHO_DATA&&KHO_DATA.rows){DATA=KHO_DATA.rows;UPDATED=KHO_DATA.updated||UPDATED;SRC="data.js";}
+var out=document.getElementById('out'), q=document.getElementById('q');
+function setFoot(){document.getElementById('foot').textContent="Dữ liệu chép từ file "+SRC+", cập nhật "+UPDATED+". Nếu file Excel đã sửa sau ngày này thì trang chưa phản ánh.";}setFoot();
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function hashOf(loc){return loc.replace(/\./g,'-')}
+function normKK(s){var m=/^kk-?(\d{1,4})$/i.exec(s.trim());return m?'KK-'+('0000'+m[1]).slice(-4):null}
+function normLoc(s){var t=s.trim().toUpperCase().replace(/-/g,'.');return /^F\d+(\.\d+){0,3}$/.test(t)?t:null}
+function badge(h){return h?'<span class="badge" title="Tem huy hiệu: số dán trên túi, KHÔNG phải số lượng"><small class="tm">TEM</small>'+esc(h)+'</span>':''}
+/* ===== CẬN HẠN DÙNG + viền cảnh báo (vàng <30 ngày, đỏ quá hạn) ===== */
+var HSDF='all';
+function hdays(r){var d=pdate(r.hsd);if(!d)return null;var t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)}
+function hsdState(match){var st='';DATA.forEach(function(r){if(!match(r))return;var d=hdays(r);if(d==null)return;if(d<0)st='e';else if(d<30&&st!=='e')st='s'});return st}
+function hsCls(st){return st==='e'?' hse':(st==='s'?' hss':'')}
+function hsdOne(r){var d=hdays(r);return d==null?'':(d<0?'e':(d<30?'s':''))}
+function dupBoxHTML(rs){var sh=uniq(rs.filter(skuShared).map(function(r){return r.sku}));if(!sh.length)return '';
+  var li=sh.map(function(s){var here=rs.filter(function(r){return r.sku===s});var ot=skuBoxes(s).filter(function(v){return v!==here[0].vt});
+    return '<li><b>'+esc(s)+'</b> · '+esc(here[0].ten)+' <small>('+here.map(function(r){return '<a href="#'+r.kk+'">'+r.kk+'</a>'}).join(', ')+')</small><br><small>Cũng có ở: '+ot.map(function(v){return '<a href="#'+hashOf(v)+'">'+esc(v)+'</a>'}).join(', ')+'</small></li>'}).join('');
+  return '<details class="dupbox"><summary>🔗 '+sh.length+' SKU có ở box khác (bấm xem)</summary><ol>'+li+'</ol></details>'}
+var HF=[['all','Dưới 6 tháng',183],['90','≤ 3 tháng',90],['30','≤ 1 tháng',30],['14','≤ 2 tuần',14],['7','≤ 1 tuần',7],['exp','Đã quá hạn',-1]];
+function setHF(k){HSDF=k;out.innerHTML=hsdView()}
+function hsdView(){var all=DATA.map(function(r){return {r:r,d:hdays(r)}}).filter(function(x){return x.d!=null}),nHas=DATA.filter(function(r){return (r.hsd||'').trim()}).length;
+  var cur=HF.filter(function(f){return f[0]===HSDF})[0]||HF[0];
+  var ls=all.filter(function(x){return cur[0]==='exp'?x.d<0:x.d<=cur[2]}).sort(function(a,b){return a.d-b.d});
+  var bt='<div class="hfs">'+HF.map(function(f){var n=all.filter(function(x){return f[0]==='exp'?x.d<0:x.d<=f[2]}).length;return '<button type="button" class="hf'+(f[0]===HSDF?' on':'')+'" onclick="setHF(\''+f[0]+'\')">'+f[1]+' <b>'+n+'</b></button>'}).join('')+'</div>';
+  var h='<a class="back" href="#">← Mặt bằng kho</a><div class="card"><div class="head"><div><div class="code">⏳ Cận hạn dùng</div><span class="sub" style="padding:0">Vật tư có HSD: '+nHas+' / '+DATA.length+' phiếu · viền vàng: còn dưới 30 ngày · viền đỏ: đã quá hạn</span></div></div>'+bt+'<div class="list">';
+  if(!ls.length)h+='<div class="empty">'+(nHas?'Không có vật tư nào trong mức này.':'Chưa phiếu nào ghi HSD (cột HSD để trống) nên chưa có gì để cảnh báo. Khi kiểm kê ghi HSD, trang tự liệt kê ở đây.')+'</div>';
+  ls.forEach(function(x){var r=x.r,c=x.d<0?'e':(x.d<30?'s':'');h+='<a class="row hrow'+hsCls(c)+'" href="#'+r.kk+'">'+badge(r.hh)+'<span class="t"><b>'+esc(r.ten)+'</b><small>'+r.kk+' · '+esc(r.vt)+(r.sku?' · '+esc(r.sku):'')+'</small></span><span class="n">HSD '+esc(r.hsd)+'<small>'+(x.d<0?'quá hạn '+(-x.d)+' ngày':'còn '+x.d+' ngày')+'</small></span></a>'});
+  return h+'</div></div>'}
+/* ===== MODULE 1: SKU trùng ở nhiều box (tính động từ cột SKU) ===== */
+var SKUI=null;
+function skuIdx(){if(SKUI)return SKUI;SKUI={};DATA.forEach(function(r){if(!/^[A-Z]{2}-\d{4}$/.test(r.sku||''))return;(SKUI[r.sku]=SKUI[r.sku]||[]).push(r)});return SKUI}
+function skuBoxes(s){return uniq((skuIdx()[s]||[]).map(function(r){return r.vt}))}
+function skuShared(r){return !!r.sku&&skuBoxes(r.sku).length>1}
+function lnkIcon(r){return skuShared(r)?' <span class="lnk" title="SKU '+esc(r.sku)+' có ở '+skuBoxes(r.sku).length+' box">🔗</span>':''}
+function dupHTML(r){if(!skuShared(r))return '';var a=skuIdx()[r.sku],bx=skuBoxes(r.sku).sort(nat),tot=0,num=true;
+  a.forEach(function(x){var n=parseFloat(String(x.sl||'').replace(',','.'));if(isNaN(n))num=false;else tot+=n});
+  var li=bx.map(function(v){var ks=a.filter(function(x){return x.vt===v}).map(function(x){return (x.kk===r.kk?'<b>'+x.kk+' (đây)</b>':'<a href="#'+x.kk+'">'+x.kk+'</a>')+' · '+esc(x.sl)+' '+esc(x.dvt)});
+    return '<li><a href="#'+hashOf(v)+'">'+esc(v)+'</a>: '+ks.join('; ')+'</li>'}).join('');
+  return '<details class="dup"><summary>🔗 SKU '+esc(r.sku)+' có ở '+bx.length+' box</summary><ul>'+li+'</ul>'+(num?'<div class="dtot">Tổng cộng các box: <b>'+nf(tot)+'</b> '+esc(r.dvt)+'</div>':'')+'</details>'}
+function row(r){return '<a class="row" href="#'+r.kk+'">'+badge(r.hh)+'<span class="t"><b>'+esc(r.ten)+'</b>'+lnkIcon(r)+'<small>'+r.kk+(r.loai?' (nhập)':'')+' · '+esc(r.vt)+(r.sku?' · '+esc(r.sku):'')+'</small></span><span class="n">'+esc(r.sl)+' '+esc(r.dvt)+'</span></a>'}
+function wtRow(r){var T=window.TT;if(!T)return '';var e=T.est(r);if(!e||e.kg==null)return '';return (T.icon(e)?T.icon(e)+' ':'')+'≈ '+T.fmt(e.kg)+' kg ('+T.fmt(e.u)+' kg/đv) — nguồn: '+e.src+' · độ tin cậy '+e.conf}
+function field(k,v,full){return v?'<div'+(full?' class="full"':'')+'><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>':''}
+function lechHTML(r){var a=(window.NK&&NK.all())||[],e=null;a.forEach(function(x){if(x.act==='LECH'&&x.kk===r.kk)e=x});if(!e)return '';
+  var so=parseFloat(String(e.so).replace(',','.')),tt=parseFloat(String(e.qty).replace(',','.')),df=(isNaN(so)||isNaN(tt))?'':' = lệch <b>'+nf(so-tt)+'</b>';
+  return '<div class="lech'+(e.done?' ok':'')+'">'+(e.done?'✔ Lệch đã xử lý':'⚠️ Lệch nhãn')+': sổ <b>'+esc(e.so)+'</b> − thực tế <b>'+esc(e.qty)+'</b>'+df+' '+esc(e.dvt||'')+' · '+esc((e.who||'?')+' '+e.d+' '+e.t)+(e.done?'':' · chưa xử lý (xem 🔔)')+'</div>'}
+/* Linh hồn vật tư: món đi kèm (di_kem.js) */
+var DK_REV=null;
+function dkRev(){if(DK_REV)return DK_REV;DK_REV={};var D=window.DI_KEM||{};Object.keys(D).forEach(function(k){D[k].forEach(function(x){if(x.kk){(DK_REV[x.kk]=DK_REV[x.kk]||[]).push({kk:k,x:x})}})});return DK_REV}
+function dkLoc(kk){var a=(window.KHO_DATA&&KHO_DATA.rows||[]).filter(function(r){return r.kk===kk})[0];return a?a.vt:''}
+/* Twin Pack: 1 cái giao = 2 hộp riêng (danh sách TWIN_PACK trong di_kem.js, Lợi chốt) */
+function twinHtml(r){var w=(window.TWIN_PACK||{})[r.kk];if(!w)return '';return '<div style="margin:8px 0;padding:8px 10px;border:2px solid #d81b60;border-radius:10px;background:rgba(216,27,96,.08)"><b>🔗🔗 TWIN PACK:</b> 1 cái = '+esc(String(w.n||2))+' hộp riêng. <b>Lấy đủ cả '+esc(String(w.n||2))+' hộp</b>'+(w.ghi?' <small>— '+esc(w.ghi)+'</small>':'')+'</div>'}
+function diKemHtml(r){var L=(window.DI_KEM||{})[r.kk]||[],rv=dkRev()[r.kk]||[];if(!L.length&&!rv.length)return '';
+ var h='<div style="margin:8px 0;padding:8px 10px;border:1px dashed #7b3ff2;border-radius:10px;background:rgba(123,63,242,.07)"><b>🔗 Đi kèm / lấy cùng</b><ul style="margin:4px 0 0 18px;padding:0">';
+ L.forEach(function(x){var sg=(x.tc==='Thấp'||x.nguon==='suy'),loc=x.kk?dkLoc(x.kk):'';
+  h+='<li>'+(x.kk?'<a href="#'+esc(x.kk)+'">'+esc(x.kk)+'</a>'+(loc?' (<a href="#'+loc.replace(/\./g,'-')+'">'+esc(loc)+'</a>)':'')+' · ':'')+esc(x.ten)+(x.sl?' · <i>'+esc(x.sl)+'</i>':'')+(x.ghi?' <small>— '+esc(x.ghi)+'</small>':'')+(sg?' <small style="color:#a15c00"><b>(suy luận, cần xác nhận)</b></small>':'')+'</li>'});
+ rv.forEach(function(o){h+='<li>Có thể là món kèm của <a href="#'+esc(o.kk)+'">'+esc(o.kk)+'</a>'+(o.x.tc==='Thấp'||o.x.nguon==='suy'?' <small style="color:#a15c00"><b>(suy luận, cần xác nhận)</b></small>':'')+'</li>'});
+ return h+'</ul></div>'}
+function card(r){
+  var hs1=hsdOne(r),h='<div class="card'+hsCls(hs1)+'"><div class="head"><div><div class="code">'+r.kk+(hs1?' <span class="pill hsp'+hs1+'">'+(hs1==='e'?'HSD quá hạn':'HSD dưới 30 ngày')+'</span>':'')+(r.loai?' <span class="pill">'+esc(r.loai)+'</span>':'')+'</div><a class="loc" href="#'+hashOf(r.vt)+'">'+esc(r.vt)+' · xem cả box</a> <a class="loc" style="margin-left:10px" href="tim_duong.html#go='+encodeURIComponent(r.vt)+'" target="_blank" rel="noopener">🧭 Chỉ đường</a> <a class="loc" style="margin-left:10px" href="kho_3D_three.html#to='+encodeURIComponent(r.vt)+'&walk=1" target="_blank" rel="noopener">🔴 Đường đỏ 3D</a>'+(r.kt?' <a class="loc" style="margin-left:10px" href="hologram.html#'+encodeURIComponent(r.kk)+'" target="_blank" rel="noopener">🔷 Hologram</a>':'')+'</div>'+badge(r.hh)+'</div>';
+  h+=crumb(r.vt)+'<div class="name">'+esc(r.ten)+'</div>'+(window.TEN_DD&&TEN_DD[r.kk]?'<div class="qnote">📝 Tên đầy đủ'+(TEN_DD[r.kk].c==='SUY'?' (suy từ model)':'')+': <b>'+esc(TEN_DD[r.kk].n)+'</b></div>':'');
+  h+='<div class="sub idl"><span>Hãng <b>'+esc(r.hang||'Chưa có')+'</b></span><span>SKU nội bộ <b>'+esc(r.sku||'Chưa có')+'</b></span><span>Model <b>'+esc(r.model||'Chưa có')+'</b></span></div>';
+  if(r.hh)h+='<div class="tem">Tem huy hiệu <b>#'+esc(r.hh)+'</b> = số dán trên túi, <u>không phải số ô</u> (ô là '+esc(r.vt)+').</div>';
+  h+=dupHTML(r)+tdHTML(r);
+  h+='<div class="qa"><button type="button" data-qa="X" data-kk="'+r.kk+'">➖ Xuất nhanh</button><button type="button" data-qa="D" data-kk="'+r.kk+'">➕ Báo kiểm kê lệch</button></div><div class="qnote">Hai nút này chỉ ghi vào <b>Nhật ký trên máy/trình duyệt này</b>, chưa tự gửi lên Sheet. Muốn lưu chính thức: mở 📖 Nhật ký → tải CSV → dán vào Sheet tổng. Tồn sổ vẫn giữ nguyên.</div>';
+  var ik=IMG_ALIAS[r.kk]||r.kk,IL=IMG_LOC[r.vt],pic=(IL?IL.mini:IMG_BASE)+encodeURIComponent(ik)+'.jpg', big=(IL?IL.big:IMG_BIG)+encodeURIComponent(ik)+'.jpg';
+  h+=lechHTML(r);
+  h+='<div class="qrow"><div class="qcol"><div class="qty"><b>'+esc(r.sl)+'</b><span>'+esc(r.dvt)+' · tồn sổ</span></div>';
+  if(r.sld)h+='<div class="qd">'+esc(r.sld)+'</div>';
+  h+='</div><a class="pic" href="'+big+'" data-big="'+big+'" data-small="'+pic+'" data-cap="'+esc(r.kk+' · '+(r.ten||''))+'" aria-label="Phóng to ảnh '+esc(r.kk)+'"><img src="'+pic+'" alt="Ảnh '+esc(r.kk)+'" loading="lazy" onerror="this.parentNode.outerHTML=\'<div class=noimg>Chưa có ảnh</div>\'"></a></div>';
+  h+='<dl>'+field('Mới / Cũ',r.mc)+field('Tình trạng',r.tt)+field('Kích thước bao',ktOf(r))+field('Thể tích ước tính',itemVol(r)!=null?'≈ '+nf(parseKT(ktOf(r)))+' cm³/cái × '+esc(r.sl)+' ≈ '+nf(itemVol(r))+' cm³'+(/[Øø⌀]/.test(ktOf(r))?' (theo hình trụ bao)':' (theo hộp bao)'):'')+field('Trọng lượng ước tính',wtRow(r))+field('Mất nhãn gốc',r.mnh)+field('Mã lô',r.lo)+field('Ngày nhập',r.nn)+field('NSX',r.nsx)+field('HSD',r.hsd)+field('NCC',r.ncc)+field('Người kiểm',r.nk)+field('Ngày kiểm',r.ngk)+field('Người dự trù',r.dt)+field('Mức chắc chắn',r.cc)+field('Loại box',r.type)+field('Bộ phận sử dụng',r.bp)+field('Khu chuyền / máy',r.km)+field('Mã thiết bị',r.mtb)+'</dl>';h+=twinHtml(r)+diKemHtml(r);
+  var ms=[['Model',r.model],['Mã lô',r.lo],['NSX',r.nsx],['NCC',r.ncc],['Người dự trù',r.dt],['Ngày nhập',r.nn]].filter(function(x){return !x[1]||/^không rõ$/i.test(x[1])}).map(function(x){return x[0]});
+  if(ms.length)h+='<div class="miss2"><strong>Còn thiếu</strong> '+ms.join(' · ')+'</div>';
+  if(r.cx){var w=r.ai&&r.ai!=='Rõ';h+='<div class="note'+(w?'':' ok')+'"><strong>'+(w?'Cần xác nhận':'Ghi chú đọc nhãn')+'</strong>'+esc(r.cx)+'</div>';}
+  if(r.gc)h+='<p class="plain">'+esc(r.gc)+'</p>';
+  return h+'</div>';
+}
+var OPENED={};
+function pdate(v){v=(v||'').trim();var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);if(m)return new Date(+m[3],+m[2]-1,+m[1]);m=/^(\d{1,2})\/(\d{4})$/.exec(v);if(m)return new Date(+m[2],+m[1],0);return null}
+function uniq(a){var o={};return a.filter(function(x){if(!x||o[x])return false;o[x]=1;return true})}
+function openBox(loc){OPENED[loc]=1;render()}
+/* Thư viện ảnh thực tế theo ô. Thêm ô mới: GALLERY['F1.1.1.6']={dir:'img/F1.1.1.6/',files:[...]}; ảnh nhỏ = dir+file, ảnh lớn = dir+'big/'+file.
+   Tên KK-xxxx.jpg tự lấy chú thích từ dữ liệu; mục dạng ['tên.jpg','Chú thích'] là ảnh toàn cảnh. */
+/* Mã KK chưa có ảnh riêng dùng lại ảnh của mã khác (VD KK-0086 tách từ KK-0082 nên dùng chung ảnh). Thêm dòng: 'KK-xxxx':'KK-yyyy'. */
+var IMG_ALIAS={'KK-0136':'KK-0082'};
+/* Ô có ảnh nằm thư mục riêng (mini/ + big/): ảnh mini lên thẻ vật tư, bấm → ảnh big. Thêm ô: IMG_LOC['F1.1.1.x']={mini:'img/images/F1_1_1_x/mini/',big:'img/images/F1_1_1_x/big/'} */
+var GALLERY_PAGE={'F1.1.1.13':'gallery_F1_1_1_13.html','F1.1.1.11':'gallery_F1_1_1_11.html','F1.1.1.12':'gallery_F1_1_1_12.html','F1.1.1.9':'gallery_F1_1_1_9.html','F1.1.1.10':'gallery_F1_1_1_10.html'};
+var IMG_LOC={'F1.1.1.13':{mini:'img/F1_1_1_13/mini/',big:'img/F1_1_1_13/big/'},'F1.1.1.11':{mini:'img/F1_1_1_11/mini/',big:'img/F1_1_1_11/big/'},'F1.1.1.12':{mini:'img/F1_1_1_12/mini/',big:'img/F1_1_1_12/big/'},'F1.1.1.9':{mini:'img/images/F1_1_1_9/mini/',big:'img/images/F1_1_1_9/big/'},'F1.1.1.10':{mini:'img/F1_1_1_10/mini/',big:'img/F1_1_1_10/big/'}};
+var GALLERY={'F1.1.1.13':{dir:'img/F1_1_1_13/',mini:'mini/',pano:[['toancanh_1.jpg','Toàn cảnh F1.1.1.13 (1)'],['toancanh_2.jpg','Toàn cảnh F1.1.1.13 (2)']]},'F1.1.1.11':{dir:'img/F1_1_1_11/',mini:'mini/',pano:[['toancanh_1.jpg','Toàn cảnh F1.1.1.11 (1)'],['toancanh_2.jpg','Toàn cảnh F1.1.1.11 (2)']]},'F1.1.1.12':{dir:'img/F1_1_1_12/',mini:'mini/',pano:[['toancanh_1.jpg','Toàn cảnh F1.1.1.12 (1)'],['toancanh_2.jpg','Toàn cảnh F1.1.1.12 (2)']]},'F1.1.1.10':{dir:'img/F1_1_1_10/',mini:'mini/',pano:[['toancanh_1.jpg','Toàn cảnh F1.1.1.10 (1)'],['toancanh_2.jpg','Toàn cảnh F1.1.1.10 (2)']]},'F1.1.1.9':{dir:'img/images/F1_1_1_9/',mini:'mini/',pano:[['toancanh_1.jpg','Toàn cảnh khay F1.1.1.9 (1)'],['toancanh_2.jpg','Toàn cảnh khay F1.1.1.9 (2)']]},'F1.1.1.8':{dir:'img/F1.1.1.8/',pano:[['toan-canh-1.jpg','Toàn cảnh khay F1.1.1.8 (1)'],['toan-canh-2.jpg','Toàn cảnh khay F1.1.1.8 (2)']]},'F1.1.1.7':{dir:'img/F1.1.1.7/',pano:[['toan-canh-1.jpg','Toàn cảnh khay F1.1.1.7 (nhãn khay cũ)'],['toan-canh-2.jpg','Toàn cảnh khay F1.1.1.7 (các túi có huy hiệu số)']]},'F1.1.1.6':{dir:'img/F1.1.1.6/',files:[['toan-canh-1.jpg','Toàn cảnh khay F1.1.1.6 (nhãn khay cũ)'],['toan-canh-2.jpg','Toàn cảnh khay F1.1.1.6'],
+ 'KK-0057.jpg','KK-0058.jpg','KK-0059.jpg','KK-0060.jpg','KK-0061.jpg','KK-0062.jpg','KK-0063.jpg','KK-0064.jpg','KK-0065.jpg','KK-0066.jpg','KK-0067.jpg','KK-0068.jpg','KK-0069.jpg','KK-0070.jpg','KK-0071.jpg','KK-0072.jpg','KK-0073.jpg','KK-0074.jpg','KK-0075.jpg','KK-0076.jpg','KK-0077.jpg']},'F1.1.1.5':{dir:'img/F1.1.1.5/',files:[['toan-canh-1.jpg','Toàn cảnh khay F1.1.1.5 (nhãn khay cũ)'],['toan-canh-2.jpg','Toàn cảnh khay F1.1.1.5 (các túi có huy hiệu số)'],
+ 'KK-0043.jpg','KK-0044.jpg','KK-0045.jpg','KK-0046.jpg','KK-0047.jpg','KK-0048.jpg','KK-0049.jpg','KK-0050.jpg','KK-0051.jpg','KK-0052.jpg','KK-0053.jpg','KK-0054.jpg','KK-0055.jpg']}};
+/* Ô khai {dir, pano:[[tên,chú thích],...]} (không có files): lưới ảnh TỰ SINH từ DATA (mọi mã KK có vt=ô đó) → dir+KK-xxxx.jpg / dir+big/KK-xxxx.jpg. Không cần liệt kê từng KK. */
+function galFiles(loc,g){if(g.files)return g.files;var k=DATA.filter(function(r){return r.vt===loc&&/^KK-\d{4}$/.test(r.kk)}).map(function(r){return r.kk}).sort();return (g.pano||[]).concat(k.map(function(x){return x+'.jpg'}))}
+function galHTML(loc){var g=GALLERY[loc];if(!g)return '';var by={};DATA.forEach(function(r){by[r.kk]=r});var fl=galFiles(loc,g);
+  var a=fl.map(function(f){var file=Array.isArray(f)?f[0]:f,cap=Array.isArray(f)?f[1]:'',lab='Toàn cảnh',m=/^(KK-\d{4})\./i.exec(file);
+    if(m){var k=m[1].toUpperCase(),r=by[k];lab=k;cap=k+(r&&r.ten?' · '+r.ten:'')}
+    var pf=m&&IMG_ALIAS[m[1].toUpperCase()]?IMG_ALIAS[m[1].toUpperCase()]+'.jpg':file;
+    var sm=g.dir+(g.mini||'')+pf,big=g.dir+'big/'+pf;
+    return '<a class="pic" href="'+big+'" data-big="'+big+'" data-small="'+sm+'" data-cap="'+esc(cap)+'" aria-label="Phóng to: '+esc(cap)+'"><img src="'+sm+'" alt="'+esc(cap)+'" loading="lazy" onerror="this.parentNode.style.display=\'none\'"><span>'+esc(lab)+'</span></a>'}).join('');
+  return '<details class="gal" open><summary>Ảnh thực tế tại ô '+esc(loc)+' ('+fl.length+' ảnh)</summary><div class="galg">'+a+'</div>'+(GALLERY_PAGE[loc]?'<p><a href="'+GALLERY_PAGE[loc]+'" target="_blank" rel="noopener">Mở trang lưới ảnh đầy đủ ↗</a></p>':'')+'</details>'}
+function boxView(loc){
+  var rs=DATA.filter(function(r){return r.vt===loc}).sort(function(a,b){return (+a.hh||999)-(+b.hh||999)});
+  var cpx=capOf(loc),tn=(cpx.type||'').replace(/\D/g,''),bd=cpx.type?boxDim(cpx.type,loc.split('.')[0]):null,bcap=cpx.type+(bd?' · '+bd.join('×')+' mm':'')+' · ô '+loc;
+  var bpic=tn?'<a class="pic boxpic" href="img/box/big/T'+tn+'.jpg" data-big="img/box/big/T'+tn+'.jpg" data-small="img/box/T'+tn+'.jpg" data-cap="'+esc('Ảnh minh hoạ '+bcap)+'" aria-label="Phóng to ảnh '+esc(cpx.type)+'"><img src="img/box/T'+tn+'.jpg" alt="'+esc(cpx.type)+'" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></a>':'';
+  var h='<div class="card'+hsCls(hsdState(function(r){return r.vt===loc}))+'"><div class="head"><div><div class="code">'+esc(loc)+'</div><span class="sub" style="padding:0">Hộp vật tư tại vị trí này</span></div>'+bpic+'</div>';
+  if(!rs.length)return h+galHTML(loc)+'<div class="empty">Hộp đang trống: chưa có nhãn kiểm kê nào ở vị trí này.</div></div>';
+  var today=new Date(),n90=new Date(today.getTime()+90*864e5);
+  var hsd=rs.filter(function(r){var d=pdate(r.hsd);return d&&d<n90});
+  var hsdQ=rs.filter(function(r){var d=pdate(r.hsd);return d&&d<today}).length;
+  var cx=rs.filter(function(r){return r.ai&&r.ai!=='Rõ'}).length;
+  var bp=uniq(rs.map(function(r){return r.bp})),km=uniq(rs.map(function(r){return r.km})),tb=uniq(rs.map(function(r){return r.mtb}));
+  var type=uniq(rs.map(function(r){return r.type}))[0]||'';
+  var tot=rs.reduce(function(a,r){return a+(+r.sl||0)},0);
+  var chips='<span class="chip">'+rs.length+' loại vật tư</span><span class="chip" title="Cộng số lượng của mọi dòng trong ô, không phân biệt đơn vị tính (cái, bộ, cuộn…)">Tổng số lượng: '+nf(tot)+'</span>'+(type?'<span class="chip">'+esc(type)+'</span>':'');
+  if(hsdQ)chips+='<span class="chip warn">'+hsdQ+' loại quá hạn</span>';else if(hsd.length)chips+='<span class="chip warn">'+hsd.length+' loại sắp hết hạn (90 ngày)</span>';
+  if(cx)chips+='<span class="chip warn">'+cx+' loại cần xác nhận</span>';
+  h+='<div class="chips">'+chips+'</div>'+dupBoxHTML(rs)+capHTML(loc)+wtHTML(loc)+(window.docHTML?docHTML(loc):'')+galHTML(loc);
+  if(!OPENED[loc])return h+'<button class="open" onclick="openBox(\''+loc+'\')">Mở hộp xem bên trong</button></div>';
+  var z='';
+  if(bp.length||km.length||tb.length)z='<dl class="zone">'+field('Bộ phận sử dụng',bp.join(', '))+field('Khu chuyền / máy',km.join(', '))+field('Mã thiết bị',tb.join(', '))+'</dl>';
+  var big=rs.slice().sort(function(a,b){return (+b.sl||0)-(+a.sl||0)})[0];
+  var newest=rs.filter(function(r){return pdate(r.ngk)}).sort(function(a,b){return pdate(b.ngk)-pdate(a.ngk)})[0];
+  var fun='<ul class="fun"><li>Nhiều nhất: <b>'+esc(big.ten)+'</b> ('+esc(big.sl)+' '+esc(big.dvt)+')</li>'+(newest?'<li>Kiểm kê gần nhất: '+esc(newest.ngk)+' ('+newest.kk+')</li>':'')+(hsd.length?'<li>Cần chú ý hạn dùng: '+hsd.map(function(r){return esc(r.ten)+' (HSD '+esc(r.hsd)+')'}).join('; ')+'</li>':'')+'</ul>';
+  return h+z+fun+'<div class="list">'+rs.map(row).join('')+'</div></div>';
+}
+var HL={};
+function fold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
+function hay(r){return fold([r.kk,r.vt,r.ten,(window.TEN_DD&&TEN_DD[r.kk]?TEN_DD[r.kk].n:''),r.sku,r.model,r.hang,r.lo,r.gc,r.bp,r.km,r.mtb,r.dt].join(' '))}
+/* ===== SỨC CHỨA (thể tích vật tư / thể tích LÒNG box cơ sở) =====
+   Số đo [dài, rộng, cao] mm = kích thước KHẢ DỤNG (lòng box) trong bảng DANH SÁCH CÁC LOẠI BOX — Lợi chốt 17/11/2026 (bản 20:00):
+   chiều cao khả dụng = chiều cao lòng box (không cộng khoảng trống giữa 2 box xếp chồng).
+   Type 6, 7: dùng BOX_VOL (lít thực). Type 4 = 120×210×130,5; Type 8 = 400×320×320 (80% chiếm chỗ) — Lợi chốt 17/11/2026 20:25. */
+var BOX_DIM={'Type 1':[420,273,180],'Type 2':[570,385,135],'Type 3':[580,385,305],'Type 4':[210,120,130.5],'Type 5':[570,390,370],
+ 'Type 6':[360,545,290],'Type 7':[455,310,225],'Type 8':[400,320,320],'Type 9':[565,370,145],'Type 10':[565,365,230]};
+var TYPE_TAM={};                                                /* (trống) mọi Type đã có số khả dụng; Type 8 = 80% mỗi chiều của 500×400×400 (Lợi chốt 17/11) */
+var BOX_VOL={'Type 6':35000,'Type 7':20000};                    /* thể tích khả dụng thực tế (cm³) do Lợi chốt 14/11/2026 — ưu tiên hơn số đo chiếm chỗ: Type 6 = 35 lít, Type 7 = 20 lít */
+var BOX_DIM_DAY={};                                              /* số đo riêng theo dãy (nếu cần), dạng {'F12':{'Type 3':[d,r,c]}} */
+var BASE_BY_DAY={'F1':'Type 1','F2':'Type 4','F12':'Type 3'};   /* Quy ước 2; dãy khác (kể cả F4) = Type 5 */
+var BASE_BY_TANG={'F3':{1:'Type 5',2:'Type 5',3:'Type 6',4:'Type 6',5:'Type 6',6:'Type 7',7:'Type 7'}};   /* dãy chia box theo tầng: F3 — ưu tiên hơn quy ước chung và ngoại lệ tầng 7 */
+var USABLE=0.8;                                                 /* hệ số lấp đầy 0,8 (quy tắc 80/20): thể tích dùng được = 80% thể tích box */
+var CAP_LO=50, CAP_HI=80;                                       /* ngưỡng màu: <50 xanh, 50–80 vàng cam, >80 đỏ */
+function boxDim(t,day){var o=BOX_DIM_DAY[day];return (o&&o[t])||BOX_DIM[t]||null}
+function boxVol(t,day){if(BOX_VOL[t])return BOX_VOL[t]*USABLE;var d=boxDim(t,day);return d?d[0]*d[1]*d[2]/1000*USABLE:null}
+/* Kích thước bổ sung cho KK chưa có trong cột 'Kích thước' của Google Sheets (chỉ dùng khi Sheet để trống) */
+var KT_BU={'KK-0011':'44 × 35 × 14 mm','KK-0015':'Ø20 × 35 mm','KK-0028':'43 × 34 × 14 mm'};
+function ktOf(r){return r.kt||KT_BU[r.kk]||''}
+function parseKT(s){s=String(s||'').replace(/,/g,'.').replace(/\s+/g,' ');
+  var u=/\bcm\b/i.test(s)?10:1,m=/[Øø⌀]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(s);
+  if(m){var d=+m[1]*u,h=+m[2]*u;return Math.PI*d*d/4*h/1000}
+  m=/(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(s);
+  return m?(+m[1]*u)*(+m[2]*u)*(+m[3]*u)/1000:null}
+function itemVol(r){var v=parseKT(ktOf(r)),q=parseFloat(String(r.sl||'').replace(',','.'));return (v!=null&&q>0)?v*q:null}
+function typeKey(t){var m=/Type\s*(\d+)/i.exec(String(t||''));return m?'Type '+m[1]:''}
+function baseType(loc){var p=loc.split('.'),day=p[0],tang=+p[2];
+  if(BASE_BY_TANG[day]&&BASE_BY_TANG[day][tang])return BASE_BY_TANG[day][tang];
+  if(tang===7)return day==='F12'?'Type 3':'Type 5';
+  return BASE_BY_DAY[day]||'Type 5'}
+var CAPC=null;
+function capOf(loc){
+  if(!CAPC){CAPC={};DATA.forEach(function(r){var c=CAPC[r.vt]||(CAPC[r.vt]={rs:[]});c.rs.push(r)})}
+  var c=CAPC[loc]||(CAPC[loc]={rs:[]});
+  if(c.done)return c; c.done=1;
+  var day=loc.split('.')[0],ts=uniq(c.rs.map(function(r){return typeKey(r.type)})).filter(Boolean),t=null;
+  if(ts.length===1&&boxVol(ts[0],day))t=ts[0];
+  if(!t)t=baseType(loc);
+  c.type=t;c.box=boxVol(t,day);c.vol=0;c.n=0;c.miss=[];
+  c.rs.forEach(function(r){var v=itemVol(r);if(v==null)c.miss.push(r.kk);else{c.vol+=v;c.n++}});
+  c.pct=(c.box&&c.n)?c.vol/c.box*100:null;
+  return c}
+function capCls(p){return p==null?'':(p>100?'cx':(p<CAP_LO?'cg':(p<=CAP_HI?'cy':'cr')))}   /* >100% = quá tải (đỏ đậm) */
+function nat(a,b){return String(a).localeCompare(String(b),'en',{numeric:true})}
+function nf(x,d){return (+x).toLocaleString('vi-VN',{maximumFractionDigits:d==null?0:d})}
+function pf(p){return nf(p,p<10?1:0)+'%'}
+function capHTML(loc){var c=capOf(loc);if(!c.rs.length)return '';
+  var miss=c.miss.length?'<small>'+c.n+'/'+c.rs.length+' loại có kích thước nên được tính; thiếu kích thước: <b class="need">'+c.miss.join(', ')+'</b></small>':'';
+  if(!c.box)return '<div class="cap"><div class="capt" title="Thể tích: vật tư chiếm / thể tích dùng được của box (đã nhân hệ số lấp đầy 0.8). Đo bằng kích thước bao từng món."><b>Sức chứa: chưa tính được</b> · chưa có số đo box '+esc(c.type)+'</div><small>Thể tích vật tư đã đo: '+nf(c.vol)+' cm³</small>'+miss+'</div>';
+  if(c.pct==null)return '<div class="cap"><div class="capt" title="Thể tích: vật tư chiếm / thể tích dùng được của box (đã nhân hệ số lấp đầy 0.8). Đo bằng kích thước bao từng món."><b>Sức chứa: chưa tính được</b> · <span class="need">⚠ THIẾU KÍCH THƯỚC</span></div>'+miss+'</div>';
+  return '<div class="cap"><div class="capt" title="Thể tích: vật tư chiếm / thể tích dùng được của box (đã nhân hệ số lấp đầy 0.8). Đo bằng kích thước bao từng món."><b>Sức chứa: '+pf(c.pct)+'</b> · vật tư chiếm '+nf(c.vol)+' cm³ / thể tích dùng được của box '+esc(c.type)+' '+nf(c.box)+' cm³ (đã nhân hệ số lấp đầy '+USABLE+')</div><div class="bar"><i class="'+capCls(c.pct)+'" style="width:'+Math.min(100,c.pct)+'%"></i></div>'+(c.pct>100?'<div class="warn">⚠ Quá tải! Vượt ngưỡng an toàn</div>':'')+miss+'</div>'}
+function wtHTML(loc){var T=TW();if(!T)return '';var c=capOf(loc);if(!c.rs.length)return '';var t=T.cell(loc,c.rs,c.type);
+  var h='<div class="cap"><div class="capt" title="Tải trọng: tổng kg ƯỚC của vật tư / giới hạn kg của hộp (số giới hạn là giả định). Sai số có thể ±40%, có cân thật thì báo kho cập nhật."><b>⚖️ Tải trọng: '+(t.n?'≈ '+T.fmt(t.kg)+' kg':'chưa có số kg')+(t.cap?' / '+t.cap+' kg (hộp '+esc(c.type)+')':'')+'</b>'+(t.pct!=null?' · '+Math.round(t.pct)+'%':'')+'</div>';
+  if(t.pct!=null)h+='<div class="bar"><i class="'+T.cls(t.pct)+'" style="width:'+Math.min(100,t.pct)+'%"></i></div>';
+  t.warn.forEach(function(w){h+='<div class="warn">'+w+'</div>'});
+  return h+'<small>'+t.n+'/'+t.N+' dòng đã ước được kg (nhãn → model → tên → kích thước×vật liệu → cảm nhận). Sai số có thể ±40%. Có số cân thật thì báo kho để cập nhật.</small><details class="tech"><summary>Hướng dẫn kỹ thuật</summary><small>Người quản lý ghi số kg thật vào file trong_luong.js (TT_OVR theo mã KK; src: nhãn | cân | model). Không cần sửa data.js hay Google Sheet.</small></details></div>'}
+function clusterCap(cl){var es=(window.KHO_VITRI&&vtIdx()[cl])||[],num=0,den=0,k=0;
+  es.forEach(function(e){var c=capOf(e[0]);if(c.box){den+=c.box;num+=c.vol;if(c.rs.length)k++}});
+  return (den&&k)?num/den*100:null}
+function TW(){return window.TT||null}
+function clusterW(cl){var T=TW();if(!T)return null;var es=(window.KHO_VITRI&&vtIdx()[cl])||[],kg=0,n=0,N=0,cell=0;
+  es.forEach(function(e){var c=capOf(e[0]);if(!c.rs.length)return;var t=T.cell(e[0],c.rs,c.type);kg+=t.kg;n+=t.n;N+=t.N;cell++});
+  var cap=T.rackCap(cl);return {kg:kg,n:n,N:N,cap:cap,pct:(n?kg/cap*100:null)}}
+function deptLegend(){if(!window.LT)return '';var d=LT.DEPTS;return '<div class="legend dl"><b>Phân khu liên bang (vạch màu ở mép cụm: dưới→trên = tầng 1→7; nét đứt = dùng chung, chưa chia tầng):</b>'+Object.keys(d).map(function(k){return '<span><i style="background:'+d[k]+'"></i>'+esc(k)+'</span>'}).join('')+'</div>'}
+function legend(){return deptLegend()+'<div class="legend"><span><i class="cg"></i>&lt;'+CAP_LO+'% còn nhiều chỗ</span><span><i class="cy"></i>'+CAP_LO+'–'+CAP_HI+'% vừa</span><span><i class="cr"></i>&gt;'+CAP_HI+'% sắp đầy</span><span><i class="cx"></i>&gt;100% quá tải</span><span><i class="has"></i>có dòng KK, chưa tính được %</span><span><b>📦 % = thể tích vật tư chiếm trong box (KHÔNG phải tiến độ kiểm kê)</b> · ⚖️ tải trọng (kg ước tính / sức chịu tải cụm kệ — số GIẢ ĐỊNH, xem Cẩm nang)</span><span><b class="need">⚠n</b> = có n ô quá tải bên trong cụm, dù % chung của cụm còn thấp</span><span><i class="hlg"></i>khớp tìm kiếm</span></div>'}
+function occ(){var o={};DATA.forEach(function(r){o[r.vt]=(o[r.vt]||0)+1});return o}
+var GOV='';
+function govDim(c){return GOV&&window.LT&&LT.clusterOwners(c).indexOf(GOV)<0}
+function stripes(c,x,y,w,hh){if(!window.LT)return '';var st=LT.stripes(c),o='',hs=hh/7,vert=hh>=70;
+  st.forEach(function(d,i){if(!d)return;var k=i+1,dim=GOV&&d.indexOf(GOV)<0?.25:1,n=d.length,tip='<title>'+c+' tầng '+k+': '+d.join(' + ')+(n>1?' (dùng chung)':'')+'</title>';
+    if(vert){var sw=5,pw=sw/n;o+='<g opacity="'+dim+'">'+tip;d.forEach(function(dp,j){o+='<rect x="'+(x+1.5+j*pw)+'" y="'+(y+hh-k*hs+.5)+'" width="'+pw+'" height="'+(hs-1)+'" fill="'+(LT.DEPTS[dp]||'#888')+'"/>'});
+      if(n>1)o+='<rect x="'+(x+1.5)+'" y="'+(y+hh-k*hs+.5)+'" width="'+sw+'" height="'+(hs-1)+'" fill="none" stroke="#000" stroke-dasharray="2 1"/>';o+='</g>'}
+    else{var ws=w/7,pw2=(ws-1)/n;o+='<g opacity="'+dim+'">'+tip;d.forEach(function(dp,j){o+='<rect x="'+(x+(k-1)*ws+.5+j*pw2)+'" y="'+(y+hh-6)+'" width="'+pw2+'" height="4" fill="'+(LT.DEPTS[dp]||'#888')+'"/>'});o+='</g>'}});
+  var co=LT.clusterOwners(c);if(co.length>1&&vert)o+='<text x="'+(x+w-4)+'" y="'+(y+hh-5)+'" text-anchor="end" style="font-size:9px;fill:#555">'+co.map(function(d){return d.replace(/^Tổng quản.*/,'TQ').replace('TIEN-ICH','TI')}).join('+')+'</text>';
+  return o}
+function bar(x,y,w,p){var c=TW()?TW().cls(p):capCls(p);return '<rect class="bk" x="'+x+'" y="'+y+'" width="'+w+'" height="5" rx="2.5"/><rect class="bf '+c+'" x="'+x+'" y="'+y+'" width="'+(w*Math.min(100,Math.max(p,3))/100)+'" height="5" rx="2.5"/>'}
+function lbl(c,x,y,w,hh,hlc,n,cp){var cx=x+w/2,T=TW();
+  if(hlc)return '<text x="'+cx+'" y="'+(y+hh/2-2)+'" text-anchor="middle" class="pt">'+c+'</text><text x="'+cx+'" y="'+(y+hh/2+16)+'" text-anchor="middle" class="ps">'+hlc+' khớp</text>';
+  if(!n)return '<text x="'+cx+'" y="'+(y+hh/2-2)+'" text-anchor="middle" class="pt">'+c+'</text><text x="'+cx+'" y="'+(y+hh/2+14)+'" text-anchor="middle" class="ps">📦 0% · 0 nhãn</text>';
+  var cw=clusterW(c),bw=w-20,bx=x+10,vt=cp!=null?'📦 '+pf(cp):'📦 ?',wt=(cw&&cw.n)?'⚖️ '+T.fmt(cw.kg)+'/'+cw.cap:'⚖️ ?',wp=(cw&&cw.n)?cw.pct:null,tv='📦 Thể tích '+c+': '+(cp!=null?pf(cp)+' (vật tư / thể tích dùng được của các box)':'chưa tính được'),tw='⚖️ Tải trọng '+c+': '+((cw&&cw.n)?'≈ '+T.fmt(cw.kg)+' kg / '+cw.cap+' kg sức chịu tải cụm ('+Math.round(cw.pct)+'%) · '+cw.n+'/'+cw.N+' dòng đã ước kg':'chưa có số kg');
+  if(hh<70)return '<text x="'+cx+'" y="'+(y+15)+'" text-anchor="middle" class="pt">'+c+'</text><text x="'+cx+'" y="'+(y+31)+'" text-anchor="middle" class="ps">'+vt+' · '+wt+' kg</text>'+(cp!=null?bar(x+12,y+38,(w-36)/2,cp):'')+(wp!=null?bar(x+w/2+6,y+38,(w-36)/2,wp):'');
+  return '<text x="'+cx+'" y="'+(y+20)+'" text-anchor="middle" class="pt">'+c+'</text><g><title>'+tv+'</title><text x="'+cx+'" y="'+(y+42)+'" text-anchor="middle" class="ps">'+vt+'</text>'+(cp!=null?bar(bx,y+48,bw,cp):'')+'</g><g><title>'+tw+'</title><text x="'+cx+'" y="'+(y+70)+'" text-anchor="middle" class="ps">'+wt+'</text>'+(wp!=null?bar(bx,y+76,bw,wp):'')+'</g>'+'<text x="'+cx+'" y="'+(y+100)+'" text-anchor="middle" class="ps">'+n+' dòng KK</text>'+(function(){var oc=overCells(c);return (oc>0||(wp!=null&&wp>=T.CFG.WARN)||(cp!=null&&cp>100))?'<text x="'+(x+w-8)+'" y="'+(y+16)+'" text-anchor="end" class="ps wn"><title>'+(oc>0?oc+' ô trong cụm quá tải (>100% thể tích)':'Cụm gần/đã quá tải')+'</title>⚠'+(oc>0?oc:'')+'</text>':''})()}
+function overCells(cl){var es=(window.KHO_VITRI&&vtIdx()[cl])||[],n=0;es.forEach(function(e){var c=capOf(e[0]);if(c.pct!=null&&c.pct>100)n++});return n}
+function planSVG(){
+  var cnt={},hl={};DATA.forEach(function(r){var p=(r.vt||'').split('.');if(p.length>=2){var c=p[0]+'.'+p[1];cnt[c]=(cnt[c]||0)+1}});
+  Object.keys(HL).forEach(function(v){var p=v.split('.');if(p.length>=2){var c=p[0]+'.'+p[1];hl[c]=(hl[c]||0)+HL[v]}});
+  function rect(c,x,y,w,hh){var cp=cnt[c]?clusterCap(c):null;var cls='pl'+(hl[c]?' hl':(cnt[c]?(cp!=null?' '+capCls(cp):' has'):''))+hsCls(hsdState(function(r){return (r.vt||'').indexOf(c+'.')===0}));
+    var wt='';if(!hl[c]&&cp!=null){cls+=' w';var id='cp'+c.replace(/\W/g,''),lh=hh*Math.min(100,Math.max(cp,6))/100,H=hh,q=w/4,
+      d='M0 0q'+q+' -6 '+w/2+' 0t'+w/2+' 0t'+w/2+' 0t'+w/2+' 0t'+w/2+' 0t'+w/2+' 0V'+H+'H0Z';
+      wt='<clipPath id="'+id+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="3"/></clipPath><g clip-path="url(#'+id+')"><g class="rs" style="--h:'+hh+'px"><g transform="translate('+x+','+(y+hh-lh)+')"><path class="wv '+capCls(cp)+'" style="--w:-'+w+'px;--sp:'+(5+(x%4))+'s" d="'+d+'"/></g></g></g>'}
+    return '<a href="#'+hashOf(c)+'"'+(govDim(c)?' style="opacity:.25"':'')+'><rect class="'+cls+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="3"/>'+wt+lbl(c,x,y,w,hh,hl[c],cnt[c],cp)+stripes(c,x,y,w,hh)+'</a>'}
+  var s='<svg viewBox="0 0 940 390" class="plan" role="img" aria-label="Mặt bằng kho"><text x="10" y="16" class="ps">Mặt bằng kho WH_EN-01 (bấm một cụm để xem các ô)</text>';
+  var cols=[11,10,9,8,7,6,5,4,3,2,1];
+  cols.forEach(function(d,i){var x=10+i*84;s+=rect('F'+d+'.2',x,26,80,130)+rect('F'+d+'.1',x,160,80,130)});
+  s+=rect('F12.3',10,310,200,56)+rect('F12.2',214,310,200,56)+rect('F12.1',418,310,200,56);
+  s+='<rect class="pl" x="622" y="310" width="312" height="56" rx="3" style="stroke-dasharray:4 3"/><text x="778" y="342" text-anchor="middle" class="ps">KHU PHỤ / THIẾT BỊ</text></svg>';
+  return '<div class="card" style="padding:10px;overflow-x:auto">'+s+legend()+'</div>';
+}
+var STAT='';
+function stOf(r){return (r.vt||'').indexOf('F12.')===0?'wait':(/giao th[aẳ]ng|ntt/i.test((r.loai||'')+' '+(r.gc||'')+' '+(r.dt||''))?'ntt':'xnk')}
+function chipsHTML(rs){var c={'':rs.length,xnk:0,wait:0,ntt:0};rs.forEach(function(r){c[stOf(r)]++});
+ return '<div class="chips">'+[['','Tất cả'],['xnk','Trên kệ (XNK)'],['wait','Chờ nhập (F12)'],['ntt','Giao thẳng (NTT)']].map(function(a){return '<button type="button" class="'+(STAT===a[0]?'on':'')+'" data-st="'+a[0]+'">'+a[1]+' · '+c[a[0]]+'</button>'}).join('')+'</div>'}
+function search(t){
+  var tk=fold(t).split(/\s+/).filter(Boolean); if(!tk.length)return '';
+  var all=DATA.filter(function(r){var h=hay(r);return tk.every(function(k){return h.indexOf(k)>=0})});
+  var rs=STAT?all.filter(function(r){return stOf(r)===STAT}):all;
+  HL={};rs.forEach(function(r){HL[r.vt]=(HL[r.vt]||0)+1});
+  if(!all.length)return '<div class="card"><div class="empty">Không thấy "'+esc(t)+'" trong dữ liệu. (Tìm được cả theo tên, SKU, mã lô, hãng/model, tên thiết bị trong ghi chú.)</div></div>';
+  var locs=Object.keys(HL).length,to=Object.keys(HL).join(',');
+  return chipsHTML(all)+planSVG()+'<div class="card"><div class="head"><div>'+(locs?'<button type="button" class="q3" id="b3">🧭 Đường đi 3D</button><a class="q3" style="margin-right:6px" target="_blank" rel="noopener" href="kho_3D_three.html#to='+to+'&walk=1">🚶 Đi bộ</a>':'')+'<div class="code">'+rs.length+' kết quả</div><span class="sub" style="padding:0">ở '+locs+' ô (đã tô cam trên bản đồ)</span></div></div><div class="m3" id="m3" hidden data-to="'+esc(to)+'"></div><div class="list">'+rs.slice(0,50).map(row).join('')+'</div></div>';
+}
+function home(){
+  HL={};var locs=occ();
+  var nh=DATA.filter(function(r){var d=hdays(r);return d!=null&&d<183}).length;
+  var h=planSVG()+'<a class="row hlink" href="tim_duong.html" target="_blank" rel="noopener">🧭 <b>Tìm vật tư & chỉ đường</b> <span class="n">bản đồ phát sáng · la bàn · khoá mục tiêu</span></a><a class="row hlink" href="kho_3D_three.html" target="_blank" rel="noopener">🧊 <b>Xem 3D toàn kho</b> <span class="n">xoay, phóng, bấm cụm</span></a><a class="row hlink" href="#can-han">⏳ <b>Cận hạn dùng</b> <span class="n">'+(nh?nh+' vật tư dưới 6 tháng':'xem danh sách')+'</span></a><div class="card"><div class="head"><div><div class="code">'+DATA.length+' phiếu</div><span class="sub" style="padding:0">Gõ từ khóa (VD: que hàn 3.2), hoặc bấm cụm trên bản đồ, hoặc bấm ô bên dưới</span></div></div><div class="list">';
+  Object.keys(locs).sort(nat).forEach(function(l){h+='<a class="row'+hsCls(hsdState(function(r){return r.vt===l}))+'" href="#'+hashOf(l)+'"><span class="t"><b>'+esc(l)+'</b></span><span class="n">'+locs[l]+' dòng</span></a>'});
+  return h+'</div></div><div class="card" style="padding:10px 14px"><small><b>Gọi tên thống nhất:</b> <b>dòng KK</b> = một mã KK-xxxx = một loại vật tư trong một ô · <b>nhãn KK</b> = tem dán trên túi/hộp (1 nhãn = 1 dòng) · <b>phiếu</b> = tờ kiểm kê giấy · <b>tem huy hiệu</b> = số đỏ dán trên túi, không phải số lượng.</small></div>';
+}
+var VT_IDX=null;
+function vtIdx(){if(VT_IDX)return VT_IDX;VT_IDX={};(window.KHO_VITRI||[]).forEach(function(e){(VT_IDX[e[1]]=VT_IDX[e[1]]||[]).push(e)});return VT_IDX}
+function gridFor(cl,o,tangFocus){
+  var es=vtIdx()[cl]||[]; if(!es.length)return '<div class="card"><div class="empty">Cụm '+esc(cl)+' chưa có trong danh mục ô.</div></div>';
+  var tangs=[];es.forEach(function(e){if(tangs.indexOf(e[2])<0)tangs.push(e[2])});tangs.sort(function(a,b){return b-a});
+  var h='<div class="card"><div class="head"><div><div class="code">'+esc(cl)+'</div><span class="sub" style="padding:0">Mặt đứng: tầng trên cùng ở trên. Màu theo sức chứa; ô cam = khớp tìm kiếm</span></div></div><div class="elev">';
+  tangs.forEach(function(t){
+    h+='<div class="tang'+(tangFocus===t?' foc':'')+'"><b class="tl">T'+t+'</b><div class="trows">';
+    [0,1,2].forEach(function(rk){
+      var cells=es.filter(function(e){return e[2]===t&&e[4]===rk}).sort(function(a,b){return a[3]-b[3]});
+      if(!cells.length)return;
+      h+='<div class="cells">'+cells.map(function(e){var c=e[0],cp=o[c]?capOf(c).pct:null;var cls='cell'+(HL[c]?' hl':(o[c]?(cp!=null?' '+capCls(cp):' has'):''));
+        var w=(!HL[c]&&cp!=null),lv=w?Math.min(100,Math.max(cp,6)):0;if(w)cls+=' w';
+        return '<a class="'+cls+'" href="#'+hashOf(c)+'" title="'+c+(o[c]?' — '+o[c]+' nhãn'+(cp!=null?' — sức chứa '+pf(cp):''):' — chưa có nhãn')+'">'+(w?'<u class="wt" style="--lv:'+lv+'%;--sp:'+(5+(e[3]*7%5))+'s;--dl:-'+(e[3]*13%7)+'s"></u><span>'+e[3]+'</span>':e[3])+'</a>'}).join('')+'</div>';
+    });
+    h+='</div></div>';
+  });
+  return h+'</div>'+legend()+'</div>';
+}
+var D3=['F1.1', 'F1.2', 'F2.1', 'F2.2', 'F3.1', 'F3.2', 'F4.1', 'F4.2', 'F5.1', 'F5.2', 'F6.1', 'F6.2', 'F7.1', 'F7.2', 'F8.1', 'F8.2', 'F9.1', 'F9.2', 'F10.1', 'F10.2', 'F11.1', 'F11.2', 'F12.1', 'F12.2', 'F12.3'];
+function clusterView(l){
+  if(!window.KHO_VITRI)return '<div class="card"><div class="empty">Thiếu file vi_tri.js (phải nằm cùng thư mục với trang này) nên chưa vẽ được các ô.</div></div>';
+  var p=l.split('.'),o=occ(),idx=vtIdx(),cls=[];
+  if(p.length>=2)cls=[p[0]+'.'+p[1]]; else cls=Object.keys(idx).filter(function(c){return c.split('.')[0]===p[0]});
+  var tf=p.length===3?+p[2]:0;
+  if(!cls.length)return '<a class="back" href="#">← Bản đồ kho</a><div class="card"><div class="empty">Không có dãy "'+esc(l)+'" trong danh mục.</div></div>';
+  var v3=cls.filter(function(c){return D3.indexOf(c)>=0}).map(function(c){return ' <a class="back" href="khung_3D_three.html#'+hashOf(c)+'" target="_blank" rel="noopener">🧊 Xem 3D '+c+'</a>'}).join('');
+  return '<a class="back" href="#">← Bản đồ kho</a>'+v3+cls.map(function(c){return gridFor(c,o,tf)}).join('');
+}
+function kkOf(t){var m=/KK-\d{4}/.exec(t||'');return m?m[0]:''}
+function rowKK(k){return DATA.filter(function(x){return x.kk===k})[0]}
+function tdHTML(r){var T=window.TD;if(!T)return '';var o='',L=(T.tuong_duong||{})[r.kk]||[],hetHang=(parseFloat(r.sl)||0)<=0;
+ if(L.length){o+='<div class="td"><b>'+(hetHang?'🔄 Hết hàng. Bạn có thể dùng:':'🔄 Vật tư này có đồ thay thế tương đương')+'</b><ul>'+L.map(function(it){var cb=(T.combo||{})[String(it).split(' ')[0]];
+   if(cb)return '<li>🔄 <b>Thay thế bằng combo:</b> '+cb.gom.map(function(g){var q=rowKK(g[0]);return g[1]+'x <a href="#'+g[0]+'">'+g[0]+'</a>'+(q?' ('+esc(q.ten)+', tồn '+esc(q.sl)+')':'')}).join(' + ')+(cb.ten?' — '+esc(cb.ten):'')+'</li>';
+   var k=kkOf(it),q=rowKK(k);if(!q)return '<li>🔄 '+esc(it)+' <i>(chưa có trong kho)</i></li>';var khac=q.hang&&r.hang&&q.hang!==r.hang,ton=(parseFloat(q.sl)||0)>0;
+   return '<li>'+(khac?'⚠️':(ton?'✅':'🔄'))+' <a href="#'+k+'">'+k+'</a> — '+esc(q.ten)+' · tồn <b>'+esc(q.sl)+' '+esc(q.dvt)+'</b>'+(khac?' <i>(KHÁC HÃNG: '+esc(q.hang)+' ≠ '+esc(r.hang)+' — cần lưu ý)</i>':'')+'</li>'}).join('')+'</ul></div>'}
+ var ky=(T.ky_nhau||[]).filter(function(p){return p[0]===r.kk||p[1]===r.kk});
+ if(ky.length)o+='<div class="kn"><b>⛔ Không để gần:</b> '+ky.map(function(p){var k=p[0]===r.kk?p[1]:p[0],q=rowKK(k);return '<a href="#'+k+'">'+k+'</a>'+(q?' ('+esc(q.ten)+', ở '+esc(q.vt)+')':'')+(p[2]?' — '+esc(p[2]):'')}).join('; ')+'</div>';
+ return o}
+function crumb(l){var p=l.split('.');if(p.length<4)return '';return '<div class="crumb"><span>Kệ <b>'+p[0]+'</b></span>›<span>Mặt/Khoang <b>.'+p[1]+'</b></span>›<span>Tầng <b>'+p[2]+'</b></span>›<span>Box/ô <b>'+p[3]+'</b></span></div>'}
+function locView(l){var p=l.split('.');
+  if(p.length>=4)return '<a class="back" href="#'+hashOf(p[0]+'.'+p[1])+'">← Cụm '+p[0]+'.'+p[1]+' (mặt đứng)</a>'+(D3.indexOf(p[0]+'.'+p[1])>=0?' <a class="back" href="khung_3D_three.html#'+hashOf(l)+'" target="_blank" rel="noopener">🧊 Xem ô này trong 3D</a> <a class="back" href="tim_duong.html#go='+l+'" target="_blank" rel="noopener">🧭 Chỉ đường tới ô này</a> <a class="back" href="kho_3D_three.html#to='+l+'&walk=1" target="_blank" rel="noopener">🔴 Đường đỏ 3D</a>':'')+crumb(l)+boxView(l);
+  return clusterView(l);
+}
+function render(){
+  CAPC=null;SKUI=null;
+  var h=decodeURIComponent(location.hash.replace(/^#/,''));if(!h){var mq=/[?&]o=([^&]+)/.exec(location.search);if(mq)h=decodeURIComponent(mq[1]);}
+  var k=normKK(h), l=h?normLoc(h):null, html;
+  if(h==='can-han'){html=hsdView();}
+  else if(k){var r=DATA.filter(function(x){return x.kk===k})[0];
+    html=r?card(r):'<div class="card"><div class="head"><div class="code">'+k+'</div></div><div class="empty">Mã này chưa có trong dữ liệu (cập nhật '+UPDATED+'). Có thể nhãn mới kiểm kê sau ngày đó.</div></div>';}
+  else if(l){html=locView(l);}
+  else if(q.value.trim()){html=search(q.value);}
+  else html=home();
+  if(h&&html.indexOf('class="back hm"')<0)html='<a class="back hm" href="#">🏠 Trang chủ</a>'+html;
+  out.innerHTML=html; window.scrollTo(0,0);
+}
+out.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-st]');if(b){STAT=b.getAttribute('data-st');render();return}
+ var hm=e.target.closest&&e.target.closest('.hm');if(hm){q.value='';STAT=''}
+ if(e.target.id==='b3'){var m=document.getElementById('m3');if(m.hidden){m.hidden=false;m.innerHTML='<iframe loading="lazy" src="kho_3D_three.html#to='+m.getAttribute('data-to')+'"></iframe><a class="back" href="kho_3D_three.html#to='+m.getAttribute('data-to')+'" target="_blank" rel="noopener">⤢ Mở toàn màn hình</a>';e.target.textContent='✖ Ẩn 3D'}else{m.hidden=true;m.innerHTML='';e.target.textContent='🧭 Đường đi 3D'}return}
+ var qa=e.target.closest&&e.target.closest('[data-qa]');if(qa)quick(qa.getAttribute('data-qa'),qa.getAttribute('data-kk'))});
+function quick(kind,kk){var r=DATA.filter(function(x){return x.kk===kk})[0];if(!r)return;var lab=kind==='X'?'XUẤT':'KIỂM KÊ LỆCH — nhập số đếm THỰC TẾ (sổ đang là '+r.sl+')';var v=prompt(lab+' — '+kk+' · '+r.ten+'\nSố lượng ('+r.dvt+'):');if(v===null||v==='')return;
+ var who='';try{who=localStorage.getItem('kho_who')||''}catch(_){}var n=prompt('Người thao tác:',who);if(n===null)return;try{localStorage.setItem('kho_who',n)}catch(_){}
+ var d=new Date(),p=function(x){return ('0'+x).slice(-2)};
+ var e={d:p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear(),t:p(d.getHours())+':'+p(d.getMinutes()),who:n,act:kind==='X'?'XUAT':'LECH',kk:r.kk,sku:r.sku||'',vt:r.vt,qty:v,so:r.sl,dvt:r.dvt||''};
+ if(window.NK)NK.add(e);
+ alert((kind==='X'?'Đã ghi nhật ký xuất '+v+' '+(r.dvt||'')+' · '+kk+'.':'Đã ghi LỆCH '+kk+': Sổ '+r.sl+', Thực tế '+v+'. Có cảnh báo đỏ ở 🔔.')+'\n\nLƯU Ý: dữ liệu chỉ lưu tạm trên máy/trình duyệt này. Để lưu chính thức: 📖 Nhật ký → tải CSV → dán vào Sheet tổng.');render()}
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();STAT='';var v=q.value.trim();var k=normKK(v),l=normLoc(v);
+  if(k||l){location.hash=k||hashOf(l);}else if(location.hash){location.hash='';}else{render();}});
+q.addEventListener('input',function(){if(location.hash){location.hash='';}else{render();}});
+window.addEventListener('hashchange',render);
+
+/* ===== NGUỒN DỮ LIỆU SỐNG: dán link CSV của Google Sheets (Publish to web) vào dòng dưới =====
+   Để trống thì trang dùng dữ liệu nhúng sẵn (bản chụp). */
+var SHEET_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vTeFZJ6kVoksGbJEoZ57orYuBI1m01E91CWwyqcPEj0M4gmICkzZXCUbgqS5_pKrWqf3lWrWcw5nrIq/pub?gid=0&single=true&output=csv';
+var HEAD={'mã kk':'kk','vị trí':'vt','huy hiệu':'hh','sku':'sku','loại box':'type','mã lô':'lo','tên vật tư':'ten','số lượng':'sl','đvt':'dvt','số box × sl/box':'sld','ngày nhập':'nn','nsx':'nsx','hsd':'hsd','mới/cũ':'mc','tình trạng':'tt','mất nhãn gốc':'mnh','kích thước':'kt','người kiểm':'nk','người dự trù':'dt','ngày kiểm':'ngk','mức chắc chắn':'cc','ghi chú':'gc','độ rõ':'ai','cần xác nhận':'cx','hãng':'hang','model':'model','ncc':'ncc','loại phiếu':'loai','bộ phận':'bp','khu/máy':'km','mã thiết bị':'mtb'};
+function parseCSV(t){var rows=[],r=[],f='',q=false,i=0,c;t=t.replace(/^\uFEFF/,'');
+  for(;i<t.length;i++){c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true; else if(c===','){r.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);f='';rows.push(r);r=[]}
+    else f+=c}
+  if(f!==''||r.length){r.push(f);rows.push(r)}return rows}
+
+function pad2(n){return(n<10?'0':'')+n}
+function showDL(){var b=document.getElementById('dl'),w=document.getElementById('offl');if(!b||!w)return;w.hidden=false;
+  b.onclick=function(){try{var n=new Date(),dt=pad2(n.getDate())+'/'+pad2(n.getMonth()+1)+'/'+n.getFullYear();
+    var txt='/* Dữ liệu vật tư cho tra_cuu.html. Xuất từ Google Sheets bằng nút trên trang tra cứu. */\nwindow.KHO_DATA={updated:'+JSON.stringify(dt)+',rows:'+JSON.stringify(DATA)+'};\n';
+    var bl=new Blob([txt],{type:'application/javascript;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='data.js';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+    document.getElementById('dlmsg').textContent='Đã tải data.js ('+DATA.length+' dòng, '+dt+'). Chép đè vào thư mục bản offline.'}catch(e){document.getElementById('dlmsg').textContent='Không tạo được file: '+e.message}}}
+function loadSheet(){
+  if(!SHEET_CSV){render();return}
+  fetch(SHEET_CSV+(SHEET_CSV.indexOf('?')<0?'?':'&')+'t='+Date.now()).then(function(x){if(!x.ok)throw new Error('HTTP '+x.status);return x.text()}).then(function(t){
+    if(/^\s*<(!doctype|html)/i.test(t))throw new Error('Google trả về trang web, không phải CSV');var rows=parseCSV(t);if(rows.length<2)throw new Error('CSV rỗng hoặc chỉ có tiêu đề');
+    var keys=rows[0].map(function(h){h=h.trim().toLowerCase();return HEAD[h]||h});
+    var d=[];rows.slice(1).forEach(function(r){var o={};keys.forEach(function(k,i){o[k]=(r[i]||'').trim()});if(/^KK-/i.test(o.kk)||o.loai)d.push(o)});
+    var nb=0;if(d.length&&window.KHO_BOSUNG&&KHO_BOSUNG.rows){var hv={};d.forEach(function(o){hv[o.kk]=1});KHO_BOSUNG.rows.forEach(function(o){if(!hv[o.kk]){d.push(o);nb++}})}
+    if(d.length){DATA=d;SRC='Google Sheets ('+(d.length-nb)+' dòng KK'+(nb?' + '+nb+' dòng bổ sung từ kho_bosung.js, chưa có trong Sheet':'')+')';UPDATED=new Date().toLocaleString('vi-VN')}else{UPDATED=UPDATED+' (Google Sheets tải được nhưng không có dòng KK hợp lệ. Cột đầu đọc được: '+rows[0].slice(0,4).join(' | ')+')'}
+    setFoot();render();if(d.length)showDL();
+  }).catch(function(e){UPDATED=UPDATED+' (không tải được Google Sheets: '+((e&&e.message)||'lỗi mạng/CORS')+'; đang dùng bản chụp)';setFoot();render()});
+}var IMG_BASE='img/', IMG_BIG='img/big/';  /* đổi 2 dòng này nếu sau này chuyển ảnh sang nơi khác */
+(function(){
+  var lb=document.createElement('div');lb.id='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');
+  lb.innerHTML='<button id="lbx" type="button" aria-label="Đóng">×</button><img id="lbi" alt=""><div id="lbc"></div><a id="lbo" target="_blank" rel="noopener">Mở ảnh trong tab mới</a>';
+  document.body.appendChild(lb);
+  var im=document.getElementById('lbi');
+  function close(){lb.className='';im.removeAttribute('src');document.body.style.overflow=''}
+  function open(a){var big=a.getAttribute('data-big'),sm=a.getAttribute('data-small');
+    im.onerror=function(){im.onerror=null;im.src=sm};im.src=big;
+    document.getElementById('lbc').textContent=a.getAttribute('data-cap')||'';
+    document.getElementById('lbo').href=big;lb.className='on';document.body.style.overflow='hidden'}
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a.pic');if(a){e.preventDefault();open(a);return}
+    if(e.target.id==='lbx'||e.target===lb)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+})();
+
+loadSheet();
+</script>
+<script>
+(function(){
+  var b=document.createElement('button');b.id='faqb';b.type='button';b.textContent='❗ Cẩm nang';b.setAttribute('aria-label','Cẩm nang sử dụng kho');
+  var m=document.createElement('div');m.id='faq';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Cẩm nang sử dụng kho');
+  m.innerHTML='<div class="fq"><button id="faqx" type="button" aria-label="Đóng">×</button><h2>Cẩm nang sử dụng kho</h2><p style="margin:0 0 10px"><button type="button" id="faqnk" style="min-height:44px;padding:0 14px;border:1.5px solid #1d3fa8;border-radius:10px;background:transparent;color:inherit;font:600 15px var(--sans)">📖 Ghi chép thao tác: bấm vào đây để mở Nhật ký</button></p><p style="margin:0 0 10px"><a href="cam_nang_pets.html" style="display:inline-block;min-height:44px;line-height:44px;padding:0 14px;border:1.5px solid #1d3fa8;border-radius:10px;color:inherit;text-decoration:none;font:600 15px var(--sans)">🐾 Cẩm nang cùng các bạn thú: mỗi tính năng 3 bước</a></p><div class="tabs"><button type="button" class="tb on" data-t="a">Về sức chứa</button><button type="button" class="tb" data-t="b">Tra cứu &amp; Lấy đồ</button><button type="button" class="tb" data-t="c">🧭 Tìm &amp; Chỉ đường</button></div><div class="pn on" id="pna">'
+  +'<h3>0. Con số % được tính thế nào?</h3><p>% = thể tích tất cả vật tư trong ô ÷ (thể tích lòng box × 0,8). Thể tích mỗi vật tư lấy từ kích thước ghi trong dữ liệu, nhân với số lượng. Hệ số 0,8 là ngưỡng an toàn (nguyên lý 80/20): 100% nghĩa là vật tư đã chiếm 80% lòng box.</p>'
+  +'<h3>1. Tại sao hệ thống báo, ví dụ 59%, mà nhìn thấy còn trống nhiều?</h3><p>Vì hệ thống tính theo thể tích hình học (dài × rộng × cao). Khi xếp vật tư, góc hộp và khoảng trên nóc box có chỗ trống mà hệ thống không tính tới. Nhìn thấy ít hơn con số trên màn hình là bình thường.</p>'
+  +'<h3>2. Tại sao hệ thống báo 59% mà nhét không vô?</h3><p>Vì vật tư (túi nilon, đầu nối…) có hình dạng lộn xộn, và túi, hộp con, bao bì chiếm thêm chỗ mà dữ liệu không đo. Hệ thống đã trừ sẵn 20% (nguyên lý 80/20) làm ngưỡng an toàn để lấy đồ dễ và không làm hỏng vật tư; phần còn lại là khoảng hở thực tế.</p>'
+  +'<h3>3. Tại sao lại hiện số trên 100% (ví dụ 120%)?</h3><p>Đó là khi vật tư vượt quá ngưỡng an toàn của box (tức vượt 80% lòng box). Thanh sẽ đầy, chuyển đỏ đậm và hiện cảnh báo "Quá tải! Vượt ngưỡng an toàn" để nhắc cần phân bổ lại hàng hóa.</p></div>'
+  +'<div class="pn" id="pnb"><h3>1. Cách tìm đồ nhanh</h3>'
+  +'<div class="box bo"><b>Bước 1</b><p>Quét mã QR trên kệ (hoặc mở web). Gõ tên vật tư cần tìm.</p></div>'
+  +'<div class="box bo"><b>Bước 2</b><p>Nhìn kết quả, ghi nhớ 2 thông tin: <b style="display:inline">Mã ô</b> (VD: F1.1.1.4) và <b style="display:inline">Số huy hiệu</b> (tem đỏ dán trên hộp).</p></div>'
+  +'<div class="box bo"><b>Bước 3</b><p>Ra kệ, tìm thanh sắt ghi mã ô, rồi tìm hộp xanh có dán số huy hiệu tương ứng.</p></div>'
+  +'<h3>2. Quy trình SOP lấy đồ (không xáo trộn kho)</h3>'
+  +'<div class="box bg"><b>Quy tắc 1</b><p>Lấy đúng hộp, đúng số.</p></div>'
+  +'<div class="box bg"><b>Quy tắc 2</b><p>Lấy xong phải trả về đúng vị trí cũ. Nghiêm cấm bỏ lộn sang hộp bên cạnh.</p></div>'
+  +'<div class="box bg"><b>Quy tắc 3</b><p>Vuốt và buộc kín miệng túi nilon sau khi lấy.</p></div>'
+  +'<div class="box bg"><b>Quy tắc 4</b><p>Nếu lấy hộp cuối cùng (hết sạch), nhắn Zalo báo Thủ kho để nạp thêm.</p></div></div>'
+  +'<div class="pn" id="pnc"><h2 style="font-size:16px;margin:8px 0">🧭 Tìm vật tư &amp; Chỉ đường đi trên bản đồ</h2><p>Mở từ trang chủ: bấm dòng <b style="display:inline">🧭 Tìm vật tư &amp; chỉ đường</b>.</p>'
+  +'<h3>1. Cách tìm kiếm</h3><div class="box bo"><b>Gõ gì cũng được</b><p>Tên vật tư (VD: <i>co khí nén phi 8</i>), SKU (<i>KN-0025</i>), mã KK (<i>KK-0043</i>) hoặc mã ô (<i>F1.1.1.7</i>). Không cần gõ dấu. Gõ càng nhiều từ càng chính xác; nếu không có dòng khớp đủ, hệ thống hiện dòng khớp gần nhất.</p></div>'
+  +'<h3>2. Vật tư có nhiều vị trí → chọn Đường 1, Đường 2…</h3><div class="box bo"><b>Khung cam &amp; các nút đường</b><p>Nếu một SKU nằm ở từ 2 ô trở lên, khung cam báo "có ở N vị trí" và hiện các nút <b style="display:inline">Đường 1, Đường 2…</b> (Đường 1 = gần bạn nhất). Bấm nút để đổi lộ trình, ví dụ khi ô đầu hết hàng. Mỗi đường một màu trên bản đồ.</p></div>'
+  +'<div class="box bo"><b>Tick nhiều dòng</b><p>Tick ≥2 dòng rồi chọn: <b style="display:inline">🔀 Phương án</b> (mỗi dòng 1 đường, chọn đường nào cũng được) hoặc <b style="display:inline">➡️ Đi 1 chuyến</b> (đi lần lượt qua tất cả dòng đã tick).</p></div>'
+  +'<h3>3. Đọc bản đồ 2D, la bàn và các bước đi</h3><div class="box bg"><b>Bản đồ</b><p>Phía trên là hướng Bắc. Cụm kệ chứa hàng sáng cam và nhấp nháy; đường nét đứt là lộ trình; số 1, 2… là điểm lấy hàng; chấm xanh dương là "Bạn đang ở đây"; vạch xanh lá là cửa cuốn điện (gốc O). Hành lang đặt tên HL-A … HL-G.</p></div>'
+  +'<div class="box bg"><b>La bàn</b><p>Mũi tên đỏ chỉ thẳng tới ô cần lấy (lên = Bắc bản vẽ), kèm khoảng cách chim bay. Đổi Đường 1/2 thì mũi tên đổi theo.</p></div>'
+  +'<div class="box bg"><b>Các bước đi</b><p>Danh sách "Đi hướng Bắc 1,4 m… rẽ Đông…" theo thứ tự, kết thúc bằng 🎯 Đích: cụm, tầng, ô và độ cao. Ô cao hơn 1,8 m thì cần xe thang.</p></div>'
+  +'<h3>4. Mặt kệ 2D và mô hình 3D (khoá mục tiêu)</h3><div class="box bo"><b>Mặt kệ 2D</b><p>Dưới bản đồ là mặt kệ đang chọn, các tầng 7→1, ô đích nhấp nháy. Số ô đọc từ trái sang phải khi đứng đối diện mặt kệ.</p></div>'
+  +'<div class="box bo"><b>3D</b><p><b style="display:inline">🧊 Mở 3D toàn kho</b>: chỉ đúng cụm đích sáng, các kết cấu khác mờ/ẩn cho nhẹ, có đường cam dẫn tới ô. <b style="display:inline">🎯 3D cụm đang chọn</b>: chỉ hiện đúng ô cần lấy ("khoá mục tiêu"). Bấm "Bỏ khoá" để xem lại cả kho.</p></div>'
+  +'<h3>5. Đặt lại vị trí "Bạn đang ở đây"</h3><div class="box bg"><b>Chạm vào bản đồ</b><p>Chạm bất kỳ điểm nào để đặt vị trí của bạn; lộ trình, la bàn và các bước đi tính lại ngay. Bấm <b style="display:inline">Về cửa (O)</b> để quay về điểm xuất phát mặc định.</p></div></div></div>';
+  document.body.appendChild(b);document.body.appendChild(m);
+  function open(){m.className='on';document.body.style.overflow='hidden';document.getElementById('faqx').focus()}
+  function close(){m.className='';document.body.style.overflow='';b.focus()}
+  m.addEventListener('click',function(e){var t=e.target.getAttribute&&e.target.getAttribute('data-t');if(t){['a','b','c'].forEach(function(k){document.getElementById('pn'+k).className='pn'+(k===t?' on':'')});Array.prototype.forEach.call(m.querySelectorAll('.tb'),function(x){x.className='tb'+(x.getAttribute('data-t')===t?' on':'')});m.querySelector('.fq').scrollTop=0}});
+  b.addEventListener('click',open);
+  document.getElementById('faqnk').addEventListener('click',function(){close();var n=document.getElementById('nkb');if(n)n.click()});
+  m.addEventListener('click',function(e){if(e.target===m||e.target.id==='faqx')close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.className==='on')close()});
+})();
+</script>
+<script src="index_plus.js" charset="utf-8"></script><script src="kho_thien_ha.js"></script></body></html>

@@ -55,6 +55,13 @@
 #spd{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .25s;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffffff00 0 4deg,#ffffff66 4.4deg 4.8deg,#ffffff00 5.2deg 9deg);-webkit-mask:radial-gradient(circle,transparent 30%,#000 80%);mask:radial-gradient(circle,transparent 30%,#000 80%)}
 #spd.on{opacity:.55}
 #bSpr.on,#bJump.on{background:#35e6ff;color:#012}
+/* ==== chỉnh giao diện 02/12 ==== */
+body:has(#menu.open) #hud,body:has(#szp.open) #hud{display:none}
+#info{font-size:13px;line-height:1.35;padding:6px 34px 6px 10px;max-width:min(92vw,360px)}
+#info::after{content:'✕';position:absolute;right:9px;top:5px;font-size:15px;opacity:.7}
+#dienLg{bottom:calc(30px + env(safe-area-inset-bottom))!important;max-height:26vh;overflow:auto;font-size:11.5px!important;line-height:1.35}
+#walkui{bottom:calc(30px + env(safe-area-inset-bottom))}
+#lift{max-height:50vh;overflow:auto}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="data.js"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_geo.js"></script><script src="kho_box_v5.js"></script><script src="kho_loai_box.js"></script><script src="kho_version.js"></script>
@@ -380,4 +387,5 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta()),t=clock.e
  renderer.render(scene,camera)});
 window.K3={setMode,resetView,camera,scene,state:()=>({mode,yaw,pit,pos:camera.position.toArray(),cells:CELLN.length,tgt:TGT.length})};
 if(/walk=1/.test(location.hash))setMode('walk');
-</script></body></html>
+</script><script>(function(){var i=document.getElementById('info');if(!i)return;i.addEventListener('click',function(e){var r=i.getBoundingClientRect();if(e.clientX>r.right-38&&e.clientY<r.top+34){i.style.display='none';e.stopPropagation()}},true)})();</script>
+<script src="onboarding_tour.js"></script></body></html>

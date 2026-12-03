@@ -97,4 +97,4 @@ function toISO(s){var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s||'');return m?m[
 $('e1').onclick=function(){var ev=LS('nhat_ky_xnt').filter(function(e){return e.act!=='LECH'&&e.act!=='ĐỐI SOÁT'}).map(function(e){return {kk:e.kk,qty:e.qty,dt:toISO(e.d)}});show6(ev)};
 $('e2').onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var T=pcsv(String(rd.result).replace(/^﻿/,'')),h=T[0]||[],iD=h.indexOf('Ngày'),iK=h.indexOf('Mã KK'),iQ=h.indexOf('Số lượng'),iA=h.indexOf('Hành động');if(iD<0||iK<0||iQ<0){$('o6').innerHTML='<span class="r">Không thấy cột Ngày / Mã KK / Số lượng. Cần đúng file Nhat_ky_XNT.</span>';return}
  show6(T.slice(1).filter(function(r){return iA<0||(r[iA]!=='LECH'&&r[iA]!=='ĐỐI SOÁT')}).map(function(r){return {kk:r[iK],qty:r[iQ],dt:toISO(r[iD])}}))};rd.readAsText(f)};
-})();</script></body></html>
+})();</script><script src="onboarding_tour.js"></script></body></html>

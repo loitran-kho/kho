@@ -127,4 +127,4 @@ $('dvRec').onclick=function(){var d=L('qt_thietbi',[]),n=0;REM.thietbi.forEach(f
 $('dvExp').onclick=function(){dl('Thiet_bi_du_phong.json',JSON.stringify(L('qt_thietbi',[]),null,1),'application/json')};
 $('dvImp').onchange=function(e){var f=e.target.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){try{var j=JSON.parse(fr.result.replace(/^﻿/,''));if(!Array.isArray(j))throw Error('không phải mảng');if(confirm('Nhập '+j.length+' thiết bị (ghi đè dữ liệu hiện có)?'))sv(j)}catch(x){alert('File lỗi: '+x.message)}};fr.readAsText(f)};
 var t0='p1';try{t0=sessionStorage.getItem('qt_tab')||'p1'}catch(e){}if(/gopy/.test(location.hash))t0='p3';go(t0);
-</script></body></html>
+</script><script src="onboarding_tour.js"></script></body></html>

@@ -171,4 +171,4 @@ renderer.setAnimationLoop(()=>{if(document.hidden)return;const dt=Math.min(.05,c
  if(bloomOn&&comp)comp.render();else renderer.render(scene,camera);
  ft+=dt;fr++;if(ft>1){$('fps').textContent=Math.round(fr/ft)+' fps';fr=0;ft=0}});
 }catch(e){ERR.textContent='Lỗi: '+e.message+' ';console.error(e)}
-</script></body></html>
+</script><script src="onboarding_tour.js"></script></body></html>

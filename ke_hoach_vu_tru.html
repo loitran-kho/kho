@@ -69,4 +69,4 @@ $('h5').onclick=function(){if(!$('h1').value.trim()){$('h1').focus();return}var 
 $('h8').onclick=function(){var a=L();if(a.length&&confirm('Xóa dòng cuối?')){a.pop();S(a);draw()}};
 $('h6').onclick=function(){var a=L();dl('ho_sau_giao_thang.csv','Ngày,Vật tư,SL,Bộ phận nhận,Người giao,Ghi chú\n'+a.map(function(x){return [x.d,x.a,x.q,x.b,x.w,x.n].map(q).join(',')}).join('\n'))};
 draw();
-})();</script></body></html>
+})();</script><script src="onboarding_tour.js"></script></body></html>
