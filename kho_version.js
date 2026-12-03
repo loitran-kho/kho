@@ -1,5 +1,5 @@
 /* kho_version.js — dấu phiên bản (nhỏ, nằm dưới mọi nút). Chạm vào để xem đầy đủ. Mỗi lần giao bản mới chỉ sửa dòng V. */
-(function(){var V='2026-12-03 12:05 · lấy nhiều món: thêm tính quãng quay về cửa';
+(function(){var V='2026-12-03 12:40 · NHÁP hướng dẫn tân thủ (spotlight) index_tour_nhap.html?tour=1';
 window.KHO_VER=V;
 function add(){if(document.getElementById('khoVer'))return;var d=document.createElement('div');d.id='khoVer';
  var m=V.match(/^\d{4}-(\d\d)-(\d\d) (\d\d:\d\d)/),s=m?m[2]+'/'+m[1]+' '+m[3]:V.slice(0,12),open=false,t=0;d.textContent='v '+s;
