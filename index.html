@@ -225,7 +225,7 @@ function card(r){
   h+='<div class="qrow"><div class="qcol"><div class="qty"><b>'+esc(r.sl)+'</b><span>'+esc(r.dvt)+' · tồn sổ</span></div>';
   if(r.sld)h+='<div class="qd">'+esc(r.sld)+'</div>';
   h+='</div><a class="pic" href="'+big+'" data-big="'+big+'" data-small="'+pic+'" data-cap="'+esc(r.kk+' · '+(r.ten||''))+'" aria-label="Phóng to ảnh '+esc(r.kk)+'"><img src="'+pic+'" alt="Ảnh '+esc(r.kk)+'" loading="lazy" onerror="this.parentNode.outerHTML=\'<div class=noimg>Chưa có ảnh</div>\'"></a></div>';
-  h+='<dl>'+field('Mới / Cũ',r.mc)+field('Tình trạng',r.tt)+field('Kích thước bao',ktOf(r))+field('Thể tích ước tính',itemVol(r)!=null?'≈ '+nf(parseKT(ktOf(r)))+' cm³/cái × '+esc(r.sl)+' ≈ '+nf(itemVol(r))+' cm³'+(/[Øø⌀]/.test(ktOf(r))?' (theo hình trụ bao)':' (theo hộp bao)'):'')+field('Trọng lượng ước tính',wtRow(r))+field('Mất nhãn gốc',r.mnh)+field('Mã lô',r.lo)+field('Ngày nhập',r.nn)+field('NSX',r.nsx)+field('HSD',r.hsd)+field('NCC',r.ncc)+field('Người kiểm',r.nk)+field('Ngày kiểm',r.ngk)+field('Người dự trù',r.dt)+field('Mức chắc chắn',r.cc)+field('Loại box',r.type)+field('Bộ phận sử dụng',r.bp)+field('Khu chuyền / máy',r.km)+field('Mã thiết bị',r.mtb)+'</dl>';h+=twinHtml(r)+diKemHtml(r);
+  h+='<dl>'+field('Mới / Cũ',r.mc)+field('Tình trạng',r.tt)+field('Kích thước bao',ktOf(r))+field('Kích thước bao bì (tính sức chứa)',r.kt_bb)+field('Thể tích ước tính',itemVol(r)!=null?'≈ '+nf(parseKT(ktOf(r)))+' cm³/cái × '+esc(r.sl)+' ≈ '+nf(itemVol(r))+' cm³'+(/[Øø⌀]/.test(ktOf(r))?' (theo hình trụ bao)':' (theo hộp bao)'):'')+field('Trọng lượng ước tính',wtRow(r))+field('Mất nhãn gốc',r.mnh)+field('Mã lô',r.lo)+field('Ngày nhập',r.nn)+field('NSX',r.nsx)+field('HSD',r.hsd)+field('NCC',r.ncc)+field('Người kiểm',r.nk)+field('Ngày kiểm',r.ngk)+field('Người dự trù',r.dt)+field('Mức chắc chắn',r.cc)+field('Loại box',r.type)+field('Bộ phận sử dụng',r.bp)+field('Khu chuyền / máy',r.km)+field('Mã thiết bị',r.mtb)+'</dl>';h+=twinHtml(r)+diKemHtml(r);
   var ms=[['Model',r.model],['Mã lô',r.lo],['NSX',r.nsx],['NCC',r.ncc],['Người dự trù',r.dt],['Ngày nhập',r.nn]].filter(function(x){return !x[1]||/^không rõ$/i.test(x[1])}).map(function(x){return x[0]});
   if(ms.length)h+='<div class="miss2"><strong>Còn thiếu</strong> '+ms.join(' · ')+'</div>';
   if(r.cx){var w=r.ai&&r.ai!=='Rõ';h+='<div class="note'+(w?'':' ok')+'"><strong>'+(w?'Cần xác nhận':'Ghi chú đọc nhãn')+'</strong>'+esc(r.cx)+'</div>';}
@@ -306,7 +306,7 @@ function parseKT(s){s=String(s||'').replace(/,/g,'.').replace(/\s+/g,' ');
   if(m){var d=+m[1]*u,h=+m[2]*u;return Math.PI*d*d/4*h/1000}
   m=/(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(s);
   return m?(+m[1]*u)*(+m[2]*u)*(+m[3]*u)/1000:null}
-function itemVol(r){var v=parseKT(ktOf(r)),q=parseFloat(String(r.sl||'').replace(',','.'));return (v!=null&&q>0)?v*q:null}
+function itemVol(r){var v=parseKT(r.kt_bb||ktOf(r)),q=parseFloat(String(r.sl||'').replace(',','.'));return (v!=null&&q>0)?v*q:null}
 function typeKey(t){var m=/Type\s*(\d+)/i.exec(String(t||''));return m?'Type '+m[1]:''}
 function baseType(loc){var p=loc.split('.'),day=p[0],tang=+p[2];
   if(BASE_BY_TANG[day]&&BASE_BY_TANG[day][tang])return BASE_BY_TANG[day][tang];
