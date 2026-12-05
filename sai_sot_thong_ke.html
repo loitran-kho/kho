@@ -15,22 +15,26 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:left;font-si
 </style></head><body>
 <header><h1>⚠ Sai sót khi thống kê</h1><p id="sub">Đang tải…</p><p><a href="index.html">← Về trang tra cứu</a></p></header>
 <main id="m"></main>
-<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="ten_vu_tru.js"></script>
 <script>
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var R=(window.KHO_DATA&&KHO_DATA.rows)||[],MK='⚠ SAI SÓT THỐNG KÊ';
-function dayOf(vt){var a=String(vt||'').split('.');return a.slice(0,3).join('.')||'?'}
+var NM=window.KHO_TEN_VU_TRU||{day:{},cum:{}};
+function dayOf(vt){var a=String(vt||'').split('.');return a.length>=2?a[0]+'.'+a[1]:'?'}
+function dayF(vt){var a=String(vt||'').split('.');return a[0]||'?'}
 var bad=R.filter(function(r){return r.cx&&r.cx.indexOf(MK)===0}).map(function(r){
   var pp=r.cx.replace(/^⚠ SAI SÓT THỐNG KÊ\s*\|?\s*/,''),m=/^LOẠI:\s*([^|]+)\|\s*/.exec(pp),lo='Chưa phân loại';
   if(m){lo=m[1].trim();pp=pp.slice(m[0].length)}return{r:r,lo:lo,tx:pp}});
-var byLo={},byDay={},tot={};
-R.forEach(function(r){tot[dayOf(r.vt)]=(tot[dayOf(r.vt)]||0)+1});
-bad.forEach(function(x){byLo[x.lo]=(byLo[x.lo]||0)+1;var d=dayOf(x.r.vt);byDay[d]=(byDay[d]||0)+1});
+var byLo={},byDay={},tot={},byF={},totF={};
+R.forEach(function(r){tot[dayOf(r.vt)]=(tot[dayOf(r.vt)]||0)+1;totF[dayF(r.vt)]=(totF[dayF(r.vt)]||0)+1});
+bad.forEach(function(x){byLo[x.lo]=(byLo[x.lo]||0)+1;var d=dayOf(x.r.vt);byDay[d]=(byDay[d]||0)+1;var f=dayF(x.r.vt);byF[f]=(byF[f]||0)+1});
 var max=Math.max.apply(null,Object.keys(byLo).map(function(k){return byLo[k]}).concat([1]));
 var h='<h2>Vĩ mô — toàn kho</h2><p>'+bad.length+' thẻ có sai sót thống kê trên '+R.length+' mã KK ('+(R.length?(bad.length*100/R.length).toFixed(1):0)+'%).</p>';
 h+='<table><tr><th>Loại sai sót</th><th>Số thẻ</th></tr>'+Object.keys(byLo).sort(function(a,b){return byLo[b]-byLo[a]}).map(function(k){return '<tr><td>'+esc(k)+'</td><td><span class="bar" style="width:'+Math.round(byLo[k]*120/max)+'px"></span>'+byLo[k]+'</td></tr>'}).join('')+'</table>';
-h+='<h2>Theo dãy / khu (3 đoạn đầu của vị trí)</h2><table><tr><th>Dãy</th><th>Thẻ sai sót</th><th>Tổng mã KK</th><th>Tỉ lệ</th></tr>'+Object.keys(tot).sort().map(function(d){var b=byDay[d]||0;return '<tr><td>'+esc(d)+'</td><td>'+b+'</td><td>'+tot[d]+'</td><td>'+(b?(b*100/tot[d]).toFixed(1)+'%':'—')+'</td></tr>'}).join('')+'</table>';
+function nk(a,b){var x=parseFloat(a.replace(/^F/,'')),y=parseFloat(b.replace(/^F/,''));return x-y}
+h+='<h2>Theo dãy kệ (Tinh vân F1–F12)</h2><table><tr><th>Dãy</th><th>Thẻ sai sót</th><th>Tổng mã KK</th><th>Tỉ lệ</th></tr>'+Object.keys(totF).sort(nk).map(function(d){var b=byF[d]||0;return '<tr><td>Tinh vân '+esc(d)+(NM.day[d]?' · '+esc(NM.day[d]):'')+'</td><td>'+b+'</td><td>'+totF[d]+'</td><td>'+(b?(b*100/totF[d]).toFixed(1)+'%':'—')+'</td></tr>'}).join('')+'</table>';
+h+='<h2>Theo cụm (Thái Dương Hệ Fn.m)</h2><table><tr><th>Cụm</th><th>Thẻ sai sót</th><th>Tổng mã KK</th><th>Tỉ lệ</th></tr>'+Object.keys(tot).sort(nk).map(function(d){var b=byDay[d]||0;return '<tr><td>Thái Dương Hệ '+esc(d)+(NM.cum[d]?' · '+esc(NM.cum[d]):'')+'</td><td>'+b+'</td><td>'+tot[d]+'</td><td>'+(b?(b*100/tot[d]).toFixed(1)+'%':'—')+'</td></tr>'}).join('')+'</table>';
 h+='<h2>Vi mô — từng thẻ vật tư</h2>'+(bad.length?bad.map(function(x){return '<div class="c"><b><a href="index.html#'+esc(x.r.kk)+'">'+esc(x.r.kk)+'</a> · '+esc(x.r.vt)+'<span class="tag">'+esc(x.lo)+'</span></b><small>'+esc(x.r.ten||'')+'</small><p>'+esc(x.tx)+'</p></div>'}).join(''):'<p>Chưa có thẻ nào.</p>');
 h+='<p style="color:var(--mut);font-size:13px">Cách đánh dấu thẻ mới: ở cột “Cần xác nhận” bắt đầu bằng <code>⚠ SAI SÓT THỐNG KÊ | LOẠI: tên loại | mô tả</code>. Trang này tự đếm. Chỉ tính các thẻ đã đánh dấu: chưa phải toàn bộ lỗi có trong kho.</p>';
 document.getElementById('m').innerHTML=h;

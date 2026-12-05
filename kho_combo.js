@@ -19,12 +19,14 @@ window.KHO_COMBO=[
  {id:'C8',ten:'Van KCC KS320S + cuộn K22-02 (nhập lại)',luu_y:'Chứng từ bán hàng ghi 2 loại riêng: khả năng cao sẽ tách thành 2 dòng khi xuất.',
   ds:[{kk:'KK-0191',vai:'van + cuộn trong cùng 1 KK'}],trong:'cuộn K22-02 lắp trên van KS320S'}
 ];
+/* Trạng thái combo từng KK (NHÁP, Lợi đã đồng ý có cột này 05/12; sửa chữ ở đây nếu cần). Giá trị: 'Đủ bộ' | 'Thiếu phụ kiện' | 'Nghi thiếu phụ tùng' | 'Rời (thuộc combo)' | 'Đủ bộ (sẽ tách khi xuất)' */
+window.KHO_COMBO_ST={'KK-0199':'Rời (thuộc combo)','KK-0211':'Rời (thuộc combo)','KK-0198':'Đủ bộ','KK-0209':'Đủ bộ','KK-0205':'Rời (thuộc combo)','KK-9205':'Rời (thuộc combo)','KK-0210':'Rời (thuộc combo)','KK-0194':'Đủ bộ','KK-0192':'Đủ bộ','KK-0193':'Đủ bộ','KK-0203':'Đủ bộ','KK-0178':'Đủ bộ','KK-0189':'Nghi thiếu phụ tùng','KK-9178':'Rời (thuộc combo)','KK-0202':'Rời (thuộc combo)','KK-0191':'Đủ bộ (sẽ tách khi xuất)'};
 window.KHO_COMBO_HTML=function(kk,esc){
   esc=esc||function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var g=(window.KHO_COMBO||[]).filter(function(x){return x.ds.some(function(d){return d.kk===kk})});
   if(!g.length)return '';
   return g.map(function(x){
     var o=x.ds.filter(function(d){return d.kk!==kk}).map(function(d){return '<a href="#'+d.kk+'">'+esc(d.kk)+'</a> ('+esc(d.vai)+')'}).join(' · ');
-    return '<div class="note combo"><strong>🔗 Vật tư đi kèm (combo): '+esc(x.ten)+'</strong>'+(x.trong?'Nằm sẵn trong KK này: '+esc(x.trong)+'. ':'')+(o?'Món liên quan: '+o+'. ':'')+'<br><em>Khi xuất kho:</em> '+esc(x.luu_y)+'</div>';
+    var s=(window.KHO_COMBO_ST||{})[kk];return '<div class="note combo"><strong>🔗 Vật tư đi kèm (combo): '+esc(x.ten)+(s?' · <u>'+esc(s)+'</u>':'')+'</strong>'+(x.trong?'Nằm sẵn trong KK này: '+esc(x.trong)+'. ':'')+(o?'Món liên quan: '+o+'. ':'')+'<br><em>Khi xuất kho:</em> '+esc(x.luu_y)+'</div>';
   }).join('');
 };

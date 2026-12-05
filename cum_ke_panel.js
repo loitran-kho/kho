@@ -35,7 +35,7 @@ function place(){
  var tangs=[].slice.call(el.querySelectorAll('.tang'));
  var short=tangs.filter(function(t){return t.querySelectorAll('.cells').length===1&&t.querySelectorAll('.cells a').length<=6});
  var placed=false;
- if(short.length>=3&&innerWidth>=900){
+ if(short.length>=3&&innerWidth>=900&&!window.__KI){
   var a=short[0],b=short[short.length-1],cellsEl=a.querySelector('.cells'),er=el.getBoundingClientRect(),ar=a.getBoundingClientRect(),br=b.getBoundingClientRect(),cr=cellsEl.lastElementChild.getBoundingClientRect();
   var left=cr.right-er.left+16,wid=er.right-er.left-left-6,avail=br.bottom-ar.top-4;
   if(wid>=230){el.style.position='relative';pn.style.position='absolute';pn.style.left=left+'px';pn.style.top=(ar.top-er.top+2)+'px';pn.style.width=wid+'px';pn.style.maxHeight=avail+'px';pn.style.overflow='hidden';el.appendChild(pn);
