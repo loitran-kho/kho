@@ -32,7 +32,7 @@ function card(file,t1,t2,warn,big){
 var h='<h2>Toàn cảnh</h2><div class="g">'+pano.map(function(p){return card(p[0],'Toàn cảnh',p[1],0)}).join('')+'</div>';
 h+='<h2>Từng vật tư ('+rows.length+')</h2><div class="g">'+rows.map(function(r){
   var w=(r.ai&&r.ai!=='Rõ')||(r.cx&&r.cx.indexOf('⚠ SAI SÓT')===0);
-  return card(r.kk+'.jpg',r.kk+(r.hh?' · #'+r.hh:''),(r.ten||'')+' — SL '+(r.sl||'?')+' '+(r.dvt||''),w);
+  return card((({'KK-9205':'KK-0205'})[r.kk]||r.kk)+'.jpg',r.kk+(r.hh?' · #'+r.hh:''),(r.ten||'')+' — SL '+(r.sl||'?')+' '+(r.dvt||''),w);
 }).join('')+'</div>';
 document.getElementById('m').innerHTML=h;
 document.getElementById('sub').textContent=rows.length?(rows.length+' vật tư · bấm ảnh nhỏ để mở ảnh lớn ở tab mới · chữ cam = còn mục cần xác nhận'):'Chưa nạp được dữ liệu F1.1.1.17 (kiểm tra data.js và kho_bosung.js).';

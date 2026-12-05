@@ -1,0 +1,39 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sai sót khi thống kê</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#1c2330;--mut:#667085;--card:#fff;--ln:#dfe3ea;--ac:#1d5fd1;--red:#b00020}
+@media(prefers-color-scheme:dark){:root{--bg:#10141b;--fg:#e8ecf3;--mut:#98a2b3;--card:#1a212c;--ln:#2b3442;--ac:#6ea0ff;--red:#ff6b81}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--ln);background:var(--card);position:sticky;top:0;z-index:2}
+h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--mut);font-size:13px}a{color:var(--ac)}
+main{padding:14px 16px;max-width:1000px;margin:auto}h2{font-size:14px;color:var(--mut);margin:20px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:left;font-size:14px;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px}
+.bar{display:inline-block;height:10px;background:var(--red);border-radius:5px;vertical-align:middle;margin-right:6px}
+.c{background:var(--card);border:1px solid var(--ln);border-left:5px solid var(--red);border-radius:8px;padding:10px 12px;margin:0 0 10px}
+.c b{display:block}.c small{color:var(--mut)}.c p{margin:6px 0 0;font-size:13.5px}.tag{display:inline-block;background:var(--red);color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-left:6px}
+</style></head><body>
+<header><h1>⚠ Sai sót khi thống kê</h1><p id="sub">Đang tải…</p><p><a href="index.html">← Về trang tra cứu</a></p></header>
+<main id="m"></main>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script>
+<script>
+(function(){
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var R=(window.KHO_DATA&&KHO_DATA.rows)||[],MK='⚠ SAI SÓT THỐNG KÊ';
+function dayOf(vt){var a=String(vt||'').split('.');return a.slice(0,3).join('.')||'?'}
+var bad=R.filter(function(r){return r.cx&&r.cx.indexOf(MK)===0}).map(function(r){
+  var pp=r.cx.replace(/^⚠ SAI SÓT THỐNG KÊ\s*\|?\s*/,''),m=/^LOẠI:\s*([^|]+)\|\s*/.exec(pp),lo='Chưa phân loại';
+  if(m){lo=m[1].trim();pp=pp.slice(m[0].length)}return{r:r,lo:lo,tx:pp}});
+var byLo={},byDay={},tot={};
+R.forEach(function(r){tot[dayOf(r.vt)]=(tot[dayOf(r.vt)]||0)+1});
+bad.forEach(function(x){byLo[x.lo]=(byLo[x.lo]||0)+1;var d=dayOf(x.r.vt);byDay[d]=(byDay[d]||0)+1});
+var max=Math.max.apply(null,Object.keys(byLo).map(function(k){return byLo[k]}).concat([1]));
+var h='<h2>Vĩ mô — toàn kho</h2><p>'+bad.length+' thẻ có sai sót thống kê trên '+R.length+' mã KK ('+(R.length?(bad.length*100/R.length).toFixed(1):0)+'%).</p>';
+h+='<table><tr><th>Loại sai sót</th><th>Số thẻ</th></tr>'+Object.keys(byLo).sort(function(a,b){return byLo[b]-byLo[a]}).map(function(k){return '<tr><td>'+esc(k)+'</td><td><span class="bar" style="width:'+Math.round(byLo[k]*120/max)+'px"></span>'+byLo[k]+'</td></tr>'}).join('')+'</table>';
+h+='<h2>Theo dãy / khu (3 đoạn đầu của vị trí)</h2><table><tr><th>Dãy</th><th>Thẻ sai sót</th><th>Tổng mã KK</th><th>Tỉ lệ</th></tr>'+Object.keys(tot).sort().map(function(d){var b=byDay[d]||0;return '<tr><td>'+esc(d)+'</td><td>'+b+'</td><td>'+tot[d]+'</td><td>'+(b?(b*100/tot[d]).toFixed(1)+'%':'—')+'</td></tr>'}).join('')+'</table>';
+h+='<h2>Vi mô — từng thẻ vật tư</h2>'+(bad.length?bad.map(function(x){return '<div class="c"><b><a href="index.html#'+esc(x.r.kk)+'">'+esc(x.r.kk)+'</a> · '+esc(x.r.vt)+'<span class="tag">'+esc(x.lo)+'</span></b><small>'+esc(x.r.ten||'')+'</small><p>'+esc(x.tx)+'</p></div>'}).join(''):'<p>Chưa có thẻ nào.</p>');
+h+='<p style="color:var(--mut);font-size:13px">Cách đánh dấu thẻ mới: ở cột “Cần xác nhận” bắt đầu bằng <code>⚠ SAI SÓT THỐNG KÊ | LOẠI: tên loại | mô tả</code>. Trang này tự đếm. Chỉ tính các thẻ đã đánh dấu: chưa phải toàn bộ lỗi có trong kho.</p>';
+document.getElementById('m').innerHTML=h;
+document.getElementById('sub').textContent=bad.length+' thẻ đánh dấu · cập nhật theo dữ liệu mới nhất';
+})();
+</script></body></html>
