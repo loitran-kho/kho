@@ -1,0 +1,29 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Không gian chết · NHÁP</title>
+<style>:root{color-scheme:dark}body{margin:0;background:#070b1c;color:#e8eeff;font:15px system-ui,sans-serif}main{max-width:900px;margin:0 auto;padding:14px 16px 60px}h1{font-size:20px;margin:6px 0}.nb{background:#3a2a00;border:1px solid #ffd24a;border-radius:10px;padding:9px 11px;color:#ffe27a;font-size:13px;margin:8px 0}
+select,input{background:#0e1633;color:#fff;border:1px solid #5b78d6;border-radius:10px;padding:9px;font:15px system-ui;margin:3px 4px 3px 0}.c{border:1px solid #33447f;border-radius:12px;padding:10px;margin:10px 0;background:#0b1230}.c b{color:#ffe27a}
+.bar{position:relative;height:30px;background:#16224f;border:1px solid #5b78d6;border-radius:6px;margin:4px 0;overflow:hidden;display:flex}.it{height:100%;border-right:1px solid #000a;font-size:10px;line-height:30px;text-align:center;color:#001;overflow:hidden;white-space:nowrap}.gap{height:100%;background:repeating-linear-gradient(45deg,#3a1a1a,#3a1a1a 5px,#552 5px,#552 10px)}small{opacity:.8}.k{font-size:12px;opacity:.85}</style></head><body><main>
+<h1>📐 Không gian chết trong ô — 2 bản nháp</h1>
+<div class="nb">NHÁP để Lợi thử nghiệm. Ô mô phỏng được (vừa 1 hàng) hiện lên trước, ô đầy/chồng lớp xuống sau. Mô hình “san đều”: thể tích mỗi món (dài×rộng×cao theo dữ liệu, nhân số lượng) chia cho tiết diện lòng box (rộng×cao) = <b>chiều dài tương đương</b> nó chiếm dọc box. Phần còn lại là <b>khoảng trống</b>. A: dồn hết món sang trái, trống nằm liền một khối bên phải. B: món ở giữa, trống chia hai bên. Chưa tính khe hở, túi méo, đệm, hình dạng thật. Kích thước món lấy từ dữ liệu kiểm kê; lòng box theo Type. Không ghi gì vào dữ liệu.</div>
+<div><select id="cl"></select><label><input type="checkbox" id="ov"> chỉ ô có dư/thiếu bất thường</label></div>
+<div id="o"></div>
+<script src="data.js"></script><script src="kho_bosung.js"></script><script src="kho_geo.js"></script>
+<script>
+var BOX={'Type 1':[420,273,180],'Type 2':[570,385,135],'Type 3':[580,385,305],'Type 4':[210,120,130.5],'Type 5':[570,390,370],'Type 6':[360,545,290],'Type 7':[455,310,225],'Type 8':[400,320,320],'Type 9':[565,370,145],'Type 10':[565,365,230]};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function typeOf(vt,rs){var d=vt.split('.')[0],t=vt.split('.')[2];var ts={};rs.forEach(function(r){var m=/Type\s*(\d+)/i.exec(r.type||'');if(m)ts['Type '+m[1]]=1});var k=Object.keys(ts);if(k.length===1&&BOX[k[0]])return k[0];
+ if(d==='F3'){return t<=2?'Type 5':(t<=5?'Type 6':'Type 7')}return d==='F1'?'Type 1':d==='F2'?'Type 4':d==='F12'?'Type 3':'Type 5'}
+function dims(r){var m=String(r.kt_bb||r.kt||'').match(/(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)/i);return m?[1,2,3].map(function(i){return parseFloat(m[i].replace(',','.'))}):null}
+function along(d,W,H){var best=null,P=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];P.forEach(function(p){var a=d[p[0]],b=d[p[1]],c=d[p[2]];if(b<=W&&c<=H&&(best==null||a<best))best=a});return best}
+var cells={};KHO_DATA.rows.forEach(function(r){if(r.vt)(cells[r.vt]=cells[r.vt]||[]).push(r)});
+var cls={};Object.keys(cells).forEach(function(v){cls[v.split('.').slice(0,2).join('.')]=1});
+var sel=document.getElementById('cl');sel.innerHTML='<option value="">Tất cả cụm</option>'+Object.keys(cls).sort(function(a,b){return parseFloat(a.slice(1))-parseFloat(b.slice(1))}).map(function(c){return '<option>'+c+'</option>'}).join('');
+var COL=['#ff9a4a','#4aa8ff','#b06bff','#5be0a0','#ff5c8a','#ffd24a','#7ae0ff','#ffb3d1'];
+function render(){var f=sel.value,only=document.getElementById('ov').checked,out=[];
+ Object.keys(cells).sort(function(a,b){return a.localeCompare(b,'en',{numeric:true})}).forEach(function(v){if(f&&v.indexOf(f+'.')!==0)return;var rs=cells[v],t=typeOf(v,rs),B=BOX[t];if(!B)return;var L=B[0],W=B[1],H=B[2],used=0,its=[],bad=[];
+  rs.forEach(function(r,i){var d=dims(r),q=parseFloat(String(r.sl||'').replace(',','.'))||1;if(!d){bad.push(r.kk+' (thiếu KT)');return}var a=d[0]*d[1]*d[2]/(W*H);used+=a*q;its.push({kk:r.kk,w:a*q,c:COL[i%COL.length]})});
+  var gap=L-used,over=gap<0;if(only&&!over&&gap>L*.08)return;
+  function bar(mode){var g=Math.max(0,gap),h='<div class="bar">';if(mode==='tam')h+='<div class="gap" style="width:'+g/2/L*100+'%"></div>';its.forEach(function(x){h+='<div class="it" style="width:'+Math.min(100,x.w/L*100)+'%;background:'+x.c+'" title="'+x.kk+'">'+x.kk.slice(3)+'</div>'});h+='<div class="gap" style="width:'+(mode==='tam'?g/2:g)/L*100+'%"></div></div>';return h}
+  out.push((over?'1':'0')+'<div class="c"><b>'+esc(v)+'</b> · '+t+' lòng '+L+'×'+W+'×'+H+' mm · '+rs.length+' thẻ<br>'+(over?'<span style="color:#ff8a8a">Các món chiếm tương đương '+Math.round(used)+' mm &gt; dài lòng box '+L+' mm (≈ '+Math.round(used/L*100)+'%) → ô QUÁ TẢI theo thể tích, không có khoảng trống</span>':'Chiếm tương đương '+Math.round(used)+' mm / '+L+' mm (≈ '+Math.round(used/L*100)+'%) · <b>trống '+Math.round(gap)+' mm</b>')+(over?'':'<div class="k">Bản A — SÁT TRÁI (phần hở gom 1 khoảng bên phải'+(over?'':': khối trống liền dài '+Math.round(gap)+' mm × '+W+' × '+H+' mm')+')</div>'+bar('trai')+'<div class="k">Bản B — TÂM Ô (hở chia 2 bên'+(over?'':': mỗi bên '+Math.round(gap/2)+' mm, khối trống liền lớn nhất chỉ '+Math.round(gap/2)+' mm')+')</div>'+bar('tam'))+(bad.length?'<small>Bỏ qua: '+esc(bad.join(', '))+'</small>':'')+'</div>')});
+ out.sort();document.getElementById('o').innerHTML=out.map(function(x){return x.slice(1)}).join('')||'<p>Không có ô phù hợp.</p>'}
+sel.onchange=render;document.getElementById('ov').onchange=render;render();
+</script></main></body></html>
