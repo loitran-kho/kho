@@ -59,7 +59,7 @@ function run(){var raw=document.getElementById('q').value,P=parse(raw),o=documen
  o.innerHTML=h}
 function goi(kk){var n=prompt('Anh em hay gọi vật tư '+kk+' là gì? (tên dân gian)');if(!n||!n.trim())return;var who='';try{who=localStorage.getItem('kho_who')||''}catch(e){}
  var d={kind:'tengoi',kk:kk,ten_goi:n.trim().slice(0,80),who:who,ts:new Date().toISOString()};
- try{fetch('https://script.google.com/macros/s/AKfycbzr-r3WX5GMAzIthtMxKTIF1NoyA2LJy_40wfsTXCZ962f9c6tBg0b6aF-f30GLn35MPQ/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:'Tieuthienthanbelangthang@0601199906011999060119990601199906011999060119990601199906011999',type:'tracuu',data:d})})}catch(e){}
+ try{fetch('https://script.google.com/macros/s/AKfycbzr-r3WX5GMAzIthtMxKTIF1NoyA2LJy_40wfsTXCZ962f9c6tBg0b6aF-f30GLn35MPQ/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:'ghi-niS_ER9kocA87wKU-CRvH4AR',type:'tracuu',data:d})})}catch(e){}
  alert('Đã ghi nhận "'+n.trim()+'" — chờ duyệt vào từ điển. Cảm ơn!')}
 function dim(r){var s=String(r.kt||'').replace(/,/g,'.'),u=/\bcm\b/i.test(s)?10:1,m=/[Øø⌀]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(s);if(m)return{sh:'tru',mx:Math.max(+m[1],+m[2])*u};
  m=/(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(s);return m?{sh:'khoi',mx:Math.max(+m[1],+m[2],+m[3])*u}:null}
