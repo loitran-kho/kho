@@ -14,6 +14,12 @@
 #panel .x{position:absolute;right:8px;top:6px;min-height:38px;min-width:38px;border:2px solid #345;border-radius:10px;background:#fff;font:700 18px system-ui;cursor:pointer}#panel h3{margin:0 0 6px;font-size:18px}#panel .it{border:1.5px solid #c5cde0;border-radius:10px;padding:8px 10px;margin:6px 0}
 #panel .it b{font-size:15px}#panel .mu{color:#567;font-size:13px}
 #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:#eaf1fb;z-index:20;font-size:16px}
+/* ==== 06/12 điện thoại: 1 hàng nút cuộn ngang, bảng thông tin dạng tấm dưới, không che kệ ==== */
+#top{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}#top::-webkit-scrollbar{display:none}
+#top .b,#top .chk{flex:none;white-space:nowrap;min-height:38px;font-size:13px;padding:0 10px;border-width:1.5px}
+#hud{top:54px;font-size:12px;padding:4px 10px}#hud small{display:none}
+@media(max-width:700px){#panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:46vh}}
+body:has(#panel[style*="block"]) #lgd{display:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="data.js"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_box_v5.js"></script><script src="kho_loai_box.js"></script><script src="kho_version.js"></script><script src="kho_geo.js"></script><script src="hop_con.js"></script><script src="tuong_duong.js"></script>
