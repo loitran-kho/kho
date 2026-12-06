@@ -43,11 +43,12 @@ function tier(cl,k){var key=cl+'.'+k;if(cache[key])return cache[key];
 window.BX={
  W:W,TC:TC,TI:TI,
  CASE:[170,120,60],
+ MAXL:2,/* Lợi chốt 07/12/2026: tối đa 2 lớp hộp Parts Case/box (dễ lấy, không bới). layMax = số lớp lý thuyết theo chiều cao lòng box */
  info:function(t){return TI[t]||null},
  tier:tier,
  cell:function(cl,k,no){var T=tier(cl,k),c=T.map[no];if(!c&&/^F12\./.test(cl)&&!T.map[no]&&!(T.n>0&&T.exact)){c={t:3,all:[3]};T={exact:false}}/* Lợi 28/11: F12 tạm lấy Type 3 làm box cơ sở (ước) cho ô chưa có dữ liệu */if(!c)return null;var r={t:c.t,all:c.all,est:!T.exact},nt=NOTE[cl+'.'+k];if(nt&&nt.cells.indexOf(no)>=0){r.note=nt.note;r.qty=nt.qty;r.extra=nt.extra}return r},
  /* đếm số ô theo loại trong 1 cụm (chỉ ô có trong map v5) */
  count:function(cl){var o={};for(var k=1;k<=7;k++){var T=tier(cl,k);Object.keys(T.map).forEach(function(c){T.map[c].all.forEach(function(t){o[t]=(o[t]||0)+1})})}return o},
- /* xếp hộp con Parts Case vào lòng L×W×H (mm): trả {nl,nw,sw,lay,n} */
- fit:function(L,Wd,H){var a=this.CASE[0],b=this.CASE[1],h=this.CASE[2],o1=[Math.floor(L/a),Math.floor(Wd/b),0],o2=[Math.floor(L/b),Math.floor(Wd/a),1],o=(o1[0]*o1[1]>=o2[0]*o2[1])?o1:o2,lay=Math.floor(H/h);return{nl:o[0],nw:o[1],sw:o[2],lay:lay,n:o[0]*o[1]*lay}}
+ /* xếp hộp con Parts Case vào lòng L×W×H (mm): trả {nl,nw,sw,lay,layMax,n}; lay đã bị giới hạn bởi MAXL */
+ fit:function(L,Wd,H){var a=this.CASE[0],b=this.CASE[1],h=this.CASE[2],o1=[Math.floor(L/a),Math.floor(Wd/b),0],o2=[Math.floor(L/b),Math.floor(Wd/a),1],o=(o1[0]*o1[1]>=o2[0]*o2[1])?o1:o2,lm=Math.floor(H/h),lay=Math.min(lm,this.MAXL||99);return{nl:o[0],nw:o[1],sw:o[2],lay:lay,layMax:lm,n:o[0]*o[1]*lay}}
 }})();

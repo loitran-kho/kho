@@ -1,0 +1,79 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hàng chờ F12.1 · NHÁP</title>
+<style>:root{color-scheme:dark}body{margin:0;background:#070b1c;color:#e8eeff;font:15px system-ui,sans-serif}main{max-width:900px;margin:0 auto;padding:12px 14px 90px}h1{font-size:19px;margin:6px 0}
+a{color:#8ab4ff}.nb{background:#3a2a00;border:1px solid #ffd24a;border-radius:10px;padding:9px 11px;color:#ffe27a;font-size:13px;margin:8px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0}.chips button,.btn{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #5b78d6;background:#0e1633;color:#cfe0ff;font:600 14px system-ui;cursor:pointer}
+.chips button.on{background:#2446b8;color:#fff;border-color:#8ab4ff}
+input{background:#0e1633;color:#fff;border:1px solid #5b78d6;border-radius:10px;padding:10px;font:15px system-ui;width:100%;box-sizing:border-box}
+details.g{border:1px solid #33447f;border-radius:14px;background:#0b1230;margin:10px 0;overflow:hidden}details.g>summary{padding:12px 14px;cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+details.g>summary::-webkit-details-marker{display:none}.n{margin-left:auto;font-weight:500;font-size:13px;color:#a9bbea}
+.it{padding:11px 14px;border-top:1px solid #22306a}.it.f{background:#1c2c6a;box-shadow:inset 0 0 0 2px #ffd24a}
+.t{font-weight:600}.m{color:#9fb3e6;font-size:13px;margin-top:3px}.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;margin-right:5px;border:1px solid}
+.c2{color:#ffd24a;border-color:#ffd24a}.c3{color:#8ab4ff;border-color:#8ab4ff}.c4{color:#7fe3a0;border-color:#7fe3a0}.late{color:#ff8a80}.ok{color:#7fe3a0}
+.kpi{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.kpi div{flex:1;min-width:92px;border:1px solid #33447f;border-radius:12px;background:#0b1230;padding:8px 10px;text-align:center}.kpi b{font-size:22px;display:block}
+.sm{font-size:12px;color:#9fb3e6}.cp{min-height:32px;font-size:12px;padding:0 9px}
+</style></head><body><main>
+<a class="btn" href="trang_chu.html" style="display:inline-flex;align-items:center;text-decoration:none">🏠 Trang chủ</a>
+<h1>⏳ Hàng chờ F12.1 <small style="opacity:.7">· NHÁP</small></h1>
+<div class="nb">NHÁP chỉ ĐỌC, không ghi gì vào Sheet. Đây là hàng đang nằm trên <b>kệ F12.1</b> (thùng chờ nhận / chờ kiểm / chờ nhập kho). <b id="snap"></b></div>
+<div class="kpi" id="kpi"></div>
+<input id="q" type="search" placeholder="Gõ tên người (Kiền, Hạnh…), tên vật tư hoặc mã T10-xxx" autocomplete="off">
+<div class="sm" style="margin-top:8px">Người dự trù</div><div class="chips" id="cChu"></div>
+<div class="sm">Cấp xử lý</div><div class="chips" id="cCap"></div>
+<div class="sm">Tầng kệ</div><div class="chips" id="cVt"></div>
+<div id="out"></div>
+<details class="g" style="margin-top:14px"><summary>❓ Cách dùng &amp; làm QR cho từng thùng</summary><div class="it sm" style="font-size:14px;color:#cfe0ff;line-height:1.55">
+<b>Thợ kỹ thuật:</b> quét QR (hoặc mở link của mình) → thấy ngay các món mình dự trù đang chờ trên F12.1, kèm cấp và số ngày quá hạn.<br>
+<b>Làm QR:</b> bấm nút <b>🔗 Copy link</b> cạnh tên mỗi người rồi dán vào bất kỳ app tạo QR (ví dụ ứng dụng QR trên điện thoại). Link có dạng <code>hang_cho_f12_1.html#chu=Kiền</code>. Muốn QR cho 1 tầng: <code>#vt=F12.1.4</code>; 1 cấp: <code>#cap=2</code>; 1 món: <code>#T10-020</code>.<br>
+<b>Cấp:</b> Cấp 2 = chờ chủ vật tư đến nhận (hạn 3 ngày) · Cấp 3 = kiểm tra/nghiệm thu (hạn 7 ngày) · Cấp 4 = chờ dán nhãn, xếp kệ nhập kho (hạn 2 ngày).<br>
+<b>Lưu ý:</b> số liệu là ảnh chụp ngày chốt, không tự cập nhật. Món đã xử lý sau ngày chốt vẫn hiện ở đây cho tới khi Lợi gửi file mới.</div></details>
+</main>
+<script src="hang_cho_f12_1_data.js"></script>
+<script>
+(function(){
+var H=window.HANG_CHO,R=H.rows,$=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/ø|ϕ|φ/g,'phi')}
+var snap=new Date(H.snap+'T00:00:00'),today=new Date();today.setHours(0,0,0,0);
+var gap=Math.round((today-snap)/864e5);
+$('snap').textContent='Số liệu chốt '+H.snap.split('-').reverse().join('/')+' (nguồn: '+H.nguon+')'+(gap>0?' — đã qua '+gap+' ngày nên có thể cũ.':'.');
+var st={chu:'',cap:'',vt:'',q:'',hl:''};
+function readHash(){var h=decodeURIComponent(location.hash.replace(/^#/,''));st.chu=st.cap=st.vt=st.hl='';
+ if(/^T\d{2}-\d+$/i.test(h))st.hl=h.toUpperCase();
+ else h.split('&').forEach(function(p){var m=p.split('=');if(m[0]==='chu')st.chu=m[1]||'';if(m[0]==='cap')st.cap=m[1]||'';if(m[0]==='vt')st.vt=m[1]||''})}
+function late(r){var d=Math.round((new Date(r.han+'T00:00:00')-snap)/864e5);return d} /* còn(+)/quá(-) tại ngày chốt */
+function pass(r){
+ if(st.chu&&r.chu.indexOf(st.chu)<0)return false;
+ if(st.cap&&String(r.cap)!==st.cap)return false;
+ if(st.vt&&r.vt!==st.vt)return false;
+ if(st.q){var t=fold(r.ma+' '+r.ten+' '+r.chu.join(' ')+' '+r.vt+' '+r.ly);return fold(st.q).split(/\s+/).every(function(w){return t.indexOf(w)>=0})}
+ return true}
+function uniq(f){var o={};R.forEach(function(r){[].concat(f(r)).forEach(function(k){o[k]=(o[k]||0)+1})});return o}
+function chips(el,map,key,order){var ks=Object.keys(map);if(order)ks.sort(order);
+ var h='<button data-k="" class="'+(st[key]?'':'on')+'">Tất cả ('+R.length+')</button>';
+ ks.forEach(function(k){h+='<button data-k="'+esc(k)+'" class="'+(st[key]===k?'on':'')+'">'+esc(key==='cap'?'Cấp '+k:k)+' ('+map[k]+')</button>'});
+ el.innerHTML=h;el.onclick=function(e){var b=e.target.closest('button');if(!b)return;st[key]=b.dataset.k;st.hl='';draw()}}
+function draw(){
+ chips($('cChu'),uniq(function(r){return r.chu}),'chu',function(a,b){var o={'Kho':1,'Chưa rõ':2};return (o[a]||0)-(o[b]||0)||a.localeCompare(b,'vi')});
+ chips($('cCap'),uniq(function(r){return String(r.cap)}),'cap');
+ chips($('cVt'),uniq(function(r){return r.vt}),'vt');
+ var L=R.filter(pass),by={};
+ L.forEach(function(r){r.chu.forEach(function(c){if(st.chu&&c!==st.chu)return;(by[c]=by[c]||[]).push(r)})});
+ var kpi={2:0,3:0,4:0},nl=0;L.forEach(function(r){kpi[r.cap]=(kpi[r.cap]||0)+1;if(late(r)<0)nl++});
+ $('kpi').innerHTML='<div><b>'+L.length+'</b>món</div><div><b style="color:#ffd24a">'+kpi[2]+'</b>Cấp 2 chờ chủ</div><div><b style="color:#8ab4ff">'+kpi[3]+'</b>Cấp 3 kiểm tra</div><div><b style="color:#7fe3a0">'+kpi[4]+'</b>Cấp 4 chờ nhập kho</div><div><b class="late">'+nl+'</b>quá hạn tại ngày chốt</div>';
+ var names=Object.keys(by).sort(function(a,b){return by[b].length-by[a].length}),h='';
+ if(!names.length)h='<div class="nb">Không có món nào khớp bộ lọc.</div>';
+ names.forEach(function(n){var A=by[n],lt=A.filter(function(r){return late(r)<0}).length,open=(st.chu===n||st.hl&&A.some(function(r){return r.ma===st.hl})||names.length<=3||st.q);
+  h+='<details class="g"'+(open?' open':'')+'><summary>👤 '+esc(n)+'<span class="n">'+A.length+' món'+(lt?' · <span class="late">'+lt+' quá hạn</span>':'')+'</span><button class="btn cp" data-link="'+esc(n)+'" onclick="event.stopPropagation();event.preventDefault()">🔗 Copy link</button></summary>';
+  A.slice().sort(function(a,b){return late(a)-late(b)}).forEach(function(r){var d=late(r);
+   h+='<div class="it'+(st.hl===r.ma?' f':'')+'" id="'+esc(r.ma)+'"><div class="t">'+esc(r.ten)+'</div><div class="m"><span class="pill c'+r.cap+'">Cấp '+r.cap+'</span><b>'+esc(r.sl)+' '+esc(r.dvt)+'</b> · '+esc(r.ma)+' · kệ <b>'+esc(r.vt)+'</b> · nhập '+r.ngay.split('-').reverse().join('/')+'</div>'+
+   '<div class="m">'+(d<0?'<span class="late">Quá hạn '+(-d)+' ngày (tại ngày chốt)</span>':'<span class="ok">Còn '+d+' ngày</span>')+(r.ly?' · Lý do chờ: '+esc(r.ly):'')+(r.chu.length>1||r.ngv?' · <span class="sm">dự trù ghi: '+esc(r.chuRaw)+(r.ngv?' (chưa chắc)':'')+'</span>':'')+'</div></div>'});
+  h+='</details>'});
+ $('out').innerHTML=h;
+ if(st.hl){var e=document.getElementById(st.hl);if(e)setTimeout(function(){e.scrollIntoView({block:'center'})},50)}}
+$('out').addEventListener('click',function(e){var b=e.target.closest('[data-link]');if(!b)return;var u=location.origin+location.pathname+'#chu='+encodeURIComponent(b.dataset.link);
+ (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='✅ Đã copy'},function(){prompt('Copy link này:',u)})});
+$('q').addEventListener('input',function(){st.q=this.value.trim();st.hl='';draw()});
+window.addEventListener('hashchange',function(){readHash();draw()});
+readHash();draw();
+})();
+</script></body></html>
