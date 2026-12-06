@@ -69,7 +69,7 @@ function txtTex(t,w,h,fs,fg,bg){const c=document.createElement('canvas');c.width
 const R=KG.rect(CL),f12=!!KG.F12[CL],tiers=KG.TIERS[CL]||[],topZ=f12?2605:3500,cx=R.x+R.w/2,cy=R.y+R.h/2;
 const frameM=mat(0x1f5fbf),beamM=mat(0xf4511e),deckM=mat(0xf4511e,{transparent:true,opacity:.9}),ghostM=mat(0xbfe3ff,{transparent:true,opacity:.25,depthWrite:false}),fullM=mat(0x1e6fd9,{transparent:true,opacity:.95}),floorM=mat(0xe4e9f1,{transparent:true});   /* THỰC TẾ: cột xanh · beam+mâm cam · hộp nhựa xanh */
 cluster.add(mk(UB,(R.w+3000)*M,.04,(R.h+3000)*M,cx*M,-.02,cy*M,floorM));
-[0,.5,1].forEach(a=>[0,1].forEach(s=>{const px=f12?R.x+a*R.w:R.x+(s?R.w-25:25),py=f12?R.y+(s?R.h-25:25):R.y+a*R.h;cluster.add(mk(UB,.05,topZ*M,.05,px*M,topZ*M/2,py*M,frameM))}));
+(f12?[0,1]:[0,.5,1]).forEach(a=>[0,1].forEach(s=>{const px=f12?R.x+a*R.w:R.x+(s?R.w-25:25),py=f12?R.y+(s?R.h-25:25):R.y+a*R.h;cluster.add(mk(UB,.05,topZ*M,.05,px*M,topZ*M/2,py*M,frameM))}));
 const NG=mk(UB,(R.w+50)*M,.15,(R.h+50)*M,cx*M,.075,cy*M,mat(0x8e24aa,{transparent:true,opacity:.75}));NG.visible=false;cluster.add(NG);
 const BIN=(()=>{const sh=new THREE.Shape();sh.moveTo(-.5,-.5);sh.lineTo(.5,-.5);sh.lineTo(.5,.02);sh.lineTo(.12,.5);sh.lineTo(-.5,.5);sh.lineTo(-.5,-.5);const g=new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);return g})(),BINE=new THREE.EdgesGeometry(BIN),LABM=new THREE.MeshLambertMaterial({color:0xffffff});
 const CELLS=[],pick=[],TINTS=[],tgtM=new THREE.MeshLambertMaterial({color:0xffd600,emissive:0xffb300,emissiveIntensity:.8}),kyM=new THREE.MeshLambertMaterial({color:0xff1744,emissive:0xd50000,emissiveIntensity:.8}),blink=[];

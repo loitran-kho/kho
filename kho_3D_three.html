@@ -160,7 +160,7 @@ clusters.forEach(cl=>{
  const R=KG.rect(cl),f12=!!KG.F12[cl],tiers=KG.TIERS[cl];RECTS[cl]=R;const topZ=f12?2605:3500;
  const cx=R.x+R.w/2,cy=R.y+R.h/2;
  /* trụ */
- [0,.5,1].forEach(a=>{[0,1].forEach(s=>{const px=f12?R.x+a*R.w:R.x+(s?R.w-25:25),py=f12?R.y+(s?R.h-25:25):R.y+a*R.h;/* 06/12: bỏ cột trùng (cụm kề nhau dùng chung khung) */const key=Math.round(px/120)+'_'+Math.round(py/120)+'_'+(f12?1:0);if(POSTSEEN.has(key))return;POSTSEEN.add(key);bx(POSTS,px,py,topZ/2,50,50,topZ)})});
+ (f12?[0,1]:[0,.5,1]).forEach(a=>{[0,1].forEach(s=>{const px=f12?R.x+a*R.w:R.x+(s?R.w-25:25),py=f12?R.y+(s?R.h-25:25):R.y+a*R.h;/* 06/12: bỏ cột trùng (cụm kề nhau dùng chung khung) */const key=Math.round(px/120)+'_'+Math.round(py/120)+'_'+(f12?1:0);if(POSTSEEN.has(key))return;POSTSEEN.add(key);bx(POSTS,px,py,topZ/2,50,50,topZ)})});
  /* pick */
  PICK.push({cl,x:cx*M,y:topZ*M/2,z:cy*M,sx:R.w*M,sy:topZ*M,sz:R.h*M});
  /* gầm */
