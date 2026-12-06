@@ -16,7 +16,7 @@ button.on{background:#1fb6d8;color:#04121c;font-weight:700}
 <div class="tabs"><a href="index.html" style="color:#7fe6ff" id="back">← Về thẻ vật tư</a></div>
 <div class="card"><div class="info" id="info"></div><div class="holo" id="holo"><span class="lab" id="lab"></span></div></div>
 <p class="note">Bản nháp chưa gắn vào index.html. Chỉ khởi tạo khi mở thẻ, tự dừng vẽ khi ẩn tab. Vật tư không có kích thước/hình mẫu → giữ ảnh chụp như cũ.</p>
-<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_holo_chuan.js" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -47,6 +47,14 @@ var SHAPES={
   g.add(mesh(new THREE.CylinderGeometry(W*.16,W*.16,H*.5,16),[0,L*.5-H*.25+6,0]));                     // núm chỉnh áp
   g.add(mesh(new THREE.CylinderGeometry(W*.28,W*.28,H*.25,24),[W*.55,L*.18,0],[0,0,Math.PI/2]));        // đồng hồ
   return g},
+ regulator:function(p){var g=new THREE.Group(),D=Math.max(p.L||100,p.W||60,p.H||40)*.62,bw=D*.62,bd=bw*.8,bh=D*.5;   // KHỐI MÔ PHỎNG (không phải số đo hãng): thân + nắp + núm + 2 cổng + cổng đồng hồ
+  g.add(mesh(new THREE.BoxGeometry(bw,bh,bd),[0,0,0]));
+  g.add(mesh(new THREE.CylinderGeometry(bw*.36,bw*.36,bh*.7,20),[0,bh*.6,0]));
+  g.add(mesh(new THREE.CylinderGeometry(bw*.3,bw*.3,bh*.45,16,1,true),[0,bh*1.1,0]));
+  g.add(mesh(new THREE.CylinderGeometry(bd*.2,bd*.2,bw*.3,14),[-bw*.65,0,0],[0,0,Math.PI/2]));
+  g.add(mesh(new THREE.CylinderGeometry(bd*.2,bd*.2,bw*.3,14),[bw*.65,0,0],[0,0,Math.PI/2]));
+  g.add(mesh(new THREE.CylinderGeometry(bd*.14,bd*.14,bh*.35,12),[0,-bh*.6,0]));
+  return g},
  box:function(p){var g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(p.L||100,p.H||40,p.W||60)));return g}
 };
 /* ---- Bộ dựng nhỏ: createHolo(container, item) ---- */
@@ -57,27 +65,35 @@ function createHolo(el,it){var w=el.clientWidth||220,h=el.clientHeight||220,r=ne
   obj.position.sub(ctr);var pivot=new THREE.Group();pivot.add(obj);sc.add(pivot);
   var grid=new THREE.GridHelper(m*1.8,8,0x1fb6d8,0x0d5b73);grid.position.y=-sz.y/2-m*.08;sc.add(grid);
   cam.position.set(m*1.5,m*.9,m*1.7);cam.lookAt(0,0,0);
-  var drag=false,px=0,auto=true,vis=true;
+  var drag=false,px=0,auto=true,vis=true,u=0,dr=1,parts=obj.children.map(function(g){var c=ctr.clone(),d=g.position.clone().sub(ctr);if(d.length()<1)d.set(Math.random()-.5,Math.random()-.5,Math.random()-.5);d.normalize();
+   return {g:g,c:c,base:g.position.clone(),ex:g.position.clone().addScaledVector(d,m*.85),r0:{x:g.rotation.x,y:g.rotation.y,z:g.rotation.z},sp:{x:(Math.random()-.5)*6,y:(Math.random()-.5)*6,z:(Math.random()-.5)*6}}});
+  function eio(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+  window.__holo={nhap:function(){dr=1},xuat:function(){dr=-1}};
+  function pose(){var a=u<.35?0:eio((u-.35)/.65),b=u<.35?u/.35:1;parts.forEach(function(P){P.g.scale.setScalar(Math.max(.001,b));
+    if(u<.35)P.g.position.copy(P.c).lerp(P.ex,b);else P.g.position.copy(P.ex).lerp(P.base,a);
+    P.g.rotation.set(P.r0.x+P.sp.x*(1-a),P.r0.y+P.sp.y*(1-a),P.r0.z+P.sp.z*(1-a))})}
+  pose();
   el.onpointerdown=function(e){drag=true;auto=false;px=e.clientX};addEventListener('pointerup',function(){drag=false});
   el.onpointermove=function(e){if(drag){pivot.rotation.y+=(e.clientX-px)*.01;px=e.clientX}};
   var io=new IntersectionObserver(function(a){vis=a[0].isIntersecting});io.observe(el);
   var id,t0=0;(function loop(t){id=requestAnimationFrame(loop);if(!vis||document.hidden)return;
-    if(auto)pivot.rotation.y+=.008;grid.material.opacity=.6+.2*Math.sin(t/500);r.render(sc,cam)})(0);
+    if(dr!==0){u=Math.max(0,Math.min(1,u+dr*.008));if(u>=1&&dr>0)dr=0;if(u<=0&&dr<0)dr=0;pose()}if(auto)pivot.rotation.y+=.008;grid.material.opacity=.6+.2*Math.sin(t/500);r.render(sc,cam)})(0);
   return function dispose(){cancelAnimationFrame(id);io.disconnect();r.dispose();r.domElement.remove()}}
 
 function parseKT(kt){kt=String(kt||'').replace(/,/g,'.');var m=/[Øø⌀]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(kt);if(m)return {cyl:true,D:+m[1],L:+m[2]};
  m=/(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(kt);return m?{cyl:false,L:+m[1],W:+m[2],H:+m[3]}:null}
 function pick(r){var d=parseKT(r.kt);if(!d)return null;var n=((r.ten||'')+' '+(r.model||'')).toLowerCase();
  if(d.cyl)return {shape:'fitting',p:{L:d.L,D:d.D}};
+ if(/^lr-|\blr-d|lrp|itv20|điều áp|dieu ap/.test(n)&&!/lfr/.test(n))return {shape:'regulator',p:{L:d.L,W:d.W,H:d.H}};
  if(/lfr|ms6|mafr|afc|lọc|loc\b|regulator|giảm áp|giam ap/.test(n))return {shape:'frl',p:{L:d.L,W:d.W,H:d.H}};
  if(/van|valve|mhe|vsva|vn-|solenoid/.test(n)&&d.L>=60)return {shape:'valve',p:{L:d.L,W:d.W,H:d.H}};
  return {shape:'box',p:{L:d.L,W:d.W,H:d.H}}}
 var kk=decodeURIComponent(location.hash.replace('#','')).toUpperCase(),rows=(window.KHO_DATA&&KHO_DATA.rows)||[],r=rows.filter(function(x){return x.kk===kk})[0];
 var info=document.getElementById('info'),holo=document.getElementById('holo');
 if(!r){info.innerHTML='<b>Không thấy mã '+(kk||'(trống)')+'</b><br>Mở từ nút 🔷 Hologram trong thẻ vật tư.';holo.style.display='none'}
-else{var it=pick(r);document.getElementById('back').href='index.html#'+r.kk;
+else{var C=window.KHO_HOLO_CHUAN&&KHO_HOLO_CHUAN[r.kk];if(C&&C.same)C=Object.assign({},KHO_HOLO_CHUAN[C.same],{model:C.model});var it=pick(r);document.getElementById('back').href='index.html#'+r.kk;
  if(!it){info.innerHTML='<b>'+r.kk+' · '+r.ten+'</b><br>Chưa có kích thước nên không dựng được hình.';holo.style.display='none'}
- else{info.innerHTML='<b>'+r.kk+'</b><br>'+r.ten+'<br>Kích thước: '+r.kt+'<br><span style="color:#7fb8cc">Hình dựng bằng khối cơ bản theo kích thước, không phải bản vẽ hãng.</span>';
+ else{info.innerHTML='<b>'+r.kk+'</b><br>'+r.ten+'<br>Kích thước: '+r.kt+'<br><span style="color:#7fb8cc">'+(C&&C.dims?'Dựng theo số đo bản vẽ hãng.':'Khắc nhập = nổ Big Bang (các chi tiết bung ra rồi ráp lại thành 1 khối); khắc xuất = co về 1 điểm kỳ dị. Hình dựng bằng khối cơ bản theo kích thước bao bì, CHƯA phải bản vẽ hãng.')+'</span>'+(C?'<br><br><b>📘 Dữ liệu hãng đã tra:</b> '+C.model+'<br>'+C.facts+'<br><span style="color:#ffd24a">Độ tin cậy: '+C.tin_cay+(C.tin_cay==='Thấp'?' → Cần xác nhận':'')+'</span><br><small>'+C.ghi+'</small><br><a style="color:#8ab4ff" href="'+C.nguon+'" target="_blank" rel="noopener">Nguồn hãng ↗</a>':'')+'<br><br><button type="button" onclick="__holo.nhap()" style="min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #35e6ff;background:#06222c;color:#7ff3ff;font-weight:700">⬆ Khắc nhập</button> <button type="button" onclick="__holo.xuat()" style="min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #35e6ff;background:#06222c;color:#7ff3ff;font-weight:700">⬇ Khắc xuất</button>';
   document.getElementById('lab').textContent='HOLOGRAM · '+r.kt;createHolo(holo,{shape:it.shape,p:it.p})}}
 }catch(e){document.getElementById('info').innerHTML='<b style="color:#ff8a80">Lỗi: '+e.message+'</b>'}
 </script><script src="onboarding_tour.js"></script></body></html>

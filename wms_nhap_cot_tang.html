@@ -4,18 +4,28 @@
 <div class="nb">NHÁP: giữ mã cũ <code>Dãy.Kệ.Tầng.Ô</code> như hiện tại, chỉ hiển thị thêm cách gọi <code>Dãy-Cột-Tầng-Vị trí</code>. Quy ước tạm: <b>Cột = kệ (cụm Fn.m, số m)</b>; <b>Tầng = tầng</b>; <b>Vị trí = ô</b>. “Box chồng box = 1 tầng giả tưởng” CHƯA áp vì dữ liệu chưa có chỗ nào ghi box chồng; khi Lợi/anh Phong QA chốt quy tắc đánh số thì mới thêm. Không ghi gì vào dữ liệu.</div>
 <input id="q" placeholder="Gõ mã cũ (F1.1.1.15) hoặc mã nháp (F1-C1-T1-V15) hoặc KK-0187">
 <div id="o"></div>
-<h3>Số tầng hiện tại từng dãy</h3><div id="t"></div>
+<h3>Giả lập "box chồng box = tầng giả tưởng"</h3><div id="t"></div>
 <script src="data.js"></script><script src="kho_bosung.js"></script><script src="kho_geo.js"></script>
 <script>
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function toNew(v){var a=String(v).toUpperCase().split('.');return a.length===4?a[0]+'-C'+a[1]+'-T'+a[2]+'-V'+a[3]:''}
 function toOld(v){var m=/^(F\d+)-C(\d+)-T(\d+)-V(\d+)$/i.exec(String(v).trim());return m?m[1].toUpperCase()+'.'+m[2]+'.'+m[3]+'.'+m[4]:''}
 var by={};KHO_DATA.rows.forEach(function(r){if(r.vt)(by[r.vt]=by[r.vt]||[]).push(r)});
+function virt(v){var m=/^(F\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(v);if(!m)return '';var d=m[1],k=+m[3],st=(typeof ST!=='undefined'&&ST[d])||[],cur=0;for(var i=1;i<k;i++)cur+=1+st.filter(function(z){return z===i}).length;var cn=st.filter(function(z){return z===k}).length,lo=cur+1;return cn?'T'+lo+'…T'+(lo+cn)+' (chồng ×'+(cn+1)+')':'T'+lo}
 function show(){var q=document.getElementById('q').value.trim().toUpperCase(),h='';if(!q){document.getElementById('o').innerHTML='';return}
  var cells=Object.keys(by).filter(function(v){var s=by[v].some(function(r){return r.kk===q});return v===q||toNew(v)===q||s||v.indexOf(q)===0}).slice(0,30);
  if(/^F\d+\.\d+\.\d+\.\d+$/.test(q)&&!cells.length)cells=[q];var o=toOld(q);if(o)cells=[o];
- h='<table><tr><th>Mã cũ</th><th>Mã nháp WMS</th><th>Thẻ trong ô</th></tr>'+cells.map(function(v){var rs=by[v]||[];return '<tr><td>'+esc(v)+'</td><td><code>'+esc(toNew(v))+'</code></td><td>'+(rs.length?rs.map(function(r){return '<a style="color:#8ab4ff" href="index.html#'+esc(r.kk)+'">'+esc(r.kk)+'</a>'}).join(', '):'ô trống')+'</td></tr>'}).join('')+'</table>';document.getElementById('o').innerHTML=h}
+ h='<table><tr><th>Mã cũ</th><th>Mã nháp WMS</th><th>Tầng giả tưởng</th><th>Thẻ trong ô</th></tr>'+cells.map(function(v){var rs=by[v]||[];return '<tr><td>'+esc(v)+'</td><td><code>'+esc(toNew(v))+'</code></td><td>'+esc(virt(v))+'</td><td>'+(rs.length?rs.map(function(r){return '<a style="color:#8ab4ff" href="index.html#'+esc(r.kk)+'">'+esc(r.kk)+'</a>'}).join(', '):'ô trống')+'</td></tr>'}).join('')+'</table>';document.getElementById('o').innerHTML=h}
 document.getElementById('q').oninput=show;
 var T={};Object.keys(KG.TIERS).forEach(function(c){var d=c.split('.')[0];T[d]=Math.max(T[d]||0,KG.TIERS[c].length)});
-document.getElementById('t').innerHTML='<table><tr><th>Dãy</th><th>Số tầng hiện tại</th><th>Số tầng theo WMS (Lợi nêu)</th></tr>'+Object.keys(T).sort(function(a,b){return a.slice(1)-b.slice(1)}).map(function(d){return '<tr><td>'+d+'</td><td>'+T[d]+'</td><td>'+(d==='F1'?'10 (nếu tính box chồng box)':d==='F2'?'16 (nếu tính box chồng box)':'chưa rõ')+'</td></tr>'}).join('')+'</table>';
+var SK='wms_stack_v1',ST={};try{ST=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
+function drawT(){var h='<div class="nb">Đánh dấu <b>tầng nào có box chồng box</b> (tầng đó tính thành 2 tầng giả tưởng). Lưu trên máy này, không ghi vào dữ liệu. Lợi nêu: F1 → 10 tầng, F2 → 16 tầng nhưng chưa rõ tầng nào chồng; có thể bấm các nút mẫu để thử.</div><table><tr><th>Dãy</th><th>Tầng vật lý (tick = có box chồng)</th><th>Tổng tầng kiểu WMS</th><th>Đánh số mới</th></tr>';
+ Object.keys(T).sort(function(a,b){return a.slice(1)-b.slice(1)}).forEach(function(d){var st=ST[d]||[],tot=0,map=[],cur=0,cb='';for(var k=1;k<=T[d];k++){var cn=st.filter(function(z){return z===k}).length,x=cn>0;cb+='<label style="margin-right:8px"><input type="checkbox" data-d="'+d+'" data-k="'+k+'"'+(x?' checked':'')+'> T'+k+'</label>';var lo=cur+1;cur+=1+cn;map.push('T'+k+'→'+(x?'T'+lo+'…T'+(lo+cn):'T'+lo))}tot=cur;
+  h+='<tr><td>'+d+'</td><td>'+cb+'</td><td><b>'+tot+'</b>'+(d==='F1'?' <small>(Lợi: 10)</small>':d==='F2'?' <small>(Lợi: 16)</small>':'')+'</td><td><small>'+map.join(' · ')+'</small></td></tr>'});
+ h+='</table><button id="p1" style="min-height:40px;border-radius:10px;border:1px solid #5b78d6;background:#0e1633;color:#fff;margin-right:6px">Mẫu F1=10 (chồng ở T1,T2,T3)</button><button id="p2" style="min-height:40px;border-radius:10px;border:1px solid #5b78d6;background:#0e1633;color:#fff;margin-right:6px">Mẫu F2=16 (chồng ở mọi tầng + 2 lần T1,T2)</button><button id="p0" style="min-height:40px;border-radius:10px;border:1px solid #5b78d6;background:#0e1633;color:#fff">Xoá hết</button><p><small>Mẫu F2=16: F2 chỉ có '+(T.F2||'?')+' tầng vật lý nên 16 tầng cần nhiều hơn 1 box chồng mỗi tầng — mô hình này chỉ cho tối đa gấp đôi, nên em chưa mô phỏng đủ 16; cần Lợi/anh Phong mô tả F2 thực tế.</small></p>';
+ document.getElementById('t').innerHTML=h;
+ document.querySelectorAll('#t input[data-d]').forEach(function(c){c.onchange=function(){var d=c.dataset.d,k=+c.dataset.k,a=ST[d]||[];a=a.filter(function(x){return x!==k});if(c.checked)a.push(k);ST[d]=a;try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}drawT()}});
+ function set(o){ST=o;try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}drawT()}
+ document.getElementById('p1').onclick=function(){set({F1:[1,2,3]})};document.getElementById('p2').onclick=function(){var a=[];for(var k=1;k<=(T.F2||7);k++)a.push(k);if(a.length>=2){a.push(1);a.push(2)}set({F2:a})};document.getElementById('p0').onclick=function(){set({})}}
+drawT();
 </script></main></body></html>
