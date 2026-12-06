@@ -34,11 +34,12 @@ function kind(r){var t=((r.ten||'')+' '+(r.model||'')).toUpperCase();for(var i=0
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 window.KHO_TEN_OF=function(r){var o=OV[r.kk];if(o)return{vi:o.vi,en:o.en,goc:o.goc,ov:o};var k=kind(r);return k?{vi:k[0],en:k[1],tam:1}:null};
 window.KHO_TEN_TITLE=function(r){var o=OV[r.kk];return o?o.vi:r.ten};
+window.KHO_TEN_BTN=function(r,esc){esc=esc||E;return '<button type="button" data-gopy="'+esc(r.kk)+'" title="Các bro kỹ thuật biết tên đúng nhất cho công việc của mình thì góp vào đây" style="flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid #ffd24a;background:#3a2a00;color:#ffe27a;font:800 14px system-ui;cursor:pointer">💬 Kaizen</button>'};
 window.KHO_TEN_HTML=function(r,esc){esc=esc||E;var n=KHO_TEN_OF(r),h='';
  if(n){h+='<div class="qnote" style="font-size:15px">🇻🇳 <b>'+esc(n.vi)+'</b><br>🇬🇧 <b>'+esc(n.en)+'</b>'+(n.tam?' <small style="opacity:.7">(loại vật tư — EN tạm theo quy tắc, chờ rà soát)</small>':'')+'</div>';
   if(n.goc)h+='<div class="qnote">📜 Tên gốc ghi nhận ban đầu: <b>'+esc(n.goc)+'</b> <small>('+esc(n.ov.nguon)+')</small></div>';
   if(n.ov&&n.ov.lech)h+='<div class="note err"><strong>⚠ SAI LỆCH TÊN GỌI</strong>'+esc(n.ov.lech)+'</div>'}
- h+='<div class="qnote"><button type="button" data-gopy="'+esc(r.kk)+'" style="min-height:40px;padding:0 14px;border-radius:999px;border:2px solid #ffd24a;background:#3a2a00;color:#ffe27a;font:800 14px system-ui;cursor:pointer">💬 Góp ý tên gọi (Kaizen)</button> <small>các bro kỹ thuật biết tên đúng nhất cho công việc của mình thì góp vào đây</small></div>';return h};
+ return h};
 /* ---- hộp góp ý ---- */
 var KEY='kho_gopy_ten_v1';function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}function save(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
 function copy(t){try{navigator.clipboard.writeText(t);return}catch(e){}var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
