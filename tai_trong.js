@@ -48,14 +48,16 @@ window.TT=(function(){
  function fmt(x){return x==null?'?':(x>=10?Math.round(x):Math.round(x*10)/10).toLocaleString('vi-VN')}
  var FRAG=/đồng hồ|ap ke|áp kế|manometer|gauge|kính|thủy tinh|cảm biến|sensor|mạch|pcb/i;
  /* cell(loc, rows, boxType) → thống kê một ô (vd. F1.1.1.8) */
- function cell(loc,rows,type){var kg=0,n=0,heavy=0,frag=0;
-  rows.forEach(function(r){var e=est(r);if(e&&e.kg!=null){kg+=e.kg;n++}if(e&&e.u>=CFG.HEAVY_UNIT)heavy++;if(FRAG.test(r.ten||''))frag++});
-  var cap=CFG.BOX_KG[type]||null,tang=+(loc.split('.')[2]||0),pct=cap&&n?kg/cap*100:null,w=[];
-  if(pct!=null&&pct>CFG.OVER)w.push('⚖️ Quá tải hộp: ≈'+fmt(kg)+' / '+cap+' kg');
+ function cell(loc,rows,type){var kg=0,n=0,heavy=0,frag=0,kgH=0,kgL=0;
+  rows.forEach(function(r){var e=est(r);if(e&&e.kg!=null){kg+=e.kg;n++;if(e.conf==='thấp')kgL+=e.kg;else kgH+=e.kg}if(e&&e.u>=CFG.HEAVY_UNIT)heavy++;if(FRAG.test(r.ten||''))frag++});
+  /* 06/12: chỉ kết luận QUÁ TẢI cứng khi phần kg có độ tin cậy cao/vừa (nhãn, cân, tên ghi kg) vượt giới hạn; phần ước theo kích thước × vật liệu (tin cậy thấp) chỉ báo "ước tính", không báo đỏ */
+  var cap=CFG.BOX_KG[type]||null,tang=+(loc.split('.')[2]||0),pct=cap&&n?kgH/cap*100:null,pctE=cap&&n?kg/cap*100:null,w=[];
+  if(pct!=null&&pct>CFG.OVER)w.push('⚖️ Quá tải hộp: ≈'+fmt(kgH)+' / '+cap+' kg (số có căn cứ)');
   else if(pct!=null&&pct>=CFG.WARN)w.push('⚠ Gần đầy tải hộp ('+Math.round(pct)+'%)');
+  if(pctE!=null&&pctE>CFG.OVER&&!(pct!=null&&pct>CFG.OVER))w.push('🔶 Ước tính nặng ≈'+fmt(kg)+' / '+cap+' kg (có '+fmt(kgL)+' kg là số ƯỚC tin cậy thấp) — cân thử trước khi kết luận');
   if(heavy&&tang>=CFG.HIGH_TANG)w.push('⚖️ Đồ nặng ở tầng '+tang+' (cao) — nên hạ xuống tầng thấp');
   if(heavy&&frag)w.push('🔻 Đồ dễ vỡ chung ô với đồ nặng — cần chia ngăn (box trong box)');
-  return {kg:kg,n:n,N:rows.length,cap:cap,pct:pct,heavy:heavy,frag:frag,warn:w}}
+  return {kg:kg,kgH:kgH,kgL:kgL,pctE:pctE,n:n,N:rows.length,cap:cap,pct:pct,heavy:heavy,frag:frag,warn:w}}
  function rackCap(cl){var d=cl.split('.')[0];return (CFG.RACK_TANG[d]||CFG.RACK_TANG.def)*(CFG.TANG_N[d]||CFG.TANG_N.def)}
  function cls(p){return p==null?'':(p>CFG.OVER?'cx':(p>=CFG.WARN?'cr':(p>=50?'cy':'cg')))}
  return {CFG:CFG,MAT:MAT,est:est,icon:icon,fmt:fmt,cell:cell,rackCap:rackCap,cls:cls}

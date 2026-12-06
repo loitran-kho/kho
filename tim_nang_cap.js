@@ -4,7 +4,7 @@
    Không có món nào đủ ý → hiện món khớp N-1 ý và nói rõ thiếu ý nào (không trả kết quả sai lặng lẽ).
    Dùng trong index_tim_nhap.html (bản nháp song song); không sửa index.html thật. */
 (function(){
-function fold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
+function fold(s){return String(s||'').toLowerCase().replace(/["“”„]/g,' ').replace(/[øⒸ⌀φ]/g,'phi').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function num(n){return String(n).replace(',','.')}
 function reNum(n){var x=String(n).replace(/[.]/g,'[.,]');return x}

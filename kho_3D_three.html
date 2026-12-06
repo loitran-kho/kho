@@ -216,15 +216,12 @@ if(/[#&]dien=1/.test(location.hash)){$('cDien').checked=true;setDien(true)}
  const filterS=(x0,w,h,tag)=>{const xc=x0+w/2,top=KG.CEIL_PLANE(xc,R0.D)-880,zc=top-h/2;B(w,90,h,xc,R0.D-45,zc,frameG);B(w-80,60,h-80,xc,R0.D-70,zc,meshG);return{xc,top,tag}};
  filterS(1600,1800,600,'F12.3');                                    /* trên F12.3 — Lợi đo */
  filterS(KG.O.x-900,1800,600,'cửa cuốn');                           /* ngay trên cửa cuốn — ƯỚC TÍNH tương đương */
- /* tấm lọc + quạt hút + camera ở tường Bắc, giữa dãy F9 và F8 */
- {const rx=c=>KG.rect(c),a=rx('F9.2'),b=rx('F8.2'),xl=Math.min(a.x,b.x),xr=Math.max(a.x+a.w,b.x+b.w);const gx=Math.min(a.x+a.w,b.x+b.w),gx2=Math.max(a.x,b.x),xc=(gx+gx2)/2,top=KG.CEIL_PLANE(xc,0)-880,h=600,zc=top-h/2;
-  B(1200,90,h,xc,45,zc,frameG);B(1120,60,h-80,xc,70,zc,meshG);
-  const fan=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.12,24),fanM);fan.rotation.x=Math.PI/2;fan.position.set((xc-1100)*M,zc*M,.06);eqG.add(fan);   /* quạt hút kế bên */
-  const cam=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),camM);cam.position.set(xc*M,(top+170)*M,.06);eqG.add(cam)}                                     /* camera phía trên tấm lọc */
- /* 06/12 (Lợi): quạt hút tường Bắc phía trên kệ F3.2 + màng lọc thứ 4 cạnh đó — VỊ TRÍ ƯỚC TÍNH */
- {const a=KG.rect('F3.2'),xc=a.x+a.w/2,top=KG.CEIL_PLANE(xc,0)-880,h=600,zc=top-h/2;B(1200,90,h,xc+900,45,zc,frameG);B(1120,60,h-80,xc+900,70,zc,meshG);
-  const f2=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.12,24),fanM);f2.rotation.x=Math.PI/2;f2.position.set((xc-400)*M,zc*M,.06);eqG.add(f2);
-  const f2b=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.13,24),mat(0x90a4ae));f2b.rotation.x=Math.PI/2;f2b.position.set((xc-400)*M,zc*M,.065);eqG.add(f2b)}
+ /* 06/12 (Lợi): tường Bắc. Quạt #1 trên F9.2 (x=2395), màng lọc #1 bên phải quạt; quạt #2 ở hành lang F3/F2 (x=9095, hướng ra hành lang), màng lọc #2 bên trái quạt #2 (trên F3.2) — VỊ TRÍ ƯỚC TÍNH */
+ {const hh=600,zT=xc=>KG.CEIL_PLANE(xc,0)-880-hh/2,filt=(xc,w)=>{const zc=zT(xc);B(w,90,hh,xc,45,zc,frameG);B(w-80,60,hh-80,xc,70,zc,meshG)},fanAt=xc=>{const zc=zT(xc),f=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.12,24),fanM);f.rotation.x=Math.PI/2;f.position.set(xc*M,zc*M,.06);eqG.add(f);const g=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.13,24),mat(0x90a4ae));g.rotation.x=Math.PI/2;g.position.set(xc*M,zc*M,.065);eqG.add(g)};
+  fanAt(2395);filt(3325,1100);fanAt(9095);filt(8195,1100);
+  const cam=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),camM);cam.position.set(3325*M,(zT(3325)+hh/2+170)*M,.06);eqG.add(cam)}
+ /* bàn làm việc + ghế + 2 bình chữa cháy sát vách Đông-Nam (vị trí Lợi xác nhận 23/11, cùng bản mặt bằng toàn kho) */
+ {const W=KG.ROOM.W,D=KG.ROOM.D,wood=mat(0x8d6e4a);B(1300,650,750,W-245-650,D-325,375,wood);B(420,420,450,W-245-1300+450+210,D-650-470+210,225,mat(0x4a5568));B(200,200,600,W-245-1200+100,D-108,300,mat(0xd32f2f));B(200,200,600,W-245-950+100,D-108,300,mat(0xd32f2f))}
  /* thanh chắn xanh ở cuối kệ F12.3 (đầu Tây): nối trụ kệ với vách Tây, cao ~1500, tiết diện 50×30 — VỊ TRÍ ƯỚC TÍNH */
  {const r=KG.rect('F12.3');B(r.x,30,50,r.x/2,r.y+30,1500,blueM)}
  /* đèn trần (ƯỚC TÍNH): ống LED 1200 dọc các hành lang giữa cột kệ + vài máng lưới; bật/tắt cùng nút 🏠 Hiện trần */
@@ -292,14 +289,16 @@ document.querySelectorAll('#walkui [data-k]').forEach(b=>{const k=b.dataset.k;b.
 const lift=$('lift');lift.innerHTML='';for(let k=1;k<=7;k++){const z=KG.deckZ('F1.1',k),b=document.createElement('button');b.textContent='Tầng '+k+' · ≈ '+Math.round(z+350)+' mm';b.onclick=()=>{eyeT=Math.max(EYE0,Math.min(YMAX,(z+350)*M));auto=null;lift.style.display='none'};lift.appendChild(b)}
 $('bLiftB').onclick=()=>{lift.style.display=lift.style.display==='flex'?'none':'flex'};$('bStop').onclick=()=>{Object.keys(keys).forEach(k=>keys[k]=0);held.clear();vel.set(0,0,0);vy=0;auto=null;eyeT=null;$('hSub').textContent='🛑 Đã dừng.'};$('bGround').onclick=()=>{eyeT=EYE0;auto=null;lift.style.display='none'};
 /* dẫn đường */
-const hasRoute=!!(route&&route.stops&&route.stops.length);if(!hasRoute)$('bGo').style.display='none';
-$('bGo').onclick=()=>{if(!hasRoute)return;const pts=route.pts.slice(1,-1).map(p=>[p[0]*M,p[1]*M]);if(!pts.length)pts.push([camera.position.x,camera.position.z]);auto={pts,i:0,t:route.stops[route.stops.length-1]};eyeT=Math.max(EYE0,Math.min(YMAX,(auto.t.z+150)*M));$('hSub').textContent='🧭 Đang tự đi tới '+route.stops.map(s=>s.code).join(' → ')};
+const hasRoute=!!(route&&route.stops&&route.stops.length);function askTarget(kind){let v=prompt('Chỉ đường tới đâu? Gõ mã ô (vd F1.1.1.16) hoặc mã KK (vd KK-0192):');if(!v)return;v=v.trim().toUpperCase();const m=/^KK-?(\d{1,4})$/.exec(v);if(m){const kk='KK-'+('0000'+m[1]).slice(-4),r=((window.KHO_DATA&&KHO_DATA.rows)||[]).find(x=>x.kk===kk);if(!r||!r.vt){alert('Không thấy vị trí của '+kk);return}v=r.vt}
+ location.hash='to='+v.replace(/-/g,'.')+'&walk=1&'+(kind==='tp'?'tp=1':'go=1');location.reload()}
+$('bGo').innerHTML='🧭 Chỉ đường tới đích (đi bộ)';
+$('bGo').onclick=()=>{if(!hasRoute){askTarget('go');return}const pts=route.pts.slice(1,-1).map(p=>[p[0]*M,p[1]*M]);if(!pts.length)pts.push([camera.position.x,camera.position.z]);auto={pts,i:0,t:route.stops[route.stops.length-1]};eyeT=Math.max(EYE0,Math.min(YMAX,(auto.t.z+150)*M));$('hSub').textContent='🧭 Đang tự đi tới '+route.stops.map(s=>s.code).join(' → ')};
 /* ⚡ Dịch chuyển tức thời (Minato): nhảy thẳng tới hành lang trước ô đích, quay mặt về ô — không đi bộ */
 const tpf=document.createElement('div');tpf.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;transition:opacity .25s';document.body.appendChild(tpf);
-function teleport(){if(!hasRoute)return;const pts=route.pts,q=pts.length>1?pts[pts.length-2]:pts[0],t=route.stops[route.stops.length-1];
+function teleport(){if(!hasRoute){askTarget('tp');return}const pts=route.pts,q=pts.length>1?pts[pts.length-2]:pts[0],t=route.stops[route.stops.length-1];
  const y=Math.max(EYE0*SC,Math.min(YMAX,(t.z+150)*M)),yw=Math.atan2(-(t.fx*M-q[0]*M),-(t.fy*M-q[1]*M));
  portalTravel({x:q[0]*M,y:y,z:q[1]*M,yaw:yw},()=>{eyeT=null;auto={pts:[],i:0,t:t};$('hSub').textContent='⚡ Đã qua cổng tới '+route.stops.map(s=>s.code).join(' → ')+' — ô đích nhấp nháy trước mặt.';tpBoost=performance.now()+8000})}
-if(!hasRoute)$('bTp').style.display='none';$('bTp').onclick=teleport;
+$('bTp').onclick=teleport;if(/[#&]go=1/.test(location.hash)&&hasRoute)setTimeout(()=>$('bGo').click(),900);
 if(/[#&]tp=1/.test(location.hash)&&hasRoute)setTimeout(teleport,700);
 /* chạm chọn dãy kệ (chế độ quan sát) */
 const ray=new THREE.Raycaster(),pickMeshes=PICK.map(p=>{const m=new THREE.Mesh(UB,new THREE.MeshBasicMaterial({visible:false}));m.scale.set(p.sx,p.sy,p.sz);m.position.set(p.x,p.y,p.z);m.userData.cl=p.cl;world.add(m);return m});

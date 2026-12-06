@@ -285,7 +285,7 @@ function boxView(loc){
   return h+z+fun+'<div class="list">'+rs.map(row).join('')+'</div></div>';
 }
 var HL={};
-function fold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
+function fold(s){return String(s||'').toLowerCase().replace(/["“”„]/g,' ').replace(/[øⒸ⌀φ]/g,'phi').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
 function hay(r){return fold([r.kk,r.vt,r.ten,(window.TEN_DD&&TEN_DD[r.kk]?TEN_DD[r.kk].n:''),r.sku,r.model,r.hang,r.lo,r.gc,r.bp,r.km,r.mtb,r.dt].join(' '))}
 /* ===== SỨC CHỨA (thể tích vật tư / thể tích LÒNG box cơ sở) =====
    Số đo [dài, rộng, cao] mm = kích thước KHẢ DỤNG (lòng box) trong bảng DANH SÁCH CÁC LOẠI BOX — Lợi chốt 17/11/2026 (bản 20:00):

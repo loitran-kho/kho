@@ -91,9 +91,12 @@ var ar=document.createElement('div');ar.style.cssText='position:absolute;left:'+
 blk(ROOM.W-245-1200,ROOM.D-208,200,200,600,'#d32f2f','*Bình chữa cháy');blk(ROOM.W-245-950,ROOM.D-208,200,200,600,'#d32f2f','*Bình chữa cháy');   // sau lưng bàn, sát tường Nam
 blk(ROOM.W-80,6400,80,900,400,'#d35400','*Giá treo nón BHLĐ',0,1500);
 // quạt hút gắn TƯỜNG phía Bắc
-[3000,8000].forEach(function(x){blk(x,0,700,160,500,'#7b8699','*Quạt hút (tường Bắc)',0,3600)});
+// 06/12 (Lợi): quạt #1 trên F9.2 (x=2395), màng lọc bên phải; quạt #2 ở hành lang F3/F2 (x=9095), màng lọc bên trái (trên F3.2) — vị trí ước tính
+[2395,9095].forEach(function(x){blk(x-350,0,700,160,500,'#7b8699','*Quạt hút (tường Bắc)',0,3600)});
+[3325,8195].forEach(function(x){blk(x-550,0,1100,60,600,'#9aa8b8','*Màng lọc khí (tường Bắc)',0,3550)});
 // màng lọc khí tường Nam (cao hơn nóc F12.2, F12.3: mép trên cách trần 700, mép dưới cách nóc kệ 300 — Lợi ước)
 [1630,4480].forEach(function(cx){blk(cx-750,ROOM.D-60,1500,60,ROOM.CH-700-(2605+300),'#9aa8b8','*Màng lọc khí',0,2605+300)});
+blk(KG.DX+1650-750,ROOM.D-60,1500,60,600,'#9aa8b8','*Màng lọc khí (trên cửa cuốn)',0,3300);
 blk(KG.DX+1650-300,ROOM.D-120,600,120,300,'#7e57c2','*Đèn bắt côn trùng',0,2850);
 blk(KG.DX-350,ROOM.D-300,350,300,350,'#455a64','*Motor cửa cuốn',0,2750);
 blk(8240,KG.F12Y+100,450,450,1400,'#37474f','*Quạt đứng',0,0);

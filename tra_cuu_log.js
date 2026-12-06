@@ -9,7 +9,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 function cnt(t){try{var f=window.fold||function(s){return String(s).toLowerCase()},tk=f(t).split(/\s+/).filter(Boolean);if(!tk.length||!window.DATA)return -1;
  return DATA.filter(function(r){var h=window.hay?hay(r):f(JSON.stringify(r));return tk.every(function(k){return h.indexOf(k)>=0})}).length}catch(e){return -1}}
 var last='',tm=null;
-function rec(t){t=(t||'').trim();if(t.length<2||t===last)return;last=t;
+function rec(t){t=(t||'').replace(/["“”„]/g,' ').replace(/\s+/g,' ').trim();if(t.length<2||t===last)return;if(/\.html|https?:|\?q=|^file:/i.test(t))return;last=t;
  var o={ts:new Date().toISOString(),q:t.slice(0,80),n:cnt(t),who:ls('kho_who')||'',dev:/Mobi|iPhone|Android/i.test(navigator.userAgent)?'đt':'máy tính',pg:location.pathname.split('/').pop()||'index'};
  var a=[];try{a=JSON.parse(ls(KEY)||'[]')}catch(e){}a.push(o);ls(KEY,JSON.stringify(a.slice(-500)));
  try{fetch(URL_,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:TOK,type:'tracuu',data:o})})}catch(e){}}
