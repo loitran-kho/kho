@@ -26,6 +26,6 @@ function drawT(){var h='<div class="nb">Đánh dấu <b>tầng nào có box ch�
  document.getElementById('t').innerHTML=h;
  document.querySelectorAll('#t input[data-d]').forEach(function(c){c.onchange=function(){var d=c.dataset.d,k=+c.dataset.k,a=ST[d]||[];a=a.filter(function(x){return x!==k});if(c.checked)a.push(k);ST[d]=a;try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}drawT()}});
  function set(o){ST=o;try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}drawT()}
- document.getElementById('p1').onclick=function(){set({F1:[1,2,3]})};document.getElementById('p2').onclick=function(){var a=[];for(var k=1;k<=(T.F2||7);k++)a.push(k);if(a.length>=2){a.push(1);a.push(2)}set({F2:a})};document.getElementById('p0').onclick=function(){set({})}}
+ document.getElementById('p1').onclick=function(){set(Object.assign({},ST,{F1:[1,2,3]}))};document.getElementById('p2').onclick=function(){var a=[];for(var k=1;k<=(T.F2||7);k++)a.push(k);if(a.length>=2){a.push(1);a.push(2)}set(Object.assign({},ST,{F2:a}))};document.getElementById('p0').onclick=function(){set({})}}
 drawT();
 </script></main></body></html>
