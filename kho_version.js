@@ -1,5 +1,5 @@
 /* kho_version.js — dấu phiên bản (nhỏ, nằm dưới mọi nút). Chạm vào để xem đầy đủ. Mỗi lần giao bản mới chỉ sửa dòng V. */
-(function(){var V='2026-12-07 09:00 · Kinh Dịch: vẽ lại hào (SVG), thêm tình trạng, xu hướng, quẻ biến, giải thích vì sao ra quẻ';
+(function(){var V='2026-12-08 00:10 · Ô F1.1.2.1 (tầng 2): lưới ảnh + nạp ảnh 1 lệnh anh_o.sh';
 window.KHO_VER=V;
 /* vá dự phòng: thanh tiêu đề tự xuống dòng để nút 🗂 không bị đẩy ra ngoài màn hình (có tác dụng dù index.html/index_plus.js trên máy còn bản cũ) */
 (function(){try{var st=document.createElement('style');st.id='khoHdrFix';st.textContent='.hdr{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap!important}.hdr h1{margin:0;flex:1 1 100%!important;min-width:0}.hbt{flex:none;margin-left:auto}.hdr{gap:4px 6px!important}#gxb{margin:0!important;padding:0 6px!important;min-height:40px;min-width:38px}.hdr a[href="trang_chu.html"]{margin:0!important;padding:0 6px!important;font-size:13px!important;min-height:40px;display:inline-flex!important;align-items:center}';(document.head||document.documentElement).appendChild(st)}catch(e){}})();
