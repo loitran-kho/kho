@@ -1,0 +1,45 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bản chụp kho</title>
+<style>:root{--bg:#f4f6f8;--c:#fff;--t:#1c2733;--m:#6b7785;--l:#d8dee5}@media(prefers-color-scheme:dark){:root{--bg:#10161d;--c:#18212b;--t:#e6edf3;--m:#93a0ad;--l:#2a3643}}
+body{font:15px system-ui,sans-serif;margin:0;background:var(--bg);color:var(--t)}header{background:#0f766e;color:#fff;padding:12px 16px}main{padding:12px 16px;max-width:980px;margin:auto}
+.warn{background:#fff3cd;color:#4a3b00;border:1px solid #e0b84a;padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:13px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:10px 12px;margin:10px 0}select{font:inherit;padding:6px 8px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t);max-width:100%}
+.k span{display:inline-block;margin-right:16px}.k b{font-size:22px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 6px;border-bottom:1px solid var(--l);text-align:left}.m{color:var(--m)}.r{color:#d1343b;font-weight:700}details{margin:6px 0}summary{cursor:pointer;font-weight:600}</style></head><body>
+<header><b>🕰 Bản chụp kho — so sánh theo thời gian · NHÁP</b> <a href="trang_chu.html" style="color:#ccfbf1;margin-left:10px">🏠</a></header><main>
+<div class="warn">NHÁP chỉ ĐỌC. So “kho hiện tại” (file data.js + kho_bosung.js trên web) với một bản chụp đã lưu. Nguyên tắc: mã KK bất biến — KK không còn trong kho phải được <b>khai tử</b> (có ghi), không xoá âm thầm. Bản chụp lấy từ file tĩnh, chưa gồm số liệu Google Sheet trực tiếp.</div>
+<div class="card">So với bản chụp: <select id="a"></select> &nbsp; với: <select id="b"></select></div><div id="out"></div></main>
+<script src="data.js"></script><script src="kho_bosung.js"></script><script src="ban_chup_ds.js"></script><script src="kho_khai_tu.js" onerror="void 0"></script>
+<script>
+var $=function(i){return document.getElementById(i)};function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var DEMO=/[?&]demo=1/.test(location.search);
+function cur(){var m={};(window.KHO_DATA&&KHO_DATA.rows||[]).forEach(function(r){m[r.kk]={kk:r.kk,vt:r.vt,sku:r.sku||'',sl:String(r.sl),dvt:r.dvt||'',ten:r.ten||'',tt:r.tt||'',mc:r.mc||''}});return m}
+function fromSnap(s){var m={};s.rows.forEach(function(x){m[x[0]]={kk:x[0],vt:x[1],sku:x[2],sl:String(x[3]),dvt:x[4],ten:x[5],tt:x[6],mc:x[7]}});return m}
+var SN={};
+function load(cb){var ds=(window.KHO_BAN_CHUP_DS||[]).slice(),n=ds.length;if(!n)return cb();ds.forEach(function(d){var s=document.createElement('script');s.src='ban_chup_'+d+'.js';s.onload=s.onerror=function(){if(--n===0)cb()};document.head.appendChild(s)})}
+function init(){SN=window.KHO_BAN_CHUP||{};var C=cur();
+ if(DEMO){var base=SN[Object.keys(SN).sort().pop()];var rows=base?base.rows.slice():[];var last=rows.slice(-13).map(function(x){return x[0]});rows=rows.filter(function(x){return last.indexOf(x[0])<0}).map(function(x){return x.slice()});
+  if(rows[3])rows[3][1]='F9.9.9.9';if(rows[5])rows[5][1]='F9.9.9.8';if(rows[7])rows[7][3]=String((+rows[7][3]||0)+5);if(rows[9])rows[9][2]='TAM-DEMO';rows.push(['KK-9999','F1.1.1.1','','1','Cái','(DEMO) KK đã biến mất','','']);
+  SN['DEMO (giả lập, không phải thật)']={tao:'demo',n:rows.length,rows:rows}}
+ var keys=Object.keys(SN).sort().reverse();var a=$('a'),b=$('b');
+ a.innerHTML=keys.length?keys.map(function(k){return '<option>'+esc(k)+'</option>'}).join(''):'<option value="">(chưa có bản chụp)</option>';
+ b.innerHTML='<option value="">Kho hiện tại (web)</option>'+keys.map(function(k){return '<option>'+esc(k)+'</option>'}).join('');
+ if(DEMO&&keys.length)a.value=keys[keys.length-1]=== 'DEMO (giả lập, không phải thật)'?keys[keys.length-1]:keys[0];
+ a.onchange=b.onchange=run;run()}
+function get(k){return k?fromSnap(SN[k]):cur()}
+function run(){var ka=$('a').value,kb=$('b').value,o=$('out');if(!ka){o.innerHTML='<div class="card m">Chưa có bản chụp nào để so.</div>';return}
+ var A=get(ka),B=get(kb),KT=window.KHO_KHAI_TU||{};var moi=[],mat=[],kt=[],vt=[],sl=[],sku=[],ten=[];
+ Object.keys(B).forEach(function(k){var x=B[k],y=A[k];if(!y){moi.push(x);return}
+  if(x.vt!==y.vt)vt.push([x,y]);if(x.sl!==y.sl||x.dvt!==y.dvt)sl.push([x,y]);if(x.sku!==y.sku)sku.push([x,y]);if(x.ten!==y.ten||x.tt!==y.tt)ten.push([x,y])});
+ Object.keys(A).forEach(function(k){if(!B[k]){(KT[k]?kt:mat).push(A[k])}});
+ var L=function(k){return '<a href="index.html#'+esc(k)+'">'+esc(k)+'</a>'};
+ var sec=function(t,arr,f,warn){return '<details'+(arr.length?' open':'')+'><summary>'+t+' (<span'+(warn&&arr.length?' class="r"':'')+'>'+arr.length+'</span>)</summary>'+(arr.length?'<table>'+arr.slice(0,200).map(f).join('')+'</table>'+(arr.length>200?'<div class="m">… còn '+(arr.length-200)+' dòng</div>':''):'<div class="m">Không có.</div>')+'</details>'};
+ o.innerHTML='<div class="card k"><span><b>'+Object.keys(A).length+'</b> KK ở “'+esc(ka)+'”</span><span><b>'+Object.keys(B).length+'</b> KK ở “'+esc(kb||'kho hiện tại')+'”</span></div><div class="card">'+
+  sec('➕ KK mới',moi,function(x){return '<tr><td>'+L(x.kk)+'</td><td>'+esc(x.vt)+'</td><td>'+esc(x.ten)+'</td><td>'+esc(x.sl)+' '+esc(x.dvt)+'</td></tr>'})+
+  sec('📍 Đổi vị trí',vt,function(p){return '<tr><td>'+L(p[0].kk)+'</td><td>'+esc(p[1].vt)+' → <b>'+esc(p[0].vt)+'</b></td><td>'+esc(p[0].ten)+'</td></tr>'})+
+  sec('🔢 Đổi số lượng / đơn vị',sl,function(p){return '<tr><td>'+L(p[0].kk)+'</td><td>'+esc(p[1].sl)+' '+esc(p[1].dvt)+' → <b>'+esc(p[0].sl)+' '+esc(p[0].dvt)+'</b></td><td>'+esc(p[0].ten)+'</td></tr>'})+
+  sec('🏷 Đổi SKU',sku,function(p){return '<tr><td>'+L(p[0].kk)+'</td><td>'+esc(p[1].sku||'—')+' → <b>'+esc(p[0].sku||'—')+'</b></td><td>'+esc(p[0].ten)+'</td></tr>'})+
+  sec('📝 Đổi tên / tình trạng',ten,function(p){return '<tr><td>'+L(p[0].kk)+'</td><td>'+esc(p[1].ten)+' · '+esc(p[1].tt)+' → <b>'+esc(p[0].ten)+' · '+esc(p[0].tt)+'</b></td></tr>'})+
+  sec('⚠ KK biến mất mà chưa khai tử (vi phạm “KK bất biến”)',mat,function(x){return '<tr><td>'+esc(x.kk)+'</td><td>'+esc(x.vt)+'</td><td>'+esc(x.ten)+'</td></tr>'},true)+
+  sec('🪦 KK đã khai tử (hợp lệ)',kt,function(x){return '<tr><td>'+esc(x.kk)+'</td><td>'+esc(x.vt)+'</td><td>'+esc(x.ten)+'</td></tr>'})+'</div>'+
+  (DEMO?'<div class="warn">Đang ở chế độ DEMO: bản “giả lập” được tạo từ dữ liệu hiện tại có chủ ý sửa vài dòng để thử trang.</div>':'')}
+load(init);
+</script><script src="kho_version.js"></script></body></html>
