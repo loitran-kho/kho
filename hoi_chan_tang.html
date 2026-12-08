@@ -1,0 +1,65 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hội chẩn tầng kệ</title>
+<style>:root{--bg:#f4f6f8;--c:#fff;--t:#1c2733;--m:#6b7785;--l:#d8dee5}@media(prefers-color-scheme:dark){:root{--bg:#10161d;--c:#18212b;--t:#e6edf3;--m:#93a0ad;--l:#2a3643}}
+body{font:15px system-ui,sans-serif;margin:0;background:var(--bg);color:var(--t)}header{background:#6d28d9;color:#fff;padding:12px 16px}main{padding:12px 16px;max-width:1000px;margin:auto}
+.warn{background:#fff3cd;color:#4a3b00;border:1px solid #e0b84a;padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:13px}
+textarea{width:100%;min-height:200px;box-sizing:border-box;font:14px ui-monospace,monospace;padding:8px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t)}
+button{font:inherit;padding:7px 12px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t);margin:4px 4px 4px 0;cursor:pointer}.card{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:10px 12px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;border-bottom:1px solid var(--l);text-align:left;vertical-align:top}.m{color:var(--m)}.k b{font-size:22px}.k span{display:inline-block;margin-right:18px}
+.diff{background:rgba(224,123,0,.15)}h2{font-size:16px;margin:12px 0 6px}</style></head><body>
+<header><b>🏛 Hội chẩn tầng kệ — NHÁP</b> <a href="danh_gia_tang.html" style="color:#ddd6fe;margin-left:10px">Đánh giá tầng (máy)</a> <a href="trang_chu.html" style="color:#c7d2fe;margin-left:8px">🏠</a></header><main>
+<div class="warn">NHÁP chỉ ĐỌC dữ liệu kho, không ghi vào Sheet. Dán bệnh án của người (theo mẫu), trang bóc tách, đặt cạnh số liệu của máy để thấy chỗ lệch. “Tín hiệu máy” là ước lượng đơn giản từ dữ liệu hiện có, không thay cho kiểm tra thực tế. Bản nháp lưu tạm trên máy này.</div>
+<div class="card"><b>Mẫu mỗi box</b> (copy rồi điền, mỗi box cách nhau 1 dòng trống; bắt buộc có mã ô dạng F1.1.1.x):
+<pre id="mau" style="white-space:pre-wrap;margin:6px 0">Box: F1.1.1.x
+Số loại (SKU): x
+Triệu chứng: ...
+Rủi ro: ...
+Chẩn đoán: 🟢 / 🟡 / 🔴
+Đề xuất: ...</pre><button id="cm">Chép mẫu</button></div>
+<textarea id="in" placeholder="Dán các box vào đây…"></textarea>
+<div><button id="go">Tổng hợp</button><button id="md">Tải benh_an.md</button><button id="cp">Chép bản tóm tắt</button><button id="clr">Xoá</button></div>
+<div id="out"></div>
+</main>
+<script src="data.js"></script><script src="kho_bosung.js"></script><script src="trong_luong.js"></script><script src="tai_trong.js"></script><script src="kho_geo.js"></script><script src="kho_box_v5.js"></script><script src="kho_loai_box.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var ROWS=(function(){var m={},o=[];(window.KHO_DATA&&KHO_DATA.rows||[]).forEach(function(r){m[r.kk]=1;o.push(r)});((window.KHO_BOSUNG&&KHO_BOSUNG.rows)||[]).forEach(function(r){if(!m[r.kk])o.push(r)});return o})();
+function dims(s){s=String(s||'').replace(/,/g,'.');var u=/\bcm\b/i.test(s)?10:1,m=/[Øø⌀]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(s);if(m)return{v:Math.PI*Math.pow(+m[1]*u/2,2)*(+m[2]*u)};m=/(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(s);return m?{v:m[1]*u*m[2]*u*m[3]*u}:null}
+function qty(r){var q=parseFloat(String(r.sl||'').replace(',','.'));return q>0?q:0}
+/* ---- bóc tách văn bản của người ---- */
+function grade(t){t=String(t||'');if(/🔴|rối loạn|nguy|cần xử lý/i.test(t))return 'r';if(/🟡|cần chỉnh|theo dõi/i.test(t))return 'y';if(/🟢|khỏe|khoẻ|tốt/i.test(t))return 'g';return ''}
+function parse(txt){var parts=txt.split(/\n\s*\n/),out=[];parts.forEach(function(p){var m=/F\d+\.\d+\.\d+\.\d+/.exec(p);if(!m)return;
+  var f=function(re){var x=re.exec(p);return x?x[1].trim():''};
+  var d=f(/Chẩn đoán[^:\n]*:\s*([^\n]*)/i);
+  out.push({loc:m[0],sku:f(/(?:Số loại|SKU)[^:\n]*:\s*([^\n]*)/i),tc:f(/Triệu chứng[^:\n]*:\s*([^\n]*)/i),rr:f(/Rủi ro[^:\n]*:\s*([^\n]*)/i),cd:d,g:grade(d),dx:f(/Đề xuất[^:\n]*:\s*([^\n]*)/i)})});return out}
+/* ---- số liệu máy cho 1 ô ---- */
+function machine(loc){var rs=ROWS.filter(function(r){return r.vt===loc}),p=loc.split('.'),o={n:rs.length,sku:0,miss:0,xn:0,fill:null,kgp:null,sev:0};if(!rs.length)return o;
+ var s={};rs.forEach(function(r){s[r.sku||r.kk]=1;if(r.ai==='Cần xác nhận')o.xn++});o.sku=Object.keys(s).length;
+ try{var b=BX.cell(p[0]+'.'+p[1],+p[2],+p[3]),I=b&&BX.info(b.t),vol=0,kg=0,kgh=0;rs.forEach(function(r){var d=dims(r.kt),q=qty(r);if(d&&q)vol+=d.v*q;else o.miss++;var e=window.TT&&TT.est(r);if(e&&e.kg!=null){kg+=e.kg;if(e.conf!=='thấp')kgh+=e.kg}});
+  if(I&&I.L){o.fill=vol/(I.L*I.W*I.H*0.8)*100;var cap=TT.CFG.BOX_KG['Type '+b.t];if(cap&&kgh)o.kgp=kgh/cap*100;o.type='Type '+b.t}}catch(e){}
+ if(o.fill!=null&&o.fill>100)o.sev+=3;else if(o.fill!=null&&o.fill>=80)o.sev+=2;if(o.kgp!=null&&o.kgp>100)o.sev+=3;if(o.miss)o.sev+=1;if(o.xn)o.sev+=1;if(o.n>40)o.sev+=1;
+ o.g=o.sev>=5?'r':o.sev>=2?'y':'g';return o}
+var IC={g:'🟢',y:'🟡',r:'🔴','':'⚪'};
+function run(){var txt=$('in').value;try{localStorage.setItem('kho_hoichan',txt)}catch(e){}
+ var L=parse(txt);if(!L.length){$('out').innerHTML='<div class="card m">Chưa thấy box nào. Mỗi box cần có mã ô như F1.1.1.10.</div>';return}
+ L.forEach(function(x){x.m=machine(x.loc)});
+ var cnt={g:0,y:0,r:0,'':0};L.forEach(function(x){cnt[x.g]++});
+ var tang=L[0].loc.split('.').slice(0,3).join('.');var have={};L.forEach(function(x){have[x.loc]=1});
+ var miss=[];for(var i=1;i<=18;i++){var c=tang+'.'+i;if(!have[c]&&ROWS.some(function(r){return r.vt===c}))miss.push(c)}
+ var kw={'hộp chia ngăn / Parts Case':/parts case|chia ngăn|hộp chia/i,'Cờ lệnh / nhãn to':/cờ|nhãn (to|lớn)|in nhãn/i,'Vách ngăn / Box-trong-Box':/vách|box.?trong.?box/i,'Chuyển / điều chuyển món':/chuyển|di dời|điều chuyển|hạ xuống/i};
+ var kc={};Object.keys(kw).forEach(function(k){kc[k]=L.filter(function(x){return kw[k].test(x.dx)}).map(function(x){return x.loc})});
+ var diff=L.filter(function(x){return x.g&&x.m.n&&x.g!==x.m.g});
+ var h='<div class="card k"><span><b>'+L.length+'</b> box đã nhập</span><span>🟢 <b>'+cnt.g+'</b></span><span>🟡 <b>'+cnt.y+'</b></span><span>🔴 <b>'+cnt.r+'</b></span>'+(cnt['']?'<span>⚪ <b>'+cnt['']+'</b> chưa có kết luận</span>':'')+(miss.length?'<div class="m">Chưa nhập: '+miss.map(function(c){return esc(c.split('.').pop())}).join(', ')+' (có dữ liệu trong kho)</div>':'')+'</div>';
+ h+='<div class="card"><table><tr><th>Box</th><th>Người</th><th>Máy</th><th>SKU (người/máy)</th><th>% sức chứa</th><th>Triệu chứng · rủi ro · đề xuất</th></tr>'+L.map(function(x){var m=x.m,d=x.g&&m.n&&x.g!==m.g;
+  return '<tr'+(d?' class="diff"':'')+'><td><a href="index.html#'+esc(x.loc)+'">'+esc(x.loc)+'</a></td><td>'+IC[x.g]+'</td><td>'+(m.n?IC[m.g]:'<span class="m">—</span>')+'</td><td>'+esc(x.sku||'?')+' / '+(m.n?m.sku:'—')+'</td><td>'+(m.fill!=null?Math.round(m.fill)+'%':'—')+(m.kgp!=null?'<br><span class="m">'+Math.round(m.kgp)+'% kg (đáng tin)</span>':'')+'</td><td>'+esc(x.tc)+(x.rr?'<br><b>Rủi ro:</b> '+esc(x.rr):'')+(x.dx?'<br><b>Đề xuất:</b> '+esc(x.dx):'')+'</td></tr>'}).join('')+'</table><div class="m">Dòng nền cam = người và máy kết luận khác nhau: nên cùng xem lại.</div></div>';
+ h+='<div class="card"><h2>Nhóm đề xuất của người (đếm theo số box, chưa phải số lượng cần mua)</h2><ul>'+Object.keys(kc).map(function(k){return '<li>'+esc(k)+': <b>'+kc[k].length+'</b> box'+(kc[k].length?' ('+kc[k].map(function(c){return esc(c.split('.').pop())}).join(', ')+')':'')+'</li>'}).join('')+'</ul></div>';
+ $('out').innerHTML=h;window.__L=L;window.__tang=tang;window.__cnt=cnt;window.__diff=diff;window.__kc=kc}
+function summary(){var L=window.__L||[];if(!L.length)return '';var c=window.__cnt;var s='# Bệnh án '+window.__tang+' — '+new Date().toLocaleDateString('vi-VN')+'\n\nTổng: '+L.length+' box · 🟢 '+c.g+' · 🟡 '+c.y+' · 🔴 '+c.r+(c['']?' · ⚪ '+c['']:'')+'\n\n';
+ L.forEach(function(x){s+='## '+x.loc+' '+IC[x.g]+'  (máy: '+(x.m.n?IC[x.m.g]:'—')+')\n- SKU: '+(x.sku||'?')+' (máy đếm '+x.m.sku+')\n- Triệu chứng: '+x.tc+'\n- Rủi ro: '+x.rr+'\n- Chẩn đoán: '+x.cd+'\n- Đề xuất: '+x.dx+'\n'+(x.m.fill!=null?'- Máy: '+Math.round(x.m.fill)+'% sức chứa'+(x.m.kgp!=null?', '+Math.round(x.m.kgp)+'% tải hộp (chỉ tính kg đáng tin)':'')+'\n':'')+'\n'});
+ if(window.__diff.length)s+='## Chỗ người và máy khác nhau\n'+window.__diff.map(function(x){return '- '+x.loc+': người '+IC[x.g]+' / máy '+IC[x.m.g]}).join('\n')+'\n';return s}
+$('go').onclick=run;$('clr').onclick=function(){$('in').value='';$('out').innerHTML='';try{localStorage.removeItem('kho_hoichan')}catch(e){}};
+$('cm').onclick=function(){var t=$('mau').textContent;try{navigator.clipboard.writeText(t)}catch(e){$('in').value=t}};
+$('cp').onclick=function(){var t=summary();try{navigator.clipboard.writeText(t)}catch(e){$('in').value=t}};
+$('md').onclick=function(){var t=summary();if(!t)return;var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/markdown'}));a.download='benh_an_'+(window.__tang||'tang').replace(/\./g,'_')+'.md';a.click()};
+try{var sv=localStorage.getItem('kho_hoichan');if(sv){$('in').value=sv;run()}}catch(e){}
+</script><script src="kho_version.js"></script></body></html>
