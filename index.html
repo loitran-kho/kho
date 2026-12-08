@@ -223,7 +223,7 @@ function card(r){
   if(r.hh)h+='<div class="tem">Tem huy hiệu <b>#'+esc(r.hh)+'</b> = số dán trên túi, <u>không phải số ô</u> (ô là '+esc(r.vt)+').</div>';
   h+=dupHTML(r)+tdHTML(r);
   h+='<div class="qa"><button type="button" data-qa="X" data-kk="'+r.kk+'">➖ Xuất nhanh</button><button type="button" data-qa="D" data-kk="'+r.kk+'">➕ Báo kiểm kê lệch</button></div><div class="qnote">Hai nút này chỉ ghi vào <b>Nhật ký trên máy/trình duyệt này</b>, chưa tự gửi lên Sheet. Muốn lưu chính thức: mở 📖 Nhật ký → tải CSV → dán vào Sheet tổng. Tồn sổ vẫn giữ nguyên.</div>';
-  var ik=IMG_ALIAS[r.kk]||r.kk,IL=IMG_LOC[r.vt],pic=(IL?IL.mini:IMG_BASE)+encodeURIComponent(ik)+'.jpg', big=(IL?IL.big:IMG_BIG)+encodeURIComponent(ik)+'.jpg';
+  var ik=IMG_ALIAS[r.kk]||r.kk,IL=IMG_LOC[r.vt]||autoIL(r.vt),pic=(IL?IL.mini:IMG_BASE)+encodeURIComponent(ik)+'.jpg', big=(IL?IL.big:IMG_BIG)+encodeURIComponent(ik)+'.jpg';
   h+=lechHTML(r);
   h+='<div class="qrow"><div class="qcol"><div class="qty"><b>'+esc(r.sl)+'</b><span>'+esc(r.dvt)+' · tồn sổ</span></div>';
   if(r.sld)h+='<div class="qd">'+esc(r.sld)+'</div>';
@@ -253,13 +253,18 @@ var GALLERY={'F1.1.2.1':{dir:'img/F1_1_2_1/',mini:'mini/',pano:[['toancanh_1.jpg
  'KK-0043.jpg','KK-0044.jpg','KK-0045.jpg','KK-0046.jpg','KK-0047.jpg','KK-0048.jpg','KK-0049.jpg','KK-0050.jpg','KK-0051.jpg','KK-0052.jpg','KK-0053.jpg','KK-0054.jpg','KK-0055.jpg']}};
 /* Ô khai {dir, pano:[[tên,chú thích],...]} (không có files): lưới ảnh TỰ SINH từ DATA (mọi mã KK có vt=ô đó) → dir+KK-xxxx.jpg / dir+big/KK-xxxx.jpg. Không cần liệt kê từng KK. */
 function galFiles(loc,g){if(g.files)return g.files;var k=DATA.filter(function(r){return r.vt===loc&&/^KK-\d{4}$/.test(r.kk)}).map(function(r){return r.kk}).sort();return (g.pano||[]).concat(k.map(function(x){return x+'.jpg'}))}
-function galHTML(loc){var g=GALLERY[loc];if(!g)return '';var by={};DATA.forEach(function(r){by[r.kk]=r});var fl=galFiles(loc,g);
+/* TỰ ĐỘNG từ 08/12: ô tầng >=2 (F1.1.2.x, F1.1.3.x…) không cần khai báo IMG_LOC/GALLERY/GALLERY_PAGE nữa: ảnh nằm ở img/<mã ô, dấu chấm→gạch dưới>/{mini,big}/ và lưới ở gallery_o.html#<mã ô>. Ô tầng 1 giữ khai báo riêng như cũ. */
+function autoOk(loc){return /^F\d+\.\d+\.(?:[2-9]|\d{2,})\.\d+$/.test(String(loc||''))}
+function autoDir(loc){return 'img/'+String(loc).replace(/\./g,'_')+'/'}
+function autoIL(loc){return autoOk(loc)?{mini:autoDir(loc)+'mini/',big:autoDir(loc)+'big/'}:null}
+function autoGal(loc){return autoOk(loc)?{dir:autoDir(loc),mini:'mini/',pano:[['toancanh_1.jpg','Toàn cảnh '+loc+' (1)'],['toancanh_2.jpg','Toàn cảnh '+loc+' (2)']]}:null}
+function galHTML(loc){var g=GALLERY[loc]||autoGal(loc);if(!g)return '';var by={};DATA.forEach(function(r){by[r.kk]=r});var fl=galFiles(loc,g);
   var a=fl.map(function(f){var file=Array.isArray(f)?f[0]:f,cap=Array.isArray(f)?f[1]:'',lab='Toàn cảnh',m=/^(KK-\d{4})\./i.exec(file);
     if(m){var k=m[1].toUpperCase(),r=by[k];lab=k;cap=k+(r&&r.ten?' · '+r.ten:'')}
     var pf=m&&IMG_ALIAS[m[1].toUpperCase()]?IMG_ALIAS[m[1].toUpperCase()]+'.jpg':file;
     var sm=g.dir+(g.mini||'')+pf,big=g.dir+'big/'+pf;
     return '<a class="pic" href="'+big+'" data-big="'+big+'" data-small="'+sm+'" data-cap="'+esc(cap)+'" aria-label="Phóng to: '+esc(cap)+'"><img src="'+sm+'" alt="'+esc(cap)+'" loading="lazy" onerror="this.parentNode.style.display=\'none\'"><span>'+esc(lab)+'</span></a>'}).join('');
-  return '<details class="gal" open><summary>Ảnh thực tế tại ô '+esc(loc)+' ('+fl.length+' ảnh)</summary><div class="galg">'+a+'</div>'+(GALLERY_PAGE[loc]?'<p><a href="'+GALLERY_PAGE[loc]+'" target="_blank" rel="noopener">Mở trang lưới ảnh đầy đủ ↗</a></p>':'')+'</details>'}
+  return '<details class="gal" open><summary>Ảnh thực tế tại ô '+esc(loc)+' ('+fl.length+' ảnh)</summary><div class="galg">'+a+'</div>'+((GALLERY_PAGE[loc]||(autoOk(loc)?'gallery_o.html#'+loc:''))?'<p><a href="'+(GALLERY_PAGE[loc]||'gallery_o.html#'+loc)+'" target="_blank" rel="noopener">Mở trang lưới ảnh đầy đủ ↗</a></p>':'')+'</details>'}
 function boxView(loc){
   var rs=DATA.filter(function(r){return r.vt===loc}).sort(function(a,b){return (+a.hh||999)-(+b.hh||999)});
   var cpx=capOf(loc),tn=(cpx.type||'').replace(/\D/g,''),bd=cpx.type?boxDim(cpx.type,loc.split('.')[0]):null,bcap=cpx.type+(bd?' · '+bd.join('×')+' mm':'')+' · ô '+loc;
