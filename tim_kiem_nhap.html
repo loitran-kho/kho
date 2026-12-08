@@ -15,13 +15,14 @@ input,select,button{font:inherit;padding:8px 10px;border:1px solid var(--l);bord
 <br><select id="fm"></select> <select id="fb"></select> <select id="fv"></select>
 <div class="m" style="margin-top:4px" id="nqnote">Hình dạng/cỡ dùng kích thước đã ghi; nặng/nhẹ dùng trọng lượng ƯỚC. Màu sắc, bề mặt, vật liệu: <b>chưa có dữ liệu</b> (đang chờ Acc3 điền, tra Internet). Giá trị có dấu "?" = độ tin cậy trung bình.</div><div id="o2"></div></div></details>
 <div class="m">Ghi nhận lượt tìm để biết nhu cầu (bỏ bằng <code>?nolog=1</code>).</div></main>
-<script src="data.js"></script><script src="kho_bosung.js"></script><script src="ten_day_du.js"></script><script src="trong_luong.js"></script><script src="tai_trong.js"></script><script src="tu_dien_dan_gian.js"></script><script src="ngoai_quan.js"></script>
+<script src="data.js"></script><script src="kho_bosung.js"></script><script src="ten_day_du.js"></script><script src="trong_luong.js"></script><script src="tai_trong.js"></script><script src="tu_dien_dan_gian.js"></script><script src="ngoai_quan.js"></script><script src="kho_dvt.js"></script>
 <script>
 function fold(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
 var ROWS=(function(){var m={},o=[];(KHO_DATA.rows||[]).forEach(function(r){m[r.kk]=1;o.push(r)});((window.KHO_BOSUNG&&KHO_BOSUNG.rows)||[]).forEach(function(r){if(!m[r.kk])o.push(r)});return o})();
 var THR={'10':'1/8','13':'1/4','14':'1/4','17':'3/8','21':'1/2','5':'m5'};   /* quy đổi "ren N" dân gian → ren inch/hệ M (MẪU, cần kiểm) */
 function dd(r){return window.TEN_DD&&TEN_DD[r.kk]?TEN_DD[r.kk].n:''}
 ROWS.forEach(function(r){r._h=fold([r.kk,r.vt,r.sku,r.ten,dd(r),r.model,r.hang,r.gc,r.dt,r.loai].join(' '));r._p=fold(r.model+' '+r.sku+' '+r.ten).split(/[^a-z0-9\/\.]+/).filter(Boolean)});
+ROWS.forEach(function(r){if(window.KHO_DVT_SEARCH)r._h+=' '+fold(KHO_DVT_SEARCH(r))});
 var NQ=window.NGOAI_QUAN||{};ROWS.forEach(function(r){var n=NQ[r.kk];if(n)r._h+=' '+fold([n.mau,n.bm,n.vl,n.dung].join(' '))});
 window.DATA=ROWS;window.hay=function(r){return r._h};
 function parse(raw){var q=fold(raw).trim(),T=[],note=[];
@@ -40,7 +41,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function thread(r){var m=/(\d\/\d|m\d)(?![0-9])/.exec(fold(r.model+' '+r.ten));return m?m[1]:''}
 function card(r,extra){var th=thread(r),same='';
  if(th){var o=ROWS.filter(function(x){return x.kk!==r.kk&&x.sku!==r.sku&&thread(x)===th}).slice(0,6);if(o.length)same='<div class="m">🔧 Cùng ren '+esc(th.toUpperCase())+' (gợi ý tham khảo, kiểm datasheet): '+o.map(function(x){return'<a href="index.html#'+x.kk+'">'+esc(x.model||x.kk)+'</a>'}).join(' · ')+'</div>'}
- return'<div class="card"><div class="b">'+esc(r.ten)+'</div>'+(dd(r)?'<div class="m">📝 '+esc(dd(r))+'</div>':'')+'<div class="m">'+r.kk+' · '+esc(r.vt)+' · '+esc(r.hang)+' '+esc(r.model)+' · tồn '+esc(r.sl)+' '+esc(r.dvt)+(extra?' · '+extra:'')+'</div>'+
+ return'<div class="card"><div class="b">'+esc(r.ten)+'</div>'+(dd(r)?'<div class="m">📝 '+esc(dd(r))+'</div>':'')+'<div class="m">'+r.kk+' · '+esc(r.vt)+' · '+esc(r.hang)+' '+esc(r.model)+' · tồn '+esc(r.sl)+' '+esc(r.dvt)+(extra?' · '+extra:'')+'</div>'+(window.KHO_DVT_HTML?KHO_DVT_HTML(r,esc):'')+
  '<div style="margin-top:6px"><a href="index.html#'+r.kk+'">Mở thẻ</a> · <a target="_blank" rel="noopener" href="kho_3D_toan_kho.html#to='+esc(r.vt)+'">Xem ô trên 3D</a> · <a target="_blank" rel="noopener" href="kho_3D_toan_kho.html#to='+esc(r.vt)+'&walk=1">Đi bộ</a> · <a target="_blank" rel="noopener" href="kho_3D_three.html#to='+esc(r.vt)+'&tp=1">⚡ Dịch chuyển</a> · <button class="s" onclick="goi(\''+r.kk+'\')">Gọi là gì?</button></div>'+same+'</div>'}
 function run(){var raw=document.getElementById('q').value,P=parse(raw),o=document.getElementById('o'),ex=document.getElementById('exp');
  if(!raw.trim()){o.innerHTML='';ex.textContent='';return}
