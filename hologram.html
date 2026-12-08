@@ -87,7 +87,7 @@ function pick(r){var d=parseKT(r.kt);if(!d)return null;var n=((r.ten||'')+' '+(r
  if(d.cyl)return {shape:'fitting',p:{L:d.L,D:d.D}};
  if(/^lr-|\blr-d|lrp|itv20|điều áp|dieu ap/.test(n)&&!/lfr/.test(n))return {shape:'regulator',p:{L:d.L,W:d.W,H:d.H}};
  if(/lfr|ms6|mafr|afc|lọc|loc\b|regulator|giảm áp|giam ap/.test(n))return {shape:'frl',p:{L:d.L,W:d.W,H:d.H}};
- if(/van|valve|mhe|vsva|vn-|solenoid/.test(n)&&d.L>=60)return {shape:'valve',p:{L:d.L,W:d.W,H:d.H}};
+ if(/van|valve|mhe|mfh|jmfh|vsva|vn-|solenoid|4v\d/.test(n)&&d.L>=60)return {shape:'valve',p:{L:d.L,W:d.W,H:d.H}};
  return {shape:'box',p:{L:d.L,W:d.W,H:d.H}}}
 var kk=decodeURIComponent(location.hash.replace('#','')).toUpperCase(),rows=(window.KHO_DATA&&KHO_DATA.rows)||[],r=rows.filter(function(x){return x.kk===kk})[0];
 var info=document.getElementById('info'),holo=document.getElementById('holo');

@@ -25,6 +25,8 @@ function qn(r){return parseFloat(String(r.sl||'').replace(',','.'))||0}
 function viOf(r){try{var n=window.KHO_TEN_OF&&KHO_TEN_OF(r);return n&&n.vi?n.vi+' '+(n.en||''):''}catch(e){return ''}}
 function txt(k){var r=SK[k][0];return k+' '+r.ten+' '+(r.model||'')+' '+(r.hang||'')+' '+viOf(r)}
 function hit(q,t){var a=norm(q).split(' ').filter(Boolean);if(!a.length)return false;var n=' '+norm(t)+' ';return a.every(function(x){return n.indexOf(x)>=0})}
+/* Tên Thẻ Con = SKU › vị trí › tem # › lô (phân biệt từng túi/lô cùng SKU) */
+function conName(r){return (r.sku||'(chưa SKU)')+' › '+(r.vt||'?')+' › tem #'+(r.hh||'?')+(r.lo?' › lô '+r.lo:'')+' ('+r.kk+')'}
 function nameOf(rs){var r=rs[0];return (window.KHO_TEN_TITLE?KHO_TEN_TITLE(r):r.ten)||r.ten}
 var CUR=null,FOCUS='',FIL='all',TAB='cha';
 function tabs(){[].forEach.call($('tabs').children,function(b){b.className=b.dataset.t===TAB?'on':''});['cha','nhap','bang'].forEach(function(t){$('s_'+t).className=t===TAB?'':'hide'})}
@@ -45,7 +47,7 @@ function chaView(){var h=pick();if(!CUR){$('s_cha').innerHTML=h+'<p class="m">Ch
  var T2='<div class="hd chips" id="chips">'+chips.map(function(c){return '<button data-f="'+esc(c[0])+'" class="'+(FIL===c[0]?'on':'')+'">'+esc(c[1])+'</button>'}).join('')+'<span class="m" style="align-self:center">💡 Dòng trên cùng gợi ý xuất trước (FIFO theo ngày nhập)</span></div>';
  var L=rs.filter(function(r){return FIL==='all'||(FIL.indexOf('h:')===0&&(r.hang||'chưa rõ')===FIL.slice(2))||(FIL.indexOf('c:')===0&&cond(r)===FIL.slice(2))});
  L.sort(function(a,b){var x=dt(a.nn),y=dt(b.nn);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return x-y});
- var T3=L.map(function(r,i){var f=FOCUS===r.kk,c=cond(r);return '<div class="kid'+(f?' f':'')+'" id="'+r.kk+'">'+(f?'<span class="pill y">ĐANG CẦM TRÊN TAY</span>':'')+(i===0&&!f&&dt(r.nn)!=null?'<span class="pill g">Gợi ý xuất trước</span>':'')+'<span class="pill '+(c==='Mới'?'g':c==='Cũ'||c==='Tháo máy'?'y':'')+'">'+esc(c)+'</span><b>'+esc(r.hang||'chưa rõ hãng')+'</b>'+(r.tt&&r.tt!=='Đạt'?' <span class="pill r">'+esc(r.tt)+'</span>':'')+
+ var T3=L.map(function(r,i){var f=FOCUS===r.kk,c=cond(r);return '<div class="kid'+(f?' f':'')+'" id="'+r.kk+'">'+(f?'<span class="pill y">ĐANG CẦM TRÊN TAY</span>':'')+(i===0&&!f&&dt(r.nn)!=null?'<span class="pill g">Gợi ý xuất trước</span>':'')+'<span class="pill '+(c==='Mới'?'g':c==='Cũ'||c==='Tháo máy'?'y':'')+'">'+esc(c)+'</span><b>'+esc(r.hang||'chưa rõ hãng')+'</b>'+'<div style="margin:4px 0;font-weight:700;color:#9fd0ff">🧩 Thẻ Con: '+esc(conName(r))+'</div>'+(r.tt&&r.tt!=='Đạt'?' <span class="pill r">'+esc(r.tt)+'</span>':'')+
   '<div class="m">📦 Vị trí <b>'+esc(r.vt)+'</b> · 🏷 Mã túi <b>'+esc(r.kk)+'</b> · TEM <b>'+esc(r.hh||'?')+'</b> · Lô '+esc(r.lo||'—')+' · Ngày nhập '+esc(r.nn||'—')+(r.nsx?' · SX '+esc(r.nsx):'')+'</div>'+
   '<div style="font-size:20px;font-weight:800;margin-top:4px">'+esc(r.sl)+' <small class="m">'+esc(r.dvt||'')+'</small></div>'+
   '<div class="row"><a class="btn" href="kho_3D_three.html#to='+esc(r.vt)+'&walk=1" target="_blank" rel="noopener">🔴 Đường đỏ 3D</a><a class="btn" href="tim_duong.html#go='+esc(r.vt)+'" target="_blank" rel="noopener">🧭 Chỉ đường</a><a class="btn" href="index.html#'+esc(r.kk)+'">− Xuất nhanh / thẻ gốc</a></div></div>'}).join('')||'<div class="kid m">Không có dòng nào với bộ lọc này.</div>';
