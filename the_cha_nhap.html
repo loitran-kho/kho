@@ -11,7 +11,7 @@ input,select,textarea{background:#0e1633;color:#fff;border:1px solid #5b78d6;bor
 <div class="nb">NHÁP chạy song song, <b>chỉ ĐỌC dữ liệu kiểm kê, không ghi vào Sheet/dữ liệu</b>. Thẻ Cha = gom mọi dòng KK cùng SKU nội bộ (KN-xxxx). Tem QR cũ <b>KK-xxxx</b> vẫn dùng: mở <code>#KK-0192</code> sẽ ra Thẻ Cha và tô sáng đúng dòng. “Nhập nhanh” chỉ tra trùng + soạn dòng nhập, lưu tạm trên máy này; muốn chính thức thì copy/CSV gửi Acc1 hoặc dán vào Sheet.</div>
 <div class="tabs" id="tabs"><button data-t="cha">Thẻ Cha</button><button data-t="nhap">⚡ Nhập nhanh</button><button data-t="bang">Cấu trúc 3 bảng</button></div>
 <section id="s_cha"></section><section id="s_nhap" class="hide"></section><section id="s_bang" class="hide"></section>
-<script src="data.js"></script><script src="kho_dvt.js"></script><script src="kho_bosung.js"></script>
+<script src="data.js"></script><script src="kho_dvt.js"></script><script src="kho_bo_mach.js"></script><script src="kho_bosung.js"></script>
 <script>
 var ROWS=KHO_DATA.rows;window.DATA=ROWS;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -49,7 +49,7 @@ function chaView(){var h=pick();if(!CUR){$('s_cha').innerHTML=h+'<p class="m">Ch
  L.sort(function(a,b){var x=dt(a.nn),y=dt(b.nn);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return x-y});
  var T3=L.map(function(r,i){var f=FOCUS===r.kk,c=cond(r);return '<div class="kid'+(f?' f':'')+'" id="'+r.kk+'">'+(f?'<span class="pill y">ĐANG CẦM TRÊN TAY</span>':'')+(i===0&&!f&&dt(r.nn)!=null?'<span class="pill g">Gợi ý xuất trước</span>':'')+'<span class="pill '+(c==='Mới'?'g':c==='Cũ'||c==='Tháo máy'?'y':'')+'">'+esc(c)+'</span><b>'+esc(r.hang||'chưa rõ hãng')+'</b>'+'<div style="margin:4px 0;font-weight:700;color:#9fd0ff">🧩 Thẻ Con: '+esc(conName(r))+'</div>'+(r.tt&&r.tt!=='Đạt'?' <span class="pill r">'+esc(r.tt)+'</span>':'')+
   '<div class="m">📦 Vị trí <b>'+esc(r.vt)+'</b> · 🏷 Mã túi <b>'+esc(r.kk)+'</b> · TEM <b>'+esc(r.hh||'?')+'</b> · Lô '+esc(r.lo||'—')+' · Ngày nhập '+esc(r.nn||'—')+(r.nsx?' · SX '+esc(r.nsx):'')+'</div>'+
-  '<div style="font-size:20px;font-weight:800;margin-top:4px">'+esc(r.sl)+' <small class="m">'+esc(r.dvt||'')+'</small></div>'+(window.KHO_DVT_HTML?KHO_DVT_HTML(r,esc):'')+
+  '<div style="font-size:20px;font-weight:800;margin-top:4px">'+esc(r.sl)+' <small class="m">'+esc(r.dvt||'')+'</small></div>'+(window.KHO_DVT_HTML?KHO_DVT_HTML(r,esc):'')+(window.KHO_BOMACH_HTML?KHO_BOMACH_HTML(r,esc):'')+
   '<div class="row"><a class="btn" href="kho_3D_three.html#to='+esc(r.vt)+'&walk=1" target="_blank" rel="noopener">🔴 Đường đỏ 3D</a><a class="btn" href="tim_duong.html#go='+esc(r.vt)+'" target="_blank" rel="noopener">🧭 Chỉ đường</a><a class="btn" href="index.html#'+esc(r.kk)+'">− Xuất nhanh / thẻ gốc</a></div></div>'}).join('')||'<div class="kid m">Không có dòng nào với bộ lọc này.</div>';
  var sib=SKL.filter(function(k){if(k===CUR)return false;var a=norm(nameOf(rs)).split(' ').slice(0,3).join(' '),b=norm(SK[k][0].ten).split(' ').slice(0,3).join(' ');return a&&a===b}).slice(0,6);
  var T4='<div class="hd m" style="border-top:1px solid #22306a;border-bottom:0">🔗 Anh em cùng họ (<b>gợi ý theo tên giống nhau, chưa chắc lắp lẫn</b> — khác ren/khác cỡ thì KHÔNG dùng thay): '+(sib.length?sib.map(function(k){return '<a href="#'+k+'">'+k+'</a>'}).join(' · '):'chưa thấy')+'<div class="row"><button class="btn" id="addlot">+ Nhập thêm lô mới vào '+esc(CUR)+'</button></div></div>';
