@@ -57,6 +57,7 @@ a{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 12px}
 .chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok)}
 .chip.warn{background:var(--warnbg);color:var(--warn)}
+.hr{display:flex;align-items:center;gap:8px}.openq{border:0;border-radius:8px;background:var(--ink);color:#fff;font:600 13px/1.25 var(--sans);padding:8px 10px;cursor:pointer;text-align:center}
 .open{display:block;width:calc(100% - 32px);margin:4px 16px 16px;padding:14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font:600 16px var(--sans);cursor:pointer}
 .zone{padding:0 16px;margin:0 0 8px}.fun{margin:0;padding:8px 16px 12px 32px;color:var(--fg);font-size:15px}
 .plan{width:100%;height:auto;display:block}.plan a{cursor:pointer}.plan .pl{fill:var(--card);stroke:var(--mute);stroke-width:1}.plan .pl.has{fill:var(--okbg);stroke:var(--ok)}.plan .pl.hl{fill:#ffb347;stroke:#b36b00;stroke-width:2}
@@ -263,7 +264,7 @@ function boxView(loc){
   var rs=DATA.filter(function(r){return r.vt===loc}).sort(function(a,b){return (+a.hh||999)-(+b.hh||999)});
   var cpx=capOf(loc),tn=(cpx.type||'').replace(/\D/g,''),bd=cpx.type?boxDim(cpx.type,loc.split('.')[0]):null,bcap=cpx.type+(bd?' · '+bd.join('×')+' mm':'')+' · ô '+loc;
   var bpic=tn?'<a class="pic boxpic" href="img/box/big/T'+tn+'.jpg" data-big="img/box/big/T'+tn+'.jpg" data-small="img/box/T'+tn+'.jpg" data-cap="'+esc('Ảnh minh hoạ '+bcap)+'" aria-label="Phóng to ảnh '+esc(cpx.type)+'"><img src="img/box/T'+tn+'.jpg" alt="'+esc(cpx.type)+'" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></a>':'';
-  var h='<div class="card'+hsCls(hsdState(function(r){return r.vt===loc}))+'"><div class="head"><div><div class="code">'+esc(loc)+'</div><span class="sub" style="padding:0">Hộp vật tư tại vị trí này</span></div>'+bpic+'</div>';
+  var h='<div class="card'+hsCls(hsdState(function(r){return r.vt===loc}))+'"><div class="head"><div><div class="code">'+esc(loc)+'</div><span class="sub" style="padding:0">Hộp vật tư tại vị trí này</span></div>'+(rs.length&&!OPENED[loc]?'<div class="hr"><button class="openq" title="Mở hộp xem bên trong" onclick="openBox(\''+loc+'\')">📦 Mở hộp</button>'+bpic+'</div>':bpic)+'</div>';
   if(!rs.length)return h+galHTML(loc)+'<div class="empty">Hộp đang trống: chưa có nhãn kiểm kê nào ở vị trí này.</div></div>';
   var today=new Date(),n90=new Date(today.getTime()+90*864e5);
   var hsd=rs.filter(function(r){var d=pdate(r.hsd);return d&&d<n90});
@@ -276,7 +277,7 @@ function boxView(loc){
   if(hsdQ)chips+='<span class="chip warn">'+hsdQ+' loại quá hạn</span>';else if(hsd.length)chips+='<span class="chip warn">'+hsd.length+' loại sắp hết hạn (90 ngày)</span>';
   if(cx)chips+='<span class="chip warn">'+cx+' loại cần xác nhận</span>';
   h+='<div class="chips">'+chips+'</div>'+dupBoxHTML(rs)+capHTML(loc)+wtHTML(loc)+(window.docHTML?docHTML(loc):'')+galHTML(loc);
-  if(!OPENED[loc])return h+'<button class="open" onclick="openBox(\''+loc+'\')">Mở hộp xem bên trong</button></div>';
+  if(!OPENED[loc])return h+'</div>';
   var z='';
   if(bp.length||km.length||tb.length)z='<dl class="zone">'+field('Bộ phận sử dụng',bp.join(', '))+field('Khu chuyền / máy',km.join(', '))+field('Mã thiết bị',tb.join(', '))+'</dl>';
   var big=rs.slice().sort(function(a,b){return (+b.sl||0)-(+a.sl||0)})[0];
