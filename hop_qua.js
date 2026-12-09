@@ -31,7 +31,7 @@ var CSS='.hq-ov{--hq-card:#fff;--hq-fg:#1c1b1a;--hq-mut:#6b665f;--hq-line:#ddd8d
 +'.hq-fr{background:var(--hq-card);display:flex;flex-direction:column}.hq-ph{flex:1;min-height:0;background:var(--hq-bg);display:flex;align-items:center;justify-content:center;overflow:hidden}'
 +'.hq-ph img{width:100%;height:100%;object-fit:cover;display:block}.hq-ph span{font-size:11px;color:var(--hq-mut);padding:4px;text-align:center}'
 +'.hq-tx{padding:6px 7px 7px;display:flex;flex-direction:column;gap:2px}.hq-nm{font-size:12px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.hq-q{font-size:12px;color:var(--hq-ok);font-weight:700}'
-+'.hq-det{display:none;position:absolute;inset:0;background:var(--hq-card);padding:8px;font-size:11px;line-height:1.35;overflow:auto;z-index:2}.hq-tile.hq-sh .hq-det{display:block}.hq-det b{display:block;font-size:12px;margin-bottom:3px}'
++'.hq-det{display:none;position:absolute;inset:0;background:var(--hq-card);padding:6px 6px 74px;font-size:10.5px;line-height:1.3;overflow:hidden;z-index:2}.hq-tile.hq-sh .hq-det{display:block}.hq-go{display:flex;flex-direction:column;gap:4px;position:absolute;left:5px;right:5px;bottom:5px}.hq-gb{display:block;text-align:center;padding:7px 2px;border-radius:8px;background:#F2A000;color:#1a1200;font-weight:700;font-size:11px;cursor:pointer}.hq-gb:active{transform:scale(.97)}.hq-tip{text-align:center;font-size:12.5px;font-weight:600;margin-top:10px;color:#F2A000}.hq-btn.hq-pri{background:#F2A000;color:#1a1200;font-weight:800}.hq-pri{animation:hqpulse 1.4s ease-in-out infinite;box-shadow:0 0 0 0 rgba(242,160,0,.7);font-size:15px;padding:12px 18px}@keyframes hqpulse{70%{box-shadow:0 0 0 14px rgba(242,160,0,0)}100%{box-shadow:0 0 0 0 rgba(242,160,0,0)}}.hq-det b{display:block;font-size:12px;margin-bottom:3px}'
 +'.hq-pg,.hq-act{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}.hq-hint{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:12px;color:var(--hq-mut)}'
 +'@media (max-width:420px){.hq-code{font-size:19px}.hq-nm,.hq-q{font-size:11px}.hq-tx{padding:5px}}'
 +'@media (prefers-reduced-motion:reduce){.hq-gift.hq-shake{animation:none}.hq-tile .in,.hq-gift,.hq-gift .lid,.hq-gift .bow,.hq-stage{transition:none}}';
@@ -56,7 +56,7 @@ function open(loc,o){
    +'<div class="hq-stage"><div class="hq-gift" aria-hidden="true"><div class="b"></div><div class="rv"></div><div class="lid"></div><div class="bow"><i></i><i></i></div></div><canvas></canvas></div>'
    +'<div class="hq-grid" aria-live="polite"></div>'
    +'<div class="hq-pg" hidden><button class="hq-btn" type="button" data-a="prev">‹ Trước</button><span class="hq-pl"></span><button class="hq-btn" type="button" data-a="next">Sau ›</button></div>'
-   +'<div class="hq-act" hidden>'+(o.onList?'<button class="hq-btn hq-pri" type="button" data-a="list">Xem danh sách chi tiết</button>':'')+'<button class="hq-btn" type="button" data-a="again">🎁 Mở lại</button></div></div>';
+   +'<div class="hq-act" hidden><div class="hq-tip" style="flex-basis:100%">👆 Chạm vào thẻ để lật xem · có nút mở thẻ vật tư &amp; xem 3D</div>'+(o.onList?'<button class="hq-btn hq-pri" type="button" data-a="list">Xem danh sách chi tiết</button>':'')+'<button class="hq-btn" type="button" data-a="again">🎁 Mở lại</button></div></div>';
   document.body.appendChild(ov);document.body.style.overflow='hidden';
   var q=function(s){return ov.querySelector(s)},grid=q('.hq-grid'),stage=q('.hq-stage'),gift=q('.hq-gift'),cv=q('canvas'),pgEl=q('.hq-pg'),actEl=q('.hq-act');
   var page=0,busy=false,timers=[];
@@ -71,9 +71,13 @@ function open(loc,o){
       var b=document.createElement('button');b.type='button';b.className='hq-tile';b.setAttribute('aria-label',r.kk+' '+(r.ten||''));
       var sd=r.sl?esc(r.sl)+' '+esc((r.dvt||'').toLowerCase()):'';
       b.innerHTML='<div class="in"><div class="hq-f hq-bk">?</div><div class="hq-f hq-fr"><div class="hq-ph"><img alt=""></div><div class="hq-tx"><span class="hq-nm">'+esc(r.ten||r.model||r.kk)+'</span><span class="hq-q">'+sd+'</span></div>'
-       +'<div class="hq-det"><b>'+esc(r.kk)+'</b>'+(r.hang?esc(r.hang)+(r.model?' · '+esc(r.model):'')+'<br>':'')+(r.kt?'Kích thước: '+esc(r.kt)+'<br>':'')+(r.nsx?'NSX: '+esc(r.nsx)+'<br>':'')+(r.hsd?'HSD: '+esc(r.hsd)+'<br>':'')+(r.nn?'Ngày nhập: '+esc(r.nn)+'<br>':'')+'Vị trí: '+esc(r.vt)+'</div></div></div>';
+       +'<div class="hq-det"><b>'+esc(r.kk)+'</b>'+(r.hang?esc(r.hang)+(r.model?' · '+esc(r.model):'')+'<br>':'')+(r.kt?'Kích thước: '+esc(r.kt)+'<br>':'')+(r.nsx?'NSX: '+esc(r.nsx)+'<br>':'')+(r.hsd?'HSD: '+esc(r.hsd)+'<br>':'')+(r.nn?'Ngày nhập: '+esc(r.nn)+'<br>':'')+'Vị trí: '+esc(r.vt)+'<span class="hq-go"><span class="hq-gb" data-go="card" data-kk="'+esc(r.kk)+'">🔗 Mở thẻ vật tư</span><span class="hq-gb" data-go="3d">🧭 Xem 3D</span></span></div></div></div>';
       var im=b.querySelector('img'),cs=(o.img&&o.img(r))||[];if(cs.length)wireImg(im,cs);else{var s=document.createElement('span');s.textContent='Chưa có ảnh';im.parentNode.replaceChild(s,im)}
-      b.onclick=function(){if(b.classList.contains('hq-up'))b.classList.toggle('hq-sh')};
+      b.onclick=function(e){if(!b.classList.contains('hq-up'))return;var g=e.target.closest&&e.target.closest('[data-go]');
+        if(g){e.stopPropagation();var kind=g.getAttribute('data-go');
+          if(kind==='card'){close();location.hash=g.getAttribute('data-kk')}
+          else{window.open('kho_3D_three.html#to='+encodeURIComponent(loc),'_blank')}return}
+        b.classList.toggle('hq-sh')};
       grid.appendChild(b)});
     var np=Math.ceil(items.length/pp);pgEl.hidden=!(np>1);q('.hq-pl').textContent='Trang '+(page+1)+'/'+np;q('[data-a=prev]').disabled=page===0;q('[data-a=next]').disabled=page>=np-1;
   }
