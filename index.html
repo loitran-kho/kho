@@ -57,7 +57,12 @@ a{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 12px}
 .chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok)}
 .chip.warn{background:var(--warnbg);color:var(--warn)}
-.hr{display:flex;align-items:center;gap:8px}.openq{border:0;border-radius:10px;background:linear-gradient(135deg,#ff8a00,#e52e2e);color:#fff;font:800 15px/1.25 var(--sans);padding:12px 14px;cursor:pointer;text-align:center;box-shadow:0 0 0 0 rgba(255,138,0,.7);animation:openqp 1.5s ease-in-out infinite}@keyframes openqp{70%{box-shadow:0 0 0 12px rgba(255,138,0,0)}100%{box-shadow:0 0 0 0 rgba(255,138,0,0)}}@media (prefers-reduced-motion:reduce){.openq{animation:none}}
+.hr{display:flex;align-items:center;gap:8px}.openq{position:relative;border:0;border-radius:16px;width:68px;min-height:68px;background:radial-gradient(circle at 50% 35%,#ffd45a,#ff8a00 60%,#e52e2e);color:#fff;font:800 11px/1.1 var(--sans);padding:6px 4px 5px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 0 14px 3px rgba(255,170,0,.75);animation:openqp 1.3s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.openq .gi{font-size:42px;line-height:1;display:block;animation:openqw 2.6s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.openq::after{content:attr(data-tip);position:absolute;right:0;top:calc(100% + 8px);width:190px;background:#1b1b1b;color:#ffd45a;border:1px solid #ffb300;border-radius:8px;padding:7px 9px;font:600 12px/1.3 var(--sans);text-align:left;opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .15s,transform .15s;z-index:30}
+.openq:hover::after,.openq:focus-visible::after,.openq:active::after{opacity:1;transform:none}
+@keyframes openqp{0%,100%{box-shadow:0 0 10px 2px rgba(255,170,0,.55)}50%{box-shadow:0 0 22px 8px rgba(255,170,0,.95)}}@keyframes openqw{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-12deg) scale(1.08)}94%{transform:rotate(12deg) scale(1.08)}98%{transform:rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.openq,.openq .gi{animation:none}}
 .open{display:block;width:calc(100% - 32px);margin:4px 16px 16px;padding:14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font:600 16px var(--sans);cursor:pointer}
 .zone{padding:0 16px;margin:0 0 8px}.fun{margin:0;padding:8px 16px 12px 32px;color:var(--fg);font-size:15px}
 .plan{width:100%;height:auto;display:block}.plan a{cursor:pointer}.plan .pl{fill:var(--card);stroke:var(--mute);stroke-width:1}.plan .pl.has{fill:var(--okbg);stroke:var(--ok)}.plan .pl.hl{fill:#ffb347;stroke:#b36b00;stroke-width:2}
@@ -274,7 +279,7 @@ function boxView(loc){
   var rs=DATA.filter(function(r){return r.vt===loc}).sort(function(a,b){return (+a.hh||999)-(+b.hh||999)});
   var cpx=capOf(loc),tn=(cpx.type||'').replace(/\D/g,''),bd=cpx.type?boxDim(cpx.type,loc.split('.')[0]):null,bcap=cpx.type+(bd?' · '+bd.join('×')+' mm':'')+' · ô '+loc;
   var bpic=tn?'<a class="pic boxpic" href="img/box/big/T'+tn+'.jpg" data-big="img/box/big/T'+tn+'.jpg" data-small="img/box/T'+tn+'.jpg" data-cap="'+esc('Ảnh minh hoạ '+bcap)+'" aria-label="Phóng to ảnh '+esc(cpx.type)+'"><img src="img/box/T'+tn+'.jpg" alt="'+esc(cpx.type)+'" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></a>':'';
-  var h='<div class="card'+hsCls(hsdState(function(r){return r.vt===loc}))+'"><div class="head"><div><div class="code">'+esc(loc)+'</div><span class="sub" style="padding:0">Hộp vật tư tại vị trí này</span></div>'+(rs.length&&!OPENED[loc]?'<div class="hr"><button class="openq" title="Mở hộp xem bên trong" onclick="openBox(\''+loc+'\')">📦 Mở hộp</button>'+bpic+'</div>':bpic)+'</div>';
+  var h='<div class="card'+hsCls(hsdState(function(r){return r.vt===loc}))+'"><div class="head"><div><div class="code">'+esc(loc)+'</div><span class="sub" style="padding:0">Hộp vật tư tại vị trí này</span></div>'+(rs.length&&!OPENED[loc]?'<div class="hr"><button class="openq" title="Mở hộp để xem bên trong" data-tip="📦 Mở hộp để xem bên trong (nhấn để khám phá)" aria-label="Mở hộp để xem bên trong" onclick="openBox(\''+loc+'\')"><span class="gi">🎁</span>Mở hộp</button>'+bpic+'</div>':bpic)+'</div>';
   if(!rs.length)return h+galHTML(loc)+'<div class="empty">Hộp đang trống: chưa có nhãn kiểm kê nào ở vị trí này.</div></div>';
   var today=new Date(),n90=new Date(today.getTime()+90*864e5);
   var hsd=rs.filter(function(r){var d=pdate(r.hsd);return d&&d<n90});
