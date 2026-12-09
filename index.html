@@ -57,7 +57,7 @@ a{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 12px}
 .chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok)}
 .chip.warn{background:var(--warnbg);color:var(--warn)}
-.hr{display:flex;align-items:center;gap:8px}.openq{border:0;border-radius:8px;background:var(--ink);color:#fff;font:600 13px/1.25 var(--sans);padding:8px 10px;cursor:pointer;text-align:center}
+.hr{display:flex;align-items:center;gap:8px}.openq{border:0;border-radius:10px;background:linear-gradient(135deg,#ff8a00,#e52e2e);color:#fff;font:800 15px/1.25 var(--sans);padding:12px 14px;cursor:pointer;text-align:center;box-shadow:0 0 0 0 rgba(255,138,0,.7);animation:openqp 1.5s ease-in-out infinite}@keyframes openqp{70%{box-shadow:0 0 0 12px rgba(255,138,0,0)}100%{box-shadow:0 0 0 0 rgba(255,138,0,0)}}@media (prefers-reduced-motion:reduce){.openq{animation:none}}
 .open{display:block;width:calc(100% - 32px);margin:4px 16px 16px;padding:14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font:600 16px var(--sans);cursor:pointer}
 .zone{padding:0 16px;margin:0 0 8px}.fun{margin:0;padding:8px 16px 12px 32px;color:var(--fg);font-size:15px}
 .plan{width:100%;height:auto;display:block}.plan a{cursor:pointer}.plan .pl{fill:var(--card);stroke:var(--mute);stroke-width:1}.plan .pl.has{fill:var(--okbg);stroke:var(--ok)}.plan .pl.hl{fill:#ffb347;stroke:#b36b00;stroke-width:2}
@@ -244,7 +244,7 @@ function hqImg(r){var ik=IMG_ALIAS[r.kk]||r.kk,IL=IMG_LOC[r.vt]||autoIL(r.vt);re
 /* 10/12: nút "Mở hộp" chạy hiệu ứng Hộp quà Paradox (hop_qua.js). Không có module / ?hopqua=0 / lỗi → chạy cách cũ (bung danh sách tại chỗ). */
 function openBox(loc){
   try{if(window.HOP_QUA&&HOP_QUA.open){var rs=DATA.filter(function(r){return r.vt===loc}).sort(function(a,b){return (+a.hh||999)-(+b.hh||999)});
-    if(rs.length&&HOP_QUA.open(loc,{rows:rs,img:hqImg,onList:function(){OPENED[loc]=1;render()}}))return}}catch(e){}
+    if(rs.length&&HOP_QUA.open(loc,{rows:rs,img:hqImg,onList:function(){OPENED[loc]=1;var hh=hashOf(loc);if(decodeURIComponent(location.hash.replace(/^#/,''))===hh){render()}else{location.hash=hh}setTimeout(function(){var c=out.querySelector('.list');if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'})},60)}}))return}}catch(e){}
   OPENED[loc]=1;render()}
 /* Thư viện ảnh thực tế theo ô. Thêm ô mới: GALLERY['F1.1.1.6']={dir:'img/F1.1.1.6/',files:[...]}; ảnh nhỏ = dir+file, ảnh lớn = dir+'big/'+file.
    Tên KK-xxxx.jpg tự lấy chú thích từ dữ liệu; mục dạng ['tên.jpg','Chú thích'] là ảnh toàn cảnh. */
