@@ -240,7 +240,12 @@ function card(r){
 var OPENED={};
 function pdate(v){v=(v||'').trim();var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);if(m)return new Date(+m[3],+m[2]-1,+m[1]);m=/^(\d{1,2})\/(\d{4})$/.exec(v);if(m)return new Date(+m[2],+m[1],0);return null}
 function uniq(a){var o={};return a.filter(function(x){if(!x||o[x])return false;o[x]=1;return true})}
-function openBox(loc){OPENED[loc]=1;render()}
+function hqImg(r){var ik=IMG_ALIAS[r.kk]||r.kk,IL=IMG_LOC[r.vt]||autoIL(r.vt);return [(IL?IL.mini:IMG_BASE)+encodeURIComponent(ik)+'.jpg']}
+/* 10/12: nút "Mở hộp" chạy hiệu ứng Hộp quà Paradox (hop_qua.js). Không có module / ?hopqua=0 / lỗi → chạy cách cũ (bung danh sách tại chỗ). */
+function openBox(loc){
+  try{if(window.HOP_QUA&&HOP_QUA.open){var rs=DATA.filter(function(r){return r.vt===loc}).sort(function(a,b){return (+a.hh||999)-(+b.hh||999)});
+    if(rs.length&&HOP_QUA.open(loc,{rows:rs,img:hqImg,onList:function(){OPENED[loc]=1;render()}}))return}}catch(e){}
+  OPENED[loc]=1;render()}
 /* Thư viện ảnh thực tế theo ô. Thêm ô mới: GALLERY['F1.1.1.6']={dir:'img/F1.1.1.6/',files:[...]}; ảnh nhỏ = dir+file, ảnh lớn = dir+'big/'+file.
    Tên KK-xxxx.jpg tự lấy chú thích từ dữ liệu; mục dạng ['tên.jpg','Chú thích'] là ảnh toàn cảnh. */
 /* Mã KK chưa có ảnh riêng dùng lại ảnh của mã khác (VD KK-0086 tách từ KK-0082 nên dùng chung ảnh). Thêm dòng: 'KK-xxxx':'KK-yyyy'. */
@@ -568,4 +573,4 @@ loadSheet();
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.className==='on')close()});
 })();
 </script>
-<script src="index_plus.js" charset="utf-8"></script><script src="kho_thien_ha.js"></script><script src="kho_combo.js"></script><script src="kho_ten.js"></script><script src="ngoai_quan.js" charset="utf-8"></script><script src="tim_mui_ten.js"></script><script src="kho_sfx.js"></script><script src="onboarding_tour.js"></script><script>window.__KI=1</script><script src="cum_ke_panel.js"></script><script src="ki_nap_panel.js"></script><script src="kho_phanloai_QA.js"></script><script src="tim_nang_cap.js"></script></body></html>
+<script src="index_plus.js" charset="utf-8"></script><script src="kho_thien_ha.js"></script><script src="kho_combo.js"></script><script src="kho_ten.js"></script><script src="ngoai_quan.js" charset="utf-8"></script><script src="tim_mui_ten.js"></script><script src="kho_sfx.js"></script><script src="hop_qua.js" charset="utf-8"></script><script src="onboarding_tour.js"></script><script>window.__KI=1</script><script src="cum_ke_panel.js"></script><script src="ki_nap_panel.js"></script><script src="kho_phanloai_QA.js"></script><script src="tim_nang_cap.js"></script></body></html>
