@@ -56,7 +56,7 @@ function open(loc,o){
    +'<div class="hq-stage"><div class="hq-gift" aria-hidden="true"><div class="b"></div><div class="rv"></div><div class="lid"></div><div class="bow"><i></i><i></i></div></div><canvas></canvas></div>'
    +'<div class="hq-grid" aria-live="polite"></div>'
    +'<div class="hq-pg" hidden><button class="hq-btn" type="button" data-a="prev">‹ Trước</button><span class="hq-pl"></span><button class="hq-btn" type="button" data-a="next">Sau ›</button></div>'
-   +'<div class="hq-act" hidden><div class="hq-tip" style="flex-basis:100%">👆 Chạm vào thẻ để lật xem · có nút mở thẻ vật tư &amp; xem 3D</div>'+(o.onList?'<button class="hq-btn hq-pri" type="button" data-a="list">Xem danh sách chi tiết</button>':'')+'<button class="hq-btn" type="button" data-a="again">🎁 Mở lại</button></div></div>';
+   +'<div class="hq-act" hidden><div class="hq-tip" style="flex-basis:100%">👆 Chạm vào thẻ để lật xem · có nút mở thẻ vật tư &amp; bay tới kho không gian</div>'+(o.onList?'<button class="hq-btn hq-pri" type="button" data-a="list">Xem danh sách chi tiết</button>':'')+'<button class="hq-btn" type="button" data-a="space">🚀 Kho không gian</button>'+'<button class="hq-btn" type="button" data-a="again">🎁 Mở lại</button></div></div>';
   document.body.appendChild(ov);document.body.style.overflow='hidden';
   var q=function(s){return ov.querySelector(s)},grid=q('.hq-grid'),stage=q('.hq-stage'),gift=q('.hq-gift'),cv=q('canvas'),pgEl=q('.hq-pg'),actEl=q('.hq-act');
   var page=0,busy=false,timers=[];
@@ -71,12 +71,12 @@ function open(loc,o){
       var b=document.createElement('button');b.type='button';b.className='hq-tile';b.setAttribute('aria-label',r.kk+' '+(r.ten||''));
       var sd=r.sl?esc(r.sl)+' '+esc((r.dvt||'').toLowerCase()):'';
       b.innerHTML='<div class="in"><div class="hq-f hq-bk">?</div><div class="hq-f hq-fr"><div class="hq-ph"><img alt=""></div><div class="hq-tx"><span class="hq-nm">'+esc(r.ten||r.model||r.kk)+'</span><span class="hq-q">'+sd+'</span></div>'
-       +'<div class="hq-det"><b>'+esc(r.kk)+'</b>'+(r.hang?esc(r.hang)+(r.model?' · '+esc(r.model):'')+'<br>':'')+(r.hsd?'HSD: '+esc(r.hsd)+'<br>':'')+'Vị trí: '+esc(r.vt)+'<span class="hq-go"><span class="hq-gb" data-go="card" data-kk="'+esc(r.kk)+'">🔗 Mở thẻ vật tư</span><span class="hq-gb" data-go="3d">🧭 Xem 3D</span></span></div></div></div>';
+       +'<div class="hq-det"><b>'+esc(r.kk)+'</b>'+(r.hang?esc(r.hang)+(r.model?' · '+esc(r.model):'')+'<br>':'')+(r.hsd?'HSD: '+esc(r.hsd)+'<br>':'')+'Vị trí: '+esc(r.vt)+'<span class="hq-go"><span class="hq-gb" data-go="card" data-kk="'+esc(r.kk)+'">🔗 Mở thẻ vật tư</span><span class="hq-gb" data-go="3d">🚀 Kho không gian</span></span></div></div></div>';
       var im=b.querySelector('img'),cs=(o.img&&o.img(r))||[];if(cs.length)wireImg(im,cs);else{var s=document.createElement('span');s.textContent='Chưa có ảnh';im.parentNode.replaceChild(s,im)}
       b.onclick=function(e){if(!b.classList.contains('hq-up'))return;var g=e.target.closest&&e.target.closest('[data-go]');
         if(g){e.stopPropagation();var kind=g.getAttribute('data-go');
           if(kind==='card'){close();location.hash=g.getAttribute('data-kk')}
-          else{window.open('kho_3D_three.html#to='+encodeURIComponent(loc),'_blank')}return}
+          else{window.open('spaceship_mode.html#to='+loc,'_blank')}return}
         b.classList.toggle('hq-sh')};
       grid.appendChild(b)});
     var np=Math.ceil(items.length/pp);pgEl.hidden=!(np>1);q('.hq-pl').textContent='Trang '+(page+1)+'/'+np;q('[data-a=prev]').disabled=page===0;q('[data-a=next]').disabled=page>=np-1;
@@ -120,6 +120,7 @@ function open(loc,o){
     else if(a==='snd'){mute=!mute;try{localStorage.setItem('kho_mute',mute?'1':'0')}catch(er){}paintSnd()}
     else if(a==='prev')go(-1);else if(a==='next')go(1);
     else if(a==='again'&&!busy)start();
+    else if(a==='space'){window.open('spaceship_mode.html#to='+loc,'_blank')}
     else if(a==='list'){close();if(o.onList)o.onList()}});
   var cb=q('[data-a=x]');if(cb)cb.focus();
   start();return true}
