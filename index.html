@@ -49,6 +49,7 @@ dd{margin:0;font-weight:500;overflow-wrap:anywhere}
 .row .t b{display:block;font-weight:600;overflow-wrap:anywhere}
 .row .t small{color:var(--mute);font-family:var(--mono)}
 .row .n{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
+.row .n{font-size:13px}.row .rp{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none;background:#eee}
 .sum{padding:12px 16px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 .empty{padding:20px 16px;color:var(--mute)}
 .pill{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;padding:3px 8px;border-radius:999px;background:var(--okbg);color:var(--ok)}
@@ -203,7 +204,8 @@ function dupHTML(r){if(!skuShared(r))return '';var a=skuIdx()[r.sku],bx=skuBoxes
   var li=bx.map(function(v){var ks=a.filter(function(x){return x.vt===v}).map(function(x){return (x.kk===r.kk?'<b>'+x.kk+' (đây)</b>':'<a href="#'+x.kk+'">'+x.kk+'</a>')+' · '+esc(x.sl)+' '+esc(x.dvt)});
     return '<li><a href="#'+hashOf(v)+'">'+esc(v)+'</a>: '+ks.join('; ')+'</li>'}).join('');
   return '<details class="dup"><summary>🔗 SKU '+esc(r.sku)+' có ở '+bx.length+' box</summary><ul>'+li+'</ul>'+(num?'<div class="dtot">Tổng cộng các box: <b>'+nf(tot)+'</b> '+esc(r.dvt)+'</div>':'')+'</details>'}
-function row(r){return '<a class="row" href="#'+r.kk+'">'+badge(r.hh)+'<span class="t"><b>'+esc(r.ten)+'</b>'+lnkIcon(r)+'<small>'+r.kk+(r.loai?' (nhập)':'')+' · '+esc(r.vt)+(r.sku?' · '+esc(r.sku):'')+'</small></span><span class="n">'+esc(r.sl)+' '+esc(r.dvt)+'</span></a>'}
+function row(r){return '<a class="row" href="#'+r.kk+'">'+badge(r.hh)+'<span class="t"><b>'+esc(r.ten)+'</b>'+lnkIcon(r)+'<small>'+r.kk+(r.loai?' (nhập)':'')+' · '+esc(r.vt)+(r.sku?' · '+esc(r.sku):'')+'</small></span><span class="n">'+esc(r.sl)+' '+esc(r.dvt)+'</span>'+rowPic(r)+'</a>'}
+function rowPic(r){try{var u=hqImg(r)[0];return '<img class="rp" loading="lazy" decoding="async" alt="" src="'+u+'" onerror="this.style.display=\'none\'">'}catch(e){return ''}}
 function wtRow(r){var T=window.TT;if(!T)return '';var e=T.est(r);if(!e||e.kg==null)return '';return (T.icon(e)?T.icon(e)+' ':'')+'≈ '+T.fmt(e.kg)+' kg ('+T.fmt(e.u)+' kg/đv) — nguồn: '+e.src+' · độ tin cậy '+e.conf}
 function field(k,v,full){return v?'<div'+(full?' class="full"':'')+'><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>':''}
 function lechHTML(r){var a=(window.NK&&NK.all())||[],e=null;a.forEach(function(x){if(x.act==='LECH'&&x.kk===r.kk)e=x});if(!e)return '';
@@ -409,7 +411,7 @@ function search(t){
   var all=window.KHO_SEARCH?KHO_SEARCH.filter(t):DATA.filter(function(r){var h=hay(r);return tk.every(function(k){return h.indexOf(k)>=0})});
   var rs=STAT?all.filter(function(r){return stOf(r)===STAT}):all;
   HL={};rs.forEach(function(r){HL[r.vt]=(HL[r.vt]||0)+1});
-  if(!all.length)return '<div class="card"><div class="empty">Không thấy "'+esc(t)+'" trong dữ liệu. (Tìm được cả theo tên, SKU, mã lô, hãng/model, tên thiết bị trong ghi chú.)</div></div>';
+  if(!all.length)return '<div class="card"><div class="empty">Không thấy "'+esc(t)+'" trong dữ liệu. (Tìm được cả theo tên, SKU, mã lô, hãng/model, tên thiết bị trong ghi chú.)'+(window.KHO_SEARCH&&KHO_SEARCH.sugg&&KHO_SEARCH.sugg()?'<div style="margin-top:8px">Ý bạn là: <button type="button" class="q3" onclick="q.value=\''+esc(KHO_SEARCH.sugg())+'\';render()">'+esc(KHO_SEARCH.sugg())+'</button></div>':'')+'</div></div>';
   var locs=Object.keys(HL).length,to=Object.keys(HL).join(',');
   return (window.KHO_SEARCH?KHO_SEARCH.banner(all,t):'')+chipsHTML(all)+planSVG()+'<div class="card"><div class="head"><div>'+(locs?'<button type="button" class="q3" id="b3">🧭 Đường đi 3D</button><a class="q3" style="margin-right:6px" target="_blank" rel="noopener" href="kho_3D_three.html#to='+to+'&walk=1">🚶 Đi bộ</a>':'')+'<div class="code">'+rs.length+' kết quả</div><span class="sub" style="padding:0">ở '+locs+' ô (đã tô cam trên bản đồ)</span></div></div><div class="m3" id="m3" hidden data-to="'+esc(to)+'"></div><div class="list">'+rs.slice(0,50).map(row).join('')+'</div></div>';
 }
