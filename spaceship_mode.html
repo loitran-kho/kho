@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NHÁP · Phi thuyền kho</title>
-<style>
+<style>#st .pk{display:flex;flex-direction:column;gap:4px;margin-top:6px}#st .pk button{text-align:left;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:rgba(255,255,255,.1);color:inherit;font-weight:600;font-size:12px;line-height:1.25;font-family:inherit;padding:7px 9px;cursor:pointer}#st .pk button small{opacity:.7}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#03050e;color:#e8ecff;font:14px/1.4 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;transition:filter .12s}
 #top{position:fixed;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:linear-gradient(#03050ecc,#03050e00);z-index:5}
@@ -44,7 +44,7 @@ body.man #tourfab,body.man #lg,body.man #st small{display:none!important}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head><body>
 <canvas id="cv"></canvas><div id="fx"></div><div id="fl"></div>
-<div id="top"><a href="trang_chu.html" id="hm">🏠</a><input id="to" list="dl" placeholder="Ô đích: F1.1.1.8 hoặc KK-0153" autocomplete="off"><datalist id="dl"></datalist>
+<div id="top"><a href="trang_chu.html" id="hm">🏠</a><input id="to" list="dl" placeholder="Ô, mã KK hoặc tên vật tư" autocomplete="off"><datalist id="dl"></datalist>
 <button id="go">🚀 Bay</button><button id="pz">⏸</button><button id="mn" title="Tự tay lái phi thuyền (cần gạt trên màn hình, hoặc W A S D)">🕹<span class="tx"> Tay lái</span></button><button id="vw" class="on" title="Đổi góc nhìn: toàn cảnh vũ trụ ↔ camera sau lưng tàu">🔭<span class="tx"> Toàn cảnh</span></button><button id="gl" class="on" title="Bật/tắt ánh sáng và vệt sao của phi thuyền">✨<span class="tx"> Phát sáng</span></button><button id="pf" title="Chế độ hiệu năng: Đẹp nhất / Du hành / Tiết kiệm">⚙<span class="tx"> Hiệu năng</span></button><button id="xp" title="Xem vũ trụ đẹp nhất trong 30 giây">🌠<span class="tx"> Trải nghiệm</span></button><button id="mt" title="Thêm nút">☰</button>
 <div id="tray"><button id="sp">⏩ x1</button><button id="al">⚡ Alpha</button><button id="cn" title="Tiểu thượng đế: bay chậm, kéo để xoay quanh tàu, 2 ngón/cuộn để zoom">🎬 Ngắm cảnh</button><button id="cs" style="display:none" title="Tốc độ ngắm cảnh theo thang ánh sáng (1c = 300.000 km/s). Chỉ là thang mô phỏng.">⚡ 0,1c</button><button id="lv" class="on" title="Bật/tắt vũ trụ sống: hành tinh, tinh vân, sao chổi, sao băng, cực quang">🌌 Sống</button><button id="sn" title="Bật/tắt âm thanh">🔊</button><button id="rs">↺ Về cửa</button></div></div>
 <div id="pad"><div id="stick"><i id="knob"></i></div><div class="u"><button data-k="up">⬆</button><button data-k="dn">⬇</button><button data-k="boost">⚡</button></div></div>
@@ -177,7 +177,7 @@ const UP=new V3(0,1,0),tmpA=new V3(),tmpB=new V3();
 function setSeg(i,a,b){const [c,h]=segs[i],len=a.distanceTo(b);if(len<1e-3){c.visible=h.visible=false;return}tmpA.copy(a).add(b).multiplyScalar(.5);const q=new THREE.Quaternion().setFromUnitVectors(UP,tmpB.copy(b).sub(a).normalize());
  c.visible=h.visible=true;c.position.copy(tmpA);h.position.copy(tmpA);c.quaternion.copy(q);h.quaternion.copy(q);c.scale.set(.014,len,.014);h.scale.set(.06,len,.06)}
 /* ---- đường bay ---- */
-let landMix=0,shipK=1,landY=.28;let path=[],cum=[],total=0,S=0,mode='idle',landed=false,paused=false,spd=1,code='',loc=null,gate=null,jumped=false;
+let landMix=0,shipK=1,landY=.28,sSm=1;let path=[],cum=[],total=0,S=0,mode='idle',landed=false,paused=false,spd=1,code='',loc=null,gate=null,jumped=false;
 function buildPath(pts){path=pts.map(p=>P3(p[0],p[1],H*1000));cum=[0];for(let i=1;i<path.length;i++)cum.push(cum[i-1]+path[i].distanceTo(path[i-1]));total=cum[cum.length-1]}
 function at(s,out){s=Math.max(0,Math.min(total,s));let i=1;while(i<cum.length-1&&cum[i]<s)i++;const a=path[i-1],b=path[i],k=(s-cum[i-1])/Math.max(1e-6,cum[i]-cum[i-1]);return out.copy(a).lerp(b,Math.max(0,Math.min(1,k)))}
 function dirAt(s,out){const a=at(s-.05,new V3()),b=at(s+.05,new V3());return out.copy(b).sub(a).setY(0).normalize()}
@@ -186,13 +186,20 @@ let yaw=0;
 function placeGates(){gate=null;wA.visible=wB.visible=false;jumped=false;if(CINE||total<4.5)return;const sa=Math.max(1.4,total*.28),sb=total-1.4;if(sb-sa<1.5)return;gate={sa,sb};
  const pa=at(sa,new V3()),pb=at(sb,new V3()),da=dirAt(sa,new V3()),db=dirAt(sb,new V3());wA.position.copy(pa);wA.lookAt(pa.clone().add(da));wB.position.copy(pb);wB.lookAt(pb.clone().add(db));wA.visible=wB.visible=true}
 function parseTo(v){v=(v||'').trim().toUpperCase().replace(/-/g,'.');if(/^KK\.\d{4}$/.test(v)){const r=rows.filter(r=>r.kk===v.replace('.','-'))[0];if(!r||!r.vt)return null;v=String(r.vt).toUpperCase().replace(/-/g,'.')}return v}
-function fly(v,from){const c=parseTo(v);const l=c&&KG.locate(c);if(!l){say('Không tìm thấy vị trí <b>'+esc(v)+'</b>. Gõ dạng F1.1.1.8 hoặc KK-0153.');return}
+const fold=t=>String(t||'').toLowerCase().replace(/[øⒸ⌀φ]/g,'phi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const HAY=rows.map(r=>({r,h:fold([r.kk,r.vt,r.ten,r.sku,r.model,r.hang,r.lo].join(' '))}));
+function findName(v){const t=fold(v).split(/\s+/).filter(Boolean);if(!t.length)return[];return HAY.filter(x=>x.r.vt&&KG.locate(String(x.r.vt).toUpperCase().replace(/-/g,'.'))&&t.every(w=>x.h.indexOf(w)>=0)).map(x=>x.r)}
+function pick(list,v){say('🔎 Tìm thấy <b>'+list.length+'</b> vật tư cho “'+esc(v)+'” · chạm để bay tới<div class="pk">'+list.slice(0,8).map(r=>'<button type="button" data-kk="'+esc(r.kk)+'">'+esc(r.kk)+' · '+esc(r.ten||r.model||'')+' <small>'+esc(r.vt)+'</small></button>').join('')+(list.length>8?'<small>…còn '+(list.length-8)+' kết quả, gõ thêm từ để lọc</small>':'')+'</div>')}
+function fly(v,from){let c=parseTo(v);let l=c&&KG.locate(c);
+ if(!l&&String(v||'').trim()){const m=findName(v);if(m.length===1){c=String(m[0].vt).toUpperCase().replace(/-/g,'.');l=KG.locate(c);$('to').value=m[0].kk}else if(m.length>1){pick(m,v);return}}
+ if(!l){say('Không tìm thấy <b>'+esc(v)+'</b>. Gõ ô (F1.1.1.8), mã KK-0153 hoặc tên vật tư.');return}
  let rt;try{rt=KG.route(from||{x:KG.O.x,y:KG.O.y-350},[c])}catch(e){say('Không dựng được đường bay tới '+esc(c));return}
  try{KHO_SFX.whoosh(.6,260,2400,.2)}catch(e){}code=c;loc=l;hiCell(c);landMix=0;shipK=1;{const ci=cellIdx[c];landY=ci!=null?Math.max(.28,cellObjs[ci].y):.28}buildPath(rt.pts);S=0;landed=false;mode='fly';lightCluster(l.cl);placeGates();
  padG.visible=true;padG.position.set(l.fx*M,0,l.fy*M);padBeam.scale.y=Math.max(.2,l.z*M);padBeam.position.y=Math.max(.2,l.z*M)/2;tgtMark.visible=true;tgtMark.position.set(l.fx*M,l.z*M,l.fy*M);
  yaw=Math.atan2(dirAt(0,new V3()).x,dirAt(0,new V3()).z);ship.position.copy(at(0,new V3()));resetTrail();try{location.hash='to='+c}catch(e){}
  say('Đang bay tới <b>'+esc(c)+'</b> · tầng '+l.k+' · cao ≈ '+Math.round(l.z)+' mm<small>Đường bay '+total.toFixed(1)+' m'+(gate?' · có cổng Wormhole ⚡':'')+'</small>')}
 function fitPad(){try{const h=$('hud').offsetHeight;$('pad').style.bottom=(h+14)+'px';const t=document.getElementById('tourfab');if(t)t.style.setProperty('bottom',(h+14)+'px','important')}catch(e){}}
+$('st').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.pk button');if(b){$('to').value=b.getAttribute('data-kk');fly(b.getAttribute('data-kk'))}});
 function say(h){$('st').innerHTML=h+'<div id="bar"><i></i></div>';fitPad()}
 /* ---- Alpha Jump ---- */
 const keys={};let prevMode='idle';
@@ -224,9 +231,9 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
   fcool-=dt;if(fcool<=0)FP.forEach((q,i)=>{if(Math.hypot(ship.position.x-q.x,ship.position.z-q.z)<.55&&Math.abs(ship.position.y-q.y)<1){fcool=3;const o=FP[1-i],dd=new V3(R0.W*M/2-o.x,0,0);startJump(()=>{ship.position.set(o.x+(i?.9:-.9)*0,ship.position.y,o.z);yaw=Math.atan2(dd.x,dd.z);ship.position.x=o.x+Math.sin(yaw)*1.0;ship.position.z=o.z+Math.cos(yaw)*1.0;camP.copy(ship.position).addScaledVector(new V3(Math.sin(yaw),0,Math.cos(yaw)),-3).add(new V3(0,1.2,0))})}})}
  updJump(dt);
  if(mode==='fly'||mode==='land'){const p=at(S,d0);const d=dirAt(Math.min(S,total-.1),sh);const ty=Math.atan2(d.x,d.z);let dy=ty-yaw;while(dy>Math.PI)dy-=6.283;while(dy<-Math.PI)dy+=6.283;yaw+=dy*Math.min(1,dt*5);
-  let px=p.x,pz=p.z;if(mode==='land'){landMix=Math.min(1,landMix+dt*.7);const ci=cellIdx[code];if(ci!=null){const cc=cellObjs[ci],e=landMix*landMix*(3-2*landMix);px+=(cc.x-px)*e;pz+=(cc.z-pz)*e}shipK+=(.4-shipK)*Math.min(1,dt*2)}else if(mode==='fly')shipK=1;
+  let px=p.x,pz=p.z;if(mode==='land'){landMix=Math.min(1,landMix+dt*.7);const ci=cellIdx[code];if(ci!=null){const cc=cellObjs[ci],e=landMix*landMix*(3-2*landMix);px+=(cc.x-px)*e;pz+=(cc.z-pz)*e}shipK+=(.16-shipK)*Math.min(1,dt*2)}else if(mode==='fly')shipK=1;
   ship.position.x=px;ship.position.z=pz;
-  const gy=mode==='land'?landY:H;ship.position.y+=(gy+bob-ship.position.y)*Math.min(1,dt*(mode==='land'?2:6));
+  let gy=H;if(mode==='land')gy=landY;else if(mode==='fly'&&total>0){const u=Math.max(0,Math.min(1,1-(total-S)/4));gy=H+(landY-H)*u*u*(3-2*u)}ship.position.y+=(gy+bob-ship.position.y)*Math.min(1,dt*(mode==='land'?2:6));
   ship.rotation.set(0,yaw,Math.sin(hov*1.3)*.05-dy*.25*(mode==='fly'?1:0));}
  if(mode==='land'&&!landed&&landMix>.95&&Math.abs(ship.position.y-landY)<.1){landed=true;arrived()}
  ship.position.y+=0;rotors.forEach((r,i)=>r.rotation.z+=dt*(landed?3:22)*(i?1:-1));engine.scale.setScalar(.9+.25*Math.sin(t*30));
@@ -242,7 +249,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
  padRings[0].rotation.z=t;padRings[1].scale.setScalar(1+.08*Math.sin(t*3));padRings[2].scale.setScalar(1+.25*((t*.6)%1));padRings[2].material.opacity=.9*(1-((t*.6)%1));tgtMark.rotation.y=t*2;tgtMark.rotation.x=Math.sin(t)*.4;
  /* camera bám phía sau */
  const fw=d0.set(Math.sin(yaw),0,Math.cos(yaw));const wantP=ship.position.clone().addScaledVector(fw,landed?-2.4:-3).add(new V3(0,landed?1.3:1.2,0));
- const sS=OVER?Math.max(1,Math.min(2.8,OR.over.d/7)):1;ship.scale.setScalar(sS*shipK);updShip(dt,sS);try{updCosmos(t)}catch(e){}
+ const sSt=(OVER&&mode!=='land')?Math.max(1,Math.min(2.8,OR.over.d/7)):1;sSm+=(sSt-sSm)*Math.min(1,dt*3);const sS=sSm;ship.scale.setScalar(sS*shipK);updShip(dt,sS);try{updCosmos(t)}catch(e){}
  if(OVER&&jt<0){const ov=OR.over;if(!drag)ov.yaw+=dt*.04;const cr=ov.d*Math.cos(ov.p);tgt.copy(C0).lerp(ship.position,.22);const want=new V3(tgt.x+Math.sin(ov.yaw)*cr,tgt.y+Math.sin(ov.p)*ov.d,tgt.z+Math.cos(ov.yaw)*cr);camP.lerp(want,1-Math.exp(-dt*4));camera.position.copy(camP);camera.lookAt(tgt);stars.position.copy(camera.position)}
  else if(CINE&&jt<0){const oc=OR.cine;if(!drag){oc.yaw+=(cV+.14)*dt;cV*=Math.exp(-dt*2.2)}const cp=oc.p+Math.sin(t*.35)*.04,cr=oc.d*Math.cos(cp);const want=ship.position.clone().add(new V3(Math.sin(oc.yaw)*cr,.35+oc.d*Math.sin(cp),Math.cos(oc.yaw)*cr));camP.lerp(want,1-Math.exp(-dt*5));camera.position.copy(camP);camL.copy(ship.position);camera.lookAt(camL);stars.position.copy(camera.position)}
  else{camP.lerp(wantP,Math.min(1,dt*(jt>=0?12:3.2)));camera.position.copy(camP);camL.copy(ship.position).addScaledVector(fw,1.4);camera.lookAt(camL);stars.position.copy(camera.position)}
