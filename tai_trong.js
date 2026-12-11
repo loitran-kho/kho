@@ -34,8 +34,16 @@ window.TT=(function(){
  /* est(r) → {u: kg/đơn vị, kg: kg cả dòng, src, conf} hoặc null.  Thứ tự ưu tiên theo Lợi:
     1) số ghi trên nhãn/cân thật (TT_OVR[kk]) → 2) tra mạng theo SKU/model (TT_OVR, src 'model') → 3) tên có "x kg/…" →
     4) kích thước × mật độ vật liệu → 5) cảm nhận sức người (TT_CAM[kk]) */
+ /* G.W đọc từ Ghi chú (phần trước "[NET]"). Quy ước Lợi 11/12: số G.W trên nhãn là cho 1 đơn vị nhỏ nhất (thường 1 cái) → nhân số lượng.
+    Ngoại lệ: nếu có "(x kg/cái)" ngay sau thì dùng x. Có dấu "?" → độ tin cậy 'vừa'. */
+ function gwOf(r){var t=String(r.gc||'').split(/\|\s*\[NET\]/)[0];
+  var m=/G\.?\s?W\.?[^0-9\n]{0,14}?(\d+(?:[.,]\d+)?)\s*kg(?:\s*\/\s*(?:box|hộp|cái|bộ))?(\s*\?)?/i.exec(t);if(!m)return null;
+  var u=num(m[1]),txt=m[1]+' kg',pc=/^\s*\((\d+(?:[.,]\d+)?)\s*kg\s*\/\s*cái\)/i.exec(t.slice(m.index+m[0].length));
+  if(pc){u=num(pc[1]);txt=pc[1]+' kg/cái'}
+  return u>0?{u:u,txt:txt,conf:(m[2]||/\?/.test(t.substr(m.index,m[0].length+3)))?'vừa':'cao'}:null}
  function est(r){var q=qty(r),o=(window.TT_OVR||{})[r.kk],c=(window.TT_CAM||{})[r.kk];
   if(o&&(o.u!=null||o.kg!=null)){var u=o.u!=null?o.u:(q?o.kg/q:null),k=o.kg!=null?o.kg:(q?o.u*q:null);return {u:u,kg:k,src:o.src||'nhãn',conf:o.conf||(o.src==='model'?'vừa':'cao')}}
+  var gw=gwOf(r);if(gw&&q)return {u:gw.u,kg:gw.u*q,src:'nhãn G.W '+gw.txt+' (ghi cho 1 đơn vị) × '+q,conf:gw.conf};
   var m=/(\d+(?:[.,]\d+)?)\s*kg\s*\/\s*(hộp|cuộn|túi|bịch|cái|bộ|thùng|chai)/i.exec(r.ten||'');
   if(m&&q){var u2=num(m[1]);return {u:u2,kg:u2*q,src:'tên (ghi '+m[0]+')',conf:'vừa'}}
   var v=dims(r),mt=mat(r);
