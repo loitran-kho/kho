@@ -1,5 +1,5 @@
 /* kho_version.js — dấu phiên bản (nhỏ, nằm dưới mọi nút). Chạm vào để xem đầy đủ. Mỗi lần giao bản mới chỉ sửa dòng V. */
-(function(){var V='2026-12-11 12:00 · Đổi SKU TẠM (KK-0238…0299), ngoại quan ô 3/4, sửa thanh tải trọng, biểu đồ mạng nhện';
+(function(){var V='2026-12-11 18:30 · Tải trọng đọc G.W nhãn (×SL), ngoại quan KK-0153…0237, SKU xi lanh 0254/0255, sửa kt KK-0290';
 window.KHO_VER=V;
 /* vá dự phòng: thanh tiêu đề tự xuống dòng để nút 🗂 không bị đẩy ra ngoài màn hình (có tác dụng dù index.html/index_plus.js trên máy còn bản cũ) */
 (function(){try{var st=document.createElement('style');st.id='khoHdrFix';st.textContent='.hdr{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap!important}.hdr h1{margin:0;flex:1 1 100%!important;min-width:0}.hbt{flex:none;margin-left:auto}.hdr{gap:4px 6px!important}#gxb{margin:0!important;padding:0 6px!important;min-height:40px;min-width:38px}.hdr a[href="trang_chu.html"]{margin:0!important;padding:0 6px!important;font-size:13px!important;min-height:40px;display:inline-flex!important;align-items:center}';(document.head||document.documentElement).appendChild(st)}catch(e){}})();
