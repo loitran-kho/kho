@@ -131,7 +131,7 @@ try{if(typeof render==='function')render()}catch(e){}
   if(t.n<rs.length*.5)S.push('Ghi kg thật/cảm nhận vào trong_luong.js để tải trọng chính xác hơn.');
   if(!S.length)S.push('Không cần can thiệp; giữ nguyên.');
   var grade=sev>=5?['🔴','Cần xử lý'] :(sev>=2?['🟡','Cần theo dõi']:['🟢','Khoẻ']);
-  return {loc:loc,grade:grade,sev:sev,F:F,S:S,tags:tags,vol:c.pct,kg:t.kg,kgp:t.pct,n:rs.length,type:c.type}};
+  return {loc:loc,grade:grade,sev:sev,F:F,S:S,tags:tags,vol:c.pct,kg:t.kg,kgp:(t.pct!=null&&t.pct>0?t.pct:t.pctE),n:rs.length,type:c.type}};
  window.docHTML=function(loc){var d=window.diagnose(loc);if(!d)return '';
   return '<details class="cap doc" open><summary style="cursor:pointer;font-size:15px"><b>🩺 Kết luận khám box '+esc(loc)+': '+d.grade[0]+' '+d.grade[1]+'</b></summary>'+
    '<div class="capt" style="margin-top:6px"><b>Chỉ số:</b> <span title="Thể tích vật tư chiếm / thể tích dùng được của box (đã nhân hệ số lấp đầy 0.8)">📦</span> '+(d.vol!=null?Math.round(d.vol)+'%':'chưa tính') +' · <span title="Tải trọng: tổng kg ƯỚC của vật tư / giới hạn kg của hộp (giới hạn là giả định, sai số ±40%)">⚖️</span> '+(d.kg?'≈'+(window.TT?TT.fmt(d.kg):d.kg)+' kg':'chưa có')+(d.kgp!=null?' ('+Math.round(d.kgp)+'% tải hộp)':'')+' · '+d.n+' dòng · hộp '+esc(d.type)+'</div>'+
