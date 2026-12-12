@@ -70,7 +70,7 @@ function open(loc,o){
     sl.forEach(function(r){
       var b=document.createElement('button');b.type='button';b.className='hq-tile';b.setAttribute('aria-label',r.kk+' '+(r.ten||''));
       var sd=r.sl?esc(r.sl)+' '+esc((r.dvt||'').toLowerCase()):'';
-      b.innerHTML='<div class="in"><div class="hq-f hq-bk">?</div><div class="hq-f hq-fr"><div class="hq-ph"><img alt=""></div><div class="hq-tx"><span class="hq-nm">'+esc(r.ten||r.model||r.kk)+'</span><span class="hq-q">'+sd+'</span></div>'
+      b.innerHTML='<div class="in"><div class="hq-f hq-bk">?</div><div class="hq-f hq-fr"><div class="hq-ph"><img alt=""></div><div class="hq-tx"><span class="hq-nm">'+esc((window.KHO_TEN_MAIN?KHO_TEN_MAIN(r).vi:'')||r.ten||r.model||r.kk)+'</span><span class="hq-q">'+sd+'</span></div>'
        +'<div class="hq-det"><b>'+esc(r.kk)+'</b>'+(r.hang?esc(r.hang)+(r.model?' · '+esc(r.model):'')+'<br>':'')+(r.hsd?'HSD: '+esc(r.hsd)+'<br>':'')+'Vị trí: '+esc(r.vt)+'<span class="hq-go"><span class="hq-gb" data-go="card" data-kk="'+esc(r.kk)+'">🔗 Mở thẻ vật tư</span><span class="hq-gb" data-go="3d">🚀 Kho không gian</span></span></div></div></div>';
       var im=b.querySelector('img'),cs=(o.img&&o.img(r))||[];if(cs.length)wireImg(im,cs);else{var s=document.createElement('span');s.textContent='Chưa có ảnh';im.parentNode.replaceChild(s,im)}
       b.onclick=function(e){if(!b.classList.contains('hq-up'))return;var g=e.target.closest&&e.target.closest('[data-go]');
