@@ -24,6 +24,17 @@ button,.btn{font:inherit;font-weight:600;border:0;border-radius:6px;padding:12px
 .code{font-family:var(--mono);font-weight:600;font-size:26px;letter-spacing:.01em}
 .loc{font-family:var(--mono);font-size:15px;color:var(--ink);font-weight:600;text-decoration:none}
 .badge{flex:none;width:52px;height:52px;border-radius:50%;background:var(--badge);color:var(--badgefg);display:grid;place-items:center;font-weight:600;font-size:22px}
+/* HẮC VIÊM (lửa đen Amaterasu) — 12/12: làm Tem huy hiệu, Vị trí, Tên chính rực sáng để mắt bắt ngay */
+@keyframes hv-box{0%{box-shadow:0 0 3px #000,0 0 8px #7c3aed,0 0 14px #5b21b6}50%{box-shadow:0 0 6px #000,0 0 16px #a855f7,0 0 28px #d946ef,0 0 40px #4c1d95}100%{box-shadow:0 0 4px #000,0 0 10px #8b5cf6,0 0 18px #7e22ce}}
+@keyframes hv-txt{0%{text-shadow:0 0 3px #000,0 0 8px #8b5cf6,0 0 14px #6d28d9}50%{text-shadow:0 0 4px #000,0 0 12px #c026d3,0 0 22px #a855f7}100%{text-shadow:0 0 3px #000,0 0 9px #8b5cf6,0 0 16px #7e22ce}}
+.badge{border:2px solid #000;box-shadow:0 0 4px #000,0 0 10px #8b5cf6,0 0 18px #7e22ce}
+.card .badge,.row:nth-child(-n+6) .badge{animation:hv-box 1.4s ease-in-out infinite alternate}
+.tc-vi{text-shadow:0 0 3px #000,0 0 9px #8b5cf6,0 0 16px #7e22ce}
+.card .tc-vi,.row:nth-child(-n+6) .tc-vi{animation:hv-txt 1.6s ease-in-out infinite alternate}
+.hvloc{font-weight:800;color:inherit;padding:1px 6px;border-radius:6px;border:1px solid #000;box-shadow:0 0 4px #000,0 0 9px #8b5cf6;text-shadow:0 0 3px #000,0 0 8px #8b5cf6}
+.card a.loc:first-of-type{font-weight:800;border:1px solid #000;border-radius:8px;padding:2px 8px;box-shadow:0 0 4px #000,0 0 10px #8b5cf6,0 0 18px #7e22ce;text-shadow:0 0 6px #8b5cf6;animation:hv-box 1.4s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.badge,.tc-vi,.card a.loc:first-of-type{animation:none!important}}
+.rtn{position:fixed;inset:0;z-index:99998;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}.rtn>div{max-width:440px;width:100%;background:#10183a;color:#fff;border:1px solid #7aa7ff;border-radius:16px;padding:16px;font-family:system-ui}.rtn b.big{font-size:22px}.rtn .w{background:#3a0d0d;border:1px solid #ef4444;border-radius:10px;padding:8px 10px;margin:10px 0;font-size:14px}.rtn button,.rtn a.b{display:inline-block;min-height:44px;line-height:44px;padding:0 14px;border-radius:10px;border:1px solid #5b78d6;background:#1d4ed8;color:#fff;font:700 15px system-ui;text-decoration:none;cursor:pointer;margin:6px 6px 0 0}
 .name{padding:14px 16px 4px;font-size:21px;font-weight:600;line-height:1.3;text-wrap:balance}
 .tc-vi{font-size:22px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .tc-en{display:block;font-size:14px;font-style:italic;font-weight:400;color:var(--mute);line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
@@ -210,7 +221,7 @@ function dupHTML(r){if(!skuShared(r))return '';var a=skuIdx()[r.sku],bx=skuBoxes
   var li=bx.map(function(v){var ks=a.filter(function(x){return x.vt===v}).map(function(x){return (x.kk===r.kk?'<b>'+x.kk+' (đây)</b>':'<a href="#'+x.kk+'">'+x.kk+'</a>')+' · '+esc(x.sl)+' '+esc(x.dvt)});
     return '<li><a href="#'+hashOf(v)+'">'+esc(v)+'</a>: '+ks.join('; ')+'</li>'}).join('');
   return '<details class="dup"><summary>🔗 SKU '+esc(r.sku)+' có ở '+bx.length+' box</summary><ul>'+li+'</ul>'+(num?'<div class="dtot">Tổng cộng các box: <b>'+nf(tot)+'</b> '+esc(r.dvt)+'</div>':'')+'</details>'}
-function row(r){return '<a class="row" href="#'+r.kk+'">'+badge(r.hh)+'<span class="t">'+(window.KHO_TEN_ROW?KHO_TEN_ROW(r,esc):'<b>'+esc(r.ten)+'</b>')+lnkIcon(r)+'<small>'+(window.KHO_TEN_MAIN?esc(KHO_TEN_MAIN(r).sub.replace(/ · KK-\d+$/,''))+' · ':'')+r.kk+(r.loai?' (nhập)':'')+' · '+esc(r.vt)+(r.sku?' · '+esc(r.sku):'')+'</small>'+exLine(r)+'</span><span class="n">'+esc(r.sl)+' '+esc(r.dvt)+'</span>'+rowPic(r)+'</a>'}
+function row(r){return '<a class="row" href="#'+r.kk+'">'+badge(r.hh)+'<span class="t">'+(window.KHO_TEN_ROW?KHO_TEN_ROW(r,esc):'<b>'+esc(r.ten)+'</b>')+lnkIcon(r)+'<small>'+(window.KHO_TEN_MAIN?esc(KHO_TEN_MAIN(r).sub.replace(/ · KK-\d+$/,''))+' · ':'')+r.kk+(r.loai?' (nhập)':'')+' · '+'<span class="hvloc">'+esc(r.vt)+'</span>'+(r.sku?' · '+esc(r.sku):'')+'</small>'+exLine(r)+'</span><span class="n">'+esc(r.sl)+' '+esc(r.dvt)+'</span>'+rowPic(r)+'</a>'}
 function exLine(r){try{var e=window.KHO_SEARCH&&KHO_SEARCH.explain?KHO_SEARCH.explain(r):'';if(!e)return '';var tt=KHO_SEARCH.decode(r);return '<small class="gn" style="display:block;color:#1d4ed8;font-weight:600"'+(tt?' title="'+esc(tt)+'"':'')+'>'+(r.hang?esc(r.hang)+' · ':'')+esc(e)+'</small>'}catch(x){return ''}}
 function rowPic(r){try{var u=(window.ANH_DON&&ANH_DON[r.kk])?'img/don/'+r.kk+'.jpg':hqImg(r)[0];return '<img class="rp" loading="lazy" decoding="async" alt="" src="'+u+'" onerror="this.style.display=\'none\'">'}catch(e){return ''}}
 function wtRow(r){var T=window.TT;if(!T)return '';var e=T.est(r);if(!e||e.kg==null)return '';return (T.icon(e)?T.icon(e)+' ':'')+'≈ '+T.fmt(e.kg)+' kg ('+T.fmt(e.u)+' kg/đv) — nguồn: '+e.src+' · độ tin cậy '+e.conf}
@@ -236,7 +247,7 @@ function card(r){
   h+='<div class="sub idl"><span>Hãng <b>'+esc(r.hang||'Chưa có')+'</b></span><span>SKU nội bộ <b>'+esc(r.sku||'Chưa có')+'</b></span><span>Model <b>'+esc(r.model||'Chưa có')+'</b></span></div>';
   if(r.hh)h+='<div class="tem">Tem huy hiệu <b>#'+esc(r.hh)+'</b> = số dán trên túi, <u>không phải số ô</u> (ô là '+esc(r.vt)+').</div>';
   h+=dupHTML(r)+tdHTML(r);
-  h+='<div class="qa"><button type="button" data-qa="X" data-kk="'+r.kk+'">➖ Xuất nhanh</button><button type="button" data-qa="D" data-kk="'+r.kk+'">➕ Báo kiểm kê lệch</button></div><div class="qnote">Hai nút này chỉ ghi vào <b>Nhật ký trên máy/trình duyệt này</b>, chưa tự gửi lên Sheet. Muốn lưu chính thức: mở 📖 Nhật ký → tải CSV → dán vào Sheet tổng. Tồn sổ vẫn giữ nguyên.</div>';
+  h+='<div class="qa"><button type="button" data-qa="X" data-kk="'+r.kk+'">➖ Xuất nhanh</button><button type="button" data-qa="D" data-kk="'+r.kk+'">➕ Báo kiểm kê lệch</button><button type="button" data-qa="R" data-kk="'+r.kk+'">↩️ Trả lại kho</button></div><div class="qnote">Hai nút này chỉ ghi vào <b>Nhật ký trên máy/trình duyệt này</b>, chưa tự gửi lên Sheet. Muốn lưu chính thức: mở 📖 Nhật ký → tải CSV → dán vào Sheet tổng. Tồn sổ vẫn giữ nguyên.</div>';
   var ik=IMG_ALIAS[r.kk]||r.kk,IL=IMG_LOC[r.vt]||autoIL(r.vt),pic=(IL?IL.mini:IMG_BASE)+encodeURIComponent(ik)+'.jpg', big=(IL?IL.big:IMG_BIG)+encodeURIComponent(ik)+'.jpg';
   h+=lechHTML(r);
   h+='<div class="qrow"><div class="qcol"><div class="qty"><b>'+esc(r.sl)+'</b><span>'+esc(r.dvt)+' · tồn sổ</span></div>';
@@ -491,7 +502,15 @@ out.addEventListener('click',function(e){var b=e.target.closest&&e.target.closes
  var hm=e.target.closest&&e.target.closest('.hm');if(hm){q.value='';STAT=''}
  if(e.target.id==='b3'){var m=document.getElementById('m3');if(m.hidden){m.hidden=false;m.innerHTML='<iframe loading="lazy" src="kho_3D_three.html#to='+m.getAttribute('data-to')+'"></iframe><a class="back" href="kho_3D_three.html#to='+m.getAttribute('data-to')+'" target="_blank" rel="noopener">⤢ Mở toàn màn hình</a>';e.target.textContent='✖ Ẩn 3D'}else{m.hidden=true;m.innerHTML='';e.target.textContent='🧭 Đường đi 3D'}return}
  var qa=e.target.closest&&e.target.closest('[data-qa]');if(qa)quick(qa.getAttribute('data-qa'),qa.getAttribute('data-kk'))});
-function quick(kind,kk){var r=DATA.filter(function(x){return x.kk===kk})[0];if(!r)return;var lab=kind==='X'?'XUẤT':'KIỂM KÊ LỆCH — nhập số đếm THỰC TẾ (sổ đang là '+r.sl+')';var v=prompt(lab+' — '+kk+' · '+r.ten+'\nSố lượng ('+r.dvt+'):');if(v===null||v==='')return;
+function giveBack(r){var d=document.getElementById('rtn');if(d)d.remove();d=document.createElement('div');d.id='rtn';d.className='rtn';
+ var tem=r.hh?'Tem số <b class="big">'+esc(r.hh)+'</b>':'<i>(chưa có số tem)</i>';
+ d.innerHTML='<div><h3 style="margin:0 0 8px">↩️ Trả lại kho · '+esc(r.kk)+'</h3><div>'+esc(window.KHO_TEN_MAIN?KHO_TEN_MAIN(r).vi:r.ten)+'</div><div style="margin:10px 0">Cất lại vào ô: <b class="big hvloc">'+esc(r.vt)+'</b><br>'+tem+(r.sku?' · SKU '+esc(r.sku):'')+'</div>'
+ +'<div class="w">⚠ Ô này đã kiểm kê. Hàng trả lại KHÔNG tự đổi số sổ — bấm <b>Ghi nhật ký trả lại</b> để có dấu vết, rồi nhờ thủ kho cộng lại ở sổ chính.</div>'
+ +'<a class="b" href="tim_duong.html#go='+encodeURIComponent(r.vt)+'" target="_blank" rel="noopener">🧭 Chỉ đường</a><a class="b" href="kho_3D_three.html#to='+encodeURIComponent(r.vt)+'&walk=1" target="_blank" rel="noopener">🔴 Đường đỏ 3D</a><br><button id="rtnok">✅ Ghi nhật ký trả lại</button><button id="rtnno" style="background:transparent">Đóng</button></div>';
+ document.body.appendChild(d);document.getElementById('rtnno').onclick=function(){d.remove()};
+ document.getElementById('rtnok').onclick=function(){var v=prompt('Số lượng trả lại ('+(r.dvt||'')+'):','1');if(v===null||v==='')return;var who='';try{who=localStorage.getItem('kho_who')||''}catch(_){}var n=prompt('Người trả lại (vd: tên bro kỹ thuật):',who);if(n===null)return;try{localStorage.setItem('kho_who',n)}catch(_){}
+  var t=new Date(),p=function(x){return ('0'+x).slice(-2)};if(window.NK)NK.add({d:p(t.getDate())+'/'+p(t.getMonth()+1)+'/'+t.getFullYear(),t:p(t.getHours())+':'+p(t.getMinutes()),who:n,act:'TRA',kk:r.kk,sku:r.sku||'',vt:r.vt,qty:v,so:r.sl,dvt:r.dvt||''});d.remove();alert('Đã ghi nhật ký TRẢ LẠI '+v+' '+(r.dvt||'')+' · '+r.kk+'. Dữ liệu chỉ lưu tạm trên máy này (📖 Nhật ký → tải CSV).')}}
+function quick(kind,kk){var r=DATA.filter(function(x){return x.kk===kk})[0];if(!r)return;if(kind==='R'){giveBack(r);return}var lab=kind==='X'?'XUẤT':'KIỂM KÊ LỆCH — nhập số đếm THỰC TẾ (sổ đang là '+r.sl+')';var v=prompt(lab+' — '+kk+' · '+r.ten+'\nSố lượng ('+r.dvt+'):');if(v===null||v==='')return;
  var who='';try{who=localStorage.getItem('kho_who')||''}catch(_){}var n=prompt('Người thao tác:',who);if(n===null)return;try{localStorage.setItem('kho_who',n)}catch(_){}
  var d=new Date(),p=function(x){return ('0'+x).slice(-2)};
  var e={d:p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear(),t:p(d.getHours())+':'+p(d.getMinutes()),who:n,act:kind==='X'?'XUAT':'LECH',kk:r.kk,sku:r.sku||'',vt:r.vt,qty:v,so:r.sl,dvt:r.dvt||''};
