@@ -25,6 +25,10 @@ button,.btn{font:inherit;font-weight:600;border:0;border-radius:6px;padding:12px
 .loc{font-family:var(--mono);font-size:15px;color:var(--ink);font-weight:600;text-decoration:none}
 .badge{flex:none;width:52px;height:52px;border-radius:50%;background:var(--badge);color:var(--badgefg);display:grid;place-items:center;font-weight:600;font-size:22px}
 .name{padding:14px 16px 4px;font-size:21px;font-weight:600;line-height:1.3;text-wrap:balance}
+.tc-vi{font-size:22px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.tc-en{display:block;font-size:14px;font-style:italic;font-weight:400;color:var(--mute);line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
+.tc-sub{font-size:12px;color:var(--mute);font-family:var(--mono);margin-top:4px;overflow-wrap:anywhere}
+.row .t b.tc-vi{font-size:16px;font-weight:700}
 .sub{padding:0 16px;color:var(--mute);font-size:14px}
 .qrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:16px}.qcol{min-width:0;flex:1}.pic{flex:none;display:block;line-height:0}.pic img{width:104px;height:104px;object-fit:cover;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.12)}
 .qty{display:flex;align-items:baseline;gap:8px;padding:12px 16px 4px}
@@ -193,7 +197,7 @@ function hsdView(){var all=DATA.map(function(r){return {r:r,d:hdays(r)}}).filter
   var bt='<div class="hfs">'+HF.map(function(f){var n=all.filter(function(x){return f[0]==='exp'?x.d<0:x.d<=f[2]}).length;return '<button type="button" class="hf'+(f[0]===HSDF?' on':'')+'" onclick="setHF(\''+f[0]+'\')">'+f[1]+' <b>'+n+'</b></button>'}).join('')+'</div>';
   var h='<a class="back" href="#">← Mặt bằng kho</a><div class="card"><div class="head"><div><div class="code">⏳ Cận hạn dùng</div><span class="sub" style="padding:0">Vật tư có HSD: '+nHas+' / '+DATA.length+' phiếu · viền vàng: còn dưới 30 ngày · viền đỏ: đã quá hạn</span></div></div>'+bt+'<div class="list">';
   if(!ls.length)h+='<div class="empty">'+(nHas?'Không có vật tư nào trong mức này.':'Chưa phiếu nào ghi HSD (cột HSD để trống) nên chưa có gì để cảnh báo. Khi kiểm kê ghi HSD, trang tự liệt kê ở đây.')+'</div>';
-  ls.forEach(function(x){var r=x.r,c=x.d<0?'e':(x.d<30?'s':'');h+='<a class="row hrow'+hsCls(c)+'" href="#'+r.kk+'">'+badge(r.hh)+'<span class="t"><b>'+esc(r.ten)+'</b><small>'+r.kk+' · '+esc(r.vt)+(r.sku?' · '+esc(r.sku):'')+'</small></span><span class="n">HSD '+esc(r.hsd)+'<small>'+(x.d<0?'quá hạn '+(-x.d)+' ngày':'còn '+x.d+' ngày')+'</small></span></a>'});
+  ls.forEach(function(x){var r=x.r,c=x.d<0?'e':(x.d<30?'s':'');h+='<a class="row hrow'+hsCls(c)+'" href="#'+r.kk+'">'+badge(r.hh)+'<span class="t">'+(window.KHO_TEN_ROW?KHO_TEN_ROW(r,esc):'<b>'+esc(r.ten)+'</b>')+'<small>'+r.kk+' · '+esc(r.vt)+(r.sku?' · '+esc(r.sku):'')+'</small></span><span class="n">HSD '+esc(r.hsd)+'<small>'+(x.d<0?'quá hạn '+(-x.d)+' ngày':'còn '+x.d+' ngày')+'</small></span></a>'});
   return h+'</div></div>'}
 /* ===== MODULE 1: SKU trùng ở nhiều box (tính động từ cột SKU) ===== */
 var SKUI=null;
@@ -206,7 +210,7 @@ function dupHTML(r){if(!skuShared(r))return '';var a=skuIdx()[r.sku],bx=skuBoxes
   var li=bx.map(function(v){var ks=a.filter(function(x){return x.vt===v}).map(function(x){return (x.kk===r.kk?'<b>'+x.kk+' (đây)</b>':'<a href="#'+x.kk+'">'+x.kk+'</a>')+' · '+esc(x.sl)+' '+esc(x.dvt)});
     return '<li><a href="#'+hashOf(v)+'">'+esc(v)+'</a>: '+ks.join('; ')+'</li>'}).join('');
   return '<details class="dup"><summary>🔗 SKU '+esc(r.sku)+' có ở '+bx.length+' box</summary><ul>'+li+'</ul>'+(num?'<div class="dtot">Tổng cộng các box: <b>'+nf(tot)+'</b> '+esc(r.dvt)+'</div>':'')+'</details>'}
-function row(r){return '<a class="row" href="#'+r.kk+'">'+badge(r.hh)+'<span class="t"><b>'+esc(r.ten)+'</b>'+lnkIcon(r)+'<small>'+r.kk+(r.loai?' (nhập)':'')+' · '+esc(r.vt)+(r.sku?' · '+esc(r.sku):'')+'</small>'+exLine(r)+'</span><span class="n">'+esc(r.sl)+' '+esc(r.dvt)+'</span>'+rowPic(r)+'</a>'}
+function row(r){return '<a class="row" href="#'+r.kk+'">'+badge(r.hh)+'<span class="t">'+(window.KHO_TEN_ROW?KHO_TEN_ROW(r,esc):'<b>'+esc(r.ten)+'</b>')+lnkIcon(r)+'<small>'+(window.KHO_TEN_MAIN?esc(KHO_TEN_MAIN(r).sub.replace(/ · KK-\d+$/,''))+' · ':'')+r.kk+(r.loai?' (nhập)':'')+' · '+esc(r.vt)+(r.sku?' · '+esc(r.sku):'')+'</small>'+exLine(r)+'</span><span class="n">'+esc(r.sl)+' '+esc(r.dvt)+'</span>'+rowPic(r)+'</a>'}
 function exLine(r){try{var e=window.KHO_SEARCH&&KHO_SEARCH.explain?KHO_SEARCH.explain(r):'';if(!e)return '';var tt=KHO_SEARCH.decode(r);return '<small class="gn" style="display:block;color:#1d4ed8;font-weight:600"'+(tt?' title="'+esc(tt)+'"':'')+'>'+(r.hang?esc(r.hang)+' · ':'')+esc(e)+'</small>'}catch(x){return ''}}
 function rowPic(r){try{var u=(window.ANH_DON&&ANH_DON[r.kk])?'img/don/'+r.kk+'.jpg':hqImg(r)[0];return '<img class="rp" loading="lazy" decoding="async" alt="" src="'+u+'" onerror="this.style.display=\'none\'">'}catch(e){return ''}}
 function wtRow(r){var T=window.TT;if(!T)return '';var e=T.est(r);if(!e||e.kg==null)return '';return (T.icon(e)?T.icon(e)+' ':'')+'≈ '+T.fmt(e.kg)+' kg ('+T.fmt(e.u)+' kg/đv) — nguồn: '+e.src+' · độ tin cậy '+e.conf}
@@ -228,7 +232,7 @@ function diKemHtml(r){var L=(window.DI_KEM||{})[r.kk]||[],rv=dkRev()[r.kk]||[];i
  return h+'</ul></div>'}
 function card(r){
   var hs1=hsdOne(r),h='<div class="card'+hsCls(hs1)+'"><div class="head"><div><div class="code">'+r.kk+(hs1?' <span class="pill hsp'+hs1+'">'+(hs1==='e'?'HSD quá hạn':'HSD dưới 30 ngày')+'</span>':'')+(r.loai?' <span class="pill">'+esc(r.loai)+'</span>':'')+'</div><a class="loc" href="#'+hashOf(r.vt)+'">'+esc(r.vt)+' · xem cả box</a> <a class="loc" style="margin-left:10px" href="tim_duong.html#go='+encodeURIComponent(r.vt)+'" target="_blank" rel="noopener">🧭 Chỉ đường</a> <a class="loc" style="margin-left:10px" href="kho_3D_three.html#to='+encodeURIComponent(r.vt)+'&walk=1" target="_blank" rel="noopener">🔴 Đường đỏ 3D</a>'+(r.kt?' <a class="loc" style="margin-left:10px" href="hologram.html#'+encodeURIComponent(r.kk)+'" target="_blank" rel="noopener">🔷 Hologram</a>':'')+(r.sku?' <a class="loc" style="margin-left:10px" href="the_cha_nhap.html#'+encodeURIComponent(r.kk)+'">🧬 Thẻ Cha '+esc(r.sku)+'</a>':'')+'</div>'+badge(r.hh)+'</div>';
-  h+=crumb(r.vt)+'<div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div class="name" style="flex:1 1 130px;min-width:0">'+esc(window.KHO_TEN_TITLE?KHO_TEN_TITLE(r):r.ten)+'</div>'+(window.KHO_TEN_BTN?KHO_TEN_BTN(r,esc):'')+'</div>'+(window.KHO_TEN_HTML?KHO_TEN_HTML(r,esc):'')+(window.NGOAI_QUAN_HTML?NGOAI_QUAN_HTML(r,esc):'')+(window.MANG_NHEN_HTML?MANG_NHEN_HTML(r,esc):'')+(window.TEN_DD&&TEN_DD[r.kk]?'<div class="qnote">📝 Tên đầy đủ'+(TEN_DD[r.kk].c==='SUY'?' (suy từ model)':'')+': <b>'+esc(TEN_DD[r.kk].n)+'</b></div>':'');
+  h+=crumb(r.vt)+'<div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div class="name" style="flex:1 1 130px;min-width:0">'+(window.KHO_TEN_MAIN_HTML?KHO_TEN_MAIN_HTML(r,esc):esc(r.ten))+'</div>'+(window.KHO_TEN_BTN?KHO_TEN_BTN(r,esc):'')+'</div>'+(window.KHO_TEN_HTML?KHO_TEN_HTML(r,esc):'')+(window.NGOAI_QUAN_HTML?NGOAI_QUAN_HTML(r,esc):'')+(window.MANG_NHEN_HTML?MANG_NHEN_HTML(r,esc):'')+(window.TEN_DD&&TEN_DD[r.kk]?'<div class="qnote">📝 Tên đầy đủ'+(TEN_DD[r.kk].c==='SUY'?' (suy từ model)':'')+': <b>'+esc(TEN_DD[r.kk].n)+'</b></div>':'');
   h+='<div class="sub idl"><span>Hãng <b>'+esc(r.hang||'Chưa có')+'</b></span><span>SKU nội bộ <b>'+esc(r.sku||'Chưa có')+'</b></span><span>Model <b>'+esc(r.model||'Chưa có')+'</b></span></div>';
   if(r.hh)h+='<div class="tem">Tem huy hiệu <b>#'+esc(r.hh)+'</b> = số dán trên túi, <u>không phải số ô</u> (ô là '+esc(r.vt)+').</div>';
   h+=dupHTML(r)+tdHTML(r);
@@ -307,7 +311,7 @@ function boxView(loc){
 }
 var HL={};
 function fold(s){return String(s||'').toLowerCase().replace(/["“”„]/g,' ').replace(/[øⒸ⌀φ]/g,'phi').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
-function hay(r){return fold([r.kk,r.vt,r.ten,(window.TEN_DD&&TEN_DD[r.kk]?TEN_DD[r.kk].n:''),r.sku,r.model,r.hang,r.lo,r.gc,r.bp,r.km,r.mtb,r.dt].join(' '))}
+function hay(r){return fold([r.kk,r.vt,r.ten,(window.TEN_CHINH&&TEN_CHINH[r.kk]?TEN_CHINH[r.kk].vi+' '+TEN_CHINH[r.kk].en:''),(window.TEN_DD&&TEN_DD[r.kk]?TEN_DD[r.kk].n:''),r.sku,r.model,r.hang,r.lo,r.gc,r.bp,r.km,r.mtb,r.dt].join(' '))}
 /* ===== SỨC CHỨA (thể tích vật tư / thể tích LÒNG box cơ sở) =====
    Số đo [dài, rộng, cao] mm = kích thước KHẢ DỤNG (lòng box) trong bảng DANH SÁCH CÁC LOẠI BOX — Lợi chốt 17/11/2026 (bản 20:00):
    chiều cao khả dụng = chiều cao lòng box (không cộng khoảng trống giữa 2 box xếp chồng).
@@ -584,4 +588,4 @@ loadSheet();
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.className==='on')close()});
 })();
 </script>
-<script src="index_plus.js" charset="utf-8"></script><script src="kho_thien_ha.js"></script><script src="kho_combo.js"></script><script src="kho_ten.js"></script><script src="ngoai_quan.js" charset="utf-8"></script><script src="mang_nhen.js" charset="utf-8"></script><script src="tim_mui_ten.js"></script><script src="kho_sfx.js"></script><script src="anh_don.js" charset="utf-8"></script><script src="hop_qua.js" charset="utf-8"></script><script src="onboarding_tour.js"></script><script>window.__KI=1</script><script src="cum_ke_panel.js"></script><script src="ki_nap_panel.js"></script><script src="kho_phanloai_QA.js"></script><script src="tim_nang_cap.js"></script></body></html>
+<script src="index_plus.js" charset="utf-8"></script><script src="kho_thien_ha.js"></script><script src="kho_combo.js"></script><script src="kho_ten.js"></script><script src="ten_chinh.js"></script><script src="ngoai_quan.js" charset="utf-8"></script><script src="mang_nhen.js" charset="utf-8"></script><script src="tim_mui_ten.js"></script><script src="kho_sfx.js"></script><script src="anh_don.js" charset="utf-8"></script><script src="hop_qua.js" charset="utf-8"></script><script src="onboarding_tour.js"></script><script>window.__KI=1</script><script src="cum_ke_panel.js"></script><script src="ki_nap_panel.js"></script><script src="kho_phanloai_QA.js"></script><script src="tim_nang_cap.js"></script></body></html>
