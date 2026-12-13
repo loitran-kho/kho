@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Trạm Không Gian · Tiếp Nhiên Liệu &amp; Xuất Kho Thông Minh</title>
+  <style>
+    :root {
+      --bg: #030612;
+      --panel: rgba(9, 16, 36, 0.8);
+      --border: rgba(148, 187, 255, 0.22);
+      --text: #eef4ff;
+      --dim: #92a6cc;
+      --ok: #2dd4bf;
+      --cyan: #38bdf8;
+      --warn: #fbbf24;
+      --danger: #f43f5e;
+      --violet: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%; width: 100%; overflow: hidden;
+      background:
+        radial-gradient(ellipse 75% 55% at 18% 15%, rgba(56,189,248,0.12), transparent 65%),
+        radial-gradient(ellipse 70% 55% at 85% 82%, rgba(244,63,94,0.12), transparent 65%),
+        #030612;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 10px 14px; gap: 10px; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 9px 14px; background: var(--panel); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 16px;
+    }
+
+    .title {
+      font-size: 15px; font-weight: 700;
+      background: linear-gradient(90deg, #bae6fd, #99f6e4 45%, #fde68a 85%, #fda4af);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sub { font-size: 11px; color: var(--dim); margin-top: 1px; }
+
+    .tabs {
+      display: flex; gap: 5px; background: rgba(4,8,22,0.75); padding: 4px;
+      border-radius: 12px; border: 1px solid rgba(148,187,255,0.16);
+    }
+    .tab-btn {
+      border: 1px solid transparent; background: transparent; color: var(--dim);
+      padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active {
+      color: #fff; background: linear-gradient(135deg, rgba(56,189,248,0.24), rgba(244,63,94,0.2));
+      border-color: rgba(186,230,253,0.42);
+    }
+
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+    }
+    @media (max-width: 780px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: rgba(8,14,34,0.78); border: 1px solid var(--border); border-radius: 12px;
+      padding: 7px 11px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .kpi-v { font-size: 15px; font-weight: 700; color: #fff; }
+    .kpi-l { font-size: 10.5px; color: var(--dim); }
+    .kpi.danger { border-color: rgba(244,63,94,0.45); background: rgba(244,63,94,0.09); }
+    .kpi.danger .kpi-v { color: #fda4af; }
+    .kpi.warn { border-color: rgba(251,191,36,0.4); background: rgba(251,191,36,0.08); }
+    .kpi.warn .kpi-v { color: #fde68a; }
+
+    .stage {
+      position: relative; flex: 1; min-height: 0; border-radius: 18px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 50%, rgba(13,24,58,0.68), rgba(3,6,18,0.96) 78%);
+      overflow: hidden;
+    }
+
+    #stationCanvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+
+    .filter-bar {
+      position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 5;
+    }
+    .f-chip {
+      border: 1px solid rgba(148,187,255,0.28); background: rgba(6,12,30,0.82); color: #cbd5e1;
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .f-chip.active { border-color: #fff; color: #fff; background: rgba(56,189,248,0.28); }
+
+    .hover-hud {
+      position: absolute; top: 12px; right: 12px; width: 265px; padding: 10px 12px;
+      border-radius: 14px; background: rgba(8,14,34,0.88); backdrop-filter: blur(12px);
+      border: 1px solid rgba(148,187,255,0.28); pointer-events: none;
+      opacity: 0; transition: opacity 0.16s ease;
+    }
+    .hover-hud.visible { opacity: 1; }
+
+    .hint-pill {
+      position: absolute; left: 12px; bottom: 12px; padding: 6px 12px; border-radius: 999px;
+      background: rgba(6,12,30,0.82); border: 1px solid rgba(148,187,255,0.22);
+      font-size: 11px; color: #cbd5e1; pointer-events: none;
+    }
+
+    /* Overlay Panels (Timeline & Missions) */
+    .overlay-panel {
+      position: absolute; inset: 0; display: none; background: rgba(4,8,22,0.94);
+      backdrop-filter: blur(18px); padding: 16px; overflow-y: auto; z-index: 15;
+    }
+    .overlay-panel.open { display: block; }
+
+    .chart-box {
+      max-width: 980px; margin: 0 auto 14px; background: rgba(10,18,42,0.85);
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+    }
+    .bars-wrap {
+      display: flex; align-items: flex-end; gap: 4px; height: 185px; padding: 14px 4px 6px;
+      border-bottom: 1px solid rgba(148,187,255,0.2); overflow-x: auto;
+    }
+    .m-col { flex: 1; min-width: 24px; display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; justify-content: flex-end; }
+    .m-bar-pair { display: flex; align-items: flex-end; gap: 2px; height: 145px; width: 100%; justify-content: center; }
+    .bar-lech { width: 8px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #fbbf24, #d97706); }
+    .bar-off { width: 8px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 0 10px rgba(56,189,248,0.5); }
+    .m-lbl { font-size: 9px; color: var(--dim); transform: rotate(-35deg); white-space: nowrap; margin-top: 4px; }
+
+    /* Refueling Eye Dock Modal */
+    .dock-modal {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle, rgba(6,12,34,0.78), rgba(2,4,14,0.95) 85%);
+      backdrop-filter: blur(18px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+      z-index: 30; padding: 16px;
+    }
+    .dock-modal.open { opacity: 1; pointer-events: auto; }
+    .dock-card {
+      max-width: 720px; width: 100%; display: grid; grid-template-columns: 1fr 1.1fr; gap: 16px;
+      background: rgba(10,17,40,0.92); border: 1px solid rgba(186,230,253,0.34); border-radius: 20px;
+      padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    @media (max-width: 700px) { .dock-card { grid-template-columns: 1fr; max-height: 92vh; overflow-y: auto; } }
+
+    .fuel-gauge {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px; border-radius: 16px; background: rgba(4,9,24,0.78); border: 1px solid rgba(148,187,255,0.2);
+      text-align: center;
+    }
+    .tank-ring {
+      width: 150px; height: 150px; border-radius: 50%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; border: 2px solid var(--tank-color, #38bdf8);
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.25), transparent 35%), radial-gradient(circle, rgba(8,15,38,0.8) 55%, var(--tank-glow, rgba(56,189,248,0.35)));
+      box-shadow: 0 0 36px var(--tank-glow, rgba(56,189,248,0.35)); margin-bottom: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .form-row { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+    .form-row label { font-size: 11px; color: var(--dim); }
+    .form-row input, .form-row select {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(148,187,255,0.3);
+      background: rgba(4,8,22,0.85); color: #fff; font-size: 13px;
+    }
+    .launch-btn {
+      margin-top: 12px; width: 100%; padding: 10px 14px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #0284c7, #2dd4bf); color: #fff; font-size: 13px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(45,212,191,0.3);
+    }
+    .launch-btn.alert { background: linear-gradient(135deg, #e11d48, #f59e0b); box-shadow: 0 8px 20px rgba(244,63,94,0.35); }
+    .ship-log {
+      margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.04);
+      font-size: 11.5px; color: #cbd5e1; line-height: 1.45; min-height: 46px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <div class="title">🚀 Trạm Không Gian Kho Kỹ Thuật · Tiếp Nhiên Liệu &amp; Xuất Kho</div>
+        <div class="sub">Dữ liệu thực 23 tháng (18/11/2024 → 18/10/2026) · 945 mặt hàng ABC · 1.325 dòng OFFICE</div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="station">🛰️ Khoang Nhiên Liệu</button>
+        <button class="tab-btn" data-tab="timeline">⏳ Quỹ Đạo 23 Tháng &amp; Vùng Mù</button>
+        <button class="tab-btn" data-tab="ships">🛸 Phi Thuyền Tiếp Tế (OFFICE)</button>
+      </div>
+    </header>
+
+    <section class="kpi-strip">
+      <div class="kpi"><div class="kpi-v">945 mã (A: 389)</div><div class="kpi-l">Khoang nhiên liệu hoạt động</div></div>
+      <div class="kpi danger"><div class="kpi-v">22 Hố đen</div><div class="kpi-l">Tồn âm (SKF 51103: -203)</div></div>
+      <div class="kpi warn"><div class="kpi-v">163 Bình yếu</div><div class="kpi-l">Dưới cơ số dự phòng</div></div>
+      <div class="kpi warn"><div class="kpi-v">2.463 / 1.418</div><div class="kpi-l">Xuất lệch lô / Chưa rõ mã</div></div>
+      <div class="kpi"><div class="kpi-v">1.325 dòng</div><div class="kpi-l">Phiếu OFFICE T9–T10/2026</div></div>
+    </section>
+
+    <main class="stage" id="stage">
+      <canvas id="stationCanvas"></canvas>
+
+      <div class="filter-bar" id="filterBar">
+        <button class="f-chip active" data-filter="all">Tất cả khoang (tiêu biểu)</button>
+        <button class="f-chip" data-filter="ok">🟢 Năng lượng đầy</button>
+        <button class="f-chip" data-filter="warn">🟡 Sắp cạn / Dưới cơ số</button>
+        <button class="f-chip" data-filter="blackhole">🔴 Hố đen tồn âm</button>
+        
+      </div>
+
+      <div class="hover-hud" id="hoverHud">
+        <div style="font-size:10px;text-transform:uppercase;color:#fde68a;margin-bottom:2px" id="hhTag">—</div>
+        <div style="font-size:13.5px;font-weight:700;color:#fff;margin-bottom:4px" id="hhTitle">—</div>
+        <div style="font-size:11.5px;color:#cbd5e1;line-height:1.4" id="hhDesc">—</div>
+      </div>
+
+      <div class="hint-pill" id="hintPill">
+        Rê chuột xem mức năng lượng · <strong>Bấm vào quả cầu khoang</strong> để cho Phi thuyền (Máy) cập bến Xuất kho thử!
+      </div>
+
+      <!-- Timeline Overlay -->
+      <section class="overlay-panel" id="timelinePanel">
+        <div class="chart-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <h3 style="font-size:14.5px;color:#fff">📉 Dòng thời gian 23 tháng: Lệnh Xuất Lệch Lô (Vàng) vs Phiếu OFFICE chưa nhập sổ (Xanh)</h3>
+            <span style="font-size:11px;color:#fde68a">⚠️ Tháng 9–10/2026: Excel giảm xuống 20 &amp; 4 dòng vì 1.325 dòng OFFICE nằm chờ!</span>
+          </div>
+          <div class="bars-wrap" id="timelineBars"></div>
+          <div style="display:flex;gap:16px;font-size:11px;color:#cbd5e1;margin-top:10px">
+            <span>🟡 Xuất lệch lô ghi trên `.xlsm` (Tổng 2.463 dòng · đỉnh T8/2026: 263)</span>
+            <span>🔵 Phiếu cấp phát trên OFFICE (T9/2026: 818 dòng · T10/2026: 507 dòng · 1.155 Đã duyệt)</span>
+          </div>
+        </div>
+
+        <div class="chart-box" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+          <div>
+            <h4 style="font-size:13px;color:#bae6fd;margin-bottom:6px">🪐 Tuổi lưu kho (5.160 lô thực tế)</h4>
+            <p style="font-size:12px;color:#cbd5e1;line-height:1.5">
+              • <b>0–3 tháng (Năng lượng nóng):</b> 4.698 lô<br/>
+              • <b>4–6 tháng (Ổn định):</b> 162 lô<br/>
+              • <b>7–12 tháng (Ngủ nhẹ):</b> 132 lô<br/>
+              • <b>&gt; 12 tháng (Sao lùn ngủ đông):</b> 168 lô (tổng ≥12m: 200 lô, vd: <code>3764 Ốc siết cáp Ø6</code> 12 tháng chưa xuất).
+            </p>
+          </div>
+          <div>
+            <h4 style="font-size:13px;color:#fda4af;margin-bottom:6px">🕳️ Top Hố Đen Tồn Âm cần kiểm đếm trước</h4>
+            <p style="font-size:12px;color:#cbd5e1;line-height:1.5">
+              • <code>4446</code> Bạc đạn SKF, 51103 (<code>F2.1.2.14</code>): <b>-203</b> (xuất 251 / nhập 48)<br/>
+              • <code>1419</code> Đá cắt (<code>F4.1.1</code>): <b>-86</b><br/>
+              • <code>5178</code> CB schneider (<code>F1.2.1</code>): <b>-27</b><br/>
+              • <code>1450</code> Co nối ống điện phi 25 (<code>F2.2.4</code>): <b>-23</b>
+            </p>
+          </div>
+          <div>
+            <h4 style="font-size:13px;color:#fde68a;margin-bottom:6px">🛰️ 44 Bộ phận xuất (cần gộp tên chuẩn)</h4>
+            <p style="font-size:12px;color:#cbd5e1;line-height:1.5">
+              • <code>KTBT</code> (3.640 dòng) · <code>KTBT1</code> (607) · <code>KTBT B1</code> (516) · <code>Kỹ Thuật Bảo Trì</code> (479) · <code>KTBT B2</code> (205) · <code>Tiện ích</code> (135) · <code>HVAC</code> (119).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ships / OFFICE Equipment Dispatch Panel -->
+      <section class="overlay-panel" id="shipsPanel">
+        <div class="chart-box">
+          <h3 style="font-size:14.5px;color:#fff;margin-bottom:6px">🛸 Phi Thuyền Cập Bến Thật Từ Phiếu OFFICE (839 cặp Máy ↔ Vật Tư tự động đối chiếu được)</h3>
+          <p style="font-size:12px;color:#92a6cc;margin-bottom:10px">
+            Các dòng dưới đây lấy nguyên văn từ <code>Phiếu OFFICE</code> tháng 10/2026 — chứng minh trạm nhiên liệu (Kho) đang tiếp tế thẳng cho từng phi thuyền (Thiết bị Bảng 2).
+          </p>
+          <div id="shipsList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px"></div>
+        </div>
+      </section>
+
+      <!-- Docking Refuel Modal -->
+      <div class="dock-modal" id="dockModal">
+        <div class="dock-card">
+          <div class="fuel-gauge">
+            <div class="tank-ring" id="tankRing">
+              <div style="font-size:10px;color:#bae6fd;letter-spacing:0.06em" id="dockCode">—</div>
+              <div style="font-size:24px;font-weight:800;color:#fff;margin:2px 0" id="dockStock">—</div>
+              <div style="font-size:10.5px;color:#cbd5e1" id="dockUnit">—</div>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#fff" id="dockName">—</div>
+            <div style="font-size:11.5px;color:#92a6cc;margin-top:4px" id="dockMeta">—</div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:11px;color:#fde68a;font-weight:700;text-transform:uppercase">🚀 Trạm Tiếp Nhiên Liệu Xuất Kho</span>
+              <button class="f-chip" id="closeDockBtn">✕ Đóng</button>
+            </div>
+
+            <div class="form-row">
+              <label>Phi thuyền tiếp nhận (Mã máy Bảng 2 / Bộ phận):</label>
+              <select id="shipSelect">
+                <option value="PDS-041 (Máy dập viên 63 kilian)">PDS-041 · Máy dập viên 63 kilian</option>
+                <option value="PDL-050 (Máy ép gói trục ngang L14A)">PDL-050 · Máy ép gói L14A</option>
+                <option value="PDS-198 (Máy vô nang MG2-G40)">PDS-198 · Máy vô nang MG2-G40</option>
+                <option value="PDP-087 (Máy đóng hộp Uhlmann)">PDP-087 · Máy đóng hộp Uhlmann</option>
+                <option value="AHU-57 (Hệ thống HVAC B2)">AHU-57 · Hệ thống HVAC B2</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label>Số lượng nhiên liệu xuất:</label>
+              <input type="number" id="qtyInput" value="2" min="1" />
+            </div>
+
+            <button class="launch-btn" id="dispatchBtn">⚡ Phóng Tiếp Nhiên Liệu (Xuất thử)</button>
+
+            <div class="ship-log" id="dockLog">Sẵn sàng xuất từ trạm. Không làm đổi file JSON thật.</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="xuat_kho_data.js"></script>
+  <script>
+    (() => {
+      const GOLDEN = 137.507764 * (Math.PI / 180);
+
+      // Dữ liệu thật từ xuat_kho_data.js (Acc1 13/12): không còn danh sách tay
+      const XD = window.XUAT_KHO_DATA, UNIT = {};
+      const STATIONS = [];
+      XD.top_nhien_lieu.slice(0, 10).forEach(r => STATIONS.push({ id: r.ma, cat: r.ton <= 0 ? "blackhole" : (r.ton < r.coso ? "warn" : "ok"), name: r.ten, dvt: r.dvt, vitri: r.vitri, ton: r.ton, coso: r.coso, x12: r.sl12m, lan12: r.lan12m, abc: r.abc, note: `Hạng ${r.hang} dùng nhiều nhất 12 tháng: ${r.lan12m} lần xuất (${r.sl12m} ${r.dvt}). Tồn là số ước tính từ sổ.` }));
+      XD.duoi_co_so_top.filter(r => r.ton >= 0).slice(0, 10).forEach(r => STATIONS.push({ id: r.ma, cat: "warn", name: r.ten, dvt: r.dvt, vitri: r.vitri, ton: r.ton, coso: r.coso, x12: Math.round(r.tb_thang * 12), lan12: 0, abc: "-", note: `Dưới cơ số: tồn ${r.ton} < cơ số ${r.coso}, trung bình xuất ${r.tb_thang}/tháng, thiếu ~${r.thieu}.` }));
+      XD.ton_am_all.slice(0, 12).forEach((r, i) => STATIONS.push({ id: r.ma, cat: "blackhole", name: r.ten, dvt: r.dvt, vitri: r.vitri, ton: r.ton, coso: 1, x12: r.sl12m, lan12: 0, abc: "-", note: `HỐ ĐEN #${i + 1}: nhập ${r.nhap}, xuất ${r.xuat} → tồn ${r.ton}. Nghi thiếu phiếu nhập hoặc xuất nhầm lô.` }));
+      // Chặn trùng mã giữa các nhóm (ưu tiên tồn âm)
+      const seen = {}; STATIONS.sort((a, b) => (b.cat === "blackhole") - (a.cat === "blackhole"));
+      for (let i = STATIONS.length - 1; i >= 0; i--) { const s = STATIONS[i]; if (seen[s.id]) STATIONS.splice(i, 1); else seen[s.id] = 1; }
+
+      const TIMELINE = { lech: XD.timeline.xuat_lech_lo_theo_thang, off: XD.timeline.office_theo_thang };
+      const OFFICE_SAMPLES = XD.office_thiet_bi_links.slice(0, 18).map(o => ({ tb: o.ma_tb, ten_tb: o.ten_tb, vt: `${o.ma_vt} · ${o.ten_vt}`, sl: o.sl, st: `${o.nguon} ${o.ngay}` }));
+
+      const PALETTES = {
+        ok: { core: "#2dd4bf", rim: "#99f6e4", glow: "rgba(45,212,191,0.55)" },
+        warn: { core: "#fbbf24", rim: "#fde68a", glow: "rgba(251,191,36,0.55)" },
+        blackhole: { core: "#f43f5e", rim: "#fda4af", glow: "rgba(244,63,94,0.65)" },
+        dormant: { core: "#a78bfa", rim: "#ddd6fe", glow: "rgba(167,139,250,0.52)" }
+      };
+
+      const canvas = document.getElementById("stationCanvas");
+      const ctx = canvas.getContext("2d");
+      const stage = document.getElementById("stage");
+      const hoverHud = document.getElementById("hoverHud");
+      const hhTag = document.getElementById("hhTag");
+      const hhTitle = document.getElementById("hhTitle");
+      const hhDesc = document.getElementById("hhDesc");
+      const timelinePanel = document.getElementById("timelinePanel");
+      const shipsPanel = document.getElementById("shipsPanel");
+      const dockModal = document.getElementById("dockModal");
+
+      let filter = "all";
+      let width = 900, height = 480, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let stars = [], nodes = [], hovered = null, selectedStation = null, time = 0;
+
+      function hexRgba(hex, a) {
+        const c = parseInt(hex.slice(1), 16);
+        return `rgba(${(c>>16)&255},${(c>>8)&255},${c&255},${a})`;
+      }
+
+      function layoutNodes() {
+        let list = STATIONS.filter(s => filter === "all" || s.cat === filter);
+        if (filter === "all") { const c = {}; list = list.filter(s => (c[s.cat] = (c[s.cat] || 0) + 1) <= 6); } else list = list.slice(0, 14);
+        const cx = width * 0.5, cy = height * 0.52;
+        const sc = Math.max(0.66, Math.min(1.12, Math.min(width, height) / 470));
+        const sp = Math.min(width, height) * 0.145;
+
+        nodes = list.map((s, idx) => {
+          const ang = idx * GOLDEN - 0.5;
+          const dist = idx === 0 ? 0 : sp * Math.sqrt(idx + 0.5);
+          const mag = Math.max(24, Math.min(46, 25 + Math.sqrt(Math.abs(s.x12) + Math.abs(s.ton) * 0.4) * 1.4));
+          const r = Math.round(mag * sc);
+          return {
+            s, r,
+            bx: cx + Math.cos(ang) * dist,
+            by: cy + Math.sin(ang) * dist,
+            ph: idx * 0.85,
+            micro: Array.from({ length: 9 }, (_, i) => ({
+              df: 0.25 + (i % 4) * 0.14,
+              ang: i * GOLDEN,
+              sp: (i % 2 ? 1 : -1) * (0.18 + i * 0.04)
+            })),
+            x: 0, y: 0
+          };
+        });
+
+        for (let k = 0; k < 55; k++) {
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              const a = nodes[i], b = nodes[j];
+              const dx = b.bx - a.bx, dy = b.by - a.by, d = Math.hypot(dx, dy) || 0.1;
+              const md = a.r + b.r + 14;
+              if (d < md) {
+                const p = (md - d) * 0.45, nx = dx / d, ny = dy / d;
+                a.bx -= nx * p; a.by -= ny * p; b.bx += nx * p; b.by += ny * p;
+              }
+            }
+          }
+          nodes.forEach(n => {
+            const padX = n.r + 16, padTop = n.r + 48, padBot = n.r + 36;
+            n.bx = Math.max(padX, Math.min(width - padX, n.bx));
+            n.by = Math.max(padTop, Math.min(height - padBot, n.by));
+          });
+        }
+      }
+
+      function drawOrb(n, isHov) {
+        const { x, y, r, s } = n;
+        const pal = PALETTES[s.cat];
+        ctx.save();
+
+        const aura = ctx.createRadialGradient(x, y, r * 0.45, x, y, r * (isHov ? 1.55 : 1.32));
+        aura.addColorStop(0, hexRgba(pal.core, isHov ? 0.38 : 0.2));
+        aura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(x, y, r * 1.55, 0, Math.PI * 2); ctx.fill();
+
+        ctx.save();
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
+
+        const bg = ctx.createRadialGradient(x - r*0.25, y - r*0.25, r*0.08, x, y, r);
+        bg.addColorStop(0, hexRgba(pal.core, s.cat === "blackhole" ? 0.18 : 0.25));
+        bg.addColorStop(0.55, s.cat === "blackhole" ? "rgba(18,4,12,0.86)" : "rgba(8,15,38,0.72)");
+        bg.addColorStop(0.9, hexRgba(pal.core, 0.38));
+        bg.addColorStop(1, hexRgba(pal.rim, 0.65));
+        ctx.fillStyle = bg; ctx.fillRect(x - r, y - r, r*2, r*2);
+
+        n.micro.forEach((m, i) => {
+          const ang = m.ang + time * m.sp;
+          const sx = x + Math.cos(ang) * r * m.df, sy = y + Math.sin(ang) * r * m.df * 0.85;
+          ctx.fillStyle = hexRgba(pal.rim, 0.72 + 0.25 * Math.sin(time * 2 + i));
+          ctx.beginPath(); ctx.arc(sx, sy, 1.3, 0, Math.PI * 2); ctx.fill();
+        });
+
+        const spec = ctx.createRadialGradient(x - r*0.34, y - r*0.36, 1, x - r*0.3, y - r*0.32, r*0.52);
+        spec.addColorStop(0, "rgba(255,255,255,0.68)");
+        spec.addColorStop(0.38, "rgba(255,255,255,0.14)");
+        spec.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = spec;
+        ctx.beginPath(); ctx.ellipse(x - r*0.28, y - r*0.32, r*0.42, r*0.22, -0.58, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Flashing outer ring for Black Hole negative stock
+        const pulse = s.cat === "blackhole" ? (0.45 + 0.55 * Math.abs(Math.sin(time * 3.5 + n.ph))) : 0.65;
+        ctx.strokeStyle = hexRgba(pal.rim, isHov ? 0.98 : pulse);
+        ctx.lineWidth = isHov ? 2.2 : 1.3;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(2,5,16,0.95)"; ctx.shadowBlur = 8;
+        ctx.font = `700 ${Math.max(9.5, Math.min(11.5, Math.round(r*0.26)))}px -apple-system, sans-serif`;
+        ctx.fillStyle = "#fff";
+        const shortName = s.name.length > 18 ? s.name.slice(0, 16) + "…" : s.name;
+        ctx.fillText(shortName, x, y - 6);
+        ctx.font = `700 10.5px -apple-system, sans-serif`;
+        ctx.fillStyle = pal.rim;
+        ctx.fillText(`Tồn: ${s.ton} ${s.dvt}`, x, y + 8);
+        ctx.restore();
+      }
+
+      function render() {
+        time += 0.016;
+        ctx.clearRect(0, 0, width, height);
+        stars.forEach(st => {
+          ctx.fillStyle = `rgba(219,234,254,${st.a * (0.55 + 0.45 * Math.sin(time*1.4 + st.ph))})`;
+          ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+        });
+        nodes.forEach(n => {
+          n.x = n.bx + Math.sin(time * 0.8 + n.ph) * 2.2;
+          n.y = n.by + Math.cos(time * 0.7 + n.ph) * 2.4;
+          drawOrb(n, hovered === n);
+        });
+        requestAnimationFrame(render);
+      }
+
+      function refreshGauge(s) {
+        const pal = PALETTES[s.cat];
+        const ring = document.getElementById("tankRing");
+        ring.style.setProperty("--tank-color", pal.rim);
+        ring.style.setProperty("--tank-glow", pal.glow);
+        document.getElementById("dockCode").textContent = `MÃ ${s.ma || s.id} · VỊ TRÍ ${s.vitri}`;
+        document.getElementById("dockStock").textContent = s.ton;
+        document.getElementById("dockUnit").textContent = `${s.dvt} (Cơ số: ${s.coso})`;
+        document.getElementById("dockName").textContent = s.name;
+        document.getElementById("dockMeta").textContent = s.note;
+        const btn = document.getElementById("dispatchBtn");
+        btn.className = "launch-btn" + (s.ton <= 0 ? " alert" : "");
+      }
+
+      function openDock(s) {
+        selectedStation = s;
+        refreshGauge(s);
+        document.getElementById("dockLog").textContent = "Chọn phi thuyền (máy) và số lượng rồi bấm Phóng để thử quy trình Xuất kho.";
+        dockModal.classList.add("open");
+      }
+
+      document.getElementById("dispatchBtn").onclick = () => {
+        if (!selectedStation) return;
+        const qty = Math.max(1, parseInt(document.getElementById("qtyInput").value || "1", 10));
+        const ship = document.getElementById("shipSelect").value;
+        selectedStation.ton -= qty;
+        const log = document.getElementById("dockLog");
+        if (selectedStation.ton < 0) {
+          selectedStation.cat = "blackhole";
+          log.innerHTML = `🚨 <b style="color:#fda4af">CẢNH BÁO HỐ ĐEN!</b> Đã xuất <b>${qty} ${selectedStation.dvt}</b> cho <b>${ship}</b>. Tồn âm xuống <b>${selectedStation.ton}</b> — cần kiểm kê/nhập bù ngay!`;
+        } else if (selectedStation.ton < selectedStation.coso) {
+          selectedStation.cat = "warn";
+          log.innerHTML = `⚠️ <b style="color:#fde68a">SẮP CẠN NHIÊN LIỆU!</b> Đã xuất <b>${qty}</b> cho <b>${ship}</b>. Tồn còn <b>${selectedStation.ton}</b> (&lt; cơ số ${selectedStation.coso}).`;
+        } else {
+          log.innerHTML = `✅ Đã tiếp nhiên liệu <b>${qty} ${selectedStation.dvt}</b> cho <b>${ship}</b>. Trạm còn <b>${selectedStation.ton}</b>.`;
+        }
+        refreshGauge(selectedStation);
+        layoutNodes();
+      };
+
+      function buildTimeline() {
+        const wrap = document.getElementById("timelineBars");
+        wrap.innerHTML = "";
+        const months = Object.keys(TIMELINE.lech);
+        const maxV = 820;
+        months.forEach(m => {
+          const vL = TIMELINE.lech[m] || 0;
+          const vO = TIMELINE.off[m] || 0;
+          const col = document.createElement("div");
+          col.className = "m-col";
+          const hL = Math.max(3, Math.round((vL / maxV) * 140));
+          const hO = vO ? Math.max(6, Math.round((vO / maxV) * 140)) : 0;
+          col.innerHTML = `
+            <div class="m-bar-pair" title="${m}: Lệch lô=${vL} | OFFICE=${vO}">
+              <div class="bar-lech" style="height:${hL}px"></div>
+              ${vO ? `<div class="bar-off" style="height:${hO}px"></div>` : ""}
+            </div>
+            <div class="m-lbl">${m.slice(2)}</div>
+          `;
+          wrap.appendChild(col);
+        });
+      }
+
+      function buildShips() {
+        const list = document.getElementById("shipsList");
+        list.innerHTML = OFFICE_SAMPLES.map(o => `
+          <div style="padding:11px;border-radius:12px;background:rgba(6,12,30,0.82);border:1px solid rgba(148,187,255,0.2)">
+            <div style="font-size:10.5px;color:#7dd3fc;font-weight:700">🛸 ${o.tb} · ${o.ten_tb}</div>
+            <div style="font-size:13px;font-weight:700;color:#fff;margin:4px 0">${o.vt}</div>
+            <div style="font-size:11.5px;color:#cbd5e1">Số lượng xin: <b>${o.sl}</b> · Trạng thái: <span style="color:#fde68a">${o.st}</span></div>
+          </div>
+        `).join("");
+      }
+
+      function resize() {
+        const r = stage.getBoundingClientRect();
+        width = Math.max(320, r.width); height = Math.max(320, r.height);
+        canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        stars = Array.from({ length: 120 }, () => ({ x: Math.random()*width, y: Math.random()*height, r: 0.4+Math.random()*1.2, a: 0.2+Math.random()*0.6, ph: Math.random()*6.28 }));
+        layoutNodes();
+      }
+
+      function findHit(px, py) {
+        for (let i = nodes.length - 1; i >= 0; i--) {
+          if (Math.hypot(px - nodes[i].x, py - nodes[i].y) <= nodes[i].r + 4) return nodes[i];
+        }
+        return null;
+      }
+
+      canvas.addEventListener("mousemove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        hovered = findHit(e.clientX - rect.left, e.clientY - rect.top);
+        if (hovered) {
+          hoverHud.classList.add("visible");
+          hhTag.textContent = `VỊ TRÍ ${hovered.s.vitri} · NHÓM ${hovered.s.abc}`;
+          hhTitle.textContent = hovered.s.name;
+          hhDesc.textContent = `${hovered.s.note} (Xuất 12 tháng: ${hovered.s.x12} ${hovered.s.dvt})`;
+        } else hoverHud.classList.remove("visible");
+      });
+
+      canvas.addEventListener("click", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const hit = findHit(e.clientX - rect.left, e.clientY - rect.top);
+        if (hit) openDock(hit.s);
+      });
+
+      document.getElementById("closeDockBtn").onclick = () => dockModal.classList.remove("open");
+      dockModal.onclick = (e) => { if (e.target === dockModal) dockModal.classList.remove("open"); };
+
+      document.querySelectorAll(".f-chip").forEach(c => {
+        if (!c.dataset.filter) return;
+        c.onclick = () => {
+          document.querySelectorAll(".f-chip[data-filter]").forEach(x => x.classList.remove("active"));
+          c.classList.add("active");
+          filter = c.dataset.filter;
+          layoutNodes();
+        };
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          const tab = b.dataset.tab;
+          timelinePanel.classList.toggle("open", tab === "timeline");
+          shipsPanel.classList.toggle("open", tab === "ships");
+        };
+      });
+
+      (function () { const m = {}; XD.office_thiet_bi_links.forEach(o => { m[o.ma_tb] = o.ten_tb; });
+        document.getElementById("shipSelect").innerHTML = Object.keys(m).slice(0, 12).map(k => `<option value="${k} (${m[k]})">${k} · ${m[k]}</option>`).join(""); })();
+      buildTimeline();
+      buildShips();
+      window.addEventListener("resize", resize);
+      resize();
+      render();
+    })();
+  </script>
+</body>
+</html>

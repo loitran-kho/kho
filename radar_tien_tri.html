@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Radar Tiên Tri · Dự Báo &amp; Kiểm Soát Độ Tươi Kho</title>
+  <style>
+    :root {
+      --bg: #050a18;
+      --card: #0c152d;
+      --card-hi: #122042;
+      --border: rgba(148, 187, 255, 0.24);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --dim: #94a3b8;
+      --cyan: #38bdf8;
+      --teal: #2dd4bf;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(ellipse 80% 45% at 15% 0%, rgba(56,189,248,0.14), transparent 65%),
+        radial-gradient(ellipse 70% 45% at 88% 100%, rgba(167,139,250,0.13), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.48;
+      padding-bottom: 84px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 12px 14px; }
+
+    /* High-contrast header for dim warehouse */
+    .hero {
+      background: linear-gradient(145deg, rgba(14, 26, 58, 0.96), rgba(8, 15, 36, 0.96));
+      border: 1.5px solid rgba(125, 211, 252, 0.35);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      font-size: 20px; font-weight: 800; letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .hero-sub {
+      font-size: 13px; color: #cbd5e1; margin-top: 4px;
+    }
+
+    .honest-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+      font-size: 13px;
+    }
+
+    .honest-banner b { color: #fde68a; }
+
+    /* Bottom/Top Mobile Nav */
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .nav-btn {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 11px 8px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(45,212,191,0.22));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(56,189,248,0.25);
+    }
+
+    /* Search & Big Touch Filter Chips */
+    .controls {
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;
+    }
+
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .search-input, .owner-select {
+      flex: 1; min-width: 190px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .chip-strip {
+      display: flex; flex-wrap: wrap; gap: 7px;
+    }
+
+    .chip {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(56,189,248,0.25);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    /* Cards List */
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .item-card.danger-border { border-color: rgba(251, 113, 133, 0.65); }
+    .item-card.warn-border { border-color: rgba(251, 191, 36, 0.55); }
+
+    .card-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+
+    .code-tag {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; font-weight: 700;
+      padding: 3px 8px; border-radius: 8px;
+      background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.4); color: #bae6fd;
+    }
+
+    .conf-chip {
+      font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .conf-cao { background: rgba(45,212,191,0.22); border: 1px solid var(--teal); color: #99f6e4; }
+    .conf-thap { background: rgba(251,191,36,0.16); border: 1px solid #fbbf24; color: #fde68a; }
+    .conf-vua { background: rgba(56,189,248,0.22); border: 1px solid var(--cyan); color: #bae6fd; }
+    .conf-chua_du { background: rgba(148,163,184,0.18); border: 1px solid #64748b; color: #e2e8f0; }
+
+    .item-title { font-size: 16px; font-weight: 700; color: #ffffff; }
+
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12.5px; }
+    .pill {
+      padding: 4px 9px; border-radius: 8px; background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0;
+    }
+    .pill.loc {
+      background: rgba(167,139,250,0.2); border-color: rgba(167,139,250,0.5); color: #ede9fe; font-weight: 700; cursor: pointer;
+    }
+    .pill.est { border-style: dashed; color: #fde68a; }
+
+    .freshness-bar {
+      padding: 8px 10px; border-radius: 10px; background: rgba(4, 8, 22, 0.72);
+      border: 1px solid rgba(148, 187, 255, 0.16);
+      font-size: 12.5px; color: var(--muted);
+    }
+
+    .actions-row {
+      display: flex; gap: 8px; margin-top: auto;
+    }
+
+    .btn-action {
+      flex: 1; padding: 10px 10px; border-radius: 11px; font-size: 13px; font-weight: 700;
+      cursor: pointer; border: 1.5px solid transparent; text-align: center;
+    }
+    .btn-report {
+      background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.55); color: #ffe4e6;
+    }
+    .btn-qr {
+      background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: #e0f2fe;
+    }
+
+    /* Sticky Bottom Bar for 1-Tap Discrepancy CSV Log */
+    .log-dock {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(8, 14, 34, 0.96); backdrop-filter: blur(14px);
+      border-top: 1.5px solid rgba(56, 189, 248, 0.35);
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 40;
+    }
+
+    .log-btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--teal);
+      background: rgba(45, 212, 191, 0.22); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Modal (1-Tap Discrepancy + QR / Photo Lightbox) */
+    .modal {
+      position: fixed; inset: 0; background: rgba(2, 5, 16, 0.88); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      max-width: 460px; width: 100%; background: var(--card-hi);
+      border: 1.5px solid rgba(186, 230, 253, 0.45); border-radius: 18px; padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .status-choice {
+      display: grid; grid-template-columns: 1fr; gap: 8px; margin: 12px 0;
+    }
+    .choice-btn {
+      padding: 12px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: rgba(5, 10, 24, 0.8); color: #fff; font-size: 14px; font-weight: 700;
+      cursor: pointer; text-align: left;
+    }
+    .choice-btn.selected { border-color: var(--rose); background: rgba(251, 113, 133, 0.24); }
+
+    .qty-input {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #050a18; color: #fff; font-size: 16px; font-weight: 700; margin-bottom: 10px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>📡 Radar Tiên Tri · Kho Kỹ Thuật</h1>
+          <div class="hero-sub">Đối chiếu Cầu Dự Trù (431 phiếu / 121 mã lặp) × Xuất Kho Thực (945 mã / 23 tháng)</div>
+        </div>
+        <span class="code-tag" id="sourceTag">SỐ LIỆU THẬT ĐỐI CHIẾU</span>
+      </div>
+
+      <div class="honest-banner">
+        ⚠️ <b>Lưu ý trung thực (BO_SUNG):</b> Tháng 9–10/2026 sổ xuất mỏng do <b>1.325 dòng OFFICE</b> chưa ghi sổ; <b>587/945</b> mã chỉ xuất 1 tháng → Radar gom theo <b>Nhóm hàng + Vị trí</b> và chỉ hiện <b>% xác suất khi cỡ mẫu n ≥ 3 phiếu</b>. Chủ dự trù &amp; nhóm là <i>(ước đoán)</i>.
+      </div>
+    </header>
+    <div id="btBanner" style="margin:10px 0;padding:10px 12px;border:1px solid rgba(251,191,36,.4);border-radius:14px;background:rgba(251,191,36,.07);font-size:12.5px;line-height:1.5;color:#e2e8f0">Đang nạp forecast.json (kết quả kiểm chứng)… Nếu không hiện, mở trang qua GitHub Pages thay vì mở file trực tiếp.</div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-btn active" data-view="radar">🔮 Dự báo Tuần tới</button>
+      <button class="nav-btn" data-view="owners">👷 Hồ sơ Bro &amp; Nhóm</button>
+      <button class="nav-btn" data-view="deep">🔎 Tra cứu Sâu</button>
+    </nav>
+
+    <!-- View 1: Radar Forecast -->
+    <section id="viewRadar">
+      <div class="controls">
+        <div class="search-row">
+          <input id="searchBox" class="search-input" type="search" placeholder="Tìm mã model, tên vật tư, vị trí F1.1.3..." />
+          <select id="ownerFilter" class="owner-select">
+            <option value="">Tất cả Chủ dự trù (ước đoán)</option>
+          </select>
+        </div>
+        <div class="chip-strip">
+          <button class="chip active" data-filter="all">Tất cả lặp lại (121)</button>
+          <button class="chip" data-filter="reliable">🟢 Tin cậy Cao/Vừa (n ≥ 3)</button>
+          <button class="chip" data-filter="matched">📍 Có Vị trí Sổ Kho (46)</button>
+          <button class="chip" data-filter="zero">🚨 Tồn Sổ ≤ 0 (Cạn)</button>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="radarCards"></div>
+    </section>
+
+    <!-- View 2: Bro Profiles & Categories -->
+    <section id="viewOwners" class="hidden">
+      <div class="item-card" style="margin-bottom:12px">
+        <div class="item-title">📊 Nguyên lý Pareto 80/20 thực tế: Gom theo Nhóm hàng &amp; Vị trí</div>
+        <p style="font-size:13.5px;color:#cbd5e1">
+          • Bên Cầu (Dự trù): 1.861 vật tư khác nhau / 2.187 dòng → cần <b>1.424 mã</b> mới phủ 80%. Chỉ có <b>121 mã lặp ≥ 2 phiếu</b>.<br/>
+          • Bên Xuất (Sổ kho): <b>389/945 mã nhóm A</b> mới đủ 80% số lần xuất → Khớp hoàn toàn kết luận: kiểm soát theo <b>60 Nhóm hàng &amp; Vị trí F1..F12</b> nhanh gấp 10 lần dò từng mã lẻ.
+        </p>
+      </div>
+      <div class="cards-grid" id="ownerCards"></div>
+    </section>
+
+    <!-- View 3: Deep Lookup (Long-tail & Top Outbound not in Repeat Forecast) -->
+    <section id="viewDeep" class="hidden">
+      <div class="item-card" style="margin-bottom:12px">
+        <div class="item-title">🔎 Top Xuất Thực Tế Nhưng Chưa Nằm Trong 121 Mã Dự Trù Lặp</div>
+        <p style="font-size:13px;color:#cbd5e1">
+          Những món anh em lấy nhiều nhất ngoài kho (đặc biệt các mã <b>Tồn âm</b> như SKF 51103: -203, Đá cắt: -86) nhưng phiếu dự trù chưa hiện diện lặp lại ở nhóm trên — ưu tiên kiểm đếm trước!
+        </p>
+      </div>
+      <div class="cards-grid" id="deepCards"></div>
+    </section>
+  </div>
+
+  <!-- Bottom Bar for 1-Tap Discrepancy Log -->
+  <div class="log-dock">
+    <div style="font-size:13px">
+      📝 Nhật ký báo lệch trên máy: <b id="logCount" style="color:#fde68a">0</b> dòng
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="log-btn" id="copyCsvBtn">📋 Chép CSV</button>
+      <button class="log-btn" id="downloadCsvBtn">⬇️ Tải CSV</button>
+    </div>
+  </div>
+
+  <!-- 1-Tap Discrepancy Modal -->
+  <div class="modal" id="reportModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="font-size:16px;color:#fff">⚠️ Báo Lệch Tồn Kho 1 Chạm</h3>
+        <button class="chip" id="closeReportBtn">✕</button>
+      </div>
+      <div style="margin-top:8px;font-size:14px;color:#bae6fd;font-weight:700" id="repItemTitle">—</div>
+      <div style="font-size:12.5px;color:#94a3b8;margin-top:2px" id="repItemSub">—</div>
+
+      <div class="status-choice" id="repChoices">
+        <button class="choice-btn selected" data-val="Thuc te it hon so">📉 Thực tế ít hơn sổ</button>
+        <button class="choice-btn" data-val="Khong co trong o">🕳️ Không có hàng trong ô</button>
+        <button class="choice-btn" data-val="Nhieu hon so">📈 Nhiều hơn sổ</button>
+      </div>
+
+      <label style="font-size:12.5px;color:#cbd5e1;display:block;margin-bottom:4px">Số lượng thực đếm trong ô:</label>
+      <input type="number" class="qty-input" id="repQty" min="0" value="0" />
+
+      <label style="font-size:12.5px;color:#cbd5e1;display:block;margin-bottom:4px">Người báo / Ghi chú nhanh:</label>
+      <input type="text" class="qty-input" id="repUser" placeholder="VD: Lợi / Hải" value="Lợi" style="font-size:14px" />
+
+      <button class="btn-action btn-report" id="saveRepBtn" style="width:100%;padding:12px;font-size:14px">✅ Lưu Dòng Báo Lệch (Xuất CSV dán Sheet)</button>
+    </div>
+  </div>
+
+  <!-- QR & Photo Lightbox Modal (Compatible with loitran-kho/kho convention) -->
+  <div class="modal" id="qrModal">
+    <div class="modal-box" style="text-align:center">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="font-size:15px;color:#fff">🏷️ Nhãn Thùng QR &amp; Ảnh Ô Kho</h3>
+        <button class="chip" id="closeQrBtn">✕</button>
+      </div>
+      <div id="qrBadgeBox" style="padding:16px;border-radius:14px;background:#050a18;border:1.5px dashed #38bdf8;margin-bottom:10px">
+        <div style="font-size:22px;font-weight:800;color:#fde68a;font-family:monospace" id="qrCodeLabel">#F1-1-1-6</div>
+        <div style="font-size:13px;color:#cbd5e1;margin-top:6px" id="qrPathHint">Đường dẫn ảnh chuẩn GitHub: img/F1.1.1.6/KK-00xx.jpg</div>
+      </div>
+      <p style="font-size:12.5px;color:#94a3b8;line-height:1.45" id="qrDetailText">—</p>
+    </div>
+  </div>
+
+  <script>
+    window.RADAR_TIEN_TRI_DATA = {"meta":{"ngay_tong_hop":"2026-12-13","nguon_cau":"handoff_bundle.json (431 phiếu / 2.549 dòng dự trù 04–10/2026)","nguon_xuat":"kho_vat_tu_XUAT_KHO.json (23 tháng đến 10/2026 + 1.325 dòng OFFICE)","repeat_total":121,"repeat_matched_xuat_kho":46,"pareto":{"so_dong_hieu_luc":2187,"so_vat_tu_khac_nhau":1861,"vat_tu_xuat_hien_tu_2_phieu":121,"so_vat_tu_phu_50pct_dong":768,"so_vat_tu_phu_80pct_dong":1424,"nhom_hang_phu_50pct":110,"nhom_hang_khac_nhau":861,"ty_le_co_ma_model":0.461,"ty_le_chu_xac_dinh":0.737},"canh_bao_bo_sung":["Tháng 9–10/2026 trong sổ xuất rất mỏng vì 1.325 dòng OFFICE chưa ghi sổ.","2.463/6.242 dòng xuất ghi sai lô; 1.418 dòng chưa gắn được vật tư.","587/945 mã Top sử dụng chỉ xuất đúng 1 tháng — cần dự báo theo NHÓM hàng & Vị trí.","Chưa có nhật ký hao hụt & ngày kiểm kê từng KK — UI giữ null chứ không bịa."]},"items":[{"khoa":"M4X20","ten":"Núm tay cầm inox 304 + bu lông inox 304+lông đền inox 304","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":5,"tong_sl":1085.0,"dvt":"con","chu_du_doan":["Sơn"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-08","gap_ngay":19.5,"do_tin_cay":"cao","p_30d":0.79,"xuat_kho_match":{"ma_vt_so":"1133","ten_so_kho":"Lục giác inox M4X20","vi_tri":"F2.1.1","lan_xuat_12m":7,"sl_xuat_12m":66,"ton_uoc_tinh":986,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-23","office_phieu_t9_t10":4,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"XA2ED33","ten":"Công tắc 3 vị trí XA2ED33","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":5,"tong_sl":130.0,"dvt":"cái","chu_du_doan":["Hải"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-14","gap_ngay":36.5,"do_tin_cay":"cao","p_30d":0.79,"xuat_kho_match":{"ma_vt_so":"2679","ten_so_kho":"công tắc 3 vị trí SchneiderXA2ED33(HVAC1)","vi_tri":"F9.1.2","lan_xuat_12m":4,"sl_xuat_12m":27,"ton_uoc_tinh":50,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-14","office_phieu_t9_t10":3,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"M6X30","ten":"lục giác inox M6x30","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":4,"tong_sl":700.0,"dvt":"con","chu_du_doan":["Quí"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-08","gap_ngay":34.0,"do_tin_cay":"cao","p_30d":0.65,"xuat_kho_match":{"ma_vt_so":"1142","ten_so_kho":"Lục giác inox M6x30","vi_tri":"F2.1.1","lan_xuat_12m":8,"sl_xuat_12m":52,"ton_uoc_tinh":622,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-23","office_phieu_t9_t10":6,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"M4X10","ten":"Vít đầu dù Inox + tán kèm theo","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":4,"tong_sl":1200.0,"dvt":"con","chu_du_doan":["Kiền"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":16.0,"do_tin_cay":"cao","p_30d":0.65,"xuat_kho_match":{"ma_vt_so":"1153","ten_so_kho":"Lục giác inox côn (M4x10)","vi_tri":"F2.1.1","lan_xuat_12m":5,"sl_xuat_12m":34,"ton_uoc_tinh":53,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-07-13","office_phieu_t9_t10":0,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"NAME:khăn xanh","ten":"khăn xanh","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":3,"tong_sl":3580.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-14","gap_ngay":88.5,"do_tin_cay":"vua","p_30d":0.51,"xuat_kho_match":{"ma_vt_so":"3359","ten_so_kho":"Khăn xanh","vi_tri":"F2.1.7","lan_xuat_12m":47,"sl_xuat_12m":190,"ton_uoc_tinh":36,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-26","office_phieu_t9_t10":16,"phuong_phap":"khop_ten_chinh_xac (ước đoán)"}},{"khoa":"M6X20","ten":"lục giác inox M6x20","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":3,"tong_sl":500.0,"dvt":"con","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-08","gap_ngay":50.5,"do_tin_cay":"vua","p_30d":0.51,"xuat_kho_match":{"ma_vt_so":"1141","ten_so_kho":"Lục giác inox M6x20","vi_tri":"F2.1.1","lan_xuat_12m":20,"sl_xuat_12m":198,"ton_uoc_tinh":395,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-25","office_phieu_t9_t10":4,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"DSNU1085PA","ten":"Xilanh FESTO DSNU-10-85-P-A","nhom":"Khí nén & Xi lanh (ước đoán)","n_phieu":3,"tong_sl":50.0,"dvt":"cái","chu_du_doan":["Thái"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-11","gap_ngay":36.5,"do_tin_cay":"vua","p_30d":0.51,"xuat_kho_match":{"ma_vt_so":"4076","ten_so_kho":"Xylanh FESTO DSNU-10-85-P-A","vi_tri":"F1.1.3","lan_xuat_12m":19,"sl_xuat_12m":53,"ton_uoc_tinh":64,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":18,"lan_xuat_gan_nhat":"2026-09-03","office_phieu_t9_t10":10,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"62022Z","ten":"Bạc đạn 6202-2Z","nhom":"Bạc đạn (ước đoán)","n_phieu":3,"tong_sl":70.0,"dvt":"cái","chu_du_doan":["Đàng"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-26","gap_ngay":63.0,"do_tin_cay":"vua","p_30d":0.51,"xuat_kho_match":{"ma_vt_so":"82","ten_so_kho":"Bạc đạn SKF 6202-2Z","vi_tri":"F2.1.1","lan_xuat_12m":16,"sl_xuat_12m":36,"ton_uoc_tinh":50,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-17","office_phieu_t9_t10":5,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"M5X20","ten":"lục giác inox M5x20","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":3,"tong_sl":700.0,"dvt":"con","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-08","gap_ngay":47.5,"do_tin_cay":"vua","p_30d":0.51,"xuat_kho_match":{"ma_vt_so":"1136","ten_so_kho":"Lục giác inox M5x20","vi_tri":"F2.1.1","lan_xuat_12m":14,"sl_xuat_12m":200,"ton_uoc_tinh":622,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-09-30","office_phieu_t9_t10":2,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"AEVC1210IP","ten":"Xilanh FESTO AEVC-12-10-I-P","nhom":"Khí nén & Xi lanh (ước đoán)","n_phieu":3,"tong_sl":45.0,"dvt":"cái","chu_du_doan":["Thái"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-11","gap_ngay":47.0,"do_tin_cay":"vua","p_30d":0.51,"xuat_kho_match":{"ma_vt_so":"513","ten_so_kho":"Xylanh khí nén Festo (AEVC-12-10-I-P)","vi_tri":"F1.1.2","lan_xuat_12m":12,"sl_xuat_12m":12,"ton_uoc_tinh":29,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-03","office_phieu_t9_t10":1,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"MFH514","ten":"Van solinoid 5/2 festo","nhom":"Khí nén & Xi lanh (ước đoán)","n_phieu":3,"tong_sl":30.0,"dvt":"cái","chu_du_doan":["Kiền"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-10","gap_ngay":30.5,"do_tin_cay":"vua","p_30d":0.51,"xuat_kho_match":{"ma_vt_so":"4397","ten_so_kho":"Van solenoid MFH-5-1/4","vi_tri":"F1.1.2","lan_xuat_12m":9,"sl_xuat_12m":15,"ton_uoc_tinh":10,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":11,"lan_xuat_gan_nhat":"2026-09-25","office_phieu_t9_t10":4,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"62102ZVA208","ten":"Bạc đạn SKF 6210-2Z/VA208","nhom":"Bạc đạn (ước đoán)","n_phieu":3,"tong_sl":25.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-10","gap_ngay":70.0,"do_tin_cay":"vua","p_30d":0.51,"xuat_kho_match":{"ma_vt_so":"94","ten_so_kho":"Bạc đạn SKF 6210-2Z/VA208","vi_tri":"F2.1.1","lan_xuat_12m":8,"sl_xuat_12m":12,"ton_uoc_tinh":17,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-07-01","office_phieu_t9_t10":2,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"NAME:cb 3 pha schneider","ten":"CB 3 pha Schneider;","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":3,"tong_sl":24.0,"dvt":"cái","chu_du_doan":["Hải","Kiền"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-30","gap_ngay":9.5,"do_tin_cay":"vua","p_30d":0.51,"xuat_kho_match":{"ma_vt_so":"2550","ten_so_kho":"CB 3 Pha Schneider 25AA9K24325(HVAC1)","vi_tri":"F9.1.3","lan_xuat_12m":5,"sl_xuat_12m":8,"ton_uoc_tinh":24,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-06-13","office_phieu_t9_t10":1,"phuong_phap":"khop_cum_tu_top (ước đoán)"}},{"khoa":"M5X30","ten":"Bulong inox M5x30","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":3,"tong_sl":800.0,"dvt":"con","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-14","gap_ngay":24.5,"do_tin_cay":"vua","p_30d":0.51,"xuat_kho_match":{"ma_vt_so":"4147","ten_so_kho":"Lục giác inox M5x30","vi_tri":"F2.1.1","lan_xuat_12m":4,"sl_xuat_12m":58,"ton_uoc_tinh":637,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":17,"lan_xuat_gan_nhat":"2026-08-15","office_phieu_t9_t10":4,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"NAME:co ppr","ten":"Co PPR","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":3,"tong_sl":43.0,"dvt":"cái","chu_du_doan":["Hiếu","Lộc","Lữ"],"loai":"Gia công / Cải tiến","ngay_cuoi_du_tru":"2026-09-28","gap_ngay":60.5,"do_tin_cay":"vua","p_30d":0.51,"xuat_kho_match":{"ma_vt_so":"4858","ten_so_kho":"Co PPR 63 màu xanh","vi_tri":"F10.2.5","lan_xuat_12m":1,"sl_xuat_12m":10,"ton_uoc_tinh":0,"abc":"B","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":null,"lan_xuat_gan_nhat":null,"office_phieu_t9_t10":0,"phuong_phap":"khop_cum_tu_top (ước đoán)"}},{"khoa":"NAME:van pvc","ten":"Van PVC;","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":3,"tong_sl":37.0,"dvt":"cái","chu_du_doan":["Chính","Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-22","gap_ngay":68.0,"do_tin_cay":"vua","p_30d":0.51,"xuat_kho_match":{"ma_vt_so":"1311","ten_so_kho":"Van pvc","vi_tri":"F4.1.4","lan_xuat_12m":1,"sl_xuat_12m":1,"ton_uoc_tinh":27,"abc":"B","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-07-03","office_phieu_t9_t10":0,"phuong_phap":"khop_ten_chinh_xac (ước đoán)"}},{"khoa":"MEH5218PB","ten":"Van điện từ Airtac MEH-5/2-1/8-P-B(24VDC)+plug socket MSSD-E","nhom":"Khí nén & Xi lanh (ước đoán)","n_phieu":3,"tong_sl":29.0,"dvt":"cái","chu_du_doan":["Kha"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-02","gap_ngay":65.0,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":{"ma_vt_so":"278","ten_so_kho":"Van điện từ FESTO, MEH-5/2-1/8-P-B(24VDC)+plug socket MSSD-E","vi_tri":"F1.1.2","lan_xuat_12m":0,"sl_xuat_12m":0,"ton_uoc_tinh":7,"abc":"-","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":null,"office_phieu_t9_t10":1,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"VPB1MPA","ten":"Đầu dò nước carlo gavazzi","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":3,"tong_sl":11.0,"dvt":"cái","chu_du_doan":["Kiền"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-05-30","gap_ngay":29.5,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":{"ma_vt_so":"4660","ten_so_kho":"Sensor quang VPB1MPA","vi_tri":"F5.1.3; F1.2.2","lan_xuat_12m":0,"sl_xuat_12m":0,"ton_uoc_tinh":4,"abc":"-","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":5,"lan_xuat_gan_nhat":null,"office_phieu_t9_t10":0,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"150X50","ten":"Nhãn AHU gió cấp máy bao phim PDS-287;","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":4,"tong_sl":7.0,"dvt":"cái","chu_du_doan":["Kiền"],"loai":"Khác (cần phân loại)","ngay_cuoi_du_tru":"2026-09-24","gap_ngay":117.0,"do_tin_cay":"vua","p_30d":0.53,"xuat_kho_match":null},{"khoa":"JT1FDVDKTXR","ten":"Máy nén Inveter VRV Daikin;","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":4,"tong_sl":5.0,"dvt":"cái","chu_du_doan":["Hải"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-22","gap_ngay":34.0,"do_tin_cay":"vua","p_30d":0.53,"xuat_kho_match":null},{"khoa":"NAME:bao pe trong (loại mỏng)","ten":"Bao PE trong (loại mỏng);","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":4,"tong_sl":400.0,"dvt":"kg","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":32.0,"do_tin_cay":"vua","p_30d":0.53,"xuat_kho_match":null},{"khoa":"NAME:gas lạnh","ten":"Gas lạnh;","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":4,"tong_sl":11.0,"dvt":"bình","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-22","gap_ngay":38.0,"do_tin_cay":"vua","p_30d":0.53,"xuat_kho_match":null},{"khoa":"100X32","ten":"Bánh xe trắng inox xoay có khoá100x32","nhom":"Truyền động & Vật tư phụ (ước đoán)","n_phieu":3,"tong_sl":260.0,"dvt":"cái","chu_du_doan":["Lộc","Nhàn"],"loai":"Khác (cần phân loại)","ngay_cuoi_du_tru":"2026-08-11","gap_ngay":66.0,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":null},{"khoa":"100X50","ten":"Bánh xe nhựa trắng 100x50 ( yêu cầu có bạc đạn- không dùng bạc lót)","nhom":"Bạc đạn (ước đoán)","n_phieu":3,"tong_sl":32.0,"dvt":"cái","chu_du_doan":["Hiếu","Kiền"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-06-15","gap_ngay":37.5,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":null},{"khoa":"3426UEST2M","ten":"Ổ cắm đôi 3 chấu Schneider 3426UEST2M_G19","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":3,"tong_sl":90.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-13","gap_ngay":3.0,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":null},{"khoa":"610X610X292","ten":"Lọc thô EU6 AHU gió cấp chịu nhiệt 120 độ C.","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":3,"tong_sl":15.0,"dvt":"cái","chu_du_doan":["Kiền"],"loai":"Thay thế / Sự cố","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":81.0,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":null},{"khoa":"FTKC71TVMV","ten":"Quạt dàn lạnh","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":3,"tong_sl":5.0,"dvt":"cái","chu_du_doan":["Hải"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-07-09","gap_ngay":29.5,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":null},{"khoa":"JT170FDKYE","ten":"Máy nén mono VRV Daikin;","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":3,"tong_sl":4.0,"dvt":"cái","chu_du_doan":["Hải"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-22","gap_ngay":51.0,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":null},{"khoa":"KGCM2","ten":"Đồng hồ thủy lực IK Taiwan.","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":3,"tong_sl":8.0,"dvt":"cái","chu_du_doan":["Chính","Kiền","Nhàn"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":62.5,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":null},{"khoa":"NAME:băng keo bạc","ten":"Băng keo bạc;","nhom":"Truyền động & Vật tư phụ (ước đoán)","n_phieu":3,"tong_sl":36.0,"dvt":"thùng","chu_du_doan":["Hải","Sơn"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-22","gap_ngay":55.0,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":null},{"khoa":"NAME:hoá chất hcl","ten":"Hoá chất HCL","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":3,"tong_sl":25.0,"dvt":"can","chu_du_doan":["Lộc"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-28","gap_ngay":53.5,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":null},{"khoa":"NAME:hoá chất kháng bọt","ten":"Hoá chất kháng bọt","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":3,"tong_sl":40.0,"dvt":"can","chu_du_doan":["Lộc"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-14","gap_ngay":62.0,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":null},{"khoa":"NAME:muối nacl","ten":"Muối Nacl","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":3,"tong_sl":600.0,"dvt":"kg","chu_du_doan":["Toàn"],"loai":"Khác (cần phân loại)","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":57.5,"do_tin_cay":"vua","p_30d":0.39,"xuat_kho_match":null},{"khoa":"WD40","ten":"Chai xịt WD-40","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":2,"tong_sl":54.0,"dvt":"chai","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-11","gap_ngay":47.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"1604","ten_so_kho":"Bình xịt WD-40","vi_tri":"F4.2.3","lan_xuat_12m":56,"sl_xuat_12m":113,"ton_uoc_tinh":25,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-22","office_phieu_t9_t10":7,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"T5365","ten":"Dây curoa T5-365","nhom":"Truyền động & Vật tư phụ (ước đoán)","n_phieu":2,"tong_sl":20.0,"dvt":"sợi","chu_du_doan":["Thái"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-11","gap_ngay":127.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"2248","ten_so_kho":"Dây cuaroa T5-365(KTBT1)","vi_tri":"F8.1.2","lan_xuat_12m":23,"sl_xuat_12m":37,"ton_uoc_tinh":6,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-27","office_phieu_t9_t10":2,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"12R21","ten":"Nối khí nén phi 12 Ren 21","nhom":"Khí nén & Xi lanh (ước đoán)","n_phieu":2,"tong_sl":150.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-26","gap_ngay":21.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"650","ten_so_kho":"Nối khí nén 12R21","vi_tri":"F1.1.1","lan_xuat_12m":13,"sl_xuat_12m":32,"ton_uoc_tinh":0,"abc":"A","nguy_hiem_ton":"DUOI_CO_SO","tuoi_luu_thang":null,"lan_xuat_gan_nhat":null,"office_phieu_t9_t10":3,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"T5500","ten":"Dây curoa T5-500","nhom":"Truyền động & Vật tư phụ (ước đoán)","n_phieu":2,"tong_sl":20.0,"dvt":"sợi","chu_du_doan":["Thái"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-11","gap_ngay":127.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"2203","ten_so_kho":"Dây cua-roa T5-500(KTBT1)","vi_tri":"F8.1.2","lan_xuat_12m":13,"sl_xuat_12m":23,"ton_uoc_tinh":3,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-27","office_phieu_t9_t10":2,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"NAME:dây rút 4 tấc","ten":"dây rút 4 tấc","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":20.0,"dvt":"bịch","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-07-01","gap_ngay":67.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"625","ten_so_kho":"Dây rút 4 tấc","vi_tri":"F2.2.3","lan_xuat_12m":10,"sl_xuat_12m":16,"ton_uoc_tinh":1,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-23","office_phieu_t9_t10":0,"phuong_phap":"khop_ten_chinh_xac (ước đoán)"}},{"khoa":"NAME:vít cấy","ten":"Vít cấy;","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":2,"tong_sl":6.0,"dvt":"bịch","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-22","gap_ngay":102.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"622","ten_so_kho":"Vít cấy (1.5P)","vi_tri":"F2.2.3","lan_xuat_12m":8,"sl_xuat_12m":1006,"ton_uoc_tinh":1,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-28","office_phieu_t9_t10":0,"phuong_phap":"khop_cum_tu_top (ước đoán)"}},{"khoa":"K120I","ten":"Miếng nhựa chặn vỉ máy ĐH K120I loại khoảng cách dài bắt ốc","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":301.0,"dvt":"cái","chu_du_doan":["Kha","Quí"],"loai":"Thay thế / Sự cố","ngay_cuoi_du_tru":"2026-08-08","gap_ngay":26.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"4095","ten_so_kho":"Thanh nhựa băng tải (Màu đen) (Máy đóng hộp K120i khu vực 1 &2)","vi_tri":"F7.1.3","lan_xuat_12m":7,"sl_xuat_12m":28,"ton_uoc_tinh":41,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-07-02","office_phieu_t9_t10":0,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"T10480","ten":"Dây curoa T10-480 bản 15mm","nhom":"Truyền động & Vật tư phụ (ước đoán)","n_phieu":2,"tong_sl":30.0,"dvt":"sợi","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-07-07","gap_ngay":92.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"2234","ten_so_kho":"Dây cuaroa T10-480(KTBT1)","vi_tri":"F8.1.2","lan_xuat_12m":7,"sl_xuat_12m":11,"ton_uoc_tinh":16,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-07-01","office_phieu_t9_t10":2,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"ZFC40B","ten":"Van nhiệt ZFC-40B","nhom":"Khí nén & Xi lanh (ước đoán)","n_phieu":2,"tong_sl":13.0,"dvt":"cái","chu_du_doan":["Kiền, Đàng"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-17","gap_ngay":127.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"253","ten_so_kho":"Van nhiệt STNC, ZFC-40B","vi_tri":"F1.1.1","lan_xuat_12m":6,"sl_xuat_12m":8,"ton_uoc_tinh":0,"abc":"A","nguy_hiem_ton":"DUOI_CO_SO","tuoi_luu_thang":null,"lan_xuat_gan_nhat":null,"office_phieu_t9_t10":2,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"M6X15","ten":"lục giác inox M6x15","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":2,"tong_sl":400.0,"dvt":"con","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-08","gap_ngay":88.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"1140","ten_so_kho":"Lục giác inox M6x15","vi_tri":"F2.1.1","lan_xuat_12m":5,"sl_xuat_12m":85,"ton_uoc_tinh":499,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-07-28","office_phieu_t9_t10":3,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"T101240","ten":"Dây curoa trạm dao cắt đứt T10-1240","nhom":"Truyền động & Vật tư phụ (ước đoán)","n_phieu":2,"tong_sl":16.0,"dvt":"sợi","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-05-30","gap_ngay":54.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"2231","ten_so_kho":"Dây cuaroa T10-1240(KTBT1)","vi_tri":"F8.1.2","lan_xuat_12m":4,"sl_xuat_12m":6,"ton_uoc_tinh":1,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-05-12","office_phieu_t9_t10":0,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"MRJ3BAT","ten":"Pin Driver MR-J3BAT","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":2,"tong_sl":70.0,"dvt":"cái","chu_du_doan":["Thái"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-07-13","gap_ngay":98.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"5154","ten_so_kho":"Pin Driver MR-J3BAT, 3.6VDC; 2Ah","vi_tri":"F1.2.2","lan_xuat_12m":3,"sl_xuat_12m":8,"ton_uoc_tinh":25,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":3,"lan_xuat_gan_nhat":"2026-09-03","office_phieu_t9_t10":4,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"NAME:ổ khóa việt tiệp","ten":"Ổ khóa việt tiệp","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":20.0,"dvt":"cái","chu_du_doan":["Chính"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-20","gap_ngay":9.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"1595","ten_so_kho":"Ổ khóa việt tiệp","vi_tri":"F4.2.4","lan_xuat_12m":3,"sl_xuat_12m":3,"ton_uoc_tinh":40,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-20","office_phieu_t9_t10":2,"phuong_phap":"khop_ten_chinh_xac (ước đoán)"}},{"khoa":"M4X30","ten":"lục giác inox M4x30","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":2,"tong_sl":700.0,"dvt":"con","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-08","gap_ngay":13.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"3979","ten_so_kho":"Lục giác inox M4X30","vi_tri":"F2.1.1","lan_xuat_12m":2,"sl_xuat_12m":30,"ton_uoc_tinh":570,"abc":"A","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":21,"lan_xuat_gan_nhat":"2026-08-20","office_phieu_t9_t10":0,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"SPDM241201","ten":"Bộ chuyển đổi nguồn cho tủ điều khiển AHU","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":19.0,"dvt":"cái","chu_du_doan":["Sơn"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-13","gap_ngay":67.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"3347","ten_so_kho":"Bộ nguồn SPDM241201","vi_tri":"F1.2.6","lan_xuat_12m":2,"sl_xuat_12m":2,"ton_uoc_tinh":7,"abc":"B","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":22,"lan_xuat_gan_nhat":"2026-06-04","office_phieu_t9_t10":0,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"HE60","ten":"Phao nước máy giặt Image","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":4.0,"dvt":"cái","chu_du_doan":["Lộc"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-06-01","gap_ngay":24.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"4729","ten_so_kho":"Van phao máy giặt ( van áp lực), HE 60-80, AE-049-006","vi_tri":"F6.1.2","lan_xuat_12m":1,"sl_xuat_12m":1,"ton_uoc_tinh":1,"abc":"C","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":4,"lan_xuat_gan_nhat":"2026-06-10","office_phieu_t9_t10":0,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"LM12UU","ten":"Bạc đạn LM12UU","nhom":"Bạc đạn (ước đoán)","n_phieu":2,"tong_sl":80.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-14","gap_ngay":5.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"148","ten_so_kho":"Bạc đạn samick, LM12UU","vi_tri":"F2.1.4","lan_xuat_12m":1,"sl_xuat_12m":13,"ton_uoc_tinh":27,"abc":"B","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-07-11","office_phieu_t9_t10":0,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"NAME:bơm tăng áp","ten":"Bơm tăng áp","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":2.0,"dvt":"cái","chu_du_doan":["Lộc"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-06-18","gap_ngay":3.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"5396","ten_so_kho":"Máy bơm tăng áp điện từ  MISUZU 350W, Đầu inox bơm đĩa ( Water Pump), Model: MI35A; 350W; Qmax: 45L/min; 220V/50 Hz; H.MAX: 32m; Calibre: 25mm;","vi_tri":"F11.2.1","lan_xuat_12m":1,"sl_xuat_12m":1,"ton_uoc_tinh":0,"abc":"C","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":null,"lan_xuat_gan_nhat":null,"office_phieu_t9_t10":0,"phuong_phap":"khop_cum_tu_top (ước đoán)"}},{"khoa":"NAME:co pvc","ten":"Co PVC","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":18.0,"dvt":"cái","chu_du_doan":["Chính","Lộc"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-06-18","gap_ngay":40.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"4983","ten_so_kho":"co pvc Ø75","vi_tri":"F4.1.5","lan_xuat_12m":1,"sl_xuat_12m":10,"ton_uoc_tinh":10,"abc":"B","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":3,"lan_xuat_gan_nhat":"2026-07-03","office_phieu_t9_t10":0,"phuong_phap":"khop_cum_tu_top (ước đoán)"}},{"khoa":"NAME:dung môi pha sơn","ten":"Dung môi pha sơn","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":2,"tong_sl":21.0,"dvt":"lít","chu_du_doan":["Hiếu","Triệu"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-07-13","gap_ngay":10.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"5225","ten_so_kho":"Dung môi pha xăng/ Xăng thơm/ Dung môi pha sơn","vi_tri":null,"lan_xuat_12m":1,"sl_xuat_12m":10,"ton_uoc_tinh":10,"abc":"B","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":2,"lan_xuat_gan_nhat":"2026-08-20","office_phieu_t9_t10":0,"phuong_phap":"khop_cum_tu_top (ước đoán)"}},{"khoa":"NAME:dây điện","ten":"Dây điện","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":655.0,"dvt":"mét","chu_du_doan":["Kha","Lộc"],"loai":"Dự án / Cải tạo","ngay_cuoi_du_tru":"2026-10-06","gap_ngay":78.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"1623","ten_so_kho":"Dây điện","vi_tri":"F12.3.6","lan_xuat_12m":1,"sl_xuat_12m":13,"ton_uoc_tinh":37,"abc":"B","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-08-23","office_phieu_t9_t10":1,"phuong_phap":"khop_ten_chinh_xac (ước đoán)"}},{"khoa":"NAME:giảm pvc","ten":"Giảm PVC","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":11.0,"dvt":"cái","chu_du_doan":["Hải","Lộc"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-28","gap_ngay":6.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"5452","ten_so_kho":"GIẢM PVC","vi_tri":"F4.1.4","lan_xuat_12m":1,"sl_xuat_12m":2,"ton_uoc_tinh":0,"abc":"B","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":null,"lan_xuat_gan_nhat":null,"office_phieu_t9_t10":0,"phuong_phap":"khop_ten_chinh_xac (ước đoán)"}},{"khoa":"NAME:keo dán ống","ten":"Keo dán ống;","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":4.0,"dvt":"kg","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-22","gap_ngay":38.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"1607","ten_so_kho":"Keo dán ống nhựa PVC","vi_tri":"F4.2.3","lan_xuat_12m":1,"sl_xuat_12m":1,"ton_uoc_tinh":11,"abc":"B","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-06-17","office_phieu_t9_t10":1,"phuong_phap":"khop_cum_tu_top (ước đoán)"}},{"khoa":"NAME:ống ppr","ten":"Ống PPR","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":8.0,"dvt":"cây","chu_du_doan":["Hiếu","Lộc"],"loai":"Gia công / Cải tiến","ngay_cuoi_du_tru":"2026-09-28","gap_ngay":121.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"5187","ten_so_kho":"Nối thẳng ren trong 60 ống PPR 63","vi_tri":"F4.1.4","lan_xuat_12m":1,"sl_xuat_12m":6,"ton_uoc_tinh":0,"abc":"B","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":null,"lan_xuat_gan_nhat":null,"office_phieu_t9_t10":0,"phuong_phap":"khop_cum_tu_top (ước đoán)"}},{"khoa":"ZA2EE101","ten":"Con tắc  3 vị trí Schneider","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":70.0,"dvt":"bộ","chu_du_doan":["Hải"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-07-09","gap_ngay":6.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"2683","ten_so_kho":"Tiếp điểm NO SchneiderZA2EE101(HVAC1)","vi_tri":"F9.1.2","lan_xuat_12m":1,"sl_xuat_12m":9,"ton_uoc_tinh":61,"abc":"B","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":"2026-07-03","office_phieu_t9_t10":0,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"M10X30","ten":"Tán bù long","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":2,"tong_sl":400.0,"dvt":"bộ","chu_du_doan":["Lữ"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-10","gap_ngay":140.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"1151","ten_so_kho":"Lục giác inox (M10x30)","vi_tri":"F2.1.1","lan_xuat_12m":0,"sl_xuat_12m":0,"ton_uoc_tinh":60,"abc":"-","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":null,"office_phieu_t9_t10":0,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"NAME:lơi pvc","ten":"Lơi PVC","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":25.0,"dvt":"cái","chu_du_doan":["Hải","Lữ"],"loai":"Thay thế / Sự cố","ngay_cuoi_du_tru":"2026-09-05","gap_ngay":21.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"1514","ten_so_kho":"Lơi pvc","vi_tri":"F4.1.5","lan_xuat_12m":0,"sl_xuat_12m":0,"ton_uoc_tinh":2,"abc":"-","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":23,"lan_xuat_gan_nhat":null,"office_phieu_t9_t10":0,"phuong_phap":"khop_ten_chinh_xac (ước đoán)"}},{"khoa":"NEBVH1G2KN0.5NLE2","ten":"Dây giấc cắm cho van solenoid","nhom":"Khí nén & Xi lanh (ước đoán)","n_phieu":2,"tong_sl":40.0,"dvt":"cái","chu_du_doan":["Đàng"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-10","gap_ngay":7.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":{"ma_vt_so":"5316","ten_so_kho":"Giắc cắm kèm dây FESTO, NEBV-H1G2-KN-0.5-N-LE2, 0.5m","vi_tri":"F11.1.3","lan_xuat_12m":0,"sl_xuat_12m":0,"ton_uoc_tinh":20,"abc":"-","nguy_hiem_ton":"BINH_THUONG","tuoi_luu_thang":2,"lan_xuat_gan_nhat":null,"office_phieu_t9_t10":0,"phuong_phap":"khop_ma_model (ước đoán)"}},{"khoa":"0.75MM2","ten":"Dây cáp điện cadivi","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":200.0,"dvt":"mét","chu_du_doan":["Kiền"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":104.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"094607J","ten":"Thân van dàn lạnh máy lạnh VRV","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":2,"tong_sl":9.0,"dvt":"cái","chu_du_doan":["Hải"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-06-12","gap_ngay":34.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"1.0MM2","ten":"Dây cáp điện cadivi","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":700.0,"dvt":"mét","chu_du_doan":["Kiền"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":88.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"1050X492X46","ten":"Lọc thô G4","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":2,"tong_sl":24.0,"dvt":"cái","chu_du_doan":["Kiền"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-03","gap_ngay":123.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"10X38","ten":"Cầu chì sứ;","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":12.0,"dvt":"hộp","chu_du_doan":["Hải"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":125.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"120X70X28","ten":"Đế nổi Sino","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":100.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-09","gap_ngay":2.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"12V7.2AH","ten":"Bình ắc quy JP PA 12-7.2","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":60.0,"dvt":"cái","chu_du_doan":["Lộc"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-06-12","gap_ngay":18.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"144294J","ten":"Dây cáp điện","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":6.0,"dvt":"cái","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-08-15","gap_ngay":96.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"15X30MM","ten":"Inox hộp 304","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":7.0,"dvt":"cây","chu_du_doan":["Chính"],"loai":"Gia công / Cải tiến","ngay_cuoi_du_tru":"2026-05-11","gap_ngay":40.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"30X30X1.2","ten":"Vuông inox 30x30x1.2","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":15.0,"dvt":"cây","chu_du_doan":["Hội","Lộc"],"loai":"Gia công / Cải tiến","ngay_cuoi_du_tru":"2026-05-13","gap_ngay":5.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"4X12MM","ten":"Đinh rive rút nhôm","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":2,"tong_sl":410.0,"dvt":"bịch","chu_du_doan":["Hạnh"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-22","gap_ngay":85.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"592X592X46","ten":"Lọc thô G4, EN779 gió cấp, khung inox, công ty VAF.","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":2,"tong_sl":34.0,"dvt":"cái","chu_du_doan":["Kiền"],"loai":"Thay thế / Sự cố","ngay_cuoi_du_tru":"2026-08-03","gap_ngay":123.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"61X011U00763","ten":"Bánh xe cân bằng bên phải xe VNA","nhom":"Truyền động & Vật tư phụ (ước đoán)","n_phieu":2,"tong_sl":2.0,"dvt":"cái","chu_du_doan":["Kiền"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":104.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"6500K","ten":"Đèn LED T8, 1m2, 30W, 6500K, bản rộng 15mm","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":100.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-19","gap_ngay":37.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"65X60","ten":"Máng điện nhựa","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":4.0,"dvt":"mét","chu_du_doan":["Kiền"],"loai":"Khác (cần phân loại)","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":23.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"800M230","ten":"Bộ timer","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":4.0,"dvt":"cái","chu_du_doan":["Kha","Kiền"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-03","gap_ngay":48.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"A41V1200200","ten":"Bộ nguồn:  In 230VAC, out 12VDC 200mA;","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":2.0,"dvt":"cái","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":null,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"AR130","ten":"Sơn xám Sumo;","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":2,"tong_sl":9.0,"dvt":"thùng","chu_du_doan":["Hải"],"loai":"Khác (cần phân loại)","ngay_cuoi_du_tru":"2026-09-22","gap_ngay":38.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"B055620105","ten":"Bộ khởi động máy nén TOP;","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":2,"tong_sl":3.0,"dvt":"bộ","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":123.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"EX14013","ten":"Bo công suất daikin","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":2.0,"dvt":"cái","chu_du_doan":["Hải"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-15","gap_ngay":37.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"FG1053","ten":"mặt nạ Schneider FG1053","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":60.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-09","gap_ngay":2.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"FTKB35XVMV","ten":"Motor quạt dàn lạnh Daikin","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":2,"tong_sl":2.0,"dvt":"cái","chu_du_doan":["Hải"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-15","gap_ngay":null,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"M8X90","ten":"Ty ren có núm M8x90","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":2,"tong_sl":30.0,"dvt":"con","chu_du_doan":["Kiền","Quí"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-10","gap_ngay":109.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:2 đầu ren trong phi 21","ten":"2 đầu ren trong phi 21","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":2,"tong_sl":32.0,"dvt":"cái","chu_du_doan":["Hiếu"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-09","gap_ngay":2.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:băng tải màu xanh lá cây.","ten":"Băng tải màu xanh lá cây.","nhom":"Truyền động & Vật tư phụ (ước đoán)","n_phieu":2,"tong_sl":45.0,"dvt":"mét","chu_du_doan":["Kiền"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":71.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:chất chống cáu cặn antiscalant","ten":"Chất chống cáu cặn Antiscalant","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":2.0,"dvt":"thùng","chu_du_doan":["Toàn"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-18","gap_ngay":84.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:domino motor bơm đẩy","ten":"Domino motor bơm đẩy","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":4.0,"dvt":"cái","chu_du_doan":["Kiền"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-03","gap_ngay":21.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:dây amiang chì","ten":"Dây amiang chì","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":2,"tong_sl":10.0,"dvt":"mét","chu_du_doan":["Kiền"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-05-30","gap_ngay":35.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:dây mềm kết nối lavabo","ten":"Dây mềm kết nối lavabo","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":12.0,"dvt":"cái","chu_du_doan":["Hiếu"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-09","gap_ngay":2.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:dây điện cadivi cxv","ten":"Dây điện cadivi CXV","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":236.0,"dvt":"m","chu_du_doan":["Lộc"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-17","gap_ngay":91.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:dây điện điều khiển","ten":"Dây điện điều khiển","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":410.0,"dvt":"mét","chu_du_doan":["Sơn"],"loai":"Dự án / Cải tạo","ngay_cuoi_du_tru":"2026-08-07","gap_ngay":null,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:foam 2 thành phần","ten":"Foam 2 thành phần;","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":340.0,"dvt":"lít","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":64.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:giảm khí nén 8-6","ten":"Giảm khí nén 8-6","nhom":"Khí nén & Xi lanh (ước đoán)","n_phieu":2,"tong_sl":260.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-05","gap_ngay":43.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:giắc kết nối đầu dò nhiệt độ.","ten":"Giắc kết nối đầu dò nhiệt độ.","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":10.0,"dvt":"bộ","chu_du_doan":["Kiền"],"loai":"Khác (cần phân loại)","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":88.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:hoá chất naocl","ten":"Hoá chất NaOCL","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":15.0,"dvt":"can","chu_du_doan":["Lộc"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-07","gap_ngay":27.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:hoá chất naoh","ten":"Hoá chất NaOH","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":20.0,"dvt":"bao","chu_du_doan":["Lộc"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-07","gap_ngay":117.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:khoá tủ điện","ten":"Khoá tủ điện;","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":100.0,"dvt":"cái","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":null,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:mũi khoan m5.2","ten":"mũi khoan M5.2","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":2,"tong_sl":30.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-14","gap_ngay":5.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:mũi khoan m6","ten":"mũi khoan M6","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":2,"tong_sl":30.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-14","gap_ngay":5.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:mũi khoan m6.5","ten":"mũi khoan M6.5","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":2,"tong_sl":30.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-14","gap_ngay":5.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:mũi khoan m7","ten":"mũi khoan M7","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":2,"tong_sl":30.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-14","gap_ngay":5.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:mũi khoan m7.2","ten":"mũi khoan M7.2","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":2,"tong_sl":30.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-10-14","gap_ngay":5.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:mũi khoan ø5","ten":"mũi khoan Ø5","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":2,"tong_sl":13.0,"dvt":"bịch (10 cái)","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-08","gap_ngay":136.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:rive","ten":"Rive;","nhom":"Bu lông, Ốc vít (ước đoán)","n_phieu":2,"tong_sl":6.0,"dvt":"bịch","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-22","gap_ngay":102.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:ron oring cụm đầu sửa hạt.","ten":"Ron oring cụm đầu sửa hạt.","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":2,"tong_sl":35.0,"dvt":"cái","chu_du_doan":["Kiền"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":null,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:t khí nén ø8","ten":"T khí nén Ø8","nhom":"Khí nén & Xi lanh (ước đoán)","n_phieu":2,"tong_sl":200.0,"dvt":"cái","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-05","gap_ngay":23.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:tôn inox 304","ten":"Tôn inox 304","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":33.0,"dvt":"mét","chu_du_doan":["Hải","Hội"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-08-15","gap_ngay":94.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:tấm lọc g4","ten":"Tấm lọc G4","nhom":"HVAC & Lạnh (ước đoán)","n_phieu":2,"tong_sl":100.0,"dvt":"m","chu_du_doan":["Sơn"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-14","gap_ngay":67.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:van bi inox 304 phii 21mm","ten":"Van bi INOX 304 phiI 21mm;","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":245.0,"dvt":"cái","chu_du_doan":["Hải","Lữ"],"loai":"Khác (cần phân loại)","ngay_cuoi_du_tru":"2026-10-14","gap_ngay":2.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:van nhựa 2 đầu rắc co","ten":"Van nhựa 2 đầu rắc co","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":8.0,"dvt":"cái","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-08-15","gap_ngay":null,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:đá cắt ø100","ten":"Đá cắt Ø100","nhom":"Dụng cụ, Tiêu hao & Ron (ước đoán)","n_phieu":2,"tong_sl":70.0,"dvt":"hộp","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-24","gap_ngay":117.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:đèn áo pha schneider","ten":"Đèn áo pha Schneider;","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":30.0,"dvt":"hộp","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-09-30","gap_ngay":83.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:đầu dò ph","ten":"Đầu dò PH","nhom":"Nước, Hóa chất & Đường ống (ước đoán)","n_phieu":2,"tong_sl":4.0,"dvt":"cái","chu_du_doan":["Lộc","Sơn"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-06-17","gap_ngay":26.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"NAME:ống inox 304","ten":"Ống inox 304","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":14.0,"dvt":"met","chu_du_doan":["Kiền","Ngọc Anh"],"loai":"Dự án / Cải tạo","ngay_cuoi_du_tru":"2026-09-25","gap_ngay":1.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"PDL001","ten":"Dụng cụ đo mức dung dịch bồn pha chế PDL-001","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":2.0,"dvt":"bộ","chu_du_doan":["Kiền","Ngọc Anh"],"loai":"Khác (cần phân loại)","ngay_cuoi_du_tru":"2026-09-24","gap_ngay":138.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"PDS208","ten":"Nhãn tủ điện bồn hấp thụ cồn máy sấy  pds-208;","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":2.0,"dvt":"cái","chu_du_doan":["Kiền"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-09-24","gap_ngay":98.0,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"PHI12","ten":"Ống khí nén Festo, màu đen, phi12","nhom":"Khí nén & Xi lanh (ước đoán)","n_phieu":2,"tong_sl":54.0,"dvt":"cuộn","chu_du_doan":["Chưa xác định"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-19","gap_ngay":null,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"SCS13A","ten":"Kính quan sát dòng chảy boiler","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":3.0,"dvt":"bộ","chu_du_doan":["Hải"],"loai":"Bảo trì định kỳ","ngay_cuoi_du_tru":"2026-08-15","gap_ngay":null,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"SQ2051","ten":"Mực đóng dấu;","nhom":"Phụ tùng máy & Khác (ước đoán)","n_phieu":2,"tong_sl":2.0,"dvt":"bình","chu_du_doan":["Hải"],"loai":"Khác (cần phân loại)","ngay_cuoi_du_tru":"2026-09-11","gap_ngay":null,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null},{"khoa":"UN618D","ten":"Bo hiển thị và điều khiển","nhom":"Điện & Tự động hóa (ước đoán)","n_phieu":2,"tong_sl":3.0,"dvt":"cái","chu_du_doan":["Hải"],"loai":"Dự phòng kho / tồn min","ngay_cuoi_du_tru":"2026-08-15","gap_ngay":null,"do_tin_cay":"chua_du","p_30d":null,"xuat_kho_match":null}],"top_xuat_chua_co_du_tru_lap":[{"hang":1,"ma_vt":"182","ten":"Bạc đạn SKF, NUTR2562A","dvt":"cái","vitri":"F2.1.2","lan12m":81,"sl12m":85,"ton":83,"abc":"A","ton_am":false},{"hang":2,"ma_vt":"4446","ten":"Bạc đạn SKF, 51103","dvt":"cái","vitri":"F2.1.2.14","lan12m":56,"sl12m":164,"ton":-203,"abc":"A","ton_am":true},{"hang":4,"ma_vt":"180","ten":"Bạc đạn SKF, NUTR2052A","dvt":"cái","vitri":"F2.1.2","lan12m":51,"sl12m":65,"ton":132,"abc":"A","ton_am":false},{"hang":6,"ma_vt":"613","ten":"Băng keo điện màu đen","dvt":"cuộn","vitri":"F2.2.3","lan12m":40,"sl12m":124,"ton":36,"abc":"A","ton_am":false},{"hang":7,"ma_vt":"848","ten":"Lò xo đĩa (40x20)","dvt":"cái","vitri":"F2.1.1","lan12m":39,"sl12m":3480,"ton":1020,"abc":"A","ton_am":false},{"hang":8,"ma_vt":"672","ten":"Tiết lưu khí nén 6R5","dvt":"cái","vitri":"F1.1.1","lan12m":32,"sl12m":119,"ton":89,"abc":"A","ton_am":false},{"hang":9,"ma_vt":"660","ten":"Nối khí nén 8R13","dvt":"cái","vitri":"F1.1.1","lan12m":29,"sl12m":218,"ton":6,"abc":"A","ton_am":false},{"hang":10,"ma_vt":"607","ten":"Silicon trắng A600","dvt":"chai","vitri":"F2.2.2","lan12m":27,"sl12m":237,"ton":64,"abc":"A","ton_am":false},{"hang":11,"ma_vt":"624","ten":"Dây rút 2 tấc","dvt":"bịch","vitri":"F2.2.3","lan12m":27,"sl12m":47,"ton":-8,"abc":"A","ton_am":true},{"hang":12,"ma_vt":"4077","ten":"Xylanh","dvt":"cái","vitri":"F1.1.2","lan12m":23,"sl12m":55,"ton":3,"abc":"A","ton_am":false},{"hang":14,"ma_vt":"4026","ten":"Nối khí nén 8r10; Đầu nối khí nén Festo QS-1/8-8 ; Ø8 ren 10","dvt":"cái","vitri":"F1.1.1","lan12m":22,"sl12m":121,"ton":64,"abc":"A","ton_am":false},{"hang":15,"ma_vt":"5178","ten":"CB schneider","dvt":"cái","vitri":"F1.2.1","lan12m":22,"sl12m":32,"ton":-27,"abc":"A","ton_am":true},{"hang":16,"ma_vt":"614","ten":"Cao su non (teflon)","dvt":"cuộn","vitri":"F2.2.3","lan12m":21,"sl12m":183,"ton":45,"abc":"A","ton_am":false},{"hang":17,"ma_vt":"4723","ten":"Đèn LED T8 1.2; 1.2m 30W; 6500k; AC180-265V (FSL)","dvt":"Cái","vitri":"F6.1.4","lan12m":21,"sl12m":59,"ton":91,"abc":"A","ton_am":false},{"hang":18,"ma_vt":"3736","ten":"Núm hút hộp máy bán tự động (Màu trắng)","dvt":"cái","vitri":"F1.1.3","lan12m":21,"sl12m":53,"ton":26,"abc":"A","ton_am":false}],"owners":[{"chu":"Hải","so_dong":334,"so_phieu":40,"top_nhom":["máy nén (18)","motor quạt (10)","đồng hồ (9)","sensor nhiệt (8)","cb 3 (7)","gas lạnh (6)"],"lap_lai_cnt":15},{"chu":"Kiền","so_dong":288,"so_phieu":51,"top_nhom":["nhãn tủ (19)","vòng sim (12)","dây cáp (10)","ron teflon (10)","lọc thô (8)","mặt bích (8)"],"lap_lai_cnt":14},{"chu":"Lộc","so_dong":161,"so_phieu":47,"top_nhom":["hoá chất (17)","dây điện (5)","co pvc (5)","đồng hồ (5)","bình ắc quy (3)"],"lap_lai_cnt":8},{"chu":"Sơn","so_dong":133,"so_phieu":26,"top_nhom":["cảm biến (8)","van điện (6)","ống gió (6)","cb tép (4)","tấm lọc (3)"],"lap_lai_cnt":3},{"chu":"Đàng","so_dong":119,"so_phieu":44,"top_nhom":["chọt nang (10)","sensor đọc (6)","ốc xiết (6)","ống pittong (5)","tuy pitton (5)"],"lap_lai_cnt":1},{"chu":"Kha","so_dong":97,"so_phieu":24,"top_nhom":["dây điện (5)","dây truyền (5)","v lỗ (3)","bộ chia (3)","làm mới (3)"],"lap_lai_cnt":0},{"chu":"Hiếu","so_dong":73,"so_phieu":31,"top_nhom":["đặt khuôn (4)","băng keo (3)","dây mềm (2)","2 đầu ren (2)","băng tải (2)"],"lap_lai_cnt":2},{"chu":"Quí","so_dong":67,"so_phieu":21,"top_nhom":["dây curoa (6)","khớp nối (3)","ty ren (3)","hộp giảm tốc (3)","đèn tín (3)"],"lap_lai_cnt":0},{"chu":"Lữ","so_dong":67,"so_phieu":12,"top_nhom":["đồng hồ (7)","bình chữa cháy (2)","ty ren (2)","van gạt (2)"],"lap_lai_cnt":0},{"chu":"Vĩnh","so_dong":56,"so_phieu":10,"top_nhom":["làm lưới (5)","đèn led (2)","vê kẽm (2)","kềm bấm (2)"],"lap_lai_cnt":0},{"chu":"Nhàn","so_dong":48,"so_phieu":8,"top_nhom":["đầu cos (15)","đầu cốt (5)","máng điện (4)","chụp đầu (4)"],"lap_lai_cnt":0},{"chu":"Chính","so_dong":45,"so_phieu":15,"top_nhom":["bánh nỉ (5)","đồng hồ (2)","tấm gia (2)"],"lap_lai_cnt":1},{"chu":"Hạnh","so_dong":27,"so_phieu":10,"top_nhom":["chốt đẩy (9)","lò xo (6)","tấm mica (2)"],"lap_lai_cnt":0},{"chu":"Ngọc Anh","so_dong":25,"so_phieu":8,"top_nhom":["dụng cụ (3)","ống inox (2)","cùm clamp (2)"],"lap_lai_cnt":0},{"chu":"Toàn","so_dong":18,"so_phieu":15,"top_nhom":["muối nacl (3)","chất chống cáu cặn (2)","thay đèn (2)","van màng (2)"],"lap_lai_cnt":2}],"nhom_hang_top60":[{"nhom_hang_doan":"bạc đạn","so_dong":56},{"nhom_hang_doan":"mũi khoan","so_dong":35},{"nhom_hang_doan":"đồng hồ","so_dong":31},{"nhom_hang_doan":"dây curoa","so_dong":26},{"nhom_hang_doan":"dây điện","so_dong":21},{"nhom_hang_doan":"lục giác","so_dong":21},{"nhom_hang_doan":"đầu cos","so_dong":20},{"nhom_hang_doan":"bánh xe","so_dong":20},{"nhom_hang_doan":"đèn led","so_dong":19},{"nhom_hang_doan":"nhãn tủ","so_dong":19},{"nhom_hang_doan":"máy nén","so_dong":18},{"nhom_hang_doan":"ốc lục","so_dong":18},{"nhom_hang_doan":"hoá chất","so_dong":17},{"nhom_hang_doan":"ổ cắm","so_dong":17},{"nhom_hang_doan":"băng keo","so_dong":16},{"nhom_hang_doan":"mũi taro","so_dong":16},{"nhom_hang_doan":"cà rá","so_dong":15},{"nhom_hang_doan":"cb tép","so_dong":15},{"nhom_hang_doan":"dây khí","so_dong":14},{"nhom_hang_doan":"lò xo","so_dong":14},{"nhom_hang_doan":"ống khí","so_dong":14},{"nhom_hang_doan":"cb 3","so_dong":14},{"nhom_hang_doan":"túi zip","so_dong":14},{"nhom_hang_doan":"cầu chì","so_dong":14},{"nhom_hang_doan":"motor quạt","so_dong":13},{"nhom_hang_doan":"van điện","so_dong":13},{"nhom_hang_doan":"đầu nối","so_dong":13},{"nhom_hang_doan":"công tắc","so_dong":12},{"nhom_hang_doan":"đầu dò","so_dong":12},{"nhom_hang_doan":"ống inox","so_dong":12},{"nhom_hang_doan":"khớp nối","so_dong":12},{"nhom_hang_doan":"vòng sim","so_dong":12},{"nhom_hang_doan":"cảm biến","so_dong":12},{"nhom_hang_doan":"xy lanh","so_dong":11},{"nhom_hang_doan":"dây cáp","so_dong":11},{"nhom_hang_doan":"ron teflon","so_dong":11},{"nhom_hang_doan":"tán inox","so_dong":10},{"nhom_hang_doan":"băng tải","so_dong":10},{"nhom_hang_doan":"tụ điện","so_dong":10},{"nhom_hang_doan":"mặt bích","so_dong":10},{"nhom_hang_doan":"chọt nang","so_dong":10},{"nhom_hang_doan":"chốt đẩy","so_dong":9},{"nhom_hang_doan":"nối ren","so_dong":9},{"nhom_hang_doan":"điện trở","so_dong":9},{"nhom_hang_doan":"van solenoid","so_dong":9},{"nhom_hang_doan":"cb đôi","so_dong":9},{"nhom_hang_doan":"đầu cốt","so_dong":9},{"nhom_hang_doan":"van bi","so_dong":8},{"nhom_hang_doan":"ron silicon","so_dong":8},{"nhom_hang_doan":"nối thẳng","so_dong":8},{"nhom_hang_doan":"bộ điều","so_dong":8},{"nhom_hang_doan":"ống nước","so_dong":8},{"nhom_hang_doan":"lọc thô","so_dong":8},{"nhom_hang_doan":"ống gió","so_dong":8},{"nhom_hang_doan":"sensor nhiệt","so_dong":8},{"nhom_hang_doan":"lọc tinh","so_dong":8},{"nhom_hang_doan":"nối khí","so_dong":7},{"nhom_hang_doan":"ty ren","so_dong":7},{"nhom_hang_doan":"van điều","so_dong":7},{"nhom_hang_doan":"van khóa","so_dong":7}],"month_by_type":[{"thang":"2026-04","Bảo trì định kỳ":8,"Dự phòng kho / tồn min":36,"Dự án / Cải tạo":14,"Gia công / Cải tiến":3,"Khác (cần phân loại)":25,"Thay thế / Sự cố":17},{"thang":"2026-05","Bảo trì định kỳ":33,"Dự phòng kho / tồn min":171,"Dự án / Cải tạo":25,"Gia công / Cải tiến":11,"Khác (cần phân loại)":45,"Thay thế / Sự cố":11},{"thang":"2026-06","Bảo trì định kỳ":63,"Dự phòng kho / tồn min":226,"Dự án / Cải tạo":37,"Gia công / Cải tiến":6,"Khác (cần phân loại)":23,"Thay thế / Sự cố":9},{"thang":"2026-07","Bảo trì định kỳ":1,"Dự phòng kho / tồn min":115,"Dự án / Cải tạo":24,"Gia công / Cải tiến":9,"Khác (cần phân loại)":38,"Thay thế / Sự cố":10},{"thang":"2026-08","Bảo trì định kỳ":70,"Dự phòng kho / tồn min":233,"Dự án / Cải tạo":53,"Gia công / Cải tiến":3,"Khác (cần phân loại)":23,"Thay thế / Sự cố":17},{"thang":"2026-09","Bảo trì định kỳ":99,"Dự phòng kho / tồn min":272,"Dự án / Cải tạo":27,"Gia công / Cải tiến":19,"Khác (cần phân loại)":89,"Thay thế / Sự cố":92},{"thang":"2026-10","Bảo trì định kỳ":12,"Dự phòng kho / tồn min":163,"Dự án / Cải tạo":14,"Gia công / Cải tiến":5,"Khác (cần phân loại)":20,"Thay thế / Sự cố":16}]};
+  </script>
+  <script>
+    (() => {
+      const DATA = window.RADAR_TIEN_TRI_DATA;
+      /* 13/12 Acc1: xác suất cũ trong file mẫu chưa kiểm chứng → bỏ, chỉ dùng số từ forecast.json (đã backtest) */
+      DATA.items.forEach(it => { it.p_30d = null; it.do_tin_cay = "chua_du"; });
+      function showForecast(f) {
+        const m = {}; f.items.forEach(i => { m[i.khoa] = i; });
+        DATA.items.forEach(it => { const x = m[it.khoa]; if (x) { it.p_30d = x.p_30d; it.do_tin_cay = x.do_tin_cay; it.n_phieu = x.n; it.ma_KK = x.ma_KK; } });
+        const bt = f.backtest.vat_tu, ng = f.backtest.nhom, c3 = bt.hieu_chuan["3"];
+        const g = f.items.filter(i => i.loai_don_vi === "nhom" && i.nhom !== "Khác").slice(0, 12);
+        document.getElementById("btBanner").innerHTML =
+          `<b>🔬 Kiểm chứng (backtest):</b> học từ 04–08/2026, thử trên 09–10/2026. Top-10 vật tư dự đoán trúng <b>${bt.hit["10"][0]}/10</b>, top-50 trúng <b>${bt.hit["50"][0]}/50</b> (đoán bừa chỉ ≈ ${Math.round(bt.nen_ngau_nhien*100)}%). Vật tư có 3 phiếu: thực tế lặp lại trong 30 ngày chỉ khoảng <b>${Math.round(c3.ti_le*100)}%</b> (mẫu ${c3.tong}). Nhóm hàng chắc hơn: top-10 nhóm trúng ${ng.hit["10"][0]}/10 (nhưng ${Math.round(ng.nen_ngau_nhien*100)}% nhóm nào cũng lặp, nên khó phân biệt). Nhóm hay được đề nghị nhất:. <i>Đây là dữ liệu dự trù, chưa phải lịch sử xuất kho. Cập nhật ${f.generated}.</i>` +
+          `<div class="meta-pills" style="margin-top:8px">` + g.map(i => `<span class="pill est">${esc(i.nhom)} · ${i.n} lần</span>`).join("") + `</div>`;
+        renderRadar();
+      }
+      const STORAGE_KEY = "radar_tien_tri_bao_lech_v1";
+      let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      let activeFilter = "all";
+      let selectedItemForReport = null;
+      let selectedReason = "Thuc te it hon so";
+
+      const esc = (s) => String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+      const radarCards = document.getElementById("radarCards");
+      const ownerCards = document.getElementById("ownerCards");
+      const deepCards = document.getElementById("deepCards");
+      const searchBox = document.getElementById("searchBox");
+      const ownerFilter = document.getElementById("ownerFilter");
+      const logCount = document.getElementById("logCount");
+
+      // Populate owner dropdown cleanly
+      DATA.owners.forEach(o => {
+        const opt = document.createElement("option");
+        opt.value = o.chu;
+        opt.textContent = `${o.chu} (${o.so_phieu} phiếu · ước đoán)`;
+        ownerFilter.appendChild(opt);
+      });
+
+      function updateLogCount() {
+        logCount.textContent = logs.length;
+      }
+
+      function renderRadar() {
+        const q = searchBox.value.trim().toLowerCase();
+        const own = ownerFilter.value;
+
+        const filtered = DATA.items.filter(item => {
+          if (activeFilter === "reliable" && item.n_phieu < 3) return false;
+          if (activeFilter === "matched" && !item.xuat_kho_match) return false;
+          if (activeFilter === "zero" && (!item.xuat_kho_match || item.xuat_kho_match.ton_uoc_tinh > 0)) return false;
+          if (own && !item.chu_du_doan.includes(own)) return false;
+          if (q) {
+            const hay = `${item.khoa} ${item.ten} ${item.nhom} ${item.chu_du_doan.join(" ")} ${item.xuat_kho_match ? item.xuat_kho_match.vi_tri + " " + item.xuat_kho_match.ma_vt_so + " " + item.xuat_kho_match.ten_so_kho : ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          radarCards.innerHTML = `<div class="item-card" style="grid-column:1/-1;text-align:center;color:#94a3b8">Không tìm thấy vật tư khớp bộ lọc hiện tại.</div>`;
+          return;
+        }
+
+        radarCards.innerHTML = filtered.map((item, idx) => {
+          const xm = item.xuat_kho_match;
+          const isZero = xm && xm.ton_uoc_tinh <= 0;
+          const cardCls = isZero ? "item-card danger-border" : (item.do_tin_cay === "cao" ? "item-card warn-border" : "item-card");
+
+          let confHtml = "";
+          if (item.n_phieu >= 3 && item.p_30d !== null) {
+            const label = item.do_tin_cay === "cao" ? "Tin cậy Cao" : (item.do_tin_cay === "thap" ? "Tin cậy Thấp (mẫu nhỏ)" : "Tin cậy Vừa");
+            confHtml = `<span class="conf-chip conf-${item.do_tin_cay}">${label} · ${Math.round(item.p_30d * 100)}% (n=${item.n_phieu})</span>`;
+          } else {
+            confHtml = `<span class="conf-chip conf-chua_du">Chưa đủ dữ liệu (n=${item.n_phieu})</span>`;
+          }
+
+          const locBadge = xm && xm.vi_tri
+            ? `<button type="button" class="pill loc" data-qr="${esc(xm.vi_tri)}" data-ma="${esc(xm.ma_vt_so)}" data-ten="${esc(item.ten)}">📍 ${esc(xm.vi_tri)} (#${esc(xm.vi_tri.replace(/\./g, "-"))})</button>`
+            : `<span class="pill">📍 Chưa có mã KK/ô</span>`;
+
+          const outboundHtml = xm
+            ? `<div><b>Khớp sổ xuất (ước đoán):</b> Mã <code>${esc(xm.ma_vt_so)}</code> · Xuất 12m: <b>${xm.lan_xuat_12m} lần</b> (${xm.sl_xuat_12m} ${esc(item.dvt)}) · Tồn sổ: <b style="color:${xm.ton_uoc_tinh <= 0 ? '#fb7185' : '#2dd4bf'}">${xm.ton_uoc_tinh}</b></div>
+               <div><b>Độ tươi:</b> ${xm.tuoi_luu_thang != null ? `Lưu tối đa ${xm.tuoi_luu_thang} tháng` : "Chưa rõ tuổi"} · Chưa có ngày kiểm kê KK &amp; log hao hụt.</div>`
+            : `<div><b>Trạng thái sổ kho:</b> Chưa khớp tự động sang mã sổ xuất → Cần nối bảng vị trí KK.</div>
+               <div><b>Chu kỳ dự trù:</b> ${item.gap_ngay ? `Cách nhau ~${item.gap_ngay} ngày` : "Chưa đủ chu kỳ"} · Gần nhất ${esc(item.ngay_cuoi_du_tru)}.</div>`;
+
+          return `
+            <article class="${cardCls}">
+              <div class="card-head">
+                <span class="code-tag">${esc(item.khoa.replace("NAME:", ""))}</span>
+                ${confHtml}
+              </div>
+              <div class="item-title">${esc(item.ten)}</div>
+              <div class="meta-pills">
+                <span class="pill est">🏷️ ${esc(item.nhom)}</span>
+                <span class="pill est">👷 ${esc(item.chu_du_doan.join(", "))} (ước đoán)</span>
+                ${locBadge}
+              </div>
+              <div class="freshness-bar">${outboundHtml}</div>
+              <div class="actions-row">
+                <button type="button" class="btn-action btn-report" data-rep-idx="${idx}" data-khoa="${esc(item.khoa)}">⚠️ Báo lệch 1 chạm</button>
+                <button type="button" class="btn-action btn-qr" data-qr="${esc(xm && xm.vi_tri ? xm.vi_tri : 'CHUA-GAN')}" data-ma="${esc(xm ? xm.ma_vt_so : item.khoa)}" data-ten="${esc(item.ten)}">🏷️ QR / Ảnh ô</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        // Bind modal handlers
+        radarCards.querySelectorAll("[data-rep-idx]").forEach(btn => {
+          btn.onclick = () => {
+            const khoa = btn.dataset.khoa;
+            const found = DATA.items.find(x => x.khoa === khoa);
+            if (found) openReportModal(found.khoa, found.ten, found.xuat_kho_match ? found.xuat_kho_match.ton_uoc_tinh : 0, found.xuat_kho_match ? found.xuat_kho_match.vi_tri : "");
+          };
+        });
+
+        radarCards.querySelectorAll("[data-qr]").forEach(btn => {
+          btn.onclick = () => openQrModal(btn.dataset.qr, btn.dataset.ma, btn.dataset.ten);
+        });
+      }
+
+      function renderOwners() {
+        ownerCards.innerHTML = DATA.owners.map(o => `
+          <article class="item-card">
+            <div class="card-head">
+              <span class="code-tag">Chủ dự trù · ước đoán</span>
+              <span class="conf-chip conf-vua">${o.so_phieu} phiếu · ${o.so_dong} dòng</span>
+            </div>
+            <div class="item-title">👷 Anh ${o.chu}</div>
+            <div class="freshness-bar">
+              <b>Nhóm hay dự trù:</b> ${o.top_nhom.join(" · ")}<br/>
+              <b>Vật tư lặp ≥ 2 phiếu:</b> ${o.lap_lai_cnt} mã
+            </div>
+          </article>
+        `).join("");
+      }
+
+      function renderDeep() {
+        deepCards.innerHTML = DATA.top_xuat_chua_co_du_tru_lap.map(r => `
+          <article class="item-card ${r.ton_am ? 'danger-border' : ''}">
+            <div class="card-head">
+              <span class="code-tag">Mã kho ${esc(r.ma_vt)} · Hạng #${r.hang}</span>
+              <span class="conf-chip ${r.ton_am ? 'conf-chua_du' : 'conf-cao'}" style="${r.ton_am ? 'background:rgba(244,63,94,0.25);border-color:#fb7185;color:#ffe4e6' : ''}">
+                ${r.ton_am ? '🚨 TỒN ÂM: ' + r.ton : 'Nhóm ' + esc(r.abc) + ' · Tồn ' + r.ton}
+              </span>
+            </div>
+            <div class="item-title">${esc(r.ten)}</div>
+            <div class="meta-pills">
+              <span class="pill loc" data-qr="${esc(r.vitri || 'CHUA-GAN')}" data-ma="${esc(r.ma_vt)}" data-ten="${esc(r.ten)}">📍 ${esc(r.vitri || 'Chưa rõ ô')}</span>
+              <span class="pill">Xuất 12m: ${r.lan12m} lần (${r.sl12m} ${esc(r.dvt)})</span>
+            </div>
+            <div class="actions-row">
+              <button type="button" class="btn-action btn-report" data-deep-ma="${esc(r.ma_vt)}" data-deep-ten="${esc(r.ten)}" data-deep-ton="${r.ton}" data-deep-vt="${esc(r.vitri || '')}">⚠️ Báo lệch 1 chạm</button>
+            </div>
+          </article>
+        `).join("");
+
+        deepCards.querySelectorAll("[data-deep-ma]").forEach(btn => {
+          btn.onclick = () => openReportModal(btn.dataset.deepMa, btn.dataset.deepTen, btn.dataset.deepTon, btn.dataset.deepVt);
+        });
+        deepCards.querySelectorAll("[data-qr]").forEach(btn => {
+          btn.onclick = () => openQrModal(btn.dataset.qr, btn.dataset.ma, btn.dataset.ten);
+        });
+      }
+
+      function openReportModal(code, title, bookQty, vitri) {
+        selectedItemForReport = { code, title, bookQty: Number(bookQty || 0), vitri };
+        document.getElementById("repItemTitle").textContent = `${title}`;
+        document.getElementById("repItemSub").textContent = `Mã: ${code} · Vị trí: ${vitri || "chưa rõ"} · Tồn sổ tham khảo: ${bookQty ?? "N/A"}`;
+        document.getElementById("repQty").value = Math.max(0, Number(bookQty || 0));
+        document.getElementById("reportModal").classList.add("open");
+      }
+
+      function openQrModal(vitri, ma, ten) {
+        const cleanTag = vitri && vitri !== "CHUA-GAN" ? `#${vitri.replace(/\./g, "-")}` : "#CHUA-CO-O";
+        document.getElementById("qrCodeLabel").textContent = cleanTag;
+        document.getElementById("qrPathHint").textContent = `Quy ước ảnh web: img/${vitri}/KK-00xx.jpg (hoặc kiểm đối chiếu mã kho ${ma})`;
+        document.getElementById("qrDetailText").textContent = `Vật tư: ${ten}. Khi tích hợp vào repo GitHub loitran-kho/kho, bấm nút này mở trực tiếp gallery lightbox ảnh thật của ô ${vitri}.`;
+        document.getElementById("qrModal").classList.add("open");
+      }
+
+      document.querySelectorAll("#repChoices .choice-btn").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll("#repChoices .choice-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedReason = btn.dataset.val;
+        };
+      });
+
+      document.getElementById("saveRepBtn").onclick = () => {
+        if (!selectedItemForReport) return;
+        const thucTe = Number(document.getElementById("repQty").value || 0);
+        const nguoi = (document.getElementById("repUser").value || "Lợi").trim();
+        const today = new Date().toISOString().slice(0, 10);
+        logs.push({
+          ngay_kiem_ke: today,
+          ma_KK: selectedItemForReport.code,
+          sl_so_sach: selectedItemForReport.bookQty,
+          sl_thuc_te: thucTe,
+          chenh_lech: thucTe - selectedItemForReport.bookQty,
+          nguyen_nhan: selectedReason,
+          nguoi_kiem: nguoi
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+        updateLogCount();
+        document.getElementById("reportModal").classList.remove("open");
+      };
+
+      function buildCsvText() {
+        const header = "ngay_kiem_ke,ma_KK,sl_so_sach,sl_thuc_te,chenh_lech,nguyen_nhan,nguoi_kiem";
+        const rows = logs.map(l => `${l.ngay_kiem_ke},"${l.ma_KK}",${l.sl_so_sach},${l.sl_thuc_te},${l.chenh_lech},"${l.nguyen_nhan}","${l.nguoi_kiem}"`);
+        return [header, ...rows].join("\n");
+      }
+
+      document.getElementById("copyCsvBtn").onclick = () => {
+        if (!logs.length) return alert("Chưa có dòng báo lệch nào được ghi.");
+        navigator.clipboard.writeText(buildCsvText());
+        alert(`Đã chép ${logs.length} dòng CSV đúng mẫu hao_hut_log_template.csv!`);
+      };
+
+      document.getElementById("downloadCsvBtn").onclick = () => {
+        if (!logs.length) return alert("Chưa có dòng báo lệch nào được ghi.");
+        const blob = new Blob(["\uFEFF" + buildCsvText()], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "hao_hut_bao_lech.csv";
+        a.click();
+      };
+
+      document.getElementById("closeReportBtn").onclick = () => document.getElementById("reportModal").classList.remove("open");
+      document.getElementById("closeQrBtn").onclick = () => document.getElementById("qrModal").classList.remove("open");
+
+      searchBox.oninput = renderRadar;
+      ownerFilter.onchange = renderRadar;
+      document.querySelectorAll(".chip[data-filter]").forEach(c => {
+        c.onclick = () => {
+          document.querySelectorAll(".chip[data-filter]").forEach(x => x.classList.remove("active"));
+          c.classList.add("active");
+          activeFilter = c.dataset.filter;
+          renderRadar();
+        };
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll(".nav-btn").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          const v = b.dataset.view;
+          document.getElementById("viewRadar").classList.toggle("hidden", v !== "radar");
+          document.getElementById("viewOwners").classList.toggle("hidden", v !== "owners");
+          document.getElementById("viewDeep").classList.toggle("hidden", v !== "deep");
+        };
+      });
+
+      updateLogCount();
+      renderRadar();
+      renderOwners();
+      renderDeep();
+      fetch("forecast.json").then(r => r.json()).then(showForecast).catch(() => { document.getElementById("btBanner").textContent = "Không nạp được forecast.json nên chưa hiện xác suất."; });
+    })();
+  </script>
+</body>
+</html>
