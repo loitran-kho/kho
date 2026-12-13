@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thế Tam Nguyên · NHÁP</title>
+<!-- NHÁP 13/12/2026 (Acc1) theo mẫu Antigravity: 3 thiên hà (Thiết bị · Kho KK · WMS). Chỉ ĐỌC. Chưa nối index.html. -->
+<style>
+:root{color-scheme:dark;--bg:#070b18;--card:rgba(15,23,42,.92);--bd:rgba(148,163,184,.25);--tx:#f8fafc;--mu:#94a3b8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 8%,#38bdf824,transparent 38%),radial-gradient(circle at 80% 92%,#a855f724,transparent 40%),var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:14px max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left))}
+.w{max-width:760px;margin:0 auto;display:grid;gap:12px}.pn{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px}
+h1{font-size:20px;margin:0 0 4px;background:linear-gradient(90deg,#fde68a,#fff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}h2{font-size:17px;margin:0 0 6px}.mu{color:var(--mu);font-size:13px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid;background:#facc1522;color:#fde68a;border-color:#facc1566}
+.tabs{display:flex;gap:6px;margin-top:10px;padding:6px;border:1px solid var(--bd);border-radius:18px;background:#0b1226}.tabs button{flex:1;min-height:58px;border:1px solid transparent;border-radius:14px;background:transparent;color:#cbd5e1;font:700 13px/1.2 inherit;cursor:pointer;padding:6px}
+.tabs button.on{background:linear-gradient(135deg,#1e3a5f,#312e81);border-color:#93c5fd;color:#fff}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:var(--tx);font:700 14px inherit;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+#map,#map2{position:relative;width:100%;aspect-ratio:3/5.6;max-height:92vh;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#0c1430,#050914);border:1px solid var(--bd)}
+#map svg,#map2 svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.orb{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:0;line-height:1.1;background:radial-gradient(circle at 32% 28%,#ffffffcc,var(--oc) 38%,#0b122a 92%);box-shadow:0 0 12px var(--oc);transition:opacity .25s}
+.orb b{font-size:clamp(9px,2.5vw,12px);max-width:92%;overflow-wrap:anywhere}.orb small{font-size:10px}.orb.dim{opacity:.28}.orb.on{z-index:3}
+.lab{position:absolute;transform:translate(-50%,0);font-size:clamp(10px,2.7vw,12px);font-weight:800;text-align:center;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none;max-width:34%;line-height:1.15}
+.hint{position:absolute;left:10px;right:10px;bottom:8px;padding:6px 12px;border-radius:16px;border:1px solid var(--bd);background:rgba(11,18,38,.9);font-size:13px;text-align:center}
+.cd{border:1px solid #334155;border-radius:16px;background:#0b1226;padding:12px}.cd h3{margin:0 0 6px;font-size:16px}.cd .tg{float:right;margin-left:8px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid #5eead4;color:#99f6e4;background:#14b8a622}
+.cd p,.cd li{font-size:14px;margin:5px 0}.cd ul{padding-left:18px;margin:4px 0}code{background:#1e293b;border-radius:6px;padding:1px 5px;font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{border-bottom:1px solid #334155;padding:5px 4px;text-align:left}.cx{overflow-x:auto}
+[hidden]{display:none!important}
+</style></head><body><div class="w">
+<header class="pn"><span class="chip">NHÁP · chưa nối index.html · mapping CHƯA duyệt</span>
+<h1 style="margin-top:8px">⚖️ Thế Tam Nguyên · 3 Thiên Hà Pha Lê Đối Chiếu</h1>
+<div class="mu" id="sub"></div>
+<div class="tabs" id="tabs"><button data-t="0" class="on">🔮 Thế Tam Nguyên<br>(3 Thiên Hà)</button><button data-t="1">🏛️ Thiên Hà 3:<br>WMS Đã Làm Sạch (13 nhóm)</button><button data-t="2">🩺 Toa Fix WMS<br>&amp; Sheet 27</button></div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="index.html">← Trang chính</a><a class="btn" href="may_moc_nhap.html">🌉 Cây cầu thiết bị</a></div></header>
+<section id="t0"><div id="map"></div></section>
+<section id="t1" hidden><div id="map2"></div></section>
+<section id="t2" hidden class="w"></section>
+</div>
+<script src="pha_le.js"></script><script src="data.js"></script><script src="kho_bosung.js"></script><script src="thiet_bi_data.js"></script><script src="wms_tam_nguyen_data.js"></script><script src="wms_kk_map.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nf(n){return Number(n).toLocaleString('vi-VN')}
+var ROWS=(window.KHO_DATA&&KHO_DATA.rows)||[],TD=window.THIET_BI_DATA,WD=window.WMS_GD3_DATA,MAP=window.WMS_KK_MAP||{},WM=WD.meta;
+var nKK=ROWS.length,skus={},boxes={};ROWS.forEach(function(r){if(r.sku&&r.sku.indexOf('TAM')!==0)skus[r.sku]=1;if(r.vt)boxes[r.vt]=1});
+var nSku=Object.keys(skus).length,nBox=Object.keys(boxes).length,mk=Object.keys(MAP),cnt={CAO:0,'TRUNG BINH':0,NHIEU_UNG_VIEN:0};mk.forEach(function(k){cnt[MAP[k].tc]=(cnt[MAP[k].tc]||0)+1});
+$('sub').textContent='Thiết Bị ('+nf(TD.meta.tong_thiet_bi)+') · Kho Thực Tế GitHub ('+nf(nKK)+' KK) · WMS Chính Chủ Công Ty ('+nf(WM.tong_ma_dm)+' DM / '+nf(WM.tong_vi_tri)+' vị trí)';
+var L=WD.may_lien_ket||[];
+/* ===== Tab 1: 3 thiên hà ===== */
+var NODES=[
+ {id:'t1',x:.37,y:.2,r:.16,c:'#a78bfa',big:1,n:'Thiên Hà 1 · Thiết Bị ('+nf(TD.meta.tong_thiet_bi)+')',kick:'THIÊN HÀ 1',sum:nf(TD.meta.so_may_co_ma)+' máy có mã + '+nf(TD.meta.so_tag_b2)+' tag B2, '+TD.meta.so_nhom_cong_nang+' nhóm công năng, '+TD.meta.so_khu_vuc+' khu.',go:'may_moc_nhap.html',gl:'Mở Cây cầu thiết bị'},
+ {id:'b2',x:.2,y:.1,r:.07,c:'#8b5cf6',n:'B2 · HVAC & RO ('+TD.meta.so_tag_b2+')',par:'t1',sum:'Tag B2 (không có mã thiết bị), chủ yếu HVAC / RO.'},
+ {id:'sx',x:.64,y:.1,r:.075,c:'#6366f1',n:'5 Xưởng SX ('+TD.meta.so_may_co_ma+')',par:'t1',sum:'Máy có mã thuộc các xưởng PXV1, PXV2, PXVH, PXN, PXDN.'},
+ {id:'t2',x:.27,y:.69,r:.15,c:'#38bdf8',big:1,n:'Thiên Hà 2 · GitHub KK ('+nf(nKK)+')',kick:'THIÊN HÀ 2',sum:'Kho thực tế: '+nf(nKK)+' mã KK, '+nSku+' SKU, '+nBox+' box. Mã nối bất biến là KK.',go:'index.html',gl:'Mở kho vật tư'},
+ {id:'kn',x:.2,y:.5,r:.065,c:'#2dd4bf',n:'Thẻ Cha KN & Tương hợp',par:'t2',sum:nSku+' SKU đã cấp (KN = khí nén, VT = van điện từ …). Một SKU = một loại vật tư.'},
+ {id:'td',x:.27,y:.89,r:.06,c:'#38bdf8',n:'Tọa độ F1–F12 ('+nBox+' box)',par:'t2',sum:'Mã ô F1.x.y.z trong kho thực tế. WMS ghi tầng dạng F1/01/1A − F1.1.1 nên khớp tới cấp tầng, chưa tới từng box.'},
+ {id:'t3',x:.72,y:.7,r:.17,c:'#fbbf24',big:1,n:'Thiên Hà 3 · WMS Cty ('+nf(WM.tong_ma_dm)+')',kick:'THIÊN HÀ 3',sum:nf(WM.tong_ma_dm)+' mã DM (Mxxxx). Có PN: 2.211, có NSX rõ: '+nf(WM.tong_ma_dm-3354)+', ghi tên máy: '+WM.khoi_phuc_tu_ten.lien_ket_may_goi_y+'.',go:null},
+ {id:'ten',x:.52,y:.54,r:.06,c:'#fb7185',n:nf(WM.tong_chua_co_dm_sach)+' Tên Chưa Mã DM',par:'t3',sum:nf(WM.tong_chua_co_dm_goc)+' tên chưa có mã, gộp 6 tên lặp còn '+nf(WM.tong_chua_co_dm_sach)+' tên duy nhất.'},
+ {id:'nm',x:.89,y:.55,r:.065,c:'#f59e0b',n:WM.khoi_phuc_tu_ten.lien_ket_may_goi_y+' Mã Tự Nối Máy',par:'t3',link:'t1',sum:'Mã WMS có tên máy trong tên hàng: '+L.slice(0,6).map(function(x){return x.tu_khoa_may+' '+x.so_ma_wms}).join(', ')+'. Nối được sang Thiên Hà 1.'},
+ {id:'vt',x:.72,y:.89,r:.065,c:'#f43f5e',n:nf(WM.tong_vi_tri)+' Vị Trí & Sheet 27',par:'t3',sum:nf(WM.tong_vi_tri)+' vị trí F1..F12 + WH-EN-02; 4.122 dòng Sheet 27 đang trống, đề xuất 5 nhóm min/max.'}];
+var SEL=null;
+function d1(){var el=$('map'),W=el.clientWidth,H=el.clientHeight,by={};NODES.forEach(function(n){n.X=n.x*W;n.Y=n.y*H;n.R=n.r*W;by[n.id]=n});
+ var E=[];NODES.forEach(function(n){if(n.par)E.push([n.id,n.par,0]);if(n.link)E.push([n.id,n.link,1])});E.push(['t1','t2',1],['t2','t3',1],['t1','t3',0]);
+ var rel=function(e){return SEL&&(e[0]===SEL||e[1]===SEL)};
+ var svg='',i=0;E.forEach(function(e){var a=by[e[0]],b=by[e[1]],mx=(a.X+b.X)/2+(a.Y-b.Y)*.12,my=(a.Y+b.Y)/2+(b.X-a.X)*.12,on=rel(e),id='te'+(i++);
+  svg+='<path id="'+id+'" d="M'+a.X+','+a.Y+' Q'+mx+','+my+' '+b.X+','+b.Y+'" fill="none" stroke="'+(on?'#fde68a':'#a5b4fc')+'" stroke-width="'+(on?2.2:1.2)+'" opacity="'+(on?.95:(SEL?.12:.4))+'"'+(e[2]?' stroke-dasharray="5 4"':'')+'/>';
+  if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)&&(on||!SEL))svg+='<circle r="'+(on?3.2:2)+'" fill="#fff" opacity=".85"><animateMotion dur="'+(on?3:7+i%4)+'s" repeatCount="indefinite" begin="'+(-(i%5))+'s"><mpath href="#'+id+'"/></animateMotion></circle>'});
+ var h='<svg>'+svg+'</svg>';
+ NODES.forEach(function(n){var d=n.R*2,dim=SEL&&SEL!==n.id&&!E.some(function(e){return rel(e)&&(e[0]===n.id||e[1]===n.id)});
+  h+='<button class="orb pl'+(SEL===n.id?' on':'')+(dim?' dim':'')+'" data-id="'+n.id+'" aria-label="'+esc(n.n)+'" style="left:'+n.X+'px;top:'+n.Y+'px;width:'+d+'px;height:'+d+'px;--oc:'+n.c+'">'+PL.orbInner(n.id.charCodeAt(0)*7+n.id.length,n.big?5:3)+'</button>';
+  h+='<div class="lab" style="left:'+n.X+'px;top:'+(n.Y-(n.big?7:5))+'px;'+(dim?'opacity:.3':'')+'">'+esc(n.n)+'</div>'});
+ h+='<div class="hint">Chạm quả cầu pha lê để lặn vào Con Mắt · tia sáng nối 3 thiên hà</div>';el.innerHTML=h}
+function iris1(n){var o={color:n.c,badge:n.big?'THIÊN HÀ':'VỆ TINH',title:n.n,kicker:n.kick||'TAM NGUYÊN',summary:n.sum,stats:[]};
+ if(n.id==='t2'||n.id==='t3'){o.sats=[{n:'Khớp CAO: '+(cnt.CAO||0)+' KK',d:'Trùng Model/PN rõ ràng với 1 mã DM'},{n:'Trung bình: '+(cnt['TRUNG BINH']||0)+' KK',d:'Khớp một phần, cần người xem'},{n:'Nhiều ứng viên: '+(cnt.NHIEU_UNG_VIEN||0)+' KK',d:'Có ≥2 mã DM ngang điểm'},{n:'Không thấy: '+(nKK-mk.length)+' KK',d:'KK không có Model/PN dò được (co nối, ống…)'}];o.stats=[[mk.length,'KK có đề xuất DM'],[nKK-mk.length,'Chưa nối']];o.summary+=' Đối chiếu tự động theo Model/PN: '+mk.length+'/'+nKK+' KK có đề xuất mã DM (chưa duyệt).'}
+ if(n.id==='t1'||n.id==='nm'){o.sats=L.slice(0,6).map(function(x){return{n:x.tu_khoa_may,d:x.so_ma_wms+' mã WMS ghi tên máy này'}});o.stats=[[WM.khoi_phuc_tu_ten.lien_ket_may_goi_y,'Mã WMS nối máy'],[TD.meta.tong_thiet_bi,'Thiết bị']]}
+ if(n.go)o.main={label:n.gl,go:n.go};PL.iris(o)}
+$('map').onclick=function(e){var o=e.target.closest('.orb');if(!o){SEL=null;d1();return}var id=o.dataset.id;SEL=SEL===id?null:id;d1();if(SEL)iris1(NODES.filter(function(x){return x.id===id})[0])};
+/* ===== Tab 2: 13 nhóm WMS ===== */
+var G=WD.nhom_wms,GCOL=['#fbbf24','#38bdf8','#2dd4bf','#6366f1','#a78bfa','#a78bfa','#2dd4bf','#fbbf24','#fb7185','#38bdf8','#2dd4bf','#fb7185','#38bdf8'],GS=null;
+function lay(W,H){var tot=G.reduce(function(a,g){return a+g.so_ma},0),k=Math.sqrt(W*H*.2/(Math.PI*G.reduce(function(a,g){return a+Math.sqrt(g.so_ma)*Math.sqrt(g.so_ma)},0)/G.length*G.length/ (tot/G.length)));
+ var cx=W/2,cy=H*.46;G.forEach(function(g,i){g.r=Math.max(26,Math.min(W*.2,Math.sqrt(g.so_ma)*(W/200)*(i?1:.8)));var a=i*2.399963,rr=i?W*.12*Math.sqrt(i)*1.5:0;g.x=cx+rr*Math.cos(a);g.y=cy+rr*Math.sin(a)*1.3});
+ for(var it=0;it<300;it++){for(var a=0;a<G.length;a++)for(var b=a+1;b<G.length;b++){var dx=G[b].x-G[a].x,dy=G[b].y-G[a].y,d=Math.sqrt(dx*dx+dy*dy)||.01,ov=G[a].r+G[b].r+30-d;if(ov>0){var ux=dx/d*ov/2,uy=dy/d*ov/2;if(a===0){G[b].x+=ux*2;G[b].y+=uy*2}else{G[a].x-=ux;G[a].y-=uy;G[b].x+=ux;G[b].y+=uy}}}
+  G.forEach(function(q,i){if(i){q.x+=(cx-q.x)*.004;q.y+=(cy-q.y)*.004}q.x=Math.max(Math.max(q.r+6,44),Math.min(W-Math.max(q.r+6,44),q.x));q.y=Math.max(q.r+16,Math.min(H-q.r-70,q.y))})}}
+function d2(){var el=$('map2'),W=el.clientWidth,H=el.clientHeight;lay(W,H);var svg='';G.forEach(function(g,i){if(i)svg+='<line x1="'+G[0].x+'" y1="'+G[0].y+'" x2="'+g.x+'" y2="'+g.y+'" stroke="#94a3b8" opacity="'+(GS===i||GS===0?.5:.2)+'" stroke-width="1"/>'});
+ var h='<svg>'+svg+'</svg>';G.forEach(function(g,i){var d=g.r*2,dim=GS!=null&&GS!==i&&GS!==0&&i!==0;h+='<button class="orb pl'+(GS===i?' on':'')+(dim?' dim':'')+'" data-i="'+i+'" aria-label="'+esc(g.nhom)+'" style="left:'+g.x+'px;top:'+g.y+'px;width:'+d+'px;height:'+d+'px;--oc:'+GCOL[i%GCOL.length]+'">'+PL.orbInner(i*11+3,4)+'</button><div class="lab" style="left:'+g.x+'px;top:'+(g.r<46?g.y+g.r+1:g.y-8)+'px;max-width:'+Math.max(78,d*1.1)+'px;font-size:'+(g.r<46?10:12)+'px">'+esc(g.nhom.replace(' & ',' & '))+' ('+nf(g.so_ma)+')</div>'});
+ h+='<div class="hint">'+G.length+' nhóm vật tư sạch từ '+nf(WM.tong_ma_dm)+' mã WMS GD3 · Chạm từng nhóm để soi trùng lặp & điểm nối</div>';el.innerHTML=h}
+$('map2').onclick=function(e){var o=e.target.closest('.orb');if(!o){GS=null;d2();return}var i=+o.dataset.i;GS=GS===i?null:i;d2();if(GS!=null){var g=G[i];PL.iris({color:GCOL[i%GCOL.length],badge:'NHÓM WMS',title:g.nhom,kicker:'THIÊN HÀ 3',summary:nf(g.so_ma)+' mã DM. '+g.co_nsx_sau_lam_sach+' mã có NSX sau làm sạch; '+g.co_lien_ket_may+' mã ghi tên máy.',sats:g.mau.slice(0,6).map(function(m){return{n:m.ma_dm+' · '+m.ten.slice(0,20),d:m.ten+' · NSX '+m.nsx+(m.pn?' · PN '+m.pn:'')+(m.may&&m.may.length?' · máy '+m.may.join(','):'')}}),stats:[[g.so_ma,'Mã DM'],[g.co_lien_ket_may,'Nối máy']]})}};
+/* ===== Tab 3: Toa fix ===== */
+function fixList(){var o=[];ROWS.forEach(function(r){var q=parseFloat(String(r.sl).replace(',','.'));if(!(q>0))return;var m=MAP[r.kk],day=(r.vt||'').split('.')[0];
+ if(!m)o.push([day,r.vt,r.kk,r.sku,r.ten,r.hang||'',r.model||'',r.sl,'','','Chưa có DM']);
+ else{var miss=[];if(!m.nsx||m.nsx==='CHƯA XÁC ĐỊNH')miss.push('thiếu NSX');if(!m.pn)miss.push('thiếu PN');if(miss.length||m.tc!=='CAO')o.push([day,r.vt,r.kk,r.sku,r.ten,r.hang||'',r.model||'',r.sl,m.dm,m.tc,miss.join('+')||'xem lại độ tin cậy'])}});
+ o.sort(function(a,b){return a[0].localeCompare(b[0],'en',{numeric:true})||a[1].localeCompare(b[1],'en',{numeric:true})||a[2].localeCompare(b[2])});return o}
+var FX=fixList();
+var S14=WD.sheet14_de_xuat||[];
+$('t2').innerHTML='<div class="cd"><span class="tg">Đã chốt quy tắc</span><h3>1. Xử lý Trùng lặp (Sheet 15 & 19)</h3><p>Trong <code>4.122</code> mã DM chỉ có <b>1 cặp trùng</b> (Tên + NSX): Xylanh quay FESTO, DSR-25-180-P. Giữ <code>M05340</code> làm mã chính, gắn cờ <code>M05388</code> = gộp vào <code>M05340</code>.</p><p>Trong <code>1.595</code> tên chưa có mã DM có 6 tên lặp 2 lần → gộp còn <b>1.589</b> tên sạch.</p></div>'
++'<div class="cd"><span class="tg" style="border-color:#fcd34d;color:#fde68a;background:#f59e0b22">Thay thế Min=0 / Max=100 cứng</span><h3>2. Đề xuất Sheet 27 ('+nf(WM.tong_ma_dm)+' dòng trống)</h3><ul>'+S14.map(function(s){return '<li><b>'+esc(s.ten_phan_loai)+'</b>: '+nf(s.so_ma_du_kien)+' mã'+(s.da_co_o_sheet14?' (đã có nhãn ở Sheet 14)':'')+'</li>'}).join('')+'</ul></div>'
++'<div class="cd"><span class="tg">Làm sạch từ chuỗi tên</span><h3>3. Khôi phục NSX, Part Number & Máy</h3><ul><li>NSX gợi ý: <b>'+WM.khoi_phuc_tu_ten.nsx_goi_y+'</b> mã (từ ô CHƯA XÁC ĐỊNH).</li><li>Part Number gợi ý: <b>'+nf(WM.khoi_phuc_tu_ten.pn_goi_y)+'</b> (+531 PN gốc = 2.211 mã có PN).</li><li>Nối tới máy: <b>'+WM.khoi_phuc_tu_ten.lien_ket_may_goi_y+'</b> mã WMS có tên thiết bị.</li></ul></div>'
++'<div class="cd"><span class="tg">Đối chiếu KK ↔ DM · CHƯA duyệt</span><h3>4. Toa Fix cho kho thực tế ('+nf(FX.length)+' KK có tồn cần xử lý)</h3><p>Tự khớp theo Model/PN: <b>'+mk.length+'/'+nKK+'</b> KK có đề xuất DM (CAO '+(cnt.CAO||0)+', trung bình '+(cnt['TRUNG BINH']||0)+', nhiều ứng viên '+(cnt.NHIEU_UNG_VIEN||0)+'). KK còn lại không có Model/PN dò được. Tọa độ: WMS ghi <code>F1/01/1A − F1.1.1</code> khớp tới cấp tầng F1.1.1 của kho.</p><button class="btn" id="dl">📥 Tải danh sách Toa Fix (CSV)</button><div class="cx" style="margin-top:10px"><table style="table-layout:auto"><tr><th>Ô</th><th>KK</th><th>Vật tư</th><th>DM</th><th>Cần</th></tr>'+FX.slice(0,40).map(function(x){return '<tr><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[4].slice(0,34))+'</td><td>'+esc(x[8])+'</td><td>'+esc(x[10])+'</td></tr>'}).join('')+'</table></div>'+(FX.length>40?'<div class="mu">… và '+(FX.length-40)+' dòng nữa trong CSV.</div>':'')+'</div>';
+function q(s){s=String(s==null?'':s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+$('dl').onclick=function(){try{var t='﻿DAY,O,KK,SKU,TEN,HANG,MODEL,SL,MA_DM,DO_TIN_CAY,CAN_FIX\n'+FX.map(function(r){return r.map(q).join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='toa_fix_kk_wms.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){alert('Không tải được: '+e.message)}};
+/* tabs */
+$('tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;var t=+b.dataset.t;[].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x===b)});['t0','t1','t2'].forEach(function(id,i){$(id).hidden=i!==t});if(t===0)d1();if(t===1)d2()};
+d1();addEventListener('resize',function(){if(!$('t0').hidden)d1();if(!$('t1').hidden)d2()});
+})();
+</script></body></html>
