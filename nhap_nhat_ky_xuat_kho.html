@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Xuất Kho 15 Giây & Sổ Nợ Ứng — Chuẩn Bánh Kẹo</title>
+<style>
+  :root {
+    --bg: #050a18;
+    --bg2: #0b132b;
+    --card: #0f1b38;
+    --card-hi: #142449;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --teal: #2dd4bf;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --emerald: #34d399;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at 20% 0%, #0d1b3e 0%, #050a18 55%, #02050f 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.48;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 14px 14px 70px; }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(11, 19, 43, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    backdrop-filter: blur(10px);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand p { margin: 4px 0 0; font-size: 0.84rem; color: var(--muted); }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: rgba(15, 27, 56, 0.9);
+  }
+  .b-cyan { color: var(--cyan); border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.12); }
+  .b-amber { color: var(--amber); border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.12); }
+  .b-rose { color: var(--rose); border-color: rgba(251,113,133,0.45); background: rgba(251,113,133,0.12); }
+  .b-teal { color: var(--teal); border-color: rgba(45,212,191,0.45); background: rgba(45,212,191,0.12); }
+  .b-emerald { color: var(--emerald); border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.12); }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    background: rgba(5, 10, 24, 0.9);
+    padding: 8px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+  .tab-btn {
+    flex: 1 1 200px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    padding: 10px 14px;
+    border-radius: 11px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-align: center;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(45,212,191,0.18));
+    color: #fff;
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(56,189,248,0.22);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .card h2, .card h3 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+
+  .notice {
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 0.86rem;
+    border: 1px solid rgba(251,191,36,0.4);
+    background: rgba(251,191,36,0.1);
+    color: #fde68a;
+    margin-bottom: 12px;
+  }
+  .notice.danger {
+    border-color: rgba(251,113,133,0.45);
+    background: rgba(251,113,133,0.11);
+    color: #fecdd3;
+  }
+  .notice.ok {
+    border-color: rgba(52,211,153,0.45);
+    background: rgba(52,211,153,0.1);
+    color: #a7f3d0;
+  }
+
+  label.field-lbl {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(148,163,184,0.3);
+    background: #070e22;
+    color: #fff;
+    font-size: 0.93rem;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(56,189,248,0.2);
+  }
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 11px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .chip {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #081026;
+    color: #cbd5e1;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .chip.active {
+    border-color: var(--cyan);
+    background: rgba(56,189,248,0.2);
+    color: #fff;
+  }
+  .chip.warn.active {
+    border-color: var(--amber);
+    background: rgba(251,191,36,0.22);
+    color: #fef3c7;
+  }
+  .chip.danger.active {
+    border-color: var(--rose);
+    background: rgba(251,113,133,0.22);
+    color: #ffe4e6;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--card-hi);
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #0d9488);
+    border-color: rgba(56,189,248,0.6);
+  }
+  .btn-amber {
+    background: rgba(251,191,36,0.18);
+    border-color: rgba(251,191,36,0.55);
+    color: #fde68a;
+  }
+  .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+  .kpi-box {
+    background: #081026;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .kpi-val { font-size: 1.55rem; font-weight: 800; line-height: 1.15; margin: 4px 0; }
+  .kpi-sub { font-size: 0.79rem; color: var(--muted); }
+
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th, td {
+    padding: 9px 10px;
+    text-align: left;
+    border-bottom: 1px solid rgba(148,163,184,0.14);
+    vertical-align: top;
+  }
+  th {
+    background: #081026;
+    color: #93c5fd;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  tr.row-done { opacity: 0.52; background: rgba(52,211,153,0.06); }
+  tr:hover td { background: rgba(56,189,248,0.05); }
+
+  .bar-bg {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(148,163,184,0.18);
+    overflow: hidden;
+    margin: 6px 0;
+  }
+  .bar-fill { height: 100%; border-radius: 999px; }
+
+  .pill-live {
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: #070e22;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 10px 10px 64px; }
+    .topbar { padding: 12px; }
+    .tab-btn { flex: 1 1 100%; padding: 9px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <h1>🚀 Nhật Ký Xuất Kho 15 Giây &amp; Sổ Nợ Ứng</h1>
+      <p>Gắn cấu trúc Bánh Kẹo (Đếm tồn tại quầy + PM/CM + Mã máy) vào dữ liệu thật của Kho Kỹ Thuật · Chạy offline/GitHub Pages</p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+      <span class="badge b-cyan">Dữ liệu thật: 187 dòng T8 (2–8/8/2026)</span>
+      <span class="badge b-amber">32 dòng Ứng/Mượn chờ chốt</span>
+      <span class="badge b-teal">697 thiết bị Bảng 2</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="t1">⚡ 1. Nhập Xuất Kho 15 Giây</button>
+    <button class="tab-btn" data-tab="t2">🚨 2. Sổ Nợ Ứng (32) &amp; Kho Hết Hàng T8</button>
+    <button class="tab-btn" data-tab="t3">📊 3. So Sánh Bánh Kẹo &amp; Tính Khả Thi (~270 dòng/tháng)</button>
+  </div>
+
+  <!-- TAB 1: MOBILE 15-SECOND ENTRY -->
+  <div id="t1" class="tab-panel active">
+    <div class="notice">
+      💡 <b>Nguyên tắc vàng lấy từ công ty Bánh Kẹo (32.149 dòng):</b> 96% trường hợp sổ hệ thống ghi cao hơn thực tế trên kệ. Chỉ cần bấm thêm <b>Tồn thực tế ngay lúc lấy đồ</b> + <b>Hình thức (OFFICE / ỨNG)</b> là khóa chặn "tồn ảo" và quên trả phiếu!
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>
+          <span>📝 Ghi nhanh 1 dòng xuất kho</span>
+          <button type="button" class="btn btn-sm" id="btnResetForm">Làm mới ô</button>
+        </h2>
+
+        <label class="field-lbl">1. Hình thức lấy hàng</label>
+        <div class="chips" id="grpHinhThuc">
+          <button type="button" class="chip active" data-val="OFFICE">✅ OFFICE (Có phiếu)</button>
+          <button type="button" class="chip warn" data-val="ỨNG">🟡 ỨNG (Chưa phiếu)</button>
+          <button type="button" class="chip warn" data-val="MƯỢN">🟠 MƯỢN (Tạm thời)</button>
+          <button type="button" class="chip" data-val="NHẬN TRỰC TIẾP">📦 NHẬN TRỰC TIẾP</button>
+        </div>
+
+        <div id="ungAlertBanner" class="notice" style="display:none; margin-bottom:10px;">
+          ⚠️ <b>Giao dịch chưa có phiếu OFFICE:</b> Dòng này sẽ tự động gắn nhãn <code>CHƯA TRẢ / CHƯA RÕ</code> để nhắc bạn thu hồi hoặc làm phiếu bù cuối tuần!
+        </div>
+
+        <label class="field-lbl">2. Phân loại công việc (học từ Bánh Kẹo: 79% CM / 20% PM)</label>
+        <div class="chips" id="grpLoaiViec">
+          <button type="button" class="chip danger active" data-val="CM - Sự cố">🔧 CM - Sự cố / Hỏng gấp</button>
+          <button type="button" class="chip" data-val="PM - Định kỳ">🛠️ PM - Bảo trì định kỳ</button>
+          <button type="button" class="chip" data-val="Cải tạo / HSE">✨ Cải tạo / HSE</button>
+          <button type="button" class="chip" data-val="Kho nợ trả sau">⏳ Trả đơn nợ trước</button>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label class="field-lbl" for="fNgay">Ngày xuất</label>
+            <input type="date" id="fNgay">
+          </div>
+          <div>
+            <label class="field-lbl" for="fPhieu">Mã phiếu OFFICE (nếu có)</label>
+            <input type="text" id="fPhieu" placeholder="VD: 2608-0439">
+          </div>
+        </div>
+
+        <div style="margin-bottom:11px;">
+          <label class="field-lbl" for="fVatTu">3. Tên vật tư (chọn gợi ý T8 để tự điền Mã VT &amp; ĐVT)</label>
+          <input type="text" id="fVatTu" list="dlVatTu" placeholder="Gõ tên vật tư, VD: Co khí nén, Xích inox, Đèn LED...">
+          <datalist id="dlVatTu"></datalist>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label class="field-lbl" for="fMaVT">Mã VT / KK (nếu biết)</label>
+            <input type="text" id="fMaVT" placeholder="VD: 640 hoặc KK-0192">
+          </div>
+          <div>
+            <label class="field-lbl" for="fQuyCach">Quy cách (tránh ghi tắt 8-6 dễ thành ngày)</label>
+            <input type="text" id="fQuyCach" placeholder="VD: 16R17 hoặc '8-6 hoặc Ø21">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label class="field-lbl" for="fSL">Số lượng xuất</label>
+            <input type="number" step="any" min="0" id="fSL" value="1">
+          </div>
+          <div>
+            <label class="field-lbl" for="fDVT">ĐVT</label>
+            <input type="text" id="fDVT" value="Cái" list="dlDVT">
+            <datalist id="dlDVT">
+              <option value="Cái"></option><option value="Bộ"></option><option value="Mét"></option>
+              <option value="Con"></option><option value="Cuộn"></option><option value="Bịch"></option>
+              <option value="Hộp"></option><option value="Bóng"></option><option value="Cây"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div style="margin-bottom:11px;">
+          <label class="field-lbl" for="fThietBi">4. Thiết bị / Máy sử dụng (697 máy thật từ Bảng 2)</label>
+          <input type="text" id="fThietBi" list="dlThietBi" placeholder="Gõ mã máy hoặc tên, VD: PDP-082, SKT, BCWS, PDS-001...">
+          <datalist id="dlThietBi"></datalist>
+        </div>
+
+        <div class="card" style="background:#081026; border-color:rgba(45,212,191,0.35); margin-bottom:11px; padding:11px 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:0.86rem; font-weight:700; color:var(--teal);">🎯 5. ĐẾM NHANH TẠI Ô KỆ NGAY LÚC XUẤT</span>
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn btn-sm" id="btnQuickZero" style="border-color:var(--rose); color:var(--rose);">Hết = 0</button>
+              <button type="button" class="btn btn-sm" id="btnQuickLow" style="border-color:var(--amber); color:var(--amber);">Còn 1</button>
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <div>
+              <label class="field-lbl" for="fTonTT">Tồn thực tế đếm tại rổ</label>
+              <input type="number" step="any" min="0" id="fTonTT" placeholder="Đếm nhanh còn bao nhiêu">
+            </div>
+            <div>
+              <label class="field-lbl" for="fTonSo">Tồn sổ / WMS (nếu có)</label>
+              <input type="number" step="any" min="0" id="fTonSo" placeholder="Để trống nếu chưa tra">
+            </div>
+          </div>
+          <div id="liveDiffBox" class="pill-live" style="margin-bottom:0;">
+            Nhập số còn lại tại rổ để tự động kiểm tra Lệch (Sổ − Thực tế) &amp; cảnh báo Hết hàng.
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label class="field-lbl" for="fNguoi">Người lấy + Bộ phận</label>
+            <input type="text" id="fNguoi" placeholder="Chỉ ghi bộ phận, VD: KTBT1 (không ghi tên người)" list="dlBoPhan">
+            <datalist id="dlBoPhan">
+              <option value="KTBT1- Nhân viên"></option>
+              <option value="KTBT1- Trưởng ca"></option>
+              <option value="KTBT1-Khuôn mẫu"></option>
+              <option value="KTBT2- Nhân viên"></option>
+              <option value="HVAC1- Tổ trưởng"></option>
+              <option value="HVAC2- Nhân viên"></option>
+              <option value="KTTI- Đội trưởng"></option>
+              <option value="KTTI- Nhân viên"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="field-lbl" for="fGhiChu">Ghi chú / Sự cố lúc xuất</label>
+            <input type="text" id="fGhiChu" placeholder="VD: Chỉ còn 2 cái ở ô F1.1.1 / Xì khí nén...">
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
+          <button type="button" class="btn btn-primary" id="btnSaveRow" style="flex:1 1 200px;">💾 Lưu dòng vào sổ tạm</button>
+          <button type="button" class="btn" id="btnLoadSamples">📥 Nạp 4 mẫu thật T8</button>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: LOGGED ENTRIES & CSV EXPORT -->
+      <div class="card">
+        <h2>
+          <span>📋 Phiếu vừa ghi trên máy này (<span id="logCount">0</span> dòng)</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportCSV">⬇️ Tải CSV chuẩn 16 cột</button>
+            <button type="button" class="btn btn-sm" id="btnClearLog" style="color:var(--rose);">🗑️ Xóa sổ tạm</button>
+          </div>
+        </h2>
+        <p class="muted" style="margin-top:0;">
+          Tự động lưu trên trình duyệt của bạn (<code>localStorage</code>). Cuối ngày/cuối tuần bấm <b>Tải CSV chuẩn 16 cột</b> để dán vào Google Sheet tổng hoặc gửi Claude xử lý — <b>an toàn cho iPhone/Mac</b>, quy cách dạng <code>8-6</code> được bảo vệ khỏi lỗi Excel tự đổi thành ngày 08/06.
+        </p>
+        <div class="table-wrap" style="max-height:540px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Ngày / Hình thức</th>
+                <th>Vật tư &amp; Thiết bị</th>
+                <th>Xuất / Tồn TT</th>
+                <th>Trạng thái / Lệch</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbodyLog"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 32 REAL UNRETURNED LOANS & T8 SHORTAGES -->
+  <div id="t2" class="tab-panel">
+    <div class="notice danger">
+      🚨 <b>Phát hiện thật từ <code>nhat_ky_xuat_kho_T8_2026.json</code> (2–8/8/2026):</b> Trong <b>187 dòng</b> chỉ có <b>58 OFFICE (31%)</b>, còn lại <b>127 dòng không chính quy (67,9%)</b> gồm <b>120 Ứng + 4 Mượn + ...</b>. Tồn đọng <b>32 dòng Ứng/Mượn chưa chốt trả (6 CHƯA TRẢ + 26 CHƯA RÕ)</b> + hàng loạt mã <b>hết / thiếu ngay tại quầy</b> (đặc biệt trên đơn <code>2608-0425</code> và nhóm khí nén <code>F1.1.1</code>).
+    </div>
+
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <div class="chips" id="t2ViewChips" style="margin-bottom:0;">
+          <button type="button" class="chip active" data-view="all_ung">📋 Tất cả 32 dòng Ứng/Mượn</button>
+          <button type="button" class="chip danger" data-view="chua_tra">🔴 Chắc chắn CHƯA TRẢ (6)</button>
+          <button type="button" class="chip warn" data-view="chua_ro">🟡 CHƯA RÕ chờ đối soát (26)</button>
+          <button type="button" class="chip" data-view="shortages">🔥 Thiếu / Kho hết tại quầy (15 dòng thật)</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="t2Search" placeholder="Lọc tên, người lấy, bộ phận, F1.1.1..." style="width:240px; padding:7px 10px; font-size:0.84rem;">
+          <button type="button" class="btn btn-amber btn-sm" id="btnExportOpenDebt">⬇️ Xuất CSV các dòng chưa chốt</button>
+        </div>
+      </div>
+
+      <div id="t2SummaryBar" class="muted" style="margin-bottom:10px;"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead id="t2Head"></thead>
+          <tbody id="t2Body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: BENCHMARK COMPARISON & FEASIBILITY CALCULATOR -->
+  <div id="t3" class="tab-panel">
+    <div class="notice ok">
+      🛡️ <b>Ranh giới dữ liệu nghiêm ngặt:</b> Số liệu Công ty Bánh Kẹo (<code>32.149 dòng</code>) là <b>chuẩn tham khảo bên ngoài</b> để học cấu trúc 5 cột hay nhất, tuyệt đối <b>KHÔNG trộn</b> vào tồn kho thực của nhà máy mình.
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>🏭 1. Kho của mình (Nhật ký T8: 2–8/8/2026)</h2>
+        <div class="grid3" style="margin-bottom:10px;">
+          <div class="kpi-box">
+            <div class="kpi-sub">Số dòng (7 ngày đầu T8)</div>
+            <div class="kpi-val" style="color:var(--cyan);">187</div>
+            <div class="kpi-sub">13 mã phiếu OFFICE</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-sub">Tỷ lệ không chính quy</div>
+            <div class="kpi-val" style="color:var(--rose);">67,9%</div>
+            <div class="kpi-sub">127/187 dòng (120 Ứng)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-sub">Ứng/Mượn còn treo</div>
+            <div class="kpi-val" style="color:var(--amber);">32</div>
+            <div class="kpi-sub">6 Chưa trả · 26 Chưa rõ</div>
+          </div>
+        </div>
+        <p class="muted" style="margin-bottom:6px;"><b>Cơ cấu hình thức trong 187 dòng:</b></p>
+        <div style="font-size:0.84rem; margin-bottom:8px;">
+          ỨNG: <b>120</b> (64,2%) · OFFICE: <b>58</b> (31,0%) · MƯỢN: <b>4</b> · NHẬN TRỰC TIẾP: <b>4</b> · KHÔNG RÕ: <b>1</b>
+          <div class="bar-bg"><div class="bar-fill" style="width:64.2%; background:var(--amber);"></div></div>
+        </div>
+        <div style="font-size:0.84rem;">
+          <b>Lỗi thực tế tự phát hiện:</b> Cột Tồn kho trống, chưa ghi Mã thiết bị/Mã VT (mới khớp tự động được <b>21/187</b> dòng), 5 dòng quy cách khí nén như <code>8-6</code>, <code>6-4</code>, <code>12-8</code> bị Excel đổi nhầm thành ngày tháng năm!
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🍬 2. Chuẩn Công ty Bánh Kẹo (Tham khảo ngoài)</h2>
+        <div class="grid3" style="margin-bottom:10px;">
+          <div class="kpi-box">
+            <div class="kpi-sub">Tổng quy mô (17 tháng)</div>
+            <div class="kpi-val" style="color:var(--violet);">32.149</div>
+            <div class="kpi-sub">~1.891 dòng/tháng (~7× kho mình)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-sub">SAP ghi cao hơn Thực tế</div>
+            <div class="kpi-val" style="color:var(--rose);">96%</div>
+            <div class="kpi-sub">30.246 / 31.522 dòng đủ số</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-sub">Tỷ lệ sửa chữa (CM) vs PM</div>
+            <div class="kpi-val" style="color:var(--teal);">79% / 20%</div>
+            <div class="kpi-sub">25.407 CM · 6.353 PM</div>
+          </div>
+        </div>
+        <div style="font-size:0.84rem;">
+          <p style="margin:4px 0;"><b>• Quy tắc Pareto giống kho mình:</b> Cần tới <b>922 / 3.523 mã SAP</b> mới phủ được 80% số lần xuất → nên gom &amp; dự báo theo <b>Nhóm hàng / Cụm kệ</b> thay vì đoán từng mã lẻ.</p>
+          <p style="margin:4px 0;"><b>• Thu hồi vật tư cũ:</b> Đã trả <b>22.332</b> · Làm mới <b>7.251</b> · Chưa trả <b>2.497 (~7,8%)</b>.</p>
+          <p style="margin:4px 0;"><b>• Bài học trực tiếp cho Lợi:</b> Ngay trên 187 dòng T8, bạn đã từng tự ghi tay kiểu <code>"Chỉ có 2 cái"</code>, <code>"Kho hết"</code> vào ô ghi chú — chỉ cần đưa nó thành cột <b>Tồn TT tại ô</b> là ra chuẩn Bánh Kẹo!</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⏱️ 3. Bài toán Khả thi: Đếm tồn thực tế lúc xuất cho ~270 dòng/tháng cần bao nhiêu người &amp; bao lâu?</h2>
+      <div class="grid2" style="align-items:start;">
+        <div>
+          <label class="field-lbl" for="slLines">Số dòng xuất trung bình mỗi ngày (<span id="lblLines">10</span> dòng/ngày · ~270 dòng/tháng ≈ 9–10 dòng/ngày; tuần cao điểm T8 là ~27 dòng/ngày)</label>
+          <input type="range" id="slLines" min="5" max="35" value="10" style="padding:4px 0;">
+
+          <label class="field-lbl" for="slSec" style="margin-top:10px;">Thời gian liếc đếm rổ &amp; gõ số tại kệ (<span id="lblSec">20</span> giây/dòng)</label>
+          <input type="range" id="slSec" min="10" max="60" step="5" value="20" style="padding:4px 0;">
+
+          <label class="field-lbl" for="slPct" style="margin-top:10px;">Tỷ lệ dòng cần đếm thật (bỏ qua vít/ốc đầy hộp 1.000 con, chỉ đếm khi rổ vơi hoặc đồ trọng yếu: <span id="lblPct">60%</span>)</label>
+          <input type="range" id="slPct" min="20" max="100" step="10" value="60" style="padding:4px 0;">
+        </div>
+
+        <div class="kpi-box" style="border-color:rgba(52,211,153,0.45); background:rgba(52,211,153,0.08);">
+          <div style="font-size:0.9rem; font-weight:700; color:var(--emerald);">✅ KẾT LUẬN KHẢ THI THỰC TẾ</div>
+          <div id="feasResult" style="margin-top:8px; font-size:0.9rem;"></div>
+          <hr style="border:none; border-top:1px solid rgba(148,163,184,0.2); margin:10px 0;">
+          <div style="font-size:0.82rem; color:#cbd5e1;">
+            <b>3 mẹo làm không tốn sức cho 1 mình Lợi / thủ kho ca:</b>
+            <br>1. <b>Không đếm vật tư siêu nhỏ khi hộp còn đầy</b> (ốc M5, dây rút cả bịch) — chỉ đếm khi lấy xuống dưới mức ước lượng ~10 cái/bịch.
+            <br>2. <b>Bắt buộc đếm 100% lúc lấy</b> với nhóm khí nén <code>F1.1.1</code>, phụ tùng đắt tiền, hoặc đồ hay hết (vì chỉ cần 10 giây nhìn rổ).
+            <br>3. Khi gõ <code>Tồn TT = 0</code> hoặc <code>≤ 2</code> ngay lúc đưa hàng cho kỹ thuật, web nhảy báo <b>Kho nợ / Nhập gấp</b> luôn, không phải đợi cuối tháng kiểm kê mới giật mình!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const APP_DATA = {"t8_meta": {"khoang_ngay": ["2026-08-02", "2026-08-08"], "so_dong": 187, "so_ma_phieu": 13, "theo_hinh_thuc": {"ỨNG": 120, "OFFICE": 58, "MƯỢN": 4, "NHẬN TRỰC TIẾP": 4, "KHÔNG RÕ": 1}, "chinh_quy": {"không chính quy (ứng/mượn, chưa phiếu)": 127, "chính quy (có phiếu)": 60}, "ty_le_khong_chinh_quy": 0.679, "tra_vat_tu_ung": {"ĐÃ TRẢ": 94, "null": 60, "CHƯA RÕ": 26, "CHƯA TRẢ": 6, "Trả đơn ngày hôm trước kho nợ": 1}, "so_ung_chua_tra": 32, "so_khop_ma": 21, "theo_bo_phan": {"KTBT2- Nhân viên": 62, "KTBT1- Trưởng ca/ KTBT1- Nhân viên": 38, "KTBT1- Nhân viên": 27, "KTBT1- Trưởng ca": 9, "HVAC1- Tổ trưởng": 9, "KTTI- Nhân viên": 8, "KTTI- Đội trưởng": 7, "HVAC2- Nhân viên": 6, "KTBT1-Khuôn mẫu": 4, "KTBT2-Nhân viên": 3, "KTBT1-Trưởng ca": 3, "HVAC1- Nhân viên": 2}, "hay_xuat_nhat": [["T khí nén ø6", 3], ["Nối khí nén ø6 ren 10", 3], ["Đèn LED 1.2m, 30W", 2], ["Giảm khí nén 12-10", 2], ["Nối thẳng khí nén 12-12", 2], ["T khí nén ø10", 2], ["Co ren khí nén 10R13", 2], ["Ốc M8-20", 2], ["Băng keo điện", 2], ["Lò xo đĩa Ø31", 1], ["Lò xo đĩa Ø28", 1], ["Mũi khoan M8", 1], ["Mũi khoan M4.2", 1], ["Xích inox ø5x17mm", 1], ["Xy lanh ADN-20-5-I-P-A", 1]]}, "bk_meta": {"khoang_ngay": ["2024-09-12", "2026-01-23"], "so_dong": 32149, "so_phieu": 8784, "so_ma_sap": 3523, "dong_moi_thang_tb": 1891, "dong_moi_phieu_tb": 3.66, "pm_cm": {"CM": 25407, "PM": 6353, "KHÔNG GHI": 345, "CI": 24, "PPE": 17, "10009": 2, "10005": 1}, "tra_vat_tu_cu": {"ĐÃ TRẢ": 22332, "LÀM MỚI": 7251, "CHƯA TRẢ": 2497, "KHÁC/TRỐNG": 69}, "lech_ton": {"dong_co_du_so_lieu": 31522, "SAP_cao_hon_thuc_te": 30246, "bang_nhau": 582, "SAP_thap_hon_thuc_te": 694, "quy_uoc": "LỆCH = Tồn SAP − Tồn thực tế; dương nghĩa là hệ thống ghi nhiều hơn thực tế", "ty_le_SAP_cao_hon": 0.96}, "pareto": {"so_ma": 3523, "ma_phu_50pct_dong": 229, "ma_phu_80pct_dong": 922, "ma_phu_95pct_dong": 2177}}, "ung_chua_tra": [{"dong": 6, "ngay": "2026-08-03", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA TRẢ", "ten": "Xích inox ø5x17mm", "quy_cach": "ø5x17mm", "so_luong": 7.0, "dvt": "Mét", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "TPKT;KTTI- Đội trưởng", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 17, "ngay": "2026-08-04", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Lọc dầu tinh lò hơi", "quy_cach": "", "so_luong": 1.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTTI-Nhân viên lò hơi/KTTI-Đội trưởng", "noi_dung": "Bảo trì lò hơi", "ma_vt": "", "vi_tri": ""}, {"dong": 18, "ngay": "2026-08-04", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Co trơn inox 304L SMS 63mm", "quy_cach": "304L SMS 63mm", "so_luong": 1.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT2", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 19, "ngay": "2026-08-04", "hinh_thuc": "MƯỢN", "trang_thai": "CHƯA RÕ", "ten": "Clamp 50.5 ống hàn 21", "quy_cach": "50.5 ống hàn 21", "so_luong": 1.0, "dvt": "Bộ", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT2", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 20, "ngay": "2026-08-04", "hinh_thuc": "MƯỢN", "trang_thai": "CHƯA RÕ", "ten": "Cổ dê 16-25", "quy_cach": "16-25", "so_luong": 2.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT2", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 22, "ngay": "2026-08-04", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Ổ khoá Việt Tiệp", "quy_cach": "", "so_luong": 1.0, "dvt": "Ổ", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 27, "ngay": "2026-08-04", "hinh_thuc": "MƯỢN", "trang_thai": "CHƯA TRẢ", "ten": "Bơm nhu động Watson Marlow 050.914N. 2LE", "quy_cach": "Watson Marlow 050.914N. 2LE", "so_luong": 1.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "Mượn, lắp chạy tạm theo yêu cầu cấp trên ( [ẩn tên])", "ma_vt": "", "vi_tri": ""}, {"dong": 100, "ngay": "2026-08-05", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Biến trở 504", "quy_cach": "504.0", "so_luong": 1.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT2", "noi_dung": "Thay biến trở máy BCWS PXVH", "ma_vt": 797, "vi_tri": "F2.1.4"}, {"dong": 101, "ngay": "2026-08-05", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Núm vặn màu đen", "quy_cach": "màu đen", "so_luong": 1.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT2", "noi_dung": "Thay biến trở máy BCWS PXVH", "ma_vt": "", "vi_tri": ""}, {"dong": 102, "ngay": "2026-08-05", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA TRẢ", "ten": "Lò xo ø13, dài 100mm", "quy_cach": "ø13, dài 100mm", "so_luong": 1.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT2", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 104, "ngay": "2026-08-05", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Van chân không VN-10-L-T3-PQ2-VQ2-R01-M", "quy_cach": "VN-10-L-T3-PQ2-VQ2-R01-M", "so_luong": 1.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "Khắc phục HSE cho máy đóng hộp BTĐ KV15", "ma_vt": "", "vi_tri": ""}, {"dong": 121, "ngay": "2026-08-06", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA TRẢ", "ten": "Ốc M8-20", "quy_cach": "M8-20", "so_luong": 2.0, "dvt": "Con", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT2", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 123, "ngay": "2026-08-06", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA TRẢ", "ten": "Lò xo ø34x110", "quy_cach": "ø34x110", "so_luong": 1.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "Thay máy ép gói PXN", "ma_vt": "", "vi_tri": ""}, {"dong": 124, "ngay": "2026-08-06", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA TRẢ", "ten": "Long đền chì DN32 ( Ron chì?)", "quy_cach": "DN32", "so_luong": 6.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 129, "ngay": "2026-08-06", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Co khí nén 12R21", "quy_cach": "12R21", "so_luong": 2.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "Đối ứng xì khí nén trên SKT", "ma_vt": 649, "vi_tri": "F1.1.1"}, {"dong": 130, "ngay": "2026-08-06", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Co khí nén 10R21", "quy_cach": "10R21", "so_luong": 2.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "Đối ứng xì khí nén trên SKT", "ma_vt": 656, "vi_tri": "F1.1.1"}, {"dong": 131, "ngay": "2026-08-06", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Nối khí nén 10R13", "quy_cach": "10R13", "so_luong": 2.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "Đối ứng xì khí nén trên SKT", "ma_vt": 655, "vi_tri": "F1.1.1"}, {"dong": 132, "ngay": "2026-08-06", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Nối khí nén 12R17", "quy_cach": "12R17", "so_luong": 1.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "Đối ứng xì khí nén trên SKT", "ma_vt": 647, "vi_tri": "F1.1.1"}, {"dong": 133, "ngay": "2026-08-06", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Nối khí nén 16R17", "quy_cach": "16R17", "so_luong": 1.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "Đối ứng xì khí nén trên SKT", "ma_vt": "", "vi_tri": ""}, {"dong": 134, "ngay": "2026-08-06", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Nối khí nén 12R21", "quy_cach": "12R21", "so_luong": 1.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "Đối ứng xì khí nén trên SKT", "ma_vt": 650, "vi_tri": "F1.1.1"}, {"dong": 137, "ngay": "2026-08-06", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Băng keo điện", "quy_cach": "", "so_luong": 1.0, "dvt": "Cuộn", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "Đối ứng xì khí nén trên SKT", "ma_vt": "", "vi_tri": ""}, {"dong": 147, "ngay": "2026-08-07", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Cổ dê 60/80", "quy_cach": "60/80", "so_luong": 2.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "Xử lý bao phim S30", "ma_vt": "", "vi_tri": ""}, {"dong": 154, "ngay": "2026-08-07", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Ốc M5X15", "quy_cach": "M5X15 inox", "so_luong": 8.0, "dvt": "Con", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 155, "ngay": "2026-08-07", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Ốc M5 đầu dù 6", "quy_cach": "M5 đầu dù 6", "so_luong": 1.0, "dvt": "Con", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 156, "ngay": "2026-08-07", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Ốc M5 đầu dù 10", "quy_cach": "M5 đầu dù 10", "so_luong": 1.0, "dvt": "Con", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 157, "ngay": "2026-08-07", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Băng keo non", "quy_cach": "", "so_luong": 1.0, "dvt": "Cuộn", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 163, "ngay": "2026-08-08", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Đá cắt ø100", "quy_cach": "ø100", "so_luong": 2.0, "dvt": "Hộp", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1- Tổ phó", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 173, "ngay": "2026-08-08", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Dây rút 3 tấc", "quy_cach": "3 tấc", "so_luong": 1.0, "dvt": "Bịch", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 174, "ngay": "2026-08-08", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Dây rút 1 tấc", "quy_cach": "1 tấc", "so_luong": 1.0, "dvt": "Bịch", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTBT1", "noi_dung": "", "ma_vt": 3759, "vi_tri": "F2.2.3"}, {"dong": 177, "ngay": "2026-08-08", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Nhám vòng 100x284mm, A45", "quy_cach": "100x284mm, A45", "so_luong": 5.0, "dvt": "cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "KTTI- Nhóm trưởng", "noi_dung": "[ẩn tên] cần xuất để gia công tiện ích", "ma_vt": "", "vi_tri": ""}, {"dong": 178, "ngay": "2026-08-08", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Nối PVC Ø21", "quy_cach": "Ø21", "so_luong": 4.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "HVAC2", "noi_dung": "", "ma_vt": "", "vi_tri": ""}, {"dong": 179, "ngay": "2026-08-08", "hinh_thuc": "ỨNG", "trang_thai": "CHƯA RÕ", "ten": "Co PVC Ø21", "quy_cach": "Ø21", "so_luong": 4.0, "dvt": "Cái", "nguoi_yc": "", "nguoi_xuat": "", "bo_phan": "HVAC2", "noi_dung": "", "ma_vt": 1506, "vi_tri": "F4.1.5"}], "shortages": [{"dong": 4, "ngay": "2026-08-02", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0418", "ten": "Mũi khoan M8", "quy_cach": "M8", "so_luong": 1.0, "dvt": "Cái", "nguoi": "", "bo_phan": "KTBT1-Khuôn mẫu", "ma_vt": "", "vi_tri": "", "van_de": "Mũi khoan M8.2 không có, lấy mũi khoan M8"}, {"dong": 37, "ngay": "2026-08-04", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0425", "ten": "Co khí nén 16R17", "quy_cach": "16R17", "so_luong": 4.0, "dvt": "Cái", "nguoi": "", "bo_phan": "KTBT2", "ma_vt": 640, "vi_tri": "F1.1.1", "van_de": "Chỉ có 2 cái"}, {"dong": 40, "ngay": "2026-08-04", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0425", "ten": "Co khí nén 8R13", "quy_cach": "8R13", "so_luong": 5.0, "dvt": "Cái", "nguoi": "", "bo_phan": "KTBT2", "ma_vt": 663, "vi_tri": "F1.1.1", "van_de": "không có"}, {"dong": 42, "ngay": "2026-08-04", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0425", "ten": "Giảm khí nén 12-8", "quy_cach": "'12-8 (Excel từng đổi nhầm ngày)", "so_luong": 2.0, "dvt": "Cái", "nguoi": "", "bo_phan": "KTBT2", "ma_vt": "", "vi_tri": "", "van_de": "không có"}, {"dong": 44, "ngay": "2026-08-04", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0425", "ten": "Giảm khí nén 8-6", "quy_cach": "'8-6 (Excel từng đổi nhầm ngày)", "so_luong": 6.0, "dvt": "Cái", "nguoi": "", "bo_phan": "KTBT2", "ma_vt": "", "vi_tri": "", "van_de": "chỉ có 2 cái"}, {"dong": 54, "ngay": "2026-08-04", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0425", "ten": "T khí nén ø8", "quy_cach": "ø8", "so_luong": 4.0, "dvt": "Cái", "nguoi": "", "bo_phan": "KTBT2", "ma_vt": "", "vi_tri": "", "van_de": "Chỉ có 1 cái"}, {"dong": 59, "ngay": "2026-08-04", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0425", "ten": "Co ren khí nén 16R13", "quy_cach": "16R13", "so_luong": 1.0, "dvt": "Cái", "nguoi": "", "bo_phan": "KTBT2", "ma_vt": "", "vi_tri": "", "van_de": "Không có"}, {"dong": 62, "ngay": "2026-08-04", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0425", "ten": "Y khí nén 6-6", "quy_cach": "'6-6 (Excel từng đổi nhầm ngày)", "so_luong": 6.0, "dvt": "Cái", "nguoi": "", "bo_phan": "KTBT2", "ma_vt": 5362, "vi_tri": "F1.1.1", "van_de": "Không có"}, {"dong": 63, "ngay": "2026-08-04", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0425", "ten": "Y khí nén 6-4", "quy_cach": "'6-4 (Excel từng đổi nhầm ngày)", "so_luong": 4.0, "dvt": "Cái", "nguoi": "", "bo_phan": "KTBT2", "ma_vt": "", "vi_tri": "", "van_de": "Không có"}, {"dong": 64, "ngay": "2026-08-04", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0425", "ten": "Ren nối ren khí nén 6-6", "quy_cach": "'6-6 (Excel từng đổi nhầm ngày)", "so_luong": 16.0, "dvt": "Cái", "nguoi": "", "bo_phan": "KTBT2", "ma_vt": "", "vi_tri": "", "van_de": "Không có"}, {"dong": 65, "ngay": "2026-08-04", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0425", "ten": "Nối thẳng ren 12R21", "quy_cach": "12R21", "so_luong": 1.0, "dvt": "Cái", "nguoi": "", "bo_phan": "KTBT2", "ma_vt": "", "vi_tri": "", "van_de": "Không có"}, {"dong": 112, "ngay": "2026-08-05", "hinh_thuc": "OFFICE", "ma_phieu": "2608-", "ten": "Đèn LED Doublewing 18W", "quy_cach": "18W", "so_luong": 26.0, "dvt": "Bóng", "nguoi": "", "bo_phan": "KTBT1", "ma_vt": "", "vi_tri": "", "van_de": "Kho nợ, đèn mới về, chưa kịp ngắm nhìn em, đã bị người khác lấy đi mất, tan nát cõi lòng"}, {"dong": 176, "ngay": "2026-08-08", "hinh_thuc": "KHÔNG RÕ", "ma_phieu": "", "ten": "Đầu chày Alu Stadnex 40 CAP", "quy_cach": "Stadnex 40 Cap", "so_luong": 30.0, "dvt": "Đầu chày", "nguoi": "", "bo_phan": "KTBT1", "ma_vt": "", "vi_tri": "", "van_de": "Ô hình thức xuất nhập nhầm tên vật tư; bộ phận có ký tự lạ (哥). Cần người kho xác nhận."}, {"dong": 186, "ngay": "2026-08-08", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0439", "ten": "Nối thẳng PVC 34", "quy_cach": "Ø34", "so_luong": null, "dvt": "Cái", "nguoi": "", "bo_phan": "HVAC1", "ma_vt": "", "vi_tri": "", "van_de": "Nợ đơn, hết nối thẳng ø34"}, {"dong": 187, "ngay": "2026-08-08", "hinh_thuc": "OFFICE", "ma_phieu": "2608-0439", "ten": "Băng keo điện", "quy_cach": "", "so_luong": 8.0, "dvt": "Cuộn", "nguoi": "", "bo_phan": "HVAC1", "ma_vt": "", "vi_tri": "", "van_de": "Kho hết băng keo điện đen"}], "quick_items": [{"ten": "Lò xo đĩa Ø31", "ma_vt": "", "vi_tri": "", "dvt": "Bịch", "quy_cach": "Ø31"}, {"ten": "Lò xo đĩa Ø28", "ma_vt": "", "vi_tri": "", "dvt": "Bịch", "quy_cach": "Ø28"}, {"ten": "Mũi khoan M8", "ma_vt": "", "vi_tri": "", "dvt": "Cái", "quy_cach": "M8"}, {"ten": "Mũi khoan M4.2", "ma_vt": "", "vi_tri": "", "dvt": "Cái", "quy_cach": "M4.2"}, {"ten": "Xích inox ø5x17mm", "ma_vt": "", "vi_tri": "", "dvt": "Mét", "quy_cach": "ø5x17mm"}, {"ten": "Xy lanh ADN-20-5-I-P-A", "ma_vt": "", "vi_tri": "", "dvt": "Cái", "quy_cach": "ADN-20-5-I-P-A"}, {"ten": "Đèn LED 1.2m, 30W", "ma_vt": "", "vi_tri": "", "dvt": "Cái", "quy_cach": "1.2m, 30W"}, {"ten": "T khí nén ø6", "ma_vt": "", "vi_tri": "", "dvt": "Cái", "quy_cach": "ø6"}, {"ten": "Nối khí nén ø6 ren 10", "ma_vt": "", "vi_tri": "", "dvt": "Cái", "quy_cach": "ø6 ren 10"}, {"ten": "Co khí nén 12R17", "ma_vt": 651, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "12R17"}, {"ten": "Co khí nén 16R17", "ma_vt": 640, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "16R17"}, {"ten": "Co khí nén 16R21", "ma_vt": 643, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "16R21"}, {"ten": "Co khí nén 6R10", "ma_vt": 670, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "6R10"}, {"ten": "Co khí nén 8R13", "ma_vt": 663, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "8R13"}, {"ten": "Giảm khí nén 12-10", "ma_vt": "", "vi_tri": "", "dvt": "Cái", "quy_cach": "'12-10 (Excel từng đổi nhầm ngày)"}, {"ten": "Nối thẳng khí nén 12-12", "ma_vt": 3735, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "'12-12 (Excel từng đổi nhầm ngày)"}, {"ten": "T khí nén ø10", "ma_vt": "", "vi_tri": "", "dvt": "Cái", "quy_cach": "ø10"}, {"ten": "Co ren khí nén 10R13", "ma_vt": "", "vi_tri": "", "dvt": "Cái", "quy_cach": "10R13"}, {"ten": "Y khí nén 6-6", "ma_vt": 5362, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "'6-6 (Excel từng đổi nhầm ngày)"}, {"ten": "Nối thẳng khí nén 16-16", "ma_vt": 680, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "16-16"}, {"ten": "Cầu chì sứ 2A", "ma_vt": 780, "vi_tri": "F2.1.4", "dvt": "Cái", "quy_cach": "2A"}, {"ten": "Biến trở 504", "ma_vt": 797, "vi_tri": "F2.1.4", "dvt": "Cái", "quy_cach": "504.0"}, {"ten": "Ốc M8-20", "ma_vt": "", "vi_tri": "", "dvt": "Con", "quy_cach": "M8-20"}, {"ten": "Quạt hút Senko H200", "ma_vt": 5290, "vi_tri": "F12.3.5", "dvt": "Cái", "quy_cach": "Senko H200"}, {"ten": "Co khí nén 12R21", "ma_vt": 649, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "12R21"}, {"ten": "Co khí nén 10R21", "ma_vt": 656, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "10R21"}, {"ten": "Nối khí nén 10R13", "ma_vt": 655, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "10R13"}, {"ten": "Nối khí nén 12R17", "ma_vt": 647, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "12R17"}, {"ten": "Nối khí nén 12R21", "ma_vt": 650, "vi_tri": "F1.1.1", "dvt": "Cái", "quy_cach": "12R21"}, {"ten": "Băng keo điện", "ma_vt": "", "vi_tri": "", "dvt": "Cuộn", "quy_cach": ""}, {"ten": "Bàn chải sắt 250x10x15", "ma_vt": 5287, "vi_tri": "F2.1.4", "dvt": "Cái", "quy_cach": "250x10x15"}, {"ten": "Dây rút 1 tấc", "ma_vt": 3759, "vi_tri": "F2.2.3", "dvt": "Bịch", "quy_cach": "1 tấc"}, {"ten": "Co PVC Ø21", "ma_vt": 1506, "vi_tri": "F4.1.5", "dvt": "Cái", "quy_cach": "Ø21"}, {"ten": "Đinh Rive", "ma_vt": 5182, "vi_tri": "F2.2.3", "dvt": "Bịch", "quy_cach": ""}], "devices": ["PDS-001 — Thang nâng cố định (PXV1 · S7)", "PDS-002 — Máy rây rung (PXV1 · S7)", "PDS-003 — Máy nấu hồ (PXV1 · S7)", "PDS-004 — Thang nâng cố định (PXV1 · S7)", "PDS-005 — Máy trộn siêu tốc (PXV1 · S7)", "PDS-225 — Bồn khuấy dịch (PXV1 · S7)", "PDS-252 — Bồn khuấy dịch (PXV1 · S7)", "PSV-006 — Máy hút bụi (PXV1 · S7)", "PDS-006 — Máy sấy tầng sôi (PXV1 · S8)", "PDS-007 — Thang nâng đảo (PXV1 · S8)", "PDS-008 — Máy nghiền rây và sửa hạt (PXV1 · S8)", "PDS-009 — Máy trộn hoàn tất (PXV1 · S9)", "PDS-228 — Thang nâng cố định (PXV1 · S9)", "PDS-270 — Máy rây rung (PXV1 · S9)", "PDS-010 — Thang nâng cố định (PXV1 · S10)", "PDS-011 — Máy rây rung (PXV1 · S10)", "PDS-012 — Máy nấu hồ (PXV1 · S10)", "PDS-013 — Thang nâng cố định (PXV1 · S10)", "PDS-014 — Máy trộn siêu tốc (PXV1 · S10)", "PDS-226 — Bồn khuấy dịch (PXV1 · S10)", "PDS-253 — Bồn khuấy dịch (PXV1 · S10)", "PSV-005 — Máy hút bụi (PXV1 · S10)", "PDS-015 — Máy sấy tầng sôi (PXV1 · S11)", "PDS-016 — Thang nâng đảo (PXV1 · S11)", "PDS-017 — Máy nghiền rây và sửa hạt (PXV1 · S11)", "PDS-297 — Máy rây rung (PXV1 · S11)", "PDS-018 — Máy trộn hoàn tất (PXV1 · S12)", "PDS-229 — Thang nâng cố định (PXV1 · S12)", "PDS-271 — Máy rây rung (PXV1 · S12)", "PDS-019 — Thang nâng cố định (PXV1 · S13)", "PDS-020 — Máy rây rung (PXV1 · S13)", "PDS-021 — Máy trộn khô (PXV1 · S13)", "PDS-022 — Thang nâng cố định (PXV1 · S57)", "PDS-273 — Máy rây rung (PXV1 · S57)", "PDS-024 — Máy trộn khô (PXV1 · S57)", "PDS-028 — Thang nâng cố định (PXV1 · S15)", "PDS-034 — Máy trộn hoàn tất (PXV1 · S15)", "PDS-171 — Máy rây rung (PXV1 · S15)", "PDS-123 — Máy sửa hạt trục đứng (PXV1 · S15)", "PDS-025 — Thang nâng cố định (PXV1 · S16)", "PDS-176 — Máy nấu hồ (PXV1 · S16)", "PDS-027 — Máy rây rung (PXV1 · S16)", "PDS-029 — Máy trộn siêu tốc (PXV1 · S16)", "PDS-030 — Máy sấy tầng sôi và tạo hạt (PXV1 · S16)", "PDS-032 — Thang nâng đảo (PXV1 · S16)", "PDS-108 — Máy sửa hạt ướt (PXV1 · S16)", "PDS-174 — Bơm nhu động (PXV1 · S16)", "PDS-254 — Bồn khuấy dịch (PXV1 · S16)", "PDS-277 — Bồn pha dịch 140 lít (PXV1 · S16)", "PSV-004 — Máy hút bụi (PXV1 · S16)", "PDS-210 — Máy trộn hoàn tất GEA (PXV1 · S2)", "PDS-272 — Máy rây rung (PXV1 · S2)", "PDS-205 — Máy rây rung chuyền GEA (PXV1 · S4)", "PDS-103 — Nồi nấu hồ (PXV1 · S4)", "PDS-206 — Bồn pha chế tá dược dính (PXV1 · S4)", "PDS-207 — Máy trộn siêu tốc chuyền (PXV1 · S4)", "PDS-208 — Máy sấy tầng sôi chuyền (PXV1 · S4)", "PDS-209 — Máy sửa hạt chuyền GEA (PXV1 · S4)", "PDS-275 — Bồn pha dịch 70 lít (PXV1 · S4)", "PDS-163 — Máy cán ép và tạo hạt (PXV1 · S1)", "PDS-290 — Máy rây rung (PXV1 · S1)", "PDS-141 — Máy trộn siêu tốc (PXV1 · S3)", "PDS-155 — Máy xát hạt cao tốc (PXV1 · S3)", "PDS-164 — Máy sấy tầng sôi và tạo hạt (PXV1 · S3)", "PDS-189 — Nấu hồ (PXV1 · S3)", "PDS-264 — Thang nâng cố định (PXV1 · S3)", "PDS-190 — Máy rây rung (PXV1 · S3)", "PDS-173 — Máy khuấy dịch (PXV1 · S3)", "PDS-274 — Bồn pha dịch 70 lít (PXV1 · S3)", "PDS-276 — Bồn pha dịch 140 lít (PXV1 · S3)", "PSV-001 — Máy hút bụi (PXV1 · S3)", "PDS-085 — Máy sấy tĩnh (PXV1 · S56)", "PDS-233 — Thang nâng cố định (PXV1 · S90)", "PDS-235 — Máy trộn siêu tốc AMG 800 (PXV1 · S90)", "PDS-237 — Máy pha chế tá dược dính (PXV1 · S90)", "PDS-238 — Máy sấy tầng sôi AFB 140 (PXV1 · S90)", "PDS-240 — Thang nâng đảo (PXV1 · S90)", "PDS-023 — Máy rây rung (PXV1 · S90)", "PSV-047 — Máy hút bụi (PXV1 · S90)", "PDS-242 — Thang nâng cố định (PXV1 · S91)", "PDS-244 — Máy trộn hoàn tất AOB-3000 (PXV1 · S91)", "PDS-241 — Máy sửa hạt khô ACM-200D (PXV1 · S91)", "PDS-150 — Máy rây rung (PXV1 · S91)", "PDS-105 — Buồng thổi bụi (PXV1 · pxv)", "PDS-260 — MÁY XAY TÁ DƯỢC KHÔ MX3 (PXV1 · Pha chế)", "PDS-144 — Máy giặt (PXV1 · S6)", "PDS-227 — Máy giặt (PXV1 · S6)", "PDS-130 — Máy Trộn 30 kg (PXV1 · S95)", "PDS-188 — Máy xay PM-3 (PXV1 · S95)", "PDS-213 — Máy xay PM-3A (PXV1 · S95)", "PDS-129 — Máy xát hạt khô (PXV1 · S95)", "PDS-140 — Máy sửa hạt (PXV1 · S95)", "PDS-170 — Máy xát hạt (PXV1 · S95)", "PDS-191 — Máy Trộn 30 kg (PXV1 · S95)", "PSV-003 — Máy hút bụi (PXV1 · S95)", "PDS-243 — Máy sửa hạt (PXV1 · W1)", "PDS-279 — Thang nâng cố định (PXV1 · W1)", "PDS-291 — Máy xay nguyên liệu MIX-5.5-KW (PXV1 · W1)", "PDS-211 — Máy DV 44 kilian (PXV1 · S17)", "PDS-069 — Thang nâng (PXV1 · S17)", "PDS-180 — Máy lau bụi (PXV1 · S17)", "PDS-126 — Máy dò kim loại (PXV1 · S17)", "PSV-045 — Máy hút bụi (PXV1 · S17)", "PDS-251 — Máy DV 54 chày (PXV1 · S18)", "PDS-058 — Thang nâng (PXV1 · S18)", "PDS-257 — Máy dò kim loại (PXV1 · S18)", "PDS-258 — Máy lau bụi (PXV1 · S18)", "PSV-018 — Máy hút bụi (PXV1 · S18)", "PDS-041 — Máy DV 63 kilian (PXV1 · S19)", "PDS-042 — Thang nâng (PXV1 · S19)", "PDS-043 — Máy lau bụi (PXV1 · S19)", "PDS-044 — Máy lau bụi (PXV1 · S19)", "PDS-045 — Máy dò kim loại (PXV1 · S19)", "PDS-046 — Máy dò kim loại (PXV1 · S19)", "PSV-040 — Máy hút bụi (PXV1 · S19)", "PDS-047 — Máy DV 51 kilian (PXV1 · S20)", "PDS-048 — Thang nâng (PXV1 · S20)", "PDS-049 — Máy lau bụi (PXV1 · S20)", "PDS-050 — Máy lau bụi (PXV1 · S20)", "PDS-218 — Máy dò kim loại (PXV1 · S20)", "PDS-219 — Máy dò kim loại (PXV1 · S20)", "PSV-041 — Máy hút bụi (PXV1 · S20)", "PDS-147 — Xe nâng mâm (PXV1 · S89)", "PDS-148 — Xe nâng mâm (PXV1 · S89)", "PDS-057 — Máy đóng nang ZBO (PXV1 · S24)", "PDS-202 — Thang nâng (PXV1 · S24)", "PDS-060 — Máy lau bụi và đánh bóng (PXV1 · S24)", "PDS-062 — Máy lựa nang nhỏ (PXV1 · S24)", "PDS-063 — Máy loại nang rỗng (PXV1 · S24)", "PDS-067 — Thang nâng nang đã đóng (PXV1 · S24)", "PDS-065 — Máy dò kim loại (PXV1 · S24)", "PDS-059 — Thang nâng lựa nang (PXV1 · S24)", "PDS-068 — Máy đóng nang ZBO (PXV1 · S23)", "PDS-203 — Thang nâng (PXV1 · S23)", "PDS-071 — Máy lau bụi và đánh bóng (PXV1 · S23)", "PDS-073 — Máy lựa nang nhỏ (PXV1 · S23)", "PDS-074 — Máy loại nang rỗng (PXV1 · S23)", "PDS-078 — Thang nâng nang đã đóng (PXV1 · S23)", "PDS-076 — Máy dò kim loại (PXV1 · S23)", "PDS-070 — Thang nâng lựa nang (PXV1 · S23)", "PDS-081 — Máy bao phim (PXV1 · S28)", "PDS-084 — Bồn khuấy dịch (PXV1 · S28)", "PDS-083 — Máy bao phim (PXV1 · S31)", "PDS-082 — Bồn khuấy dịch (PXV1 · S31)", "PDS-142 — Máy bao phim (PXV1 · S29)", "PDS-143 — Bồn khuấy dịch (PXV1 · S29)", "PDS-153 — Máy bao phim (PXV1 · S32)", "PDS-154 — Bồn khuấy dịch (PXV1 · S32)", "PDS-287 — Máy bao phim (PXV1 · S30)", "PDS-288 — Bồn khuấy dịch (PXV1 · S30)", "PDS-116 — Thùng cấp dịch (PXV1 · S39)", "PDS-261 — Máy xay tá dược ướt (PXV1 · S39)", "PDS-172 — Thùng cấp dịch (PXV1 · S39)", "PDS-185 — Máy xoay inox (PXV1 · S39)", "PDS-198 — Máy vô nang MG2-G40 (PXV1 · S25)", "PDS-201 — Thang nâng (PXV1 · S25)", "PDS-158 — Máy lau bụi và đánh bóng (PXV1 · S25)", "PDS-159 — Máy lựa nang nhỏ (PXV1 · S25)", "PDS-160 — Máy loại nang rỗng (PXV1 · S25)", "PDS-161 — Thang nâng nang đã đóng (PXV1 · S25)", "PDS-162 — Máy dò kim loại (PXV1 · S25)", "PDS-157 — Thang nâng lựa nang (PXV1 · S25)", "PSV-007 — Máy hút bụi (PXV1 · S25)", "PDS-212 — Máy DV 33 kilian (PXV1 · S60)", "PDS-054 — Thang nâng (PXV1 · S60)", "PDS-217 — Máy dò kim loại (PXV1 · S60)", "PDS-156 — Máy DV 51 EP 700 (PXV1 · S59)", "PDS-169 — Thang nâng (PXV1 · S59)", "PDS-167 — Máy dò kim loại (PXV1 · S59)", "PDS-168 — Máy dò kim loại (PXV1 · S59)", "PDS-165 — Máy lau bụi (PXV1 · S59)", "PDS-166 — Máy lau bụi (PXV1 · S59)", "PSV-056 — Máy hút bụi (PXV1 · S59)", "PDS-194 — Máy DV 30 chày (PXV1 · S22)", "PDS-182 — Thang nâng (PXV1 · S22)", "PDS-192 — Máy lau bụi (PXV1 · S22)", "PDS-193 — Máy dò kim loại (PXV1 · S22)", "PSV-048 — Máy hút bụi (PXV1 · S22)", "PDS-175 — Máy DV 37 kilian (PXV1 · S21)", "PDS-187 — Thang nâng (PXV1 · S21)", "PDS-178 — Máy lau bụi (PXV1 · S21)", "PDS-179 — Máy dò kim loại (PXV1 · S21)", "PDS-199 — Máy lau bụi (PXV1 · S35)", "PDS-200 — Máy lau bụi (PXV1 · S35)", "PDS-053 — Máy DV 19 kilian (PXV1 · S58)", "PDS-232 — Thang nâng (PXV1 · S58)", "PDS-181 — Máy dò kim loại (PXV1 · S58)", "PDS-230 — Thang nâng (PXV1 · S35)", "PDS-214 — Máy vô nang MG2-G40 (PXV1 · S36)", "PDS-231 — Thang nâng (PXV1 · S36)", "PDS-220 — Máy dò kim loại (PXV1 · S36)", "PDS-250 — Máy DV 44 kilian (PXV1 · S92)", "PDS-262 — Thang nâng (PXV1 · S92)", "PDS-255 — Máy dò kim loại (PXV1 · S92)", "PDS-256 — Máy lau bụi (PXV1 · S92)", "PSV-055 — Máy hút bụi (PXV1 · S92)", "PDS-296 — Máy DV 54 kilian (PXV1 · (CHƯA GHI))", "PDS-263 — Thang nâng (PXV1 · (CHƯA GHI))", "PDS-246 — Máy dò kim loại (PXV1 · (CHƯA GHI))", "PDS-127 — Máy lau bụi (PXV1 · (CHƯA GHI))", "PDS-135 — Máy lựa viên (PXV1 · S44)", "PDS-137 — Máy lựa viên (PXV1 · S45)", "PDS-204 — MÁY HÚT ẨM HARISON HD-100BM (PXV1 · S89)", "PDS-132 — Máy hút ẩm CN (PXV1 · S89)", "PDP-145 — Máy ép vỉ xé HM1E-230 (PXV1 · S85)", "PDP-147 — Máy in phun 8900 (PXV1 · S85)", "PDP-148 — Máy in phun 8900 (PXV1 · S85)", "PDP-149 — Máy in phun 8900 (PXV1 · S85)", "PDP-150 — Máy in phun 8900 (PXV1 · S85)", "PDP-126 — Máy ép gói trục ngang (PXV1 · S83)", "PDP-022 — Máy đóng tuýp (PXV1 · S65)", "PDP-021 — Máy ép vỉ xé (PXV1 · S64)", "PDP-034 — Máy in phun (PXV1 · S64)", "PDP-035 — Máy in phun (PXV1 · S64)", "PDP-036 — Máy in phun (PXV1 · S64)", "PDP-151 — Máy in phun 8900 (PXV1 · S64)", "PDP-152 — Máy in phun 8900 (PXV1 · S64)", "PDP-153 — Máy in phun 8900 (PXV1 · S64)", "PDP-159 — Máy ép gói OMAG CP/8 (PXV1 · S84)", "PDP-054 — Máy gói viên (PXV1 · S63)", "PDP-050 — Máy đóng nắp (PXV1 · S63)", "PSV-008 — Máy hút bụi (PXV1 · KHU VỰC DẬP VIÊN)", "PSV-059 — Máy hút bụi (PXV1 · KHU VỰC DẬP VIÊN)", "PSV-064 — Máy hút bụi (PXV1 · S58, 60)", "PSV-057 — Máy hút bụi (PXV1 · KHU CHUYỀN SŨI)", "PSV-044 — Máy hút bụi (PXV1 · KHU CHUYỀN SŨI)", "PSV-060 — Máy hút bụi (PXV1 · S5)", "PDP-102 — Máy ép vỉ B45 (PXV1 · S48A)", "PDP-190 — Thang nâng cố định (PXV1 · S48A)", "PDP-117 — Máy bấm vỉ (PXV1 · S48A)", "PDP-103 — Máy ép vỉ B45 (PXV1 · S48B)", "PDP-191 — Thang nâng cố định (PXV1 · S48B)", "PDP-116 — Máy bấm vỉ (PXV1 · S48B)", "PDP-077 — Máy ép vỉ EVN-40AS (PXV1 · S48C)", "PDP-192 — Thang nâng cố định (PXV1 · S48C)", "PDP-118 — Máy bấm vỉ (PXV1 · S48C)", "PDP-185 — Máy ép vỉ EVN45-AS (PXV1 · S49)", "PDP-011 — Máy bấm vỉ (PXV1 · S49)", "PDP-012 — Máy ép vỉ PG (PXV1 · S50)", "PDP-013 — Thang nâng cố định (PXV1 · S50)", "PDP-014 — Máy bấm vỉ (PXV1 · S50)", "PDP-143 — Máy ép vỉ Bmax (PXV1 · S51)", "PDP-010 — Thang nâng cố định (PXV1 · S51)", "PDP-156 — Máy bấm vỉ (PXV1 · S51)", "PDP-015 — Máy ép vỉ Pampac BQS (PXV1 · S52)", "PDP-016 — Thang nâng cố định (PXV1 · S52)", "PDP-017 — Máy bấm vỉ (PXV1 · S52)", "PDP-186 — Máy ép vỉ EVN45-AS (PXV1 · S53A)", "PDP-018 — Máy ép vỉ Pampac BQS (PXV1 · S53B)", "PDP-019 — Thang nâng cố định (PXV1 · S53B)", "PDP-020 — Máy bấm vỉ (PXV1 · S53B)", "PDP-109 — Băng chuyền (PXV1 · S53B)", "PDP-078 — Máy ép vỉ EVN-40ASI (PXV1 · S54)", "PDP-193 — Thang nâng cố định (PXV1 · S54)", "PDP-119 — Máy bấm vỉ (PXV1 · S54)", "PDP-033 — Máy ép vỉ EVN-40AS (PXV1 · S55)", "PDP-194 — Thang nâng cố định (PXV1 · S55)", "PDP-120 — Máy bấm vỉ (PXV1 · S55)", "PDP-032 — Máy ép vỉ EVN-40AS (PXV1 · S80)", "PDP-195 — Thang nâng cố định (PXV1 · S80)", "PDP-121 — Máy bấm vỉ (PXV1 · S80)", "PDP-134 — Máy ép vỉ EVN45-AS (PXV1 · S81)", "PDP-196 — Thang nâng cố định (PXV1 · S81)", "PDP-141 — Máy bấm vỉ (PXV1 · S81)", "PDP-065 — Máy ép vỉ EVN-40AS (PXV1 · S82)", "PDP-197 — Thang nâng cố định (PXV1 · S82)", "PDP-115 — Máy bấm vỉ (PXV1 · S82)", "PDP-096 — Máy in nhôm HAPA (PXV1 · S41)", "PDP-142 — Máy vô chai Marchesini (PXV1 · S94)", "PSV-058 — Máy hút bụi (PXV1 · khu vực ép vỉ)", "PDP-104 — Máy đóng hộp K120i (PXV1 · Khu vực 1)", "PDP-101 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 1)", "PDP-105 — Máy đóng hộp K120i (PXV1 · Khu vực 2)", "PDP-124 — Máy in và dán nhãn Reetrak (PXV1 · Khu vực 2)", "PDP-110 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 2)", "PDP-087 — Máy đóng hộp Uhlmann (PXV1 · Khu vực 3)", "PDP-125 — Máy in và dán nhãn Reetrak (PXV1 · Khu vực 3)", "PDP-113 — Băng chuyền (PXV1 · Khu vực 3)", "PDP-030 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 3)", "PDP-023 — Máy đóng hộp PG ECOSTAR (PXV1 · Khu vực 4)", "PDP-026 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 4)", "PDP-025 — Máy đóng hộp PG ECOSTAR (PXV1 · Khu vực 5)", "PDP-129 — Máy in và dán nhãn Reetrak (PXV1 · Khu vực 5)", "PDP-028 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 5)", "PDP-189 — Băng tải cấp vỉ đóng gói thủ công (PXV1 · Khu vực 5)", "PDP-049 — Máy đóng hộp bán tự động (PXV1 · Khu vực 6A)", "PDP-154 — Băng chuyền (PXV1 · Khu vực 6A)", "PDP-024 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 6A)", "PDP-162 — Máy dán nhãn chai MARHASHI (PXV1 · KV 6B)", "PDP-029 — Máy đóng hộp Pampac (PXV1 · Khu vực 7)", "PDP-130 — Máy in và dán nhãn Reetrak (PXV1 · Khu vực 7)", "PDP-061 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 7)", "PDP-182 — Băng chuyền (PXV1 · Khu vực 8A)", "PDP-082 — Máy đóng hộp BTĐ (PXV1 · Khu vực 8A)", "PDP-184 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 8A)", "PDP-108 — Máy đóng hộp Uhlmann (PXV1 · Khu vực 8B)", "PDP-122 — Máy in và dán tem Reetrak (PXV1 · Khu vực 8B)", "PDP-062 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 8B)", "PDP-088 — Máy đóng hộp Uhlmann (PXV1 · Khu vực 9)", "PDP-127 — Máy in và dán nhãn Reetrak (PXV1 · Khu vực 9)", "PDP-112 — Băng chuyền (PXV1 · Khu vực 9)", "PDP-070 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 9)", "PDP-183 — Máy đóng hộp bán tự động (PXV1 · Khu vực 10)", "PDP-058 — Băng chuyền (PXV1 · Khu vực 10)", "PDP-080 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 10)", "PDP-183A — Băng tải cấp vỉ tự động (PXV1 · Khu vực 10)", "PDP-139 — Máy đóng hộp Uhlmann (PXV1 · Khu vực 11)", "PDP-100 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 11)", "PDP-131 — Băng chuyền (PXV1 · Khu vực 11)", "PDP-140 — Máy đóng hộp Uhlmann (PXV1 · Khu vực 12)", "PDP-133 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 12)", "PDP-135 — Băng chuyền (PXV1 · Khu vực 12)", "PDP-068 — Máy đóng hộp bán tự động (PXV1 · Khu vực 13)", "PDP-081 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 13)", "PDP-043 — Băng chuyền (PXV1 · Khu vực 13)", "PDP-093 — Máy in Markem Imaje (PXV1 · Khu vực 13)", "PDP-095 — Đầu đọc Dasal (PXV1 · Khu vực 13)", "PDP-068A — Băng tải cấp vỉ tự động (PXV1 · Khu vực 13)", "PDP-155 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 14)", "PDP-063 — Máy đóng hộp bán tự động (PXV1 · Khu vực 15)", "PDP-177 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 15)", "PDP-178 — Máy đóng hộp bán tự động (PXV1 · Khu vực 16)", "PDP-158 — Băng chuyền (PXV1 · Khu vực 16)", "PDP-111 — Máy kiểm tra trọng lượng (PXV1 · Khu vực 16)", "PDP-089 — Máy xếp toa (PXV1 · S103)", "PDP-107 — Máy xếp toa (PXV1 · S104)", "PDP-037 — Máy in phun 6900 (PXV1 · S44)", "PDP-038 — Máy in phun 6900 (PXV1 · S44)", "PDP-039 — Máy ép túi nhôm (PXV1 · S44)", "PDP-040 — Máy ép túi nhôm (PXV1 · S44)", "PDP-041 — Máy ép màng co (PXV1 · S44)", "PDP-042 — Máy ép màng co (PXV1 · S44)", "PDP-055 — Máy in phun 7300 (PXV1 · S44)", "PDP-056 — Máy in số lô bằng tay (PXV1 · S44)", "PDP-047 — Băng chuyền (PXV1 · S44)", "PDP-053 — Băng chuyền (PXV1 · S44)", "PDP-085 — Băng chuyền (PXV1 · S44)", "PDP-079 — Máy dán tem (PXV1 · S44)", "PDP-090 — Máy in RSI (PXV1 · S44)", "PDP-084 — Đầu đọc Cognex (PXV1 · S44)", "PDP-099 — Máy bó vỉ UCHIDA (PXV1 · S44)", "PDP-106 — Máy ép túi nhôm (PXV1 · S44)", "PDP-187 — Băng chuyền (PXV1 · S44)", "PDP-181 — Máy in phun Jetstream II (PXV1 · S44)", "PDP-188 — INKJET PRINTER LD910 (PXV1 · S44)", "PDP-114 — Máy ép túi nhôm (PXV1 · S44)", "PSV-009 — Máy hút bụi (PXV1 · S44)", "PSV-010 — Máy hút bụi (PXV1 · S44)", "PSV-062 — Máy hút bụi (PXV1 · S44)", "PSV-061 — Máy hút bụi (PXV1 · S44)", "PDS-249 — Máy giặt (PXV1 · S44)", "PDP-198 — Bộ xếp hộp (PXV1 · khu vực đóng gói thứ cấp)", "PDP-199 — Bộ xếp hộp (PXV1 · khu vực đóng gói thứ cấp)", "PDP-200 — Bộ xếp hộp (PXV1 · khu vực đóng gói thứ cấp)", "PDP-201 — Bộ xếp hộp (PXV1 · khu vực đóng gói thứ cấp)", "SE-009 — Máy dập viên GEA MODUL P (PXV2 · S06)", "SE-009/01 — Máy lau bụi và dò kim loại (PXV2 · S06)", "SE-009/02 — Thang nâng PL900 (PXV2 · S06)", "SE-009/03 — Xe đẩy vệ sinh ECM (PXV2 · Thiết bị khác)", "SE-013 — Máy ép vỉ Uhlmann B1240 (PXV2 · S13)", "SE-013/01 — Máy thu gom bụi AF 5KK/1.2 (PXV2 · S13)", "SE-015 — Air Shower (PXV2 · S01.1)", "SE-016 — Mist Shower (PXV2 · S16)", "SE-003 — Máy pha chế tá dược dính (PXV2 · S04)", "SE-004 — Máy trộn siêu tốc 150L (PXV2 · S04)", "SE-005 — Máy sấy tầng sôi (PXV2 · S04)", "SE-006 — Máy sửa hạt khô (PXV2 · S04)", "SE-007 — Thang nâng trộn hoàn tất PLB700 (PXV2 · S03)", "SE-008 — Máy rây rung (PXV2 · S03)", "SE-008/01 — Bộ hút chân không (VTU) (PXV2 · S03)", "SE-001 — Buồng cân và lấy mẫu hoạt chất Isoklenz (PXV2 · S02)", "SE-002 — Buồng cân Safeklenz (PXV2 · S02)", "SE-019 — Máy giặt LG 9kg (PXV2 · S08)", "SE-020 — Máy giặt Samsung 21kg (PXV2 · SS4)", "SE-021 — Máy sấy công nghiệp Speed Queen (PXV2 · SS4)", "SE/V-001 — Máy hút bụi (PXV2 · S02)", "SE/V-002 — Máy hút bụi (PXV2 · S03)", "SE/V-003 — Máy hút bụi (PXV2 · S04)", "SE/V-004 — Máy hút bụi (PXV2 · S06)", "SE/V-005 — Máy hút bụi (PXV2 · S13)", "SE/V-006 — Máy hút bụi (PXV2 · SP1)", "SE/V-007 — Máy hút bụi (PXV2 · Hành lang cấp E)", "SE-018 — Xe bơm tăng áp (PXV2 · S10)", "SE-017 — Máy trộn hành tinh TAPASYA (PXV2 · S04)", "SE-010 — Máy bao phim BLC 70 (PXV2 · S07)", "SE-010/01 — Bồn pha chế dịch bao phim (PXV2 · S07)", "SE-010/02 — Bồn chứa dung dịch vệ sinh (PXV2 · S07)", "SE-022 — Xe nâng IBC (PXV2 · S10)", "SE-025 — Máy in phun RSI-HYDRA (PXV2 · SP01)", "SE-024 — Máy xay inox (PXV2 · S07)", "QA2-007 — Isolator IPC (PXV2 · S11)", "QA2-008 — BCWS IPC (PXV2 · S11)", "QC2-INS-114 — Air Shower (PXV2 · M05)", "QC2-INS-116 — Tủ VLAF (PXV2 · M06)", "QC2-INS-117 — Tủ an toàn sinh học (PXV2 · M07)", "WH2-001 — Tủ mát Newtronic (PXV2 · Kho SW1)", "WH2-002 — Xe nâng điện Jungheinrich Stacker dắt bộ (PXV2 · Kho SW1)", "WH2-003 — Xe nâng điện di chuyển pallet Jungheinrich (PXV2 · Kho SW1)", "WH2-004 — Xe nâng tay kéo Pallet (PXV2 · Khu vực nhập/ xuất hàng (SW2))", "WH2-005 — Máy lau bụi (PXV2 · Khu vực nhập/ xuất hàng (SW2))", "WH2-006 — Buồng lấy mẫu nguyên liệu (PXV2 · Lấy mẫu NL (SW03))", "WH2-007 — Máy hút bụi (PXV2 · Kho SW1)", "WH2-008 — Máy hút bụi (PXV2 · Lấy mẫu NL (SW03))", "HE-009 — Máy dập viên GEA MODUL P (PXVH · H06)", "HE-009/01 — Máy lau bụi và dò kim loại (PXVH · H06)", "HE-009/02 — Thang nâng dập viên – PL400 (PXVH · H06)", "HE-009/03 — Xe đẩy ECM (PXVH · Thiết bị khác)", "HE-013 — Máy ép vỉ Uhlmann B1240 (PXVH · H10)", "HE-013/01 — Máy gom bụi AF 5KK/1.2 (PXVH · H10)", "HE-015 — Air Shower (PXVH · H01.1)", "HE-016 — Mist Shower (PXVH · H09)", "HE-007 — Thang nâng trộn hoàn tất - PLB300 (PXVH · H04)", "HE-008 — Máy rây rung (PXVH · H04)", "HE-008/01 — Bộ hút chân không (VTU) (PXVH · H04)", "HE-001 — Isolator cấp phát (PXVH · H02)", "HE-018 — Máy giặt Samsung (PXVH · HS4)", "HE-019 — Máy sấy Speed Queen (PXVH · HS4)", "HE/V-001 — Máy hút bụi (PXVH · H02)", "HE/V-002 — Máy hút bụi (PXVH · H04)", "HE/V-003 — Máy hút bụi (PXVH · H06)", "HE/V-004 — Máy hút bụi (PXVH · H10)", "HE/V-005 — Máy hút bụi (PXVH · Đóng gói thứ cấp)", "HE/V-006 — Máy hút bụi (PXVH · Thay đồ lần 2, Nhà giặt)", "HE-002 — Buồng cân tá dược (PXVH · H02)", "HE-017 — Xe bơm tăng áp (PXVH · H14)", "HE-010 — Máy bao phim BLC 70 (PXVH · H05)", "HE-010/01 — Bồn pha chế dịch bao phim (PXVH · H05)", "HE-010/02 — Bồn chứa dịch vệ sinh (PXVH · H05)", "HE-020 — Máy vô hộp bán tự động (PXVH · HP1)", "HE-023 — Máy kiểm tra trọng lượng CW-1200 (PXVH · HP1)", "HE-024 — Máy xếp toa CKC F-264 (PXVH · HP1)", "HE-025 — Máy in phun LINX 8900 (PXVH · HP1)", "QA3-001 — Isolator IPC (PXVH · H12)", "QA3-002 — BCWS IPC (PXVH · H12)", "WH3-001 — Tủ mát Newtronic (PXVH · Kho HW1)", "WH3-002 — Xe nâng điện Jungheinrich Stacker dắt bộ (PXVH · Kho HW1)", "WH3-003 — Xe nâng điện di chuyển pallet Jungheinrich Stacker (PXVH · Kho HW1)", "WH3-004 — Xe nâng tay kéo pallet (PXVH · Kho HW1)", "WH3-005 — Máy lau bụi (PXVH · Kho HW1)", "WH3-006 — Buồng lấy mẫu nguyên liệu (PXVH · Kho HW1)", "WH3-007 — Máy hút bụi (PXVH · Kho HW1)", "WH3-008 — Máy hút bụi (PXVH · Kho HW1)", "EN2-006 — Hệ thống nước sinh hoạt khu vực 2 (PXVH · Khu vực 2)", "EN2-004 — Thang máy (PXVH · Kho 3)", "PA-023 — Máy lọc nước (PXVH · Căn tin Hormone)", "PA-027 — Máy lọc nước (PXVH · Thay trang phục lần 2 PXVH)", "PDL-001 — Bồn pha chế (PXN · L4)", "PDL-003 — Bồn khuấy dịch (PXN · L4)", "PDL-004 — Bơm đẩy (PXN · L4)", "PDL-110 — Buồng pha chế (PXN · L4)", "PDL-006 — Bồn biệt trữ (PXN · L6)", "PDL-007 — Bồn biệt trữ (PXN · L6)", "PDL-008 — Bơm đẩy (PXN · L6)", "PDL-009 — Bồn pha chế (PXN · L11)", "PDL-010 — Bồn pha chế (PXN · L11)", "PDL-011 — Bồn khuấy dịch (PXN · L11)", "PDL-012 — Bơm đẩy (PXN · L11)", "PDL-105 — Máy khuấy nguyên liệu (PXN · L11)", "PDL-111 — Buồng pha chế (PXN · L11)", "PDL-014 — Bồn biệt trữ (PXN · L12)", "PDL-015 — Bồn biệt trữ (PXN · L12)", "PDL-016 — Bơm đẩy (PXN · L12)", "PDL-051 — Máy đồng nhất hóa (PXN · L12)", "PDL-068 — Bồn khuấy dịch (PXN · L12)", "PDL-069 — Bồn khuấy dịch (PXN · DI ĐỘNG)", "PDL-086 — Bồn trung gian (PXN · L14)", "PDL-087 — Máy chiết, siết nắp tự động (PXN · L14)", "PDL-103 — Thiết bị kiểm soát lưu lượng. (PXN · L14)", "PDL-109 — Bồn trung gian 200L (PXN · L14)", "PDL-002 — Bồn khuấy dịch (PXN · PXN)", "PDL-050 — Máy ép gói (PXN · L14A)", "PDL-029 — Máy vô ống (PXN · L7)", "PDL-030 — Máy vô ống (PXN · L7)", "PDL-031 — Máy vô ống (PXN · L7)", "PDL-102 — Thiết bị kiểm soát lưu lượng. (PXN · L7)", "PDL-071 — Bồn trung gian (PXN · L7)", "PDL-032 — Thiết bị rửa đầu ống (PXN · L8)", "PDL-033 — Hàn ống (PXN · L9)", "PDL-093 — Máy đóng ống TF-02 (PXN · L10)", "PDL-080 — Buồng thổi bụi (PXN · PXN)", "PDL-094 — Máy giặt (PXN · L3)", "PDL-106 — Máy khuấy dịch MPC-3 (PXN · DI ĐỘNG)", "PDL-107 — Máy khuấy dịch 200L (PXN · DI ĐỘNG)", "PDL-108 — Máy khuấy dịch 200L (PXN · DI ĐỘNG)", "PDL-112 — Bơm nhu động (PXN · DI ĐỘNG)", "PDL-035 — Tủ luộc (PXN · LP1)", "PDL-036 — Tủ luộc (PXN · LP1)", "PDL-082 — Máy hút chân không (PXN · LP1)", "PDL-024 — Máy rửa ống (PXN · LT2)", "PDL-025 — Máy rửa ống (PXN · LT2)", "PDL-026 — Tủ sấy (PXN · LT2)", "PDL-027 — Tủ sấy (PXN · LT2)", "PDL-028 — Tủ sấy (PXN · LT2)", "PDL-081 — Bồn trung gian (PXN · LT2)", "PDL-040 — Máy rửa chai (PXN · LT2)", "PDL-055 — Bàn xoay (PXN · LT2)", "PDL-056 — Bàn xoay (PXN · LT2)", "PDL-096 — Băng chuyền (PXN · LP2)", "PDL-097 — Máy đóng hộp BTĐ (PXN · LP2)", "PDL-046 — Băng chuyền (PXN · LP2)", "PDL-083 — Máy in phun LINX 7300 (PXN · LP2)", "PDL-057 — Băng chuyền (PXN · LP2)", "PDL-058 — Máy in DOMINO (PXN · LP2)", "PDL-060 — Băng chuyền (PXN · LP2)", "PDL-059 — Máy in phun LINX 6900 (PXN · LP2)", "PDL-061 — Băng chuyền (PXN · LP2)", "PDL-047 — Máy dán thùng (PXN · LP2)", "PDL-075 — Máy xếp toa (PXN · LP2)", "PLV-002 — Máy hút bụi (PXN · LP2)", "PLV-003 — Máy hút bụi (PXN · LP2)", "PDL-099 — Máy kiểm tra trọng lượng (PXN · LP2)", "PDL-100 — Máy in và dán nhãn chai SL-F220 (PXN · LP2)", "PDL-104 — Máy đọc datamatrix (PXN · W50)", "EE-010 — Buồng thổi gió (PXDN · E01.1)", "EE-011 — Buồng phun sương (PXDN · E10)", "EE-001 — Buồng cân Isolator (PXDN · E02)", "EE-002 — Buồng cân nguyên liệu (PXDN · E02)", "EE-012 — Máy giặt Samsung (PXDN · ES4)", "EE-013 — Máy sấy Speed Queen (PXDN · ES4)", "EE/V-001 — Máy hút bụi (PXDN · E02)", "EE/V-002 — Máy hút bụi (PXDN · E04, E09)", "EE/V-003 — Máy hút bụi (PXDN · E03, E05)", "EE/V-004 — Máy hút bụi (PXDN · E06)", "EE/V-005 — Máy hút bụi (PXDN · EP1)", "EE-006 — Máy đóng thuốc đạn Resnova 35 (PXDN · E05)", "EE-004 — Bồn pha chế GammaVita AB150 (PXDN · E04)", "EE-005 — Bồn pha chế KappaVita VHM300 (PXDN · E04)", "EE-003 — Bồn pha chế GammaVita AB500 (PXDN · E03)", "EE-015 — Máy nấu nước nóng (PXDN · E07)", "EE-016 — Máy xếp toa (PXDN · SP1)", "EE-017 — Băng chuyền (PXDN · SP1)", "EE-007 — Máy đóng tuýp (PXDN · E09)", "EE-019 — Máy in phun LINX 8900 (PXDN · EP1)", "EN2-003 — Thang máy (PXDN · Tầng 4 (khu S))", "EN2-005 — Thang máy (PXDN · Tầng 2 (khu QC))", "PA-022 — Máy lọc nước KAROFI-HCV351-WH, SAPPY-DWP-800S (PXDN · Căn tin PXV2)", "PA-024 — Máy lọc nước KAROFI-HCV351-WH, SAPPY-DWP-800S (PXDN · Kiểm tra chất lượng 2)", "PA-025 — Máy lọc nước KAROFI-HCV351-WH, SAPPY-DWP-800S (PXDN · Thay trang phục lần 2 xưởng dùng ngoài)", "PA-026 — Máy lọc nước KAROFI-HCV351-WH, SAPPY-DWP-800S (PXDN · Thay trang phục lần 2 PXV2)", "PA-029 — Máy lọc nước KAROFI-HCV351-WH, SAPPY-DWP-800S (PXDN · Hành lang tầng 2)", "PA-030 — Máy lọc nước KAROFI-HCV351-WH, SAPPY-DWP-800S (PXDN · Sàn kỹ thuật tầng 4)", "EN2-008 — Máy giặt (PXDN · Phòng giặt-sấy trang phục lần 1)", "EN2-009 — Máy sấy Speed Queen (PXDN · Phòng giặt-sấy trang phục lần 1)", "B2-001 — Bộ Xử Lý Không Khí (AHU-SU-1F-01) (B2 · PXV1/PXV2 (Khu S))", "B2-002 — Bộ Xử Lý Không Khí (AHU-SU-1F-02) (B2 · PXV1/PXV2 (Khu S))", "B2-003 — Bộ Xử Lý Không Khí (AHU-SU-1F-03) (B2 · PXV1/PXV2 (Khu S))", "B2-004 — Bộ Xử Lý Không Khí (AHU-SU-1F-03) (B2 · PXV1/PXV2 (Khu S))", "B2-005 — Bộ Xử Lý Không Khí (AHU-SU-1F-04) (B2 · PXV1/PXV2 (Khu S))", "B2-006 — Bộ Xử Lý Không Khí (AHU-SU-1F-05) (B2 · PXV1/PXV2 (Khu S))", "B2-007 — Bộ Xử Lý Không Khí (AHU-SU-1F-06) (B2 · PXV1/PXV2 (Khu S))", "B2-008 — Bộ Xử Lý Không Khí (AHU-SU-1F-07) (B2 · PXV1/PXV2 (Khu S))", "B2-009 — Bộ Xử Lý Không Khí (AHU-SU-1F-08) (B2 · PXV1/PXV2 (Khu S))", "B2-010 — Bộ Xử Lý Không Khí (AHU-SU-1F-09) (B2 · PXV1/PXV2 (Khu S))", "B2-011 — Bộ Xử Lý Không Khí (AHU-QC-1F-01) (B2 · QC)", "B2-012 — Bộ Xử Lý Không Khí (AHU-H-3F-01) (B2 · PXVH)", "B2-013 — Bộ Xử Lý Không Khí (AHU-H-3F-01) (B2 · PXVH)", "B2-014 — Bộ Xử Lý Không Khí (AHU-H-3F-02) (B2 · PXVH)", "B2-015 — Bộ Xử Lý Không Khí (AHU-H-3F-02) (B2 · PXVH)", "B2-016 — Bộ Xử Lý Không Khí (AHU-H-3F-03) (B2 · PXVH)", "B2-017 — Bộ Xử Lý Không Khí (AHU-H-3F-03) (B2 · PXVH)", "B2-018 — Bộ Xử Lý Không Khí (AHU-H-3F-04) (B2 · PXVH)", "B2-019 — Bộ Xử Lý Không Khí (AHU-H-3F-04) (B2 · PXVH)", "B2-020 — Bộ Xử Lý Không Khí (AHU-H-3F-05) (B2 · PXVH)", "B2-021 — Bộ Xử Lý Không Khí (AHU-H-3F-05) (B2 · PXVH)", "B2-022 — Bộ Xử Lý Không Khí (AHU-H-3F-06) (B2 · PXVH)", "B2-023 — Bộ Xử Lý Không Khí (AHU-H-3F-06) (B2 · PXVH)", "B2-024 — Bộ Xử Lý Không Khí (AHU-H-3F-07) (B2 · PXVH)", "B2-025 — Bộ Xử Lý Không Khí (AHU-H-3F-07) (B2 · PXVH)", "B2-026 — Bộ Xử Lý Không Khí (AHU-H-3F-08) (B2 · PXVH)", "B2-027 — Bộ Xử Lý Không Khí (AHU-H-3F-08) (B2 · PXVH)", "B2-028 — Bộ Xử Lý Không Khí (AHU-H-3F-09) (B2 · PXVH)", "B2-029 — Bộ Xử Lý Không Khí (AHU-H-3F-09) (B2 · PXVH)", "B2-030 — Bộ Xử Lý Không Khí (AHU-H-1F&2F&3F&4F-10) (B2 · PXVH)", "B2-031 — Bộ Xử Lý Không Khí (AHU-H-1F&2F&3F-11) (B2 · PXVH)", "B2-032 — Bộ Xử Lý Không Khí (AHU-H-3F-12) (B2 · PXVH)", "B2-033 — Bộ Xử Lý Không Khí (AHU-H-1F&3F-13) (B2 · PXVH)", "B2-034 — Bộ Xử Lý Không Khí (AHU-H-3F-14) (B2 · PXVH)", "B2-035 — Bộ Xử Lý Không Khí (AHU-S-3F-01) (B2 · PXV1/PXV2 (Khu S))", "B2-036 — Bộ Xử Lý Không Khí (AHU-S-3F-01) (B2 · PXV1/PXV2 (Khu S))", "B2-037 — Bộ Xử Lý Không Khí (AHU-S-3F-02) (B2 · PXV1/PXV2 (Khu S))", "B2-038 — Bộ Xử Lý Không Khí (AHU-S-3F-02) (B2 · PXV1/PXV2 (Khu S))", "B2-039 — Bộ Xử Lý Không Khí (AHU-S-3F-03) (B2 · PXV1/PXV2 (Khu S))", "B2-040 — Bộ Xử Lý Không Khí (AHU-S-3F-03) (B2 · PXV1/PXV2 (Khu S))", "B2-041 — Bộ Xử Lý Không Khí (AHU-S-3F-04) (B2 · PXV1/PXV2 (Khu S))", "B2-042 — Bộ Xử Lý Không Khí (AHU-S-3F-04) (B2 · PXV1/PXV2 (Khu S))", "B2-043 — Bộ Xử Lý Không Khí (AHU-S-3F-05) (B2 · PXV1/PXV2 (Khu S))", "B2-044 — Bộ Xử Lý Không Khí (AHU-S-3F-05) (B2 · PXV1/PXV2 (Khu S))", "B2-045 — Bộ Xử Lý Không Khí (AHU-S-3F-06) (B2 · PXV1/PXV2 (Khu S))", "B2-046 — Bộ Xử Lý Không Khí (AHU-S-3F-06) (B2 · PXV1/PXV2 (Khu S))", "B2-047 — Bộ Xử Lý Không Khí (AHU-S-3F-07) (B2 · PXV1/PXV2 (Khu S))", "B2-048 — Bộ Xử Lý Không Khí (AHU-S-3F-07) (B2 · PXV1/PXV2 (Khu S))", "B2-049 — Bộ Xử Lý Không Khí (AHU-S-3F-08) (B2 · PXV1/PXV2 (Khu S))", "B2-050 — Bộ Xử Lý Không Khí (AHU-S-3F-08) (B2 · PXV1/PXV2 (Khu S))", "B2-051 — Bộ Xử Lý Không Khí (AHU-S-3F-09) (B2 · PXV1/PXV2 (Khu S))", "B2-052 — Bộ Xử Lý Không Khí (AHU-S-3F-09) (B2 · PXV1/PXV2 (Khu S))", "B2-053 — Bộ Xử Lý Không Khí (AHU-S-3F-10) (B2 · PXV1/PXV2 (Khu S))", "B2-054 — Bộ Xử Lý Không Khí (AHU-S-3F-10) (B2 · PXV1/PXV2 (Khu S))", "B2-055 — Bộ Xử Lý Không Khí (AHU-S-1-4F-11) (B2 · PXV1/PXV2 (Khu S))", "B2-056 — Bộ Xử Lý Không Khí (AHU-S-1-3F-12) (B2 · PXV1/PXV2 (Khu S))", "B2-057 — Bộ Xử Lý Không Khí (AHU-S-3F-13) (B2 · PXV1/PXV2 (Khu S))", "B2-058 — Bộ Xử Lý Không Khí (AHU-S-1-3F-14) (B2 · PXV1/PXV2 (Khu S))", "B2-059 — Bộ Xử Lý Không Khí (AHU-S-1F-15) (B2 · PXV1/PXV2 (Khu S))", "B2-060 — Bộ Xử Lý Không Khí (PAU-SU-1F) (B2 · PXV1/PXV2 (Khu S))", "B2-061 — Bộ Xử Lý Không Khí (PAU-SU-1F) (B2 · PXV1/PXV2 (Khu S))", "B2-062 — Bộ Xử Lý Không Khí (PAU-S-3F) (B2 · PXV1/PXV2 (Khu S))", "B2-063 — Bộ Xử Lý Không Khí (PAU-S-3F) (B2 · PXV1/PXV2 (Khu S))", "B2-064 — Bộ Xử Lý Không Khí (PAU-H-3F) (B2 · PXVH)", "B2-065 — Bộ Xử Lý Không Khí (PAU-H-3F) (B2 · PXVH)", "B2-066 — Bộ Xử Lý Không Khí (DHU-S-01) (B2 · PXV1/PXV2 (Khu S))", "B2-067 — Bộ Xử Lý Không Khí (DHU-S-02) (B2 · PXV1/PXV2 (Khu S))", "B2-068 — Bộ Xử Lý Không Khí (DHU-S-03) (B2 · PXV1/PXV2 (Khu S))", "B2-069 — Máy Làm Lạnh Nước (CHILLER-01) (B2 · B2)", "B2-070 — Máy Làm Lạnh Nước (CHILLER-02) (B2 · B2)", "B2-071 — Bơm Nước (BƠM NƯỚC LẠNH) (B2 · B2)", "B2-072 — Bơm Nước (BƠM NƯỚC NÓNG) (B2 · B2)", "B2-073 — Quạt Gió Thải (EAF-H-11) (B2 · PXVH)", "B2-074 — Quạt Gió Thải (EAF-H-13) (B2 · PXVH)", "B2-075 — Quạt Gió Thải (EAF-S-12) (B2 · PXV1/PXV2 (Khu S))", "B2-076 — Quạt Gió Thải (EAF-S-14) (B2 · PXV1/PXV2 (Khu S))", "B2-077 — Quạt Gió Thải (EAF-SU-04) (B2 · PXV1/PXV2 (Khu S))", "B2-078 — Quạt Gió Thải (EAF-SU-05) (B2 · PXV1/PXV2 (Khu S))", "B2-079 — Quạt Gió Thải (EAF-SU-07) (B2 · PXV1/PXV2 (Khu S))", "B2-080 — Quạt Gió Thải (EAF-SU-09) (B2 · PXV1/PXV2 (Khu S))", "B2-081 — Quạt Gió Tươi- Cấp Máy Lạnh Khu Qc (FAF-1F-01) (B2 · QC)", "B2-082 — Quạt Gió Thải (EAF-SU-01) (B2 · PXV1/PXV2 (Khu S))", "B2-083 — Quạt Gió Thải (EAF-CA-H-01) (B2 · PXVH)", "B2-084 — Quạt Gió Thải (EAF-CA-S-01) (B2 · PXV1/PXV2 (Khu S))", "B2-085 — Quạt Gió Tươi-Phòng Khí Nén (FAF-CA-01) (B2 · B2)", "B2-086 — Quạt Gió Thải (EAF-H-HPB01) (B2 · PXVH)", "B2-087 — Quạt Gió Thải (EAF-S-SPB01) (B2 · PXV1/PXV2 (Khu S))", "B2-088 — Quạt Gió Thải (EAF-S-SPB02) (B2 · PXV1/PXV2 (Khu S))", "B2-089 — Quạt Gió Thải (EAF-E-EPB01) (B2 · PXDN)", "B2-090 — Quạt Gió Thải (EAF-E-EPB02) (B2 · PXDN)", "B2-091 — Quạt Gió Thải (EAF-1F-CT) (B2 · B2)", "B2-092 — Quạt Gió Thải (EAF-1F-WC) (B2 · B2)", "B2-093 — Quạt Gió Thải (EAF-1F-QC) (B2 · B2)", "B2-094 — Quạt Gió Thải (EAF-2F-QC) (B2 · B2)", "B2-095 — Dàn Lạnh Vrf (AC-1F-M1,M2) (B2 · B2)", "B2-096 — Dàn Lạnh Vrf (AC-1F-MC2,M9,M10) (B2 · B2)", "B2-097 — Dàn Lạnh Vrf (AC-1F-M3) (B2 · B2)", "B2-098 — Dàn Lạnh Vrf (AC-1F-M4) (B2 · B2)", "B2-099 — Dàn Lạnh Vrf (AC-1F-QA-S.01) (B2 · B2)", "B2-100 — Dàn Lạnh Vrf (AC-1F-QA-S.02) (B2 · B2)", "B2-101 — Dàn Lạnh Vrf (AC-1F-QA-H) (B2 · B2)", "B2-102 — Dàn Lạnh Vrf (AC-1F-M8) (B2 · B2)", "B2-103 — Dàn Lạnh Vrf (AC-2F-QC02) (B2 · B2)", "B2-104 — Dàn Lạnh Vrf (AC-2F-QC03) (B2 · B2)", "B2-105 — Dàn Lạnh Vrf (AC-2F-QC04.1) (B2 · B2)", "B2-106 — Dàn Lạnh Vrf (AC-2F-QC04.2) (B2 · B2)", "B2-107 — Dàn Lạnh Vrf (AC-2F-QC05) (B2 · B2)", "B2-108 — Dàn Lạnh Vrf (AC-2F-QC06) (B2 · B2)", "B2-109 — Dàn Lạnh Vrf (AC-2F-QC07) (B2 · B2)", "B2-110 — Dàn Lạnh Vrf (AC-2F-QC08) (B2 · B2)", "B2-111 — Dàn Lạnh Vrf (AC-2F-QC09) (B2 · B2)", "B2-112 — Dàn Lạnh Vrf (AC-2F-QC10) (B2 · B2)", "B2-113 — Dàn Lạnh Vrf (AC-2F-QC11-14) (B2 · B2)", "B2-114 — Dàn Lạnh Vrf (AC-2F-QC12) (B2 · B2)", "B2-115 — Dàn Lạnh Vrf (AC-2F-QC13) (B2 · B2)", "B2-116 — Dàn Lạnh Vrf (AC-2F-QCC01) (B2 · B2)", "B2-117 — Dàn Lạnh Vrf (AC-2F-QC15) (B2 · B2)", "B2-118 — Dàn Lạnh Vrf (AC-2F-QC16) (B2 · B2)", "B2-119 — Dàn Lạnh Vrf (AC-2F-QC17) (B2 · B2)", "B2-120 — Dàn Lạnh Vrf (AC-2F-QC-SPARE) (B2 · QC)", "B2-121 — Dàn Lạnh Vrf (AC-2F-IT01) (B2 · B2)", "B2-122 — Dàn Lạnh Vrf (AC-2F-MT.01) (B2 · B2)", "B2-123 — Dàn Lạnh Vrf (AC-2F-MT.02) (B2 · B2)", "B2-124 — Dàn Nóng Vrf (B2 · B2)", "B2-125 — Máy Lạnh Gió Tươi Qc (DÀN LẠNH) (B2 · QC)", "B2-126 — Máy Lạnh Gió Tươi Qc (DÀN NÓNG) (B2 · QC)", "B2-127 — Máy Lạnh Riêng (VĂN PHÒNG RO-H) (B2 · B2)", "B2-128 — Máy Lạnh Riêng (VĂN PHÒNG RO-PXV2) (B2 · B2)", "B2-129 — Máy Lạnh Riêng (VĂN PHÒNG BMS) (B2 · B2)", "B2-130 — Máy Lạnh Riêng (PHÒNG RO-PXDN) (B2 · B2)", "B2-131 — Máy Lạnh Riêng (PHÒNG RO-PXVH) (B2 · B2)", "B2-132 — Máy Lạnh Riêng (PHÒNG RO-PXV2) (B2 · B2)", "B2-133 — Hệ Ro-Pxvh (BƠM NƯỚC THÔ) (B2 · PXVH)", "B2-134 — Hệ Ro-Pxvh (BƠM CAO ÁP RO1) (B2 · PXVH)", "B2-135 — Hệ Ro-Pxvh (BƠM CAO ÁP RO2) (B2 · PXVH)", "B2-136 — Hệ Ro-Pxvh (BƠM PHÂN PHỐI) (B2 · PXVH)", "B2-137 — Hệ Ro-Pxv2 (BƠM NƯỚC THÔ) (B2 · PXV2)", "B2-138 — Hệ Ro-Pxv2 (BƠM CAO ÁP RO1) (B2 · PXV2)", "B2-139 — Hệ Ro-Pxv2 (BƠM CAO ÁP RO2) (B2 · PXV2)", "B2-140 — Hệ Ro-Pxv2 (BƠM PHÂN PHỐI) (B2 · PXV2)", "B2-141 — Hệ Ro-Pxdn (BƠM NƯỚC THÔ) (B2 · PXDN)", "B2-142 — Hệ Ro-Pxdn (BƠM CAO ÁP RO1) (B2 · PXDN)", "B2-143 — Hệ Ro-Pxdn (BƠM CAO ÁP RO2) (B2 · PXDN)", "B2-144 — Hệ Ro-Pxdn (BƠM PHÂN PHỐI) (B2 · PXDN)", "B2-145 — Hệ Nén Khí Pxvh (MÁY NÉN KHÍ) (B2 · PXVH)", "B2-146 — Hệ Nén Khí Pxvh (MÁY SẤY LẠNH) (B2 · PXVH)", "B2-147 — Hệ Nén Khí Pxv2 (MÁY NÉN KHÍ) (B2 · PXV2)", "B2-148 — Hệ Nén Khí Pxv2 (MÁY SẤY LẠNH) (B2 · PXV2)", "B2-149 — Hệ Nén Khí Pxdn (MÁY NÉN KHÍ) (B2 · PXDN)", "B2-150 — Hệ Nén Khí Pxdn (MÁY SẤY LẠNH) (B2 · PXDN)", "B2-151 — Hệ Nén Khí Backup (MÁY NÉN KHÍ) (B2 · B2)", "B2-152 — Hệ Giải Nhiệt Máy Nén Khí (THÁP GIẢI NHIỆT) (B2 · B2)", "B2-153 — Hệ Giải Nhiệt Máy Nén Khí (BƠM GIẢI NHIỆT) (B2 · B2)", "B2-154 — Hệ Giải Nhiệt Máy Nén Khí (BƠM GIẢI NHIỆT) (B2 · B2)"]};
+
+function esc(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+    document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+    btn.classList.add("active");
+    document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+  });
+});
+
+// State
+var state = {
+  hinhThuc: "OFFICE",
+  loaiViec: "CM - Sự cố",
+  t2View: "all_ung",
+  resolvedUng: {},
+  logs: []
+};
+
+try {
+  var savedRes = localStorage.getItem("kho_t8_resolved_ung_v1");
+  if (savedRes) state.resolvedUng = JSON.parse(savedRes);
+  var savedLogs = localStorage.getItem("kho_bk_outbound_logs_v1");
+  if (savedLogs) state.logs = JSON.parse(savedLogs);
+} catch (e) {}
+
+function saveLocal() {
+  try {
+    localStorage.setItem("kho_t8_resolved_ung_v1", JSON.stringify(state.resolvedUng));
+    localStorage.setItem("kho_bk_outbound_logs_v1", JSON.stringify(state.logs));
+  } catch (e) {}
+}
+
+// Init datalists
+(function initLists() {
+  var dlVT = document.getElementById("dlVatTu");
+  APP_DATA.quick_items.forEach(function(item) {
+    var opt = document.createElement("option");
+    opt.value = item.ten;
+    opt.label = (item.ma_vt ? ("Mã " + item.ma_vt + " · ") : "") + (item.vi_tri || "Chưa gán ô") + " (" + item.dvt + ")";
+    dlVT.appendChild(opt);
+  });
+
+  var dlTB = document.getElementById("dlThietBi");
+  APP_DATA.devices.forEach(function(label) {
+    var opt = document.createElement("option");
+    opt.value = label;
+    dlTB.appendChild(opt);
+  });
+
+  var today = new Date().toISOString().slice(0, 10);
+  document.getElementById("fNgay").value = today;
+})();
+
+// Chip selectors
+function setupChipGroup(groupId, onChange) {
+  var el = document.getElementById(groupId);
+  el.querySelectorAll(".chip").forEach(function(ch) {
+    ch.addEventListener("click", function() {
+      el.querySelectorAll(".chip").forEach(function(c) { c.classList.remove("active"); });
+      ch.classList.add("active");
+      onChange(ch.getAttribute("data-val"));
+    });
+  });
+}
+
+setupChipGroup("grpHinhThuc", function(val) {
+  state.hinhThuc = val;
+  var banner = document.getElementById("ungAlertBanner");
+  banner.style.display = (val === "ỨNG" || val === "MƯỢN") ? "block" : "none";
+});
+
+setupChipGroup("grpLoaiViec", function(val) {
+  state.loaiViec = val;
+});
+
+// Autofill item details
+document.getElementById("fVatTu").addEventListener("change", function() {
+  var v = this.value.trim();
+  for (var i = 0; i < APP_DATA.quick_items.length; i++) {
+    if (APP_DATA.quick_items[i].ten === v) {
+      var it = APP_DATA.quick_items[i];
+      if (it.ma_vt) document.getElementById("fMaVT").value = String(it.ma_vt);
+      if (it.dvt) document.getElementById("fDVT").value = it.dvt;
+      if (it.quy_cach && !document.getElementById("fQuyCach").value) {
+        document.getElementById("fQuyCach").value = it.quy_cach.replace(" (Excel từng đổi nhầm ngày)", "");
+      }
+      if (it.vi_tri && !document.getElementById("fGhiChu").value) {
+        document.getElementById("fGhiChu").value = "Vị trí " + it.vi_tri;
+      }
+      break;
+    }
+  }
+});
+
+// Live discrepancy preview
+function updateLiveDiff() {
+  var rawTT = document.getElementById("fTonTT").value.trim();
+  var rawSo = document.getElementById("fTonSo").value.trim();
+  var box = document.getElementById("liveDiffBox");
+  if (rawTT === "") {
+    box.innerHTML = "Nhập số còn lại tại rổ để tự động kiểm tra Lệch (Sổ − Thực tế) &amp; cảnh báo Hết hàng.";
+    box.style.borderColor = "var(--border)";
+    box.style.color = "var(--muted)";
+    return;
+  }
+  var tt = Number(rawTT);
+  var parts = [];
+  if (tt <= 0) {
+    parts.push("🚨 <span style='color:var(--rose);'>HẾT SẠCH TẠI Ô (Tồn TT = 0) — Báo nhập bù ngay!</span>");
+    box.style.borderColor = "rgba(251,113,133,0.6)";
+  } else if (tt <= 2) {
+    parts.push("⚠️ <span style='color:var(--amber);'>SẮP HẾT tại ô (còn " + tt + ") — Nên báo dự trù sớm.</span>");
+    box.style.borderColor = "rgba(251,191,36,0.55)";
+  } else {
+    parts.push("✅ <span style='color:var(--teal);'>Tại ô còn " + tt + "</span>");
+    box.style.borderColor = "rgba(45,212,191,0.45)";
+  }
+  if (rawSo !== "") {
+    var so = Number(rawSo);
+    var lech = Math.round((so - tt) * 1000) / 1000;
+    if (lech > 0) {
+      parts.push("<br>📉 LỆCH (Sổ − Thực tế) = <b style='color:var(--rose);'>+" + lech + "</b> (Sổ đang cao hơn thực tế giống 96% ca của Bánh Kẹo!)");
+    } else if (lech < 0) {
+      parts.push("<br>📈 LỆCH = <b style='color:var(--amber);'>" + lech + "</b> (Thực tế nhiều hơn sổ — có thể sót nhập hoặc hoàn ứng chưa ghi).");
+    } else {
+      parts.push("<br>🎯 Sổ và Thực tế <b>KHỚP 100%</b> (Lệch = 0).");
+    }
+  }
+  box.innerHTML = parts.join("");
+}
+document.getElementById("fTonTT").addEventListener("input", updateLiveDiff);
+document.getElementById("fTonSo").addEventListener("input", updateLiveDiff);
+
+document.getElementById("btnQuickZero").addEventListener("click", function() {
+  document.getElementById("fTonTT").value = "0";
+  updateLiveDiff();
+});
+document.getElementById("btnQuickLow").addEventListener("click", function() {
+  document.getElementById("fTonTT").value = "1";
+  updateLiveDiff();
+});
+
+function clearFormInputs() {
+  document.getElementById("fPhieu").value = "";
+  document.getElementById("fVatTu").value = "";
+  document.getElementById("fMaVT").value = "";
+  document.getElementById("fQuyCach").value = "";
+  document.getElementById("fSL").value = "1";
+  document.getElementById("fThietBi").value = "";
+  document.getElementById("fTonTT").value = "";
+  document.getElementById("fTonSo").value = "";
+  document.getElementById("fGhiChu").value = "";
+  updateLiveDiff();
+}
+document.getElementById("btnResetForm").addEventListener("click", clearFormInputs);
+
+// Save row
+document.getElementById("btnSaveRow").addEventListener("click", function() {
+  var ten = document.getElementById("fVatTu").value.trim();
+  if (!ten) {
+    alert("Vui lòng nhập Tên vật tư trước khi lưu!");
+    document.getElementById("fVatTu").focus();
+    return;
+  }
+  var rawTT = document.getElementById("fTonTT").value.trim();
+  var rawSo = document.getElementById("fTonSo").value.trim();
+  var lech = "";
+  if (rawTT !== "" && rawSo !== "") {
+    lech = String(Math.round((Number(rawSo) - Number(rawTT)) * 1000) / 1000);
+  }
+  var trangThaiUng = "KHÔNG ÁP DỤNG (ĐÃ CÓ PHIẾU)";
+  if (state.hinhThuc === "ỨNG" || state.hinhThuc === "MƯỢN") {
+    trangThaiUng = "CHƯA TRẢ / CHỜ PHIẾU";
+  } else if (rawTT === "0") {
+    trangThaiUng = "CẢNH BÁO HẾT HÀNG TẠI Ô";
+  }
+
+  var qc = document.getElementById("fQuyCach").value.trim();
+  // Protect pure numeric dash like "8-6" or "12-8" from Excel date parsing when exported later
+  if (/^\d{1,2}-\d{1,2}$/.test(qc)) {
+    qc = "'" + qc;
+  }
+
+  state.logs.unshift({
+    ngay_xuat: document.getElementById("fNgay").value || new Date().toISOString().slice(0, 10),
+    hinh_thuc: state.hinhThuc,
+    ma_phieu: document.getElementById("fPhieu").value.trim(),
+    ma_vat_tu_hoac_KK: document.getElementById("fMaVT").value.trim() || "CHƯA GẮN MÃ",
+    ten_vat_tu: ten,
+    quy_cach: qc,
+    sl_xuat: document.getElementById("fSL").value.trim() || "1",
+    dvt: document.getElementById("fDVT").value.trim() || "Cái",
+    loai_viec: state.loaiViec,
+    ma_thiet_bi: document.getElementById("fThietBi").value.trim(),
+    ton_thuc_te_tai_o: rawTT,
+    ton_he_thong: rawSo,
+    lech_so_tru_thuc_te: lech,
+    trang_thai_ung_hoac_cu: trangThaiUng,
+    nguoi_lay_bo_phan: document.getElementById("fNguoi").value.trim(),
+    ghi_chu_van_de: document.getElementById("fGhiChu").value.trim()
+  });
+  saveLocal();
+  renderLogs();
+  clearFormInputs();
+});
+
+document.getElementById("btnLoadSamples").addEventListener("click", function() {
+  var samples = [
+    {
+      ngay_xuat: "2026-08-04", hinh_thuc: "OFFICE", ma_phieu: "2608-0425",
+      ma_vat_tu_hoac_KK: "640", ten_vat_tu: "Co khí nén 16R17", quy_cach: "16R17",
+      sl_xuat: "4", dvt: "Cái", loai_viec: "CM - Sự cố", ma_thiet_bi: "",
+      ton_thuc_te_tai_o: "2", ton_he_thong: "", lech_so_tru_thuc_te: "",
+      trang_thai_ung_hoac_cu: "KHÔNG ÁP DỤNG (ĐÃ CÓ PHIẾU)",
+      nguoi_lay_bo_phan: "KTBT2",
+      ghi_chu_van_de: "Vị trí F1.1.1 — Chỉ có 2 cái thực tế trên kệ"
+    },
+    {
+      ngay_xuat: "2026-08-04", hinh_thuc: "MƯỢN", ma_phieu: "",
+      ma_vat_tu_hoac_KK: "CHƯA GẮN MÃ", ten_vat_tu: "Bơm nhu động Watson Marlow 050.914N. 2LE",
+      quy_cach: "Watson Marlow 050.914N. 2LE", sl_xuat: "1", dvt: "Cái",
+      loai_viec: "CM - Sự cố", ma_thiet_bi: "",
+      ton_thuc_te_tai_o: "0", ton_he_thong: "", lech_so_tru_thuc_te: "",
+      trang_thai_ung_hoac_cu: "CHƯA TRẢ",
+      nguoi_lay_bo_phan: "KTBT1",
+      ghi_chu_van_de: "Mượn, lắp chạy tạm theo yêu cầu cấp trên"
+    },
+    {
+      ngay_xuat: "2026-08-06", hinh_thuc: "ỨNG", ma_phieu: "",
+      ma_vat_tu_hoac_KK: "649", ten_vat_tu: "Co khí nén 12R21", quy_cach: "12R21",
+      sl_xuat: "2", dvt: "Cái", loai_viec: "CM - Sự cố", ma_thiet_bi: "SKT",
+      ton_thuc_te_tai_o: "", ton_he_thong: "", lech_so_tru_thuc_te: "",
+      trang_thai_ung_hoac_cu: "CHƯA RÕ",
+      nguoi_lay_bo_phan: "KTBT1",
+      ghi_chu_van_de: "Vị trí F1.1.1 — Đối ứng xì khí nén trên SKT"
+    },
+    {
+      ngay_xuat: "2026-08-08", hinh_thuc: "OFFICE", ma_phieu: "2608-0439",
+      ma_vat_tu_hoac_KK: "CHƯA GẮN MÃ", ten_vat_tu: "Nối thẳng PVC 34", quy_cach: "Ø34",
+      sl_xuat: "0", dvt: "Cái", loai_viec: "PM - Định kỳ", ma_thiet_bi: "HVAC1",
+      ton_thuc_te_tai_o: "0", ton_he_thong: "", lech_so_tru_thuc_te: "",
+      trang_thai_ung_hoac_cu: "KHO NỢ ĐƠN",
+      nguoi_lay_bo_phan: "HVAC1",
+      ghi_chu_van_de: "Nợ đơn, hết nối thẳng ø34"
+    }
+  ];
+  state.logs = state.logs.concat(samples);
+  saveLocal();
+  renderLogs();
+});
+
+document.getElementById("btnClearLog").addEventListener("click", function() {
+  if (!state.logs.length) return;
+  if (confirm("Xóa toàn bộ " + state.logs.length + " dòng trong sổ tạm trên máy này?")) {
+    state.logs = [];
+    saveLocal();
+    renderLogs();
+  }
+});
+
+function renderLogs() {
+  document.getElementById("logCount").textContent = String(state.logs.length);
+  var tb = document.getElementById("tbodyLog");
+  if (!state.logs.length) {
+    tb.innerHTML = '<tr><td colspan="5" class="muted" style="text-align:center; padding:24px;">Chưa có dòng nào trong sổ tạm. Hãy nhập nhanh ở khung bên trái hoặc bấm <b>Nạp 4 mẫu thật T8</b> để xem thử!</td></tr>';
+    return;
+  }
+  tb.innerHTML = state.logs.map(function(row, idx) {
+    var htClass = (row.hinh_thuc === "ỨNG" || row.hinh_thuc === "MƯỢN") ? "b-amber" : "b-cyan";
+    var ttHtml = row.ton_thuc_te_tai_o !== "" ? ("Tồn TT: <b>" + esc(row.ton_thuc_te_tai_o) + "</b>") : "<span class='muted'>Chưa đếm</span>";
+    var statusBadge = "";
+    if (row.ton_thuc_te_tai_o === "0") {
+      statusBadge += '<span class="badge b-rose">HẾT TẠI Ô</span> ';
+    }
+    if (row.lech_so_tru_thuc_te !== "") {
+      statusBadge += '<span class="badge b-amber">Lệch: ' + esc(row.lech_so_tru_thuc_te) + '</span> ';
+    }
+    if (row.trang_thai_ung_hoac_cu.indexOf("CHƯA") !== -1 || row.trang_thai_ung_hoac_cu.indexOf("NỢ") !== -1) {
+      statusBadge += '<span class="badge b-rose">' + esc(row.trang_thai_ung_hoac_cu) + '</span>';
+    } else {
+      statusBadge += '<span class="muted">' + esc(row.trang_thai_ung_hoac_cu) + '</span>';
+    }
+    return '<tr>' +
+      '<td><div><b>' + esc(row.ngay_xuat) + '</b></div><span class="badge ' + htClass + '">' + esc(row.hinh_thuc) + '</span>' + (row.ma_phieu ? '<div class="muted">' + esc(row.ma_phieu) + '</div>' : '') + '</td>' +
+      '<td><div><b>' + esc(row.ten_vat_tu) + '</b></div><div class="muted">' + esc(row.ma_vat_tu_hoac_KK) + (row.ma_thiet_bi ? (' · ' + esc(row.ma_thiet_bi)) : '') + '</div>' + (row.ghi_chu_van_de ? '<div style="font-size:0.78rem; color:#fde68a;">' + esc(row.ghi_chu_van_de) + '</div>' : '') + '</td>' +
+      '<td><div>Xuất: <b>' + esc(row.sl_xuat) + ' ' + esc(row.dvt) + '</b></div><div>' + ttHtml + '</div></td>' +
+      '<td><div>' + statusBadge + '</div><div class="muted">' + esc(row.nguoi_lay_bo_phan) + '</div></td>' +
+      '<td><button type="button" class="btn btn-sm" onclick="delLog(' + idx + ')" title="Xóa dòng">✕</button></td>' +
+    '</tr>';
+  }).join("");
+}
+
+window.delLog = function(idx) {
+  state.logs.splice(idx, 1);
+  saveLocal();
+  renderLogs();
+};
+
+function toCSVCell(v) {
+  var s = String(v == null ? "" : v);
+  if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+function downloadCSV(filename, headers, rows) {
+  var lines = [headers.map(toCSVCell).join(",")];
+  rows.forEach(function(r) {
+    lines.push(r.map(toCSVCell).join(","));
+  });
+  var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+var CSV_HEADERS = [
+  "ngay_xuat", "hinh_thuc", "ma_phieu", "ma_vat_tu_hoac_KK", "ten_vat_tu", "quy_cach",
+  "sl_xuat", "dvt", "loai_viec", "ma_thiet_bi", "ton_thuc_te_tai_o", "ton_he_thong",
+  "lech_so_tru_thuc_te", "trang_thai_ung_hoac_cu", "nguoi_lay_bo_phan", "ghi_chu_van_de"
+];
+
+document.getElementById("btnExportCSV").addEventListener("click", function() {
+  if (!state.logs.length) {
+    alert("Sổ tạm đang trống. Hãy nhập ít nhất 1 dòng hoặc nạp 4 mẫu thật T8.");
+    return;
+  }
+  var rows = state.logs.map(function(o) {
+    return CSV_HEADERS.map(function(k) { return o[k] || ""; });
+  });
+  downloadCSV("nhat_ky_xuat_kho_chuan_" + new Date().toISOString().slice(0, 10) + ".csv", CSV_HEADERS, rows);
+});
+
+// TAB 2: 32 UNG CHUA TRA + 15 SHORTAGES
+document.querySelectorAll("#t2ViewChips .chip").forEach(function(ch) {
+  ch.addEventListener("click", function() {
+    document.querySelectorAll("#t2ViewChips .chip").forEach(function(c) { c.classList.remove("active"); });
+    ch.classList.add("active");
+    state.t2View = ch.getAttribute("data-view");
+    renderT2();
+  });
+});
+document.getElementById("t2Search").addEventListener("input", renderT2);
+
+window.toggleUngResolved = function(dong) {
+  var key = String(dong);
+  if (state.resolvedUng[key]) delete state.resolvedUng[key];
+  else state.resolvedUng[key] = true;
+  saveLocal();
+  renderT2();
+};
+
+function renderT2() {
+  var q = document.getElementById("t2Search").value.trim().toLowerCase();
+  var head = document.getElementById("t2Head");
+  var body = document.getElementById("t2Body");
+  var summary = document.getElementById("t2SummaryBar");
+
+  if (state.t2View === "shortages") {
+    var list = APP_DATA.shortages.filter(function(r) {
+      if (!q) return true;
+      var blob = (r.ten + " " + r.ma_phieu + " " + r.nguoi + " " + r.bo_phan + " " + r.van_de + " " + r.vi_tri).toLowerCase();
+      return blob.indexOf(q) !== -1;
+    });
+    summary.innerHTML = "Hiển thị <b>" + list.length + "</b> / 15 dòng thật trong T8 có ghi nhận thiếu hàng tại quầy, hết kho, hoặc nhập lỗi cột (ví dụ đơn <code>2608-0425</code> thiếu tới 10 mã ở <code>F1.1.1</code>).";
+    head.innerHTML = "<tr><th>Dòng / Ngày</th><th>Phiếu / Hình thức</th><th>Vật tư &amp; Quy cách</th><th>SL / Bộ phận</th><th>Vấn đề thật tại quầy</th></tr>";
+    body.innerHTML = list.map(function(r) {
+      return '<tr>' +
+        '<td><div><b>#' + esc(r.dong) + '</b></div><div class="muted">' + esc(r.ngay) + '</div></td>' +
+        '<td><div>' + esc(r.ma_phieu || "Không mã") + '</div><span class="badge b-cyan">' + esc(r.hinh_thuc) + '</span></td>' +
+        '<td><div><b>' + esc(r.ten) + '</b></div><div class="muted">' + esc(r.quy_cach) + (r.ma_vt ? (' · Mã ' + esc(r.ma_vt) + ' (' + esc(r.vi_tri) + ')') : '') + '</div></td>' +
+        '<td><div><b>' + esc(r.so_luong != null ? r.so_luong : "?") + ' ' + esc(r.dvt) + '</b></div><div class="muted">' + esc(r.nguoi) + ' · ' + esc(r.bo_phan) + '</div></td>' +
+        '<td><span class="badge b-rose">' + esc(r.van_de) + '</span></td>' +
+      '</tr>';
+    }).join("");
+    return;
+  }
+
+  var ungList = APP_DATA.ung_chua_tra.filter(function(u) {
+    if (state.t2View === "chua_tra" && u.trang_thai !== "CHƯA TRẢ") return false;
+    if (state.t2View === "chua_ro" && u.trang_thai !== "CHƯA RÕ") return false;
+    if (!q) return true;
+    var blob = (u.ten + " " + u.nguoi_xuat + " " + u.nguoi_yc + " " + u.bo_phan + " " + u.noi_dung + " " + u.vi_tri + " " + u.ma_vt).toLowerCase();
+    return blob.indexOf(q) !== -1;
+  });
+
+  var resolvedCount = APP_DATA.ung_chua_tra.filter(function(u) { return !!state.resolvedUng[String(u.dong)]; }).length;
+  summary.innerHTML = "Đang xem <b>" + ungList.length + "</b> dòng · Đã đánh dấu chốt trên máy này: <b style='color:var(--emerald);'>" + resolvedCount + " / 32</b> dòng (Còn lại: <b>" + (32 - resolvedCount) + "</b> dòng cần đòi/bù phiếu OFFICE).";
+  head.innerHTML = "<tr><th>Dòng / Ngày</th><th>Trạng thái</th><th>Vật tư &amp; Mã khớp</th><th>SL / Máy / Nội dung</th><th>Người lấy &amp; Bộ phận</th><th>Chốt xử lý</th></tr>";
+  body.innerHTML = ungList.map(function(u) {
+    var done = !!state.resolvedUng[String(u.dong)];
+    var stClass = u.trang_thai === "CHƯA TRẢ" ? "b-rose" : "b-amber";
+    return '<tr class="' + (done ? 'row-done' : '') + '">' +
+      '<td><div><b>#' + esc(u.dong) + '</b></div><div class="muted">' + esc(u.ngay) + '</div></td>' +
+      '<td><span class="badge ' + stClass + '">' + esc(u.trang_thai) + '</span><div class="muted" style="margin-top:3px;">' + esc(u.hinh_thuc) + '</div></td>' +
+      '<td><div><b>' + esc(u.ten) + '</b></div><div class="muted">' + esc(u.quy_cach) + (u.ma_vt ? (' · Mã ' + esc(u.ma_vt) + ' @ ' + esc(u.vi_tri)) : '') + '</div></td>' +
+      '<td><div><b>' + esc(u.so_luong != null ? u.so_luong : "?") + ' ' + esc(u.dvt) + '</b></div><div class="muted">' + esc(u.noi_dung || "—") + '</div></td>' +
+      '<td><div>' + esc(u.nguoi_xuat || u.nguoi_yc) + '</div><div class="muted">' + esc(u.bo_phan) + '</div></td>' +
+      '<td><button type="button" class="btn btn-sm ' + (done ? '' : 'btn-primary') + '" onclick="toggleUngResolved(' + u.dong + ')">' + (done ? '↩️ Mở lại' : '✅ Đã chốt/trả') + '</button></td>' +
+    '</tr>';
+  }).join("");
+}
+
+document.getElementById("btnExportOpenDebt").addEventListener("click", function() {
+  var open = APP_DATA.ung_chua_tra.filter(function(u) { return !state.resolvedUng[String(u.dong)]; });
+  var headers = ["dong_excel", "ngay", "hinh_thuc", "trang_thai", "ten_vat_tu", "quy_cach", "so_luong", "dvt", "nguoi_lay", "bo_phan", "ma_vt_khop", "vi_tri_khop", "noi_dung"];
+  var rows = open.map(function(u) {
+    return [u.dong, u.ngay, u.hinh_thuc, u.trang_thai, u.ten, u.quy_cach, u.so_luong, u.dvt, u.nguoi_xuat || u.nguoi_yc, u.bo_phan, u.ma_vt, u.vi_tri, u.noi_dung];
+  });
+  downloadCSV("so_no_ung_chua_chot_T8.csv", headers, rows);
+});
+
+// TAB 3: FEASIBILITY CALCULATOR
+function updateFeas() {
+  var lines = Number(document.getElementById("slLines").value);
+  var sec = Number(document.getElementById("slSec").value);
+  var pct = Number(document.getElementById("slPct").value);
+  document.getElementById("lblLines").textContent = String(lines);
+  document.getElementById("lblSec").textContent = String(sec);
+  document.getElementById("lblPct").textContent = pct + "%";
+
+  var countedLines = Math.round(lines * (pct / 100) * 10) / 10;
+  var totalSec = Math.round(countedLines * sec);
+  var minsDay = Math.round((totalSec / 60) * 10) / 10;
+  var hoursMonth = Math.round(((minsDay * 27) / 60) * 10) / 10;
+
+  var verdict = minsDay <= 10 ? "✅ HOÀN TOÀN KHẢ THI — KHÔNG CẦN THÊM NGƯỜI (0 nhân sự mới)" : "🟡 Cần chia lọc Pareto: bỏ đếm ốc vít nhỏ khi hộp đầy để hạ xuống ≤ 10 phút/ngày";
+  document.getElementById("feasResult").innerHTML =
+    '<div style="font-size:1.08rem; font-weight:800; color:#fff; margin-bottom:6px;">' + verdict + '</div>' +
+    '• Số lần phải liếc đếm tại ô mỗi ngày: <b>' + countedLines + ' lần/ngày</b> (' + lines + ' dòng × ' + pct + '%)<br>' +
+    '• Tổng thời gian tốn thêm: <b style="color:var(--cyan);">~' + minsDay + ' phút/ngày</b> (' + totalSec + ' giây/ngày · ~' + hoursMonth + ' giờ/tháng)<br>' +
+    '• So với phải đi dò tìm nguyên ngày khi lệch kho cuối tháng: <b>tiết kiệm hơn gấp nhiều lần</b>!';
+}
+["slLines", "slSec", "slPct"].forEach(function(id) {
+  document.getElementById(id).addEventListener("input", updateFeas);
+});
+
+renderLogs();
+renderT2();
+updateFeas();
+</script>
+</body>
+</html>
