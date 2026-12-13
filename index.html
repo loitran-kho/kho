@@ -540,13 +540,15 @@ function showDL(){var b=document.getElementById('dl'),w=document.getElementById(
     var bl=new Blob([txt],{type:'application/javascript;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='data.js';document.body.appendChild(a);a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
     document.getElementById('dlmsg').textContent='Đã tải data.js ('+DATA.length+' dòng, '+dt+'). Chép đè vào thư mục bản offline.'}catch(e){document.getElementById('dlmsg').textContent='Không tạo được file: '+e.message}}}
+/* Sheet để trống ô 'Kích thước' mà kho_bosung.js đã có (Lợi cung cấp 13/12) → điền vào chỗ trống. KHÔNG đè ô Sheet đã có giá trị. */
+function fillKT(d){var bb={};KHO_BOSUNG.rows.forEach(function(o){if(o.kt)bb[o.kk]=o.kt});d.forEach(function(o){if(!o.kt&&bb[o.kk])o.kt=bb[o.kk]});return d}
 function loadSheet(){
   if(!SHEET_CSV){render();return}
   fetch(SHEET_CSV+(SHEET_CSV.indexOf('?')<0?'?':'&')+'t='+Date.now()).then(function(x){if(!x.ok)throw new Error('HTTP '+x.status);return x.text()}).then(function(t){
     if(/^\s*<(!doctype|html)/i.test(t))throw new Error('Google trả về trang web, không phải CSV');var rows=parseCSV(t);if(rows.length<2)throw new Error('CSV rỗng hoặc chỉ có tiêu đề');
     var keys=rows[0].map(function(h){h=h.trim().toLowerCase();return HEAD[h]||h});
     var d=[];rows.slice(1).forEach(function(r){var o={};keys.forEach(function(k,i){o[k]=(r[i]||'').trim()});if(/^KK-/i.test(o.kk)||o.loai)d.push(o)});
-    var nb=0;if(d.length&&window.KHO_BOSUNG&&KHO_BOSUNG.rows){var hv={};d.forEach(function(o){hv[o.kk]=1});KHO_BOSUNG.rows.forEach(function(o){if(!hv[o.kk]){d.push(o);nb++}})}
+    var nb=0;if(d.length&&window.KHO_BOSUNG&&KHO_BOSUNG.rows){var hv={};d.forEach(function(o){hv[o.kk]=1});KHO_BOSUNG.rows.forEach(function(o){if(!hv[o.kk]){d.push(o);nb++}});fillKT(d)}
     if(d.length){DATA=d;SRC='Google Sheets ('+(d.length-nb)+' dòng KK'+(nb?' + '+nb+' dòng bổ sung từ kho_bosung.js, chưa có trong Sheet':'')+')';UPDATED=new Date().toLocaleString('vi-VN')}else{UPDATED=UPDATED+' (Google Sheets tải được nhưng không có dòng KK hợp lệ. Cột đầu đọc được: '+rows[0].slice(0,4).join(' | ')+')'}
     setFoot();render();if(d.length)showDL();
   }).catch(function(e){UPDATED=UPDATED+' (không tải được Google Sheets: '+((e&&e.message)||'lỗi mạng/CORS')+'; đang dùng bản chụp)';setFoot();render()});
