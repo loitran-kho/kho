@@ -1,5 +1,5 @@
 /* kho_version.js — dấu phiên bản (nhỏ, nằm dưới mọi nút). Chạm vào để xem đầy đủ. Mỗi lần giao bản mới chỉ sửa dòng V. */
-(function(){var V='2026-12-13 18:00 · SKU box 7 + tách KK-0347 + cảnh báo KK-0346 + cập nhật kích thước';
+(function(){var V='2026-12-13 19:00 · Đọc nhãn Yuken KK-0274/0275/0276 + menu Hội chẩn tầng kệ';
 window.KHO_VER=V;
 /* vá dự phòng: thanh tiêu đề tự xuống dòng để nút 🗂 không bị đẩy ra ngoài màn hình (có tác dụng dù index.html/index_plus.js trên máy còn bản cũ) */
 (function(){try{var st=document.createElement('style');st.id='khoHdrFix';st.textContent='.hdr{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap!important}.hdr h1{margin:0;flex:1 1 100%!important;min-width:0}.hbt{flex:none;margin-left:auto}.hdr{gap:4px 6px!important}#gxb{margin:0!important;padding:0 6px!important;min-height:40px;min-width:38px}.hdr a[href="trang_chu.html"]{margin:0!important;padding:0 6px!important;font-size:13px!important;min-height:40px;display:inline-flex!important;align-items:center}';(document.head||document.documentElement).appendChild(st)}catch(e){}})();
