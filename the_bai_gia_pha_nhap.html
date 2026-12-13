@@ -117,7 +117,7 @@ label{display:block;font-size:12.5px;font-weight:700;color:#cbd5e1;margin:8px 0 
  <div class="pn"><b>Ý lệnh:</b> <span id="ylenh"></span></div>
 </section>
 </div>
-<script src="data.js"></script><script src="kho_dvt.js"></script><script src="kho_bosung.js"></script><script src="kho_ten.js"></script><script src="ten_chinh.js"></script><script src="ngoai_quan.js"></script><script src="tai_trong.js"></script><script src="kho_combo.js"></script>
+<script src="pha_le.js"></script><script src="data.js"></script><script src="kho_dvt.js"></script><script src="kho_bosung.js"></script><script src="kho_ten.js"></script><script src="ten_chinh.js"></script><script src="ngoai_quan.js"></script><script src="tai_trong.js"></script><script src="kho_combo.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -220,28 +220,28 @@ rG();tree();rAk();rIC();
 /* ===== bản đồ sao ===== */
 /* ngày = thời điểm file của module xuất hiện lần đầu trong repo (git), giây UNIX */
 var MODS=[
- {i:'🧊',n:'Kho 3D',f:21,t:1796824295,d:'Xem toàn kho 3D, xoay, bấm cụm.',go:'kho_3D_three.html'},
- {i:'🧭',n:'Chỉ đường',f:13,t:1796824295,d:'Bản đồ phát sáng, la bàn, khoá mục tiêu tới đúng ô.',go:'tim_duong.html'},
- {i:'🔬',n:'Ngoại quan & công dụng',f:13,t:1796824295,d:'Màu, bề mặt, vật liệu, công dụng của từng vật tư. Xem ví dụ trên thẻ KK-0199.',go:'index.html#KK-0199'},
- {i:'🧬',n:'Thẻ Cha-Con-Cháu',f:8,t:1796824295,d:'Một SKU (thẻ con) gom nhiều KK (thẻ cháu), tổng tồn và vị trí.',go:'the_cha_nhap.html'},
- {i:'⚖️',n:'Tải trọng & sức chứa',f:8,t:1796824295,d:'Ước kg và % thể tích của box, cảnh báo quá tải. Xem ví dụ box F1.1.2.6.',go:'index.html#F1-1-2-6'},
- {i:'📜',n:'Akasha',f:8,t:1796824295,d:'Sổ cái sự kiện không sửa/xoá (mô phỏng ở trang này).',tab:'t2'},
- {i:'☯',n:'Kinh Dịch',f:5,t:1796824295,d:'6 hào Xuất–Nhập–Tồn, Quẻ chủ → Quẻ biến.',tab:'t3'},
- {i:'🎁',n:'Hộp quà',f:5,t:1796852525,d:'Mở hộp, các thẻ lật ra ngay tại chỗ, có âm thanh.',tab:'t1'},
- {i:'🕸️',n:'Mạng nhện',f:5,t:1796962819,d:'Biểu đồ 6 trục: tồn, thể tích, khối lượng, độ chắc, đủ thông tin, độ mới. Xem ví dụ KK-0260.',go:'index.html#KK-0260'},
- {i:'🏷️',n:'Tên chính',f:3,t:1797069521,d:'Tên Việt/Anh chính thức của SKU, dòng to nhất trên thẻ.',go:'index.html#KK-0199'},
- {i:'🃏',n:'Thẻ bài',f:3,t:1797087523,d:'Mỗi vật tư là một lá bài ATK/DEF, Synergy "BÙM!", Cây gia phả.',tab:'t1'}];
+ {i:'🧊',n:'Kho 3D',f:21,t:1796824295,d:'Xem toàn kho 3D, xoay, bấm cụm.',go:'kho_3D_three.html',s:[{n:'Mở kho 3D',d:'Xem toàn kho 3D, xoay, bấm cụm.',go:'kho_3D_three.html'},{n:'Box mới nhất F1.1.2.7',d:'27 loại vật tư, kiểm kê 12/12/2026.',go:'index.html#F1-1-2-7'},{n:'Trang chính',d:'Tìm theo KK, box, tên.',go:'index.html'}]},
+ {i:'🧭',n:'Chỉ đường',f:13,t:1796824295,d:'Bản đồ phát sáng, la bàn, khoá mục tiêu tới đúng ô.',go:'tim_duong.html',s:[{n:'Tìm vật tư',d:'Bản đồ phát sáng tới đúng ô.',go:'tim_duong.html'},{n:'La bàn',d:'La bàn chỉ hướng trong kho.',go:'tim_duong.html'},{n:'Khoá mục tiêu',d:'Khoá một ô làm đích.',go:'tim_duong.html'}]},
+ {i:'🔬',n:'Ngoại quan & công dụng',f:13,t:1796824295,d:'Màu, bề mặt, vật liệu, công dụng của từng vật tư. Xem ví dụ trên thẻ KK-0199.',go:'index.html#KK-0199',s:[{n:'KK-0199 · Festo MFH-5-1/4',d:'Ví dụ thẻ có ngoại quan đầy đủ.',kk:'KK-0199'},{n:'KK-0192 · Festo FRC',d:'Có màu lấy từ ảnh.',kk:'KK-0192'},{n:'KK-0169 · Omega Air AAF',d:'Mới nhập hôm nay: màu xanh RAL 5012.',kk:'KK-0169'}]},
+ {i:'🧬',n:'Thẻ Cha-Con-Cháu',f:8,t:1796824295,d:'Một SKU (thẻ con) gom nhiều KK (thẻ cháu), tổng tồn và vị trí.',go:'the_cha_nhap.html',s:[{n:'Trang Thẻ Cha',d:'Một SKU gom nhiều KK.',go:'the_cha_nhap.html'},{n:'KN-0143 · 3 KK',d:'KK-0205, 0289, 0340 cùng model Pneumax 484.32.0.1.M11.',kk:'KK-0289'},{n:'VT-0037 · 2 KK',d:'KK-0330 và KK-0342 cùng Festo VSVA-B-M52-MZD-A2-1T1L.',kk:'KK-0330'}]},
+ {i:'⚖️',n:'Tải trọng & sức chứa',f:8,t:1796824295,d:'Ước kg và % thể tích của box, cảnh báo quá tải. Xem ví dụ box F1.1.2.6.',go:'index.html#F1-1-2-6',s:[{n:'F1.1.2.7 · 114%',d:'Tải ≈ 17 / 15 kg (ước), 72% thể tích.',go:'index.html#F1-1-2-7'},{n:'F1.1.1.10 · 136%',d:'Quá thể tích (theo số liệu máy).',go:'index.html#F1-1-1-10'},{n:'F1.1.1.11 · 145%',d:'Quá thể tích (theo số liệu máy).',go:'index.html#F1-1-1-11'},{n:'Hội chẩn tầng kệ',d:'Dán bệnh án người, so với số liệu máy.',go:'hoi_chan_tang.html'}]},
+ {i:'📜',n:'Akasha',f:8,t:1796824295,d:'Sổ cái sự kiện không sửa/xoá (mô phỏng ở trang này).',tab:'t2',s:[{n:'Sổ cái sự kiện',d:'Không sửa, không xoá; mô phỏng trong tab này.'},{n:'Mở tab Akasha',d:'Xem các sự kiện đã ghi.'}]},
+ {i:'☯',n:'Kinh Dịch',f:5,t:1796824295,d:'6 hào Xuất–Nhập–Tồn, Quẻ chủ → Quẻ biến.',tab:'t3',s:[{n:'6 hào Xuất–Nhập–Tồn',d:'Mỗi hào là một điều kiện của mã.'},{n:'Quẻ chủ → Quẻ biến',d:'Xem thay đổi nếu cộng/trừ số lượng.'}]},
+ {i:'🎁',n:'Hộp quà',f:5,t:1796852525,d:'Mở hộp, các thẻ lật ra ngay tại chỗ, có âm thanh.',tab:'t1',s:[{n:'Mở hộp',d:'Các thẻ lật ra ngay tại chỗ, có âm thanh.'},{n:'Mở tab Thẻ bài',d:'Vào tab Thẻ bài & Hộp quà.'}]},
+ {i:'🕸️',n:'Mạng nhện',f:5,t:1796962819,d:'Biểu đồ 6 trục: tồn, thể tích, khối lượng, độ chắc, đủ thông tin, độ mới. Xem ví dụ KK-0260.',go:'index.html#KK-0260',s:[{n:'KK-0260 · Festo DSR',d:'Ví dụ biểu đồ 6 trục.',kk:'KK-0260'},{n:'6 trục',d:'Tồn, thể tích, khối lượng, độ chắc, đủ thông tin, độ mới.'}]},
+ {i:'🏷️',n:'Tên chính',f:3,t:1797069521,d:'Tên Việt/Anh chính thức của SKU, dòng to nhất trên thẻ.',go:'index.html#KK-0199',s:[{n:'KK-0199',d:'Ví dụ tên Việt/Anh trên thẻ.',kk:'KK-0199'},{n:'KK-0324 / KK-0347',d:'Hai tên chính khác nhau theo điện áp AC220V / DC24V.',kk:'KK-0324'}]},
+ {i:'🃏',n:'Thẻ bài',f:3,t:1797087523,d:'Mỗi vật tư là một lá bài ATK/DEF, Synergy "BÙM!", Cây gia phả.',tab:'t1',s:[{n:'ATK / DEF',d:'Mỗi vật tư là một lá bài.'},{n:'Synergy BÙM!',d:'Gom các món dùng chung.'},{n:'Cây gia phả',d:'Cha-con-cháu của một SKU.'}]}];
 function lerp(a,b,x){return Math.round(a+(b-a)*x)}
+function colx(x,i){return x<.12?(i%2?'#fb7185':'#fbbf24'):x<.4?'#2dd4bf':x<.75?'#38bdf8':'#a78bfa'}
 function col(x){var h=x<.45?lerp(30,54,x/.45):lerp(198,222,(x-.45)/.55);return 'hsl('+h+',92%,'+lerp(60,68,x)+'%)'}
 function sky(){var el=$('sky');if(el.dataset.done)return;var W=el.clientWidth||340,H=W,cx=W/2,cy=H/2,mn=Math.min.apply(null,MODS.map(function(m){return m.t})),mx=Math.max.apply(null,MODS.map(function(m){return m.t}));
- var tot=MODS.reduce(function(a,m){return a+m.f*m.f},0),k=Math.sqrt(W*H*.46/(tot*Math.PI)),P=MODS.map(function(m,i){var a=i*2.399963,rr=W*.075*Math.sqrt(i+1)*1.35;return{m:m,r:m.f*k,x:cx+rr*Math.cos(a),y:cy+rr*Math.sin(a)}});
- for(var it=0;it<260;it++){for(var a=0;a<P.length;a++){for(var b=a+1;b<P.length;b++){var dx=P[b].x-P[a].x,dy=P[b].y-P[a].y,d=Math.sqrt(dx*dx+dy*dy)||.01,ov=P[a].r+P[b].r+5-d;if(ov>0){var ux=dx/d*ov/2,uy=dy/d*ov/2;P[a].x-=ux;P[a].y-=uy;P[b].x+=ux;P[b].y+=uy}}}
-  P.forEach(function(q){q.x+=(cx-q.x)*.012;q.y+=(cy-q.y)*.012;q.x=Math.max(q.r+4,Math.min(W-q.r-4,q.x));q.y=Math.max(q.r+4,Math.min(H-q.r-4,q.y))})}
- el.innerHTML=P.map(function(q,i){var x=mx===mn?0:(q.m.t-mn)/(mx-mn),d=q.r*2;return '<button class="orb" data-i="'+i+'" aria-label="'+esc(q.m.n)+'" style="left:'+q.x+'px;top:'+q.y+'px;width:'+d+'px;height:'+d+'px;--oc:'+col(x)+';--dl:'+(-i*.4)+'s;--fs:'+Math.max(16,q.r*.62)+'px"><i>'+q.m.i+'</i>'+(q.r>=26?'<b>'+esc(q.m.n)+'</b>':'')+'</button>'}).join('');el.dataset.done='1';
- el.onclick=function(e){var o=e.target.closest('.orb');if(!o)return;var m=MODS[+o.dataset.i];[].forEach.call(el.querySelectorAll('.orb'),function(z){z.classList.toggle('on',z===o)});tone(500+o.dataset.i*60,.1);
-  var dt=new Date(m.t*1000),ds=dt.getDate()+'/'+(dt.getMonth()+1)+'/'+dt.getFullYear(),h='<h3>'+m.i+' '+esc(m.n)+'</h3><div class="mu" style="margin:4px 0 8px">Có từ '+ds+' · '+esc(m.d)+'</div>';
-  h+=m.tab?'<button class="btn go" id="sgo">Mở trong trang này →</button>':'<a class="btn go" style="display:inline-block;line-height:44px;text-decoration:none" href="'+m.go+'">Mở '+esc(m.n)+' →</a>';
-  var dd=$('sdet');dd.innerHTML=h;dd.hidden=false;if(m.tab)$('sgo').onclick=function(){showTab(m.tab)};dd.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})}}
+ var tot=MODS.reduce(function(a,m){return a+m.f*m.f},0),k=Math.sqrt(W*H*.30/(tot*Math.PI)),P=MODS.map(function(m,i){var a=i*2.399963,rr=W*.075*Math.sqrt(i+1)*1.35;return{m:m,r:m.f*k,x:cx+rr*Math.cos(a),y:cy+rr*Math.sin(a)}});
+ for(var it=0;it<80;it++){for(var a=0;a<P.length;a++){for(var b=a+1;b<P.length;b++){var dx=P[b].x-P[a].x,dy=P[b].y-P[a].y,d=Math.sqrt(dx*dx+dy*dy)||.01,ov=P[a].r+P[b].r+16-d;if(ov>0){var ux=dx/d*ov/2,uy=dy/d*ov/2;P[a].x-=ux;P[a].y-=uy;P[b].x+=ux;P[b].y+=uy}}}
+  P.forEach(function(q){q.x+=(cx-q.x)*.012;q.y+=(cy-q.y)*.012;q.x=Math.max(q.r+8,Math.min(W-q.r-8,q.x));q.y=Math.max(q.r+8,Math.min(H-q.r-8,q.y))})}
+ el.innerHTML=P.map(function(q,i){var x=mx===mn?0:(q.m.t-mn)/(mx-mn),d=q.r*2,cl=colx(x,i),ns=(q.m.s||[]).length;return '<button class="orb pl" data-i="'+i+'" aria-label="'+esc(q.m.n)+'" style="left:'+q.x+'px;top:'+q.y+'px;width:'+d+'px;height:'+d+'px;--oc:'+cl+'">'+PL.orbInner(i*7+3,3+ns%3)+(q.r>=26?'<b>'+esc(q.m.n)+'</b><small>✦ '+ns+' nhân</small>':'')+'</button>'}).join('');el.dataset.done='1';
+ el.onclick=function(e){var o=e.target.closest('.orb');if(!o)return;var i=+o.dataset.i,m=MODS[i];[].forEach.call(el.querySelectorAll('.orb'),function(z){z.classList.toggle('on',z===o)});tone(500+i*60,.1);
+  var dt=new Date(m.t*1000),ds=dt.getDate()+'/'+(dt.getMonth()+1)+'/'+dt.getFullYear(),cl=getComputedStyle(o).getPropertyValue('--oc').trim()||'#fbbf24';
+  PL.iris({color:cl,badge:'TIỂU VŨ TRỤ',title:m.n,kicker:'CÓ TỪ '+ds,summary:m.d,sats:m.s||[],stats:[[(m.s||[]).length,'Nhân'],[ds,'Ra đời']],main:m.tab?{label:'Mở trong trang này',fn:function(){showTab(m.tab)}}:{label:'Mở '+m.n,go:m.go}})}}
 sky();
 })();
 </script></body></html>
