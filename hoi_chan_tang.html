@@ -16,7 +16,7 @@ Rủi ro: ...
 Chẩn đoán: 🟢 / 🟡 / 🔴
 Đề xuất: ...</pre><button id="cm">Chép mẫu</button></div>
 <textarea id="in" placeholder="Dán các box vào đây…"></textarea>
-<div><button id="go">Tổng hợp</button><button id="md">Tải benh_an.md</button><button id="cp">Chép bản tóm tắt</button><button id="clr">Xoá</button></div>
+<div><input type="file" id="fl" accept=".txt,.md,text/plain" style="display:none"><button id="ld">📂 Nạp file bệnh án</button><button id="t1">⚡ Nạp bệnh án tầng 1 (bản nháp điền sẵn)</button><button id="go">Tổng hợp</button><button id="md">Tải benh_an.md</button><button id="cp">Chép bản tóm tắt</button><button id="clr">Xoá</button></div>
 <div id="out"></div>
 </main>
 <script src="data.js"></script><script src="kho_bosung.js"></script><script src="trong_luong.js"></script><script src="tai_trong.js"></script><script src="kho_geo.js"></script><script src="kho_box_v5.js"></script><script src="kho_loai_box.js"></script>
@@ -41,7 +41,7 @@ function machine(loc){var rs=ROWS.filter(function(r){return r.vt===loc}),p=loc.s
  o.g=o.sev>=5?'r':o.sev>=2?'y':'g';return o}
 var IC={g:'🟢',y:'🟡',r:'🔴','':'⚪'};
 function run(){var txt=$('in').value;try{localStorage.setItem('kho_hoichan',txt)}catch(e){}
- var L=parse(txt);if(!L.length){$('out').innerHTML='<div class="card m">Chưa thấy box nào. Mỗi box cần có mã ô như F1.1.1.10.</div>';return}
+ var L=parse(txt);if(!L.length){$('out').innerHTML='<div class="card m">Chưa thấy box nào. Mỗi box cần có mã ô như F1.1.1.10 và theo mẫu (Box:, Số loại:, Triệu chứng:, Rủi ro:, Chẩn đoán:, Đề xuất:). Nếu bạn có file bệnh án, bấm “📂 Nạp file bệnh án”; muốn xem thử thì bấm “⚡ Nạp bệnh án tầng 1”.</div>';return}
  L.forEach(function(x){x.m=machine(x.loc)});
  var cnt={g:0,y:0,r:0,'':0};L.forEach(function(x){cnt[x.g]++});
  var tang=L[0].loc.split('.').slice(0,3).join('.');var have={};L.forEach(function(x){have[x.loc]=1});
@@ -57,6 +57,11 @@ function run(){var txt=$('in').value;try{localStorage.setItem('kho_hoichan',txt)
 function summary(){var L=window.__L||[];if(!L.length)return '';var c=window.__cnt;var s='# Bệnh án '+window.__tang+' — '+new Date().toLocaleDateString('vi-VN')+'\n\nTổng: '+L.length+' box · 🟢 '+c.g+' · 🟡 '+c.y+' · 🔴 '+c.r+(c['']?' · ⚪ '+c['']:'')+'\n\n';
  L.forEach(function(x){s+='## '+x.loc+' '+IC[x.g]+'  (máy: '+(x.m.n?IC[x.m.g]:'—')+')\n- SKU: '+(x.sku||'?')+' (máy đếm '+x.m.sku+')\n- Triệu chứng: '+x.tc+'\n- Rủi ro: '+x.rr+'\n- Chẩn đoán: '+x.cd+'\n- Đề xuất: '+x.dx+'\n'+(x.m.fill!=null?'- Máy: '+Math.round(x.m.fill)+'% sức chứa'+(x.m.kgp!=null?', '+Math.round(x.m.kgp)+'% tải hộp (chỉ tính kg đáng tin)':'')+'\n':'')+'\n'});
  if(window.__diff.length)s+='## Chỗ người và máy khác nhau\n'+window.__diff.map(function(x){return '- '+x.loc+': người '+IC[x.g]+' / máy '+IC[x.m.g]}).join('\n')+'\n';return s}
+function nap(t){$('in').value=t;run()}
+$('ld').onclick=function(){$('fl').click()};
+$('fl').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){nap(String(rd.result||''))};rd.readAsText(f,'utf-8');this.value=''};
+$('t1').onclick=function(){fetch('benh_an_tang_1_dien_san.txt',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(nap).catch(function(){$('out').innerHTML='<div class="card m">Không nạp được bản điền sẵn. Hãy dùng nút Nạp file.</div>'})};
+(function(){var ta=$('in');['dragover','drop'].forEach(function(ev){ta.addEventListener(ev,function(e){e.preventDefault();if(ev==='drop'){var f=e.dataTransfer&&e.dataTransfer.files[0];if(f){var rd=new FileReader();rd.onload=function(){nap(String(rd.result||''))};rd.readAsText(f,'utf-8')}}})})})();
 $('go').onclick=run;$('clr').onclick=function(){$('in').value='';$('out').innerHTML='';try{localStorage.removeItem('kho_hoichan')}catch(e){}};
 $('cm').onclick=function(){var t=$('mau').textContent;try{navigator.clipboard.writeText(t)}catch(e){$('in').value=t}};
 $('cp').onclick=function(){var t=summary();try{navigator.clipboard.writeText(t)}catch(e){$('in').value=t}};

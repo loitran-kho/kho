@@ -1,0 +1,125 @@
+Box: F1.1.1.1
+Số loại (SKU): 3 loại que hàn
+Triệu chứng: Chứa được ít, mua nhiều hộp là không đựng nổi. Thấp, tối, khó nhìn, lấy dễ xước tay.
+Rủi ro: Hết chỗ khi nhập que hàn số lượng lớn; xước tay.
+Chẩn đoán: 🟡
+Đề xuất: Giữ cho que hàn; nhập lớn thì cất chỗ khác. Thêm đèn/nhãn to.
+
+Box: F1.1.1.2
+Số loại (SKU): xi lanh
+Triệu chứng: Trước đây là que hàn (đã xuất hết), nay chỉ chứa xi lanh. Nhỏ, chật, tối.
+Rủi ro: Chưa có quy tắc cho ô đã kiểm kê mà trống chỗ.
+Chẩn đoán: 🟢
+Đề xuất: Cho phép để vật tư khác vào, nhưng phải làm phiếu nhập và cấp KK mới (ô đã kiểm kê = sổ đã chốt).
+
+Box: F1.1.1.3
+Số loại (SKU): đầu nối khí nén Ø6 (số lượng nhiều, cùng loại)
+Triệu chứng: Chật nên phải làm gọn thể tích, khó lấy, lấy chậm. Sau một thời gian bị xáo trộn, quay về trạng thái cũ.
+Rủi ro: Mất thời gian tìm; lộn loại.
+Chẩn đoán: 🟡
+Đề xuất: Box trong box / hộp chia ngăn theo cỡ.
+
+Box: F1.1.1.4
+Số loại (SKU): đầu nối khí nén Ø8 (chủ yếu)
+Triệu chứng: Giống box 3: chật, khó lấy, hay bị xáo trộn.
+Rủi ro: Như box 3.
+Chẩn đoán: 🟡
+Đề xuất: Box trong box tương thích.
+
+Box: F1.1.1.5
+Số loại (SKU): đầu nối khí nén Ø10 (chủ yếu)
+Triệu chứng: Giống box 3, 4.
+Rủi ro: Như box 3.
+Chẩn đoán: 🟡
+Đề xuất: Box trong box tương thích.
+
+Box: F1.1.1.6
+Số loại (SKU): đầu nối khí nén Ø12 (chủ yếu)
+Triệu chứng: Giống box 3, 4, 5.
+Rủi ro: Như box 3.
+Chẩn đoán: 🟡
+Đề xuất: Box trong box tương thích.
+
+Box: F1.1.1.7
+Số loại (SKU): đầu nối khí nén Ø16 (chủ yếu)
+Triệu chứng: Giống box 3-6.
+Rủi ro: Như box 3.
+Chẩn đoán: 🟡
+Đề xuất: Box trong box tương thích.
+
+Box: F1.1.1.8
+Số loại (SKU): co, nối, van tiết lưu
+Triệu chứng: Giống box 3-7 nhưng đối tượng khác.
+Rủi ro: Như box 3.
+Chẩn đoán: 🟡
+Đề xuất: Box trong box / chia ngăn theo loại.
+
+Box: F1.1.1.9
+Số loại (SKU): nối T, nối Y khí nén
+Triệu chứng: Giống box 3-8.
+Rủi ro: Như box 3.
+Chẩn đoán: 🟡
+Đề xuất: Box trong box / chia ngăn theo loại.
+
+Box: F1.1.1.10
+Số loại (SKU): bộ lọc, van khí (ít loại)
+Triệu chứng: Quá tải trọng và quá tải thể tích. Mỗi vật tư đã có hộp riêng nên không dùng box trong box được.
+Rủi ro: Quá tải; không bó được vì bó thì khó lấy (băng keo/dây thun).
+Chẩn đoán: 🔴
+Đề xuất: Điều chuyển bớt món nặng sang ô khác; không bó buộc.
+
+Box: F1.1.1.11
+Số loại (SKU): bộ lọc, van khí (nhẹ hơn box 10)
+Triệu chứng: Giống box 10 nhưng nhẹ hơn, chứa được thêm chút.
+Rủi ro: Gần ngưỡng tải/thể tích.
+Chẩn đoán: 🟡
+Đề xuất: Chỉ nhập thêm tới ngưỡng; không box trong box.
+
+Box: F1.1.1.12
+Số loại (SKU): van, bộ lọc, cảm biến
+Triệu chứng: Giống box 10, 11: mỗi vật tư có hộp riêng.
+Rủi ro: Quá tải/chật.
+Chẩn đoán: 🟡
+Đề xuất: Không box trong box; xếp ngay ngắn, nhãn to.
+
+Box: F1.1.1.13
+Số loại (SKU): tương tự box 12
+Triệu chứng: Giống box 12.
+Rủi ro: Như box 12.
+Chẩn đoán: 🟡
+Đề xuất: Như box 12.
+
+Box: F1.1.1.14
+Số loại (SKU): tương tự box 12
+Triệu chứng: Giống box 12.
+Rủi ro: Như box 12.
+Chẩn đoán: 🟡
+Đề xuất: Như box 12.
+
+Box: F1.1.1.15
+Số loại (SKU): tương tự box 12
+Triệu chứng: Giống box 12.
+Rủi ro: Như box 12.
+Chẩn đoán: 🟡
+Đề xuất: Như box 12.
+
+Box: F1.1.1.16
+Số loại (SKU): tương tự box 12
+Triệu chứng: Giống box 12.
+Rủi ro: Như box 12.
+Chẩn đoán: 🟡
+Đề xuất: Như box 12.
+
+Box: F1.1.1.17
+Số loại (SKU): tương tự box 12
+Triệu chứng: Giống box 12.
+Rủi ro: Như box 12.
+Chẩn đoán: 🟡
+Đề xuất: Như box 12.
+
+Box: F1.1.1.18
+Số loại (SKU): dãy trên; đặc tính giống box 1-9
+Triệu chứng: Nhỏ, chật, tối như nhóm box 1-9.
+Rủi ro: Như box 3.
+Chẩn đoán: 🟡
+Đề xuất: Như box 3.
