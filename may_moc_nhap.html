@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cây Cầu Kho Thiết Bị · NHÁP</title>
+<!-- NHÁP 13/12/2026 (Acc1): chạy song song, CHỈ ĐỌC kho vật tư thật. Dữ liệu máy là MẪU (may_moc_mau.js) hoặc CSV nạp tạm trên máy này. Chưa nối index.html. -->
+<style>
+:root{color-scheme:dark;--bg:#070b18;--card:rgba(15,23,42,.92);--bd:rgba(148,163,184,.25);--tx:#f8fafc;--mu:#94a3b8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 8%,#38bdf824,transparent 38%),radial-gradient(circle at 80% 92%,#a855f724,transparent 40%),var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:14px max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left))}
+.w{max-width:760px;margin:0 auto;display:grid;gap:12px}.pn{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px}
+h1{font-size:21px;margin:6px 0}h2{font-size:17px;margin:0 0 4px}.mu{color:var(--mu);font-size:13px}.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid}.g{background:#facc1522;color:#fde68a;border-color:#facc1566}.r{background:#fb718522;color:#fda4af;border-color:#fb718588}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:var(--tx);font:700 14px inherit;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}.btn.go{background:linear-gradient(90deg,#fbbf24,#fb923c,#fb7185);color:#1c1917;border:0}
+#map{position:relative;width:100%;aspect-ratio:3/4;max-height:78vh;border-radius:22px;overflow:hidden;background:#070b18;border:1px solid var(--bd)}
+#map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gal{position:absolute;left:0;right:0;font-size:11px;font-weight:800;letter-spacing:.08em;text-align:center;color:#94a3b8}
+.orb{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:0;line-height:1.1;background:radial-gradient(circle at 32% 28%,#ffffffcc,var(--oc) 38%,#0b122a 92%);box-shadow:0 0 12px var(--oc),0 0 28px var(--oc),inset 0 0 12px #ffffff55;transition:opacity .25s,transform .2s}
+.orb b{font-size:clamp(9px,2.5vw,12px);text-shadow:0 1px 3px #000,0 0 6px #000;max-width:92%;overflow-wrap:anywhere}.orb small{font-size:10px;text-shadow:0 1px 3px #000}.orb i{font-style:normal}
+.orb.dim{opacity:.22}.orb.on{outline:3px solid #fff;z-index:3}.orb.hit{outline:2px dashed #fde68a;z-index:2}
+#bridge{position:absolute;left:6%;right:6%;top:50%;height:8px;transform:translateY(-50%);border-radius:8px;background:linear-gradient(90deg,#38bdf8,#fde68a,#a855f7);box-shadow:0 0 18px #fde68a88;opacity:.75}
+#bl{position:absolute;left:0;right:0;top:calc(50% + 10px);text-align:center;font-size:11px;color:#fde68a;font-weight:700}
+ul.l{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}ul.l li{padding:9px 10px;border:1px solid #334155;border-radius:10px;background:#0b1226}a.k{color:#7dd3fc}
+select,input,textarea{background:#1e293b;border:1px solid #475569;border-radius:10px;padding:9px 10px;color:var(--tx);font:inherit;max-width:100%;min-height:42px}textarea{width:100%;min-height:90px;font:12px ui-monospace,Menlo,monospace}
+[hidden]{display:none!important}
+</style></head><body><div class="w">
+<header class="pn"><span class="chip g">NHÁP · chưa nối index.html</span> <span class="chip r">Dữ liệu máy = MẪU (bịa để thử)</span>
+<h1>🌉 Cây Cầu: Kho Thiết Bị ↔ Kho Vật Tư</h1>
+<div class="mu">Hai thiên hà: trên là <b>máy móc</b>, dưới là <b>vật tư</b> (gom theo nhóm SKU). Giữa là cây cầu. Chạm một quả cầu để thấy mắt lưới nó nối tới đâu. Mã nối là <b>KK</b> (bất biến).</div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="index.html">← Trang chính</a><button class="btn" id="csvb">📥 Nạp CSV máy / liên kết</button></div></header>
+<div id="csvp" class="pn" hidden><b>Nạp danh sách máy thật (chỉ lưu tạm trong trang này, không gửi đi đâu)</b>
+<div class="mu" style="margin:6px 0">Cột máy: <code>Mã máy,Tên máy,Model,Hãng,Vị trí,Ngày đưa vào sử dụng</code> · Cột liên kết: <code>Mã máy,KK,Vai trò,SL</code>. Dán 2 khối, cách nhau bằng 1 dòng trống (khối 1 = máy, khối 2 = liên kết).</div>
+<textarea id="csvt" placeholder="Mã máy,Tên máy,Model,Hãng,Vị trí,Ngày&#10;M-001,Máy nén khí,...&#10;&#10;Mã máy,KK,Vai trò,SL&#10;M-001,KK-0199,Van điện từ,1"></textarea><div style="margin-top:8px"><button class="btn go" id="csvgo">Áp dụng</button> <button class="btn" id="csvrs">Về dữ liệu mẫu</button></div></div>
+<div id="map"></div>
+<div id="det" class="pn" hidden></div>
+<div class="pn"><h2>🔍 Thử "Thẻ vật tư → Dùng cho thiết bị"</h2><div class="mu">Chọn một mã KK để xem máy nào dùng nó (đây là nút 🔗 sẽ xuất hiện trên thẻ vật tư khi được duyệt).</div>
+<select id="ksel" style="width:100%;margin-top:8px"></select><div id="kout"></div></div>
+</div>
+<script src="data.js"></script><script src="kho_dvt.js"></script><script src="kho_bosung.js"></script><script src="kho_ten.js"></script><script src="ten_chinh.js"></script><script src="may_moc_mau.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var ROWS=(window.KHO_DATA&&KHO_DATA.rows)||[],BY={};ROWS.forEach(function(r){BY[r.kk]=r});
+var MM=window.MAY_MOC.slice(),SEL=null;
+function nm(r){return window.KHO_TEN_MAIN?KHO_TEN_MAIN(r).vi:r.ten}
+var GN={KN:'Khí nén · đầu nối',VT:'Van điện từ',XL:'Xi lanh',QH:'Que hàn'};
+function grp(r){return (r.sku||'TAM').split('-')[0]}
+function groups(){var g={};ROWS.forEach(function(r){var k=grp(r);(g[k]=g[k]||[]).push(r.kk)});return g}
+function mach(kk){return MM.filter(function(m){return m.vtdp.some(function(d){return d.kk===kk})})}
+/* dữ liệu node */
+var N=[];function build(){N=[];var G=groups();
+ MM.forEach(function(m,i){N.push({t:'m',id:'m'+i,m:m,f:Math.max(3,m.vtdp.length+2),col:'#a78bfa'})});
+ Object.keys(G).sort(function(a,b){return G[b].length-G[a].length}).forEach(function(k){N.push({t:'g',id:'g'+k,k:k,kks:G[k],f:Math.max(2,Math.sqrt(G[k].length)*1.6),col:k==='TAM'?'#94a3b8':'#38bdf8'})})}
+function layout(W,H){var top=N.filter(function(n){return n.t==='m'}),bot=N.filter(function(n){return n.t==='g'});
+ function place(list,y0,y1){var cx=W/2,cy=(y0+y1)/2,tot=list.reduce(function(a,n){return a+n.f*n.f},0),k=Math.sqrt((W*(y1-y0))*.5/(tot*Math.PI||1));list.forEach(function(n,i){n.r=Math.max(15,n.f*k);var a=i*2.399963,rr=W*.07*Math.sqrt(i+1)*1.5;n.x=cx+rr*Math.cos(a);n.y=cy+rr*Math.sin(a)*.7});
+  for(var it=0;it<240;it++){for(var a=0;a<list.length;a++)for(var b=a+1;b<list.length;b++){var dx=list[b].x-list[a].x,dy=list[b].y-list[a].y,d=Math.sqrt(dx*dx+dy*dy)||.01,ov=list[a].r+list[b].r+4-d;if(ov>0){var ux=dx/d*ov/2,uy=dy/d*ov/2;list[a].x-=ux;list[a].y-=uy;list[b].x+=ux;list[b].y+=uy}}
+   list.forEach(function(q){q.x+=(cx-q.x)*.01;q.y+=(cy-q.y)*.01;q.x=Math.max(q.r+3,Math.min(W-q.r-3,q.x));q.y=Math.max(y0+q.r+3,Math.min(y1-q.r-3,q.y))})}}
+ place(top,24,H*.46);place(bot,H*.54,H-6)}
+function links(n){/* trả về tập id nối với node n */var o={};if(n.t==='m'){n.m.vtdp.forEach(function(d){var r=BY[d.kk];if(r)o['g'+grp(r)]=1})}else{MM.forEach(function(m,i){if(m.vtdp.some(function(d){var r=BY[d.kk];return r&&grp(r)===n.k}))o['m'+i]=1})}return o}
+function draw(){var el=$('map'),W=el.clientWidth,H=el.clientHeight;layout(W,H);var L=SEL?links(SEL):null,svg='',h='<div class="gal" style="top:6px">🛠 KHO THIẾT BỊ</div><div class="gal" style="bottom:4px">📦 KHO VẬT TƯ</div><div id="bridge"></div><div id="bl">CÂY CẦU · nối bằng mã KK</div>';
+ if(SEL)N.forEach(function(n){if(L[n.id]){svg+='<line x1="'+SEL.x+'" y1="'+SEL.y+'" x2="'+n.x+'" y2="'+n.y+'" stroke="#fde68a" stroke-width="2" stroke-dasharray="5 4" opacity=".85"/>'}});
+ h+='<svg>'+svg+'</svg>';
+ N.forEach(function(n){var d=n.r*2,lab=n.t==='m'?n.m.ten.replace(' (MẪU)',''):n.k,sub=n.t==='m'?'':n.kks.length+' mã';h+='<button class="orb'+(SEL&&SEL.id===n.id?' on':'')+(SEL&&L[n.id]?' hit':'')+(SEL&&SEL.id!==n.id&&!L[n.id]?' dim':'')+'" data-id="'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;width:'+d+'px;height:'+d+'px;--oc:'+n.col+'"><i style="font-size:'+Math.max(14,n.r*.5)+'px">'+(n.t==='m'?'⚙️':'📦')+'</i>'+(n.r>=24?'<b>'+esc(lab)+'</b>':'')+(n.r>=30&&sub?'<small>'+sub+'</small>':'')+'</button>'});
+ el.innerHTML=h}
+function detail(n){var d=$('det'),h='';
+ if(n.t==='m'){var m=n.m;h='<h2>⚙️ '+esc(m.ten)+' <span class="mu">'+esc(m.ma)+'</span></h2><div class="mu">'+esc([m.model,m.hang,m.vt,m.ngay&&('Đưa vào sử dụng '+m.ngay)].filter(Boolean).join(' · '))+'</div><b style="display:block;margin-top:8px">🔗 Vật tư dự phòng ('+m.vtdp.length+')</b><ul class="l">'+m.vtdp.map(function(x){var r=BY[x.kk];return '<li><a class="k" href="index.html#'+esc(x.kk)+'">'+esc(x.kk)+'</a> · '+(r?esc(nm(r))+' · tồn <b>'+esc(r.sl)+' '+esc(r.dvt||'')+'</b> · ô '+esc(r.vt):'<span style="color:#fda4af">không có trong kho</span>')+'<br><span class="mu">'+esc(x.vai||'')+(x.sl?' · cần '+x.sl:'')+'</span></li>'}).join('')+'</ul>'}
+ else{h='<h2>📦 Nhóm '+esc(n.k)+(GN[n.k]?' · '+GN[n.k]:'')+' <span class="mu">'+n.kks.length+' mã</span></h2><div class="mu">Bấm mã để mở thẻ vật tư. Quả cầu máy sáng viền = máy có dùng nhóm này.</div><ul class="l">'+n.kks.slice(0,40).map(function(k){var r=BY[k],ms=mach(k);return '<li><a class="k" href="index.html#'+k+'">'+k+'</a> · '+esc(nm(r))+(ms.length?'<br><span class="mu">🔗 Dùng cho: '+ms.map(function(m){return esc(m.ten.replace(' (MẪU)',''))}).join(', ')+'</span>':'')+'</li>'}).join('')+(n.kks.length>40?'<li class="mu">… và '+(n.kks.length-40)+' mã nữa (mở Trang chính để xem đủ)</li>':'')+'</ul>'}
+ d.innerHTML=h;d.hidden=false;d.scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('map').onclick=function(e){var o=e.target.closest('.orb');if(!o){SEL=null;$('det').hidden=true;draw();return}var n=N.filter(function(x){return x.id===o.dataset.id})[0];SEL=(SEL&&SEL.id===n.id)?null:n;draw();if(SEL)detail(SEL);else $('det').hidden=true};
+/* thử thẻ vật tư */
+$('ksel').innerHTML='<option value="">— chọn mã KK —</option>'+ROWS.map(function(r){return '<option value="'+r.kk+'">'+r.kk+' · '+esc(nm(r).slice(0,56))+'</option>'}).join('');
+$('ksel').onchange=function(){var k=this.value,ms=k?mach(k):[];$('kout').innerHTML=k?(ms.length?'<ul class="l">'+ms.map(function(m){var d=m.vtdp.filter(function(x){return x.kk===k})[0];return '<li>🔗 <b>'+esc(m.ten)+'</b> <span class="mu">'+esc(m.ma)+'</span><br><span class="mu">'+esc(d.vai||'')+(d.sl?' · cần '+d.sl:'')+'</span></li>'}).join('')+'</ul>':'<div class="mu" style="margin-top:8px">Chưa có máy nào ghi dùng mã này.</div>'):''};
+/* CSV */
+function csv(t){var rows=[],r=[],c='',q=false;t=t.replace(/\r/g,'').replace(/^﻿/,'');for(var i=0;i<t.length;i++){var ch=t[i];if(q){if(ch==='"'&&t[i+1]==='"'){c+='"';i++}else if(ch==='"')q=false;else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'){r.push(c);rows.push(r);r=[];c=''}else c+=ch}r.push(c);rows.push(r);return rows}
+$('csvb').onclick=function(){$('csvp').hidden=!$('csvp').hidden};
+$('csvrs').onclick=function(){MM=window.MAY_MOC.slice();SEL=null;$('det').hidden=true;build();draw()};
+$('csvgo').onclick=function(){var parts=$('csvt').value.split(/\n\s*\n/);if(parts.length<2){alert('Cần 2 khối cách nhau 1 dòng trống: khối máy, khối liên kết.');return}
+ var a=csv(parts[0].trim()).slice(1).filter(function(x){return x[0]}),b=csv(parts[1].trim()).slice(1).filter(function(x){return x[0]&&x[1]}),M={},out=[];
+ a.forEach(function(x){var m={ma:x[0].trim(),ten:x[1]||x[0],model:x[2]||'',hang:x[3]||'',vt:x[4]||'',ngay:x[5]||'',vtdp:[]};M[m.ma]=m;out.push(m)});
+ var bad=[];b.forEach(function(x){var m=M[x[0].trim()],kk=x[1].trim().toUpperCase();if(!m){bad.push('máy '+x[0]);return}if(!BY[kk])bad.push(kk);m.vtdp.push({kk:kk,vai:x[2]||'',sl:x[3]||''})});
+ MM=out;SEL=null;$('det').hidden=true;build();draw();if(bad.length)alert('Không khớp: '+bad.slice(0,10).join(', ')+(bad.length>10?' …':''))};
+build();draw();addEventListener('resize',function(){draw()});
+})();
+</script></body></html>
