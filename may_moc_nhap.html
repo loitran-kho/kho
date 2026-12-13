@@ -23,7 +23,7 @@ select,input,textarea{background:#1e293b;border:1px solid #475569;border-radius:
 <header class="pn"><span class="chip g">NHÁP · chưa nối index.html</span> <span class="chip r">Dữ liệu máy = MẪU (bịa để thử)</span>
 <h1>🌉 Cây Cầu: Kho Thiết Bị ↔ Kho Vật Tư</h1>
 <div class="mu">Hai thiên hà: trên là <b>máy móc</b>, dưới là <b>vật tư</b> (gom theo nhóm SKU). Giữa là cây cầu. Chạm một quả cầu để thấy mắt lưới nó nối tới đâu. Mã nối là <b>KK</b> (bất biến).</div>
-<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="index.html">← Trang chính</a><button class="btn" id="csvb">📥 Nạp CSV máy / liên kết</button></div></header>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="index.html">← Trang chính</a><a class="btn" href="the_bai_gia_pha_nhap.html">🔮 Bản đồ sao</a><button class="btn" id="csvb">📥 Nạp CSV máy / liên kết</button></div></header>
 <div id="csvp" class="pn" hidden><b>Nạp danh sách máy thật (chỉ lưu tạm trong trang này, không gửi đi đâu)</b>
 <div class="mu" style="margin:6px 0">Cột máy: <code>Mã máy,Tên máy,Model,Hãng,Vị trí,Ngày đưa vào sử dụng</code> · Cột liên kết: <code>Mã máy,KK,Vai trò,SL</code>. Dán 2 khối, cách nhau bằng 1 dòng trống (khối 1 = máy, khối 2 = liên kết).</div>
 <textarea id="csvt" placeholder="Mã máy,Tên máy,Model,Hãng,Vị trí,Ngày&#10;M-001,Máy nén khí,...&#10;&#10;Mã máy,KK,Vai trò,SL&#10;M-001,KK-0199,Van điện từ,1"></textarea><div style="margin-top:8px"><button class="btn go" id="csvgo">Áp dụng</button> <button class="btn" id="csvrs">Về dữ liệu mẫu</button></div></div>
@@ -44,19 +44,19 @@ function grp(r){return (r.sku||'TAM').split('-')[0]}
 function groups(){var g={};ROWS.forEach(function(r){var k=grp(r);(g[k]=g[k]||[]).push(r.kk)});return g}
 function mach(kk){return MM.filter(function(m){return m.vtdp.some(function(d){return d.kk===kk})})}
 /* dữ liệu node */
-var N=[];function build(){N=[];var G=groups();
- MM.forEach(function(m,i){N.push({t:'m',id:'m'+i,m:m,f:Math.max(3,m.vtdp.length+2),col:'#a78bfa'})});
- Object.keys(G).sort(function(a,b){return G[b].length-G[a].length}).forEach(function(k){N.push({t:'g',id:'g'+k,k:k,kks:G[k],f:Math.max(2,Math.sqrt(G[k].length)*1.6),col:k==='TAM'?'#94a3b8':GC[(Object.keys(G).indexOf(k))%GC.length]})})}
+var N=[];function build(){N=[];var G=groups(),LK={};MM.forEach(function(m){m.vtdp.forEach(function(d){var r=BY[d.kk];if(r)LK[grp(r)]=1})});
+ MM.forEach(function(m,i){N.push({t:'m',id:'m'+i,m:m,f:Math.max(3,m.vtdp.length+2),col:['#a78bfa','#fb7185','#2dd4bf','#38bdf8','#fbbf24'][i%5]})});
+ Object.keys(G).sort(function(a,b){return G[b].length-G[a].length}).forEach(function(k){N.push({t:'g',id:'g'+k,k:k,kks:G[k],lk:!!LK[k],f:LK[k]?Math.max(3,Math.sqrt(G[k].length)*1.3):1.6,col:k==='TAM'?'#94a3b8':GC[(Object.keys(G).indexOf(k))%GC.length]})})}
 function layout(W,H){var top=N.filter(function(n){return n.t==='m'}),bot=N.filter(function(n){return n.t==='g'});
- function place(list,y0,y1){var cx=W/2,cy=(y0+y1)/2,tot=list.reduce(function(a,n){return a+n.f*n.f},0),k=Math.sqrt((W*(y1-y0))*.5/(tot*Math.PI||1));list.forEach(function(n,i){n.r=Math.max(15,n.f*k);var a=i*2.399963,rr=W*.07*Math.sqrt(i+1)*1.5;n.x=cx+rr*Math.cos(a);n.y=cy+rr*Math.sin(a)*.7});
+ function place(list,y0,y1){var cx=W/2,cy=(y0+y1)/2,tot=list.reduce(function(a,n){return a+n.f*n.f},0),k=Math.sqrt((W*(y1-y0))*.5/(tot*Math.PI||1));list.forEach(function(n,i){n.r=Math.max(13,Math.min(n.f*k,n.t==='g'?W*.11:W*.15));var a=i*2.399963,rr=W*.07*Math.sqrt(i+1)*1.5;n.x=cx+rr*Math.cos(a);n.y=cy+rr*Math.sin(a)*.7});
   for(var it=0;it<240;it++){for(var a=0;a<list.length;a++)for(var b=a+1;b<list.length;b++){var dx=list[b].x-list[a].x,dy=list[b].y-list[a].y,d=Math.sqrt(dx*dx+dy*dy)||.01,ov=list[a].r+list[b].r+8-d;if(ov>0){var ux=dx/d*ov/2,uy=dy/d*ov/2;list[a].x-=ux;list[a].y-=uy;list[b].x+=ux;list[b].y+=uy}}
    list.forEach(function(q){q.x+=(cx-q.x)*.01;q.y+=(cy-q.y)*.01;q.x=Math.max(q.r+3,Math.min(W-q.r-3,q.x));q.y=Math.max(y0+q.r+3,Math.min(y1-q.r-3,q.y))})}}
  place(top,24,H*.46);place(bot,H*.54,H-6)}
 function links(n){/* trả về tập id nối với node n */var o={};if(n.t==='m'){n.m.vtdp.forEach(function(d){var r=BY[d.kk];if(r)o['g'+grp(r)]=1})}else{MM.forEach(function(m,i){if(m.vtdp.some(function(d){var r=BY[d.kk];return r&&grp(r)===n.k}))o['m'+i]=1})}return o}
 function draw(){var el=$('map'),W=el.clientWidth,H=el.clientHeight;layout(W,H);var L=SEL?links(SEL):null,svg='',h='<div class="gal" style="top:6px">🛠 KHO THIẾT BỊ</div><div class="gal" style="bottom:4px">📦 KHO VẬT TƯ</div>',RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,byId={};N.forEach(function(n){byId[n.id]=n});
  var cnt=0;N.forEach(function(m){if(m.t!=='m')return;var lk=links(m);Object.keys(lk).forEach(function(gid){var g=byId[gid];if(!g)return;var x1=m.x,y1=m.y+m.r,x2=g.x,y2=g.y-g.r,my=(y1+y2)/2,d='M'+x1+','+y1+' C'+x1+','+my+' '+x2+','+my+' '+x2+','+y2,on=SEL&&(SEL.id===m.id||SEL.id===g.id),id='pth'+(cnt++);
-  svg+='<path id="'+id+'" d="'+d+'" fill="none" stroke="'+(on?'#fde68a':'#a5b4fc')+'" stroke-width="'+(on?2.2:1)+'" opacity="'+(on?.88:(SEL?.1:.24))+'"/>';
-  if(!RM&&(on||!SEL))svg+='<circle r="'+(on?3:1.8)+'" fill="'+(on?'#fff7c2':'#c7d2fe')+'" opacity="'+(on?.95:.5)+'"><animateMotion dur="'+(on?3:6+(cnt%4))+'s" repeatCount="indefinite" begin="'+(-(cnt%5))+'s"><mpath href="#'+id+'"/></animateMotion></circle>'})});
+  svg+='<path id="'+id+'" d="'+d+'" fill="none" stroke="'+(on?'#fde68a':m.col)+'" stroke-width="'+(on?2.6:1.5)+'" opacity="'+(on?.95:(SEL?.1:.55))+'" style="filter:drop-shadow(0 0 3px '+(on?'#fde68a':m.col)+')"/>';
+  if(!RM&&(on||!SEL))svg+='<circle r="'+(on?3.4:2.4)+'" fill="'+(on?'#fff7c2':'#fff')+'" opacity="'+(on?.95:.85)+'"><animateMotion dur="'+(on?3:6+(cnt%4))+'s" repeatCount="indefinite" begin="'+(-(cnt%5))+'s"><mpath href="#'+id+'"/></animateMotion></circle>'})});
  h+='<div id="bl">CÂY CẦU · nối bằng mã KK</div><svg>'+svg+'</svg>';
  N.forEach(function(n){var d=n.r*2,lab=n.t==='m'?n.m.ten.replace(' (MẪU)',''):n.k,ns=n.t==='m'?n.m.vtdp.length:n.kks.length,sub=ns+(n.t==='m'?' vật tư':' mã');h+='<button class="orb pl'+(SEL&&SEL.id===n.id?' on':'')+(SEL&&L[n.id]?' hit':'')+(SEL&&SEL.id!==n.id&&!L[n.id]?' dim':'')+'" data-id="'+n.id+'" aria-label="'+esc(lab)+'" style="left:'+n.x+'px;top:'+n.y+'px;width:'+d+'px;height:'+d+'px;--oc:'+n.col+'">'+PL.orbInner(n.id.length*13+ns,3+ns%3)+(n.r>=24?'<b>'+esc(lab)+'</b>':'')+(n.r>=30?'<small>✦ '+sub+'</small>':'')+'</button>'});
  el.innerHTML=h}
