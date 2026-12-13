@@ -13,8 +13,8 @@ h1{font-size:21px;margin:6px 0}h2{font-size:17px;margin:0 0 4px}.mu{color:var(--
 .gal{position:absolute;left:0;right:0;font-size:11px;font-weight:800;letter-spacing:.08em;text-align:center;color:#94a3b8}
 .orb{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:0;line-height:1.1;background:radial-gradient(circle at 32% 28%,#ffffffcc,var(--oc) 38%,#0b122a 92%);box-shadow:0 0 12px var(--oc),0 0 28px var(--oc),inset 0 0 12px #ffffff55;transition:opacity .25s,transform .2s}
 .orb b{font-size:clamp(9px,2.5vw,12px);text-shadow:0 1px 3px #000,0 0 6px #000;max-width:92%;overflow-wrap:anywhere}.orb small{font-size:10px;text-shadow:0 1px 3px #000}.orb i{font-style:normal}
-.orb.dim{opacity:.22}.orb.on{outline:3px solid #fff;z-index:3}.orb.hit{outline:2px dashed #fde68a;z-index:2}
-#bridge{position:absolute;left:6%;right:6%;top:50%;height:8px;transform:translateY(-50%);border-radius:8px;background:linear-gradient(90deg,#38bdf8,#fde68a,#a855f7);box-shadow:0 0 18px #fde68a88;opacity:.75}
+.orb.dim{opacity:.28}.orb.on{outline:3px solid #fff;z-index:3}.orb.hit{outline:2px dashed #fde68a;z-index:2}
+
 #bl{position:absolute;left:0;right:0;top:calc(50% + 10px);text-align:center;font-size:11px;color:#fde68a;font-weight:700}
 ul.l{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}ul.l li{padding:9px 10px;border:1px solid #334155;border-radius:10px;background:#0b1226}a.k{color:#7dd3fc}
 select,input,textarea{background:#1e293b;border:1px solid #475569;border-radius:10px;padding:9px 10px;color:var(--tx);font:inherit;max-width:100%;min-height:42px}textarea{width:100%;min-height:90px;font:12px ui-monospace,Menlo,monospace}
@@ -32,37 +32,46 @@ select,input,textarea{background:#1e293b;border:1px solid #475569;border-radius:
 <div class="pn"><h2>🔍 Thử "Thẻ vật tư → Dùng cho thiết bị"</h2><div class="mu">Chọn một mã KK để xem máy nào dùng nó (đây là nút 🔗 sẽ xuất hiện trên thẻ vật tư khi được duyệt).</div>
 <select id="ksel" style="width:100%;margin-top:8px"></select><div id="kout"></div></div>
 </div>
-<script src="data.js"></script><script src="kho_dvt.js"></script><script src="kho_bosung.js"></script><script src="kho_ten.js"></script><script src="ten_chinh.js"></script><script src="may_moc_mau.js"></script>
+<script src="pha_le.js"></script><script src="data.js"></script><script src="kho_dvt.js"></script><script src="kho_bosung.js"></script><script src="kho_ten.js"></script><script src="ten_chinh.js"></script><script src="may_moc_mau.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var ROWS=(window.KHO_DATA&&KHO_DATA.rows)||[],BY={};ROWS.forEach(function(r){BY[r.kk]=r});
 var MM=window.MAY_MOC.slice(),SEL=null;
 function nm(r){return window.KHO_TEN_MAIN?KHO_TEN_MAIN(r).vi:r.ten}
-var GN={KN:'Khí nén · đầu nối',VT:'Van điện từ',XL:'Xi lanh',QH:'Que hàn'};
+var GC=['#38bdf8','#2dd4bf','#fbbf24','#fb7185','#a78bfa'];var GN={KN:'Khí nén · đầu nối',VT:'Van điện từ',XL:'Xi lanh',QH:'Que hàn'};
 function grp(r){return (r.sku||'TAM').split('-')[0]}
 function groups(){var g={};ROWS.forEach(function(r){var k=grp(r);(g[k]=g[k]||[]).push(r.kk)});return g}
 function mach(kk){return MM.filter(function(m){return m.vtdp.some(function(d){return d.kk===kk})})}
 /* dữ liệu node */
 var N=[];function build(){N=[];var G=groups();
  MM.forEach(function(m,i){N.push({t:'m',id:'m'+i,m:m,f:Math.max(3,m.vtdp.length+2),col:'#a78bfa'})});
- Object.keys(G).sort(function(a,b){return G[b].length-G[a].length}).forEach(function(k){N.push({t:'g',id:'g'+k,k:k,kks:G[k],f:Math.max(2,Math.sqrt(G[k].length)*1.6),col:k==='TAM'?'#94a3b8':'#38bdf8'})})}
+ Object.keys(G).sort(function(a,b){return G[b].length-G[a].length}).forEach(function(k){N.push({t:'g',id:'g'+k,k:k,kks:G[k],f:Math.max(2,Math.sqrt(G[k].length)*1.6),col:k==='TAM'?'#94a3b8':GC[(Object.keys(G).indexOf(k))%GC.length]})})}
 function layout(W,H){var top=N.filter(function(n){return n.t==='m'}),bot=N.filter(function(n){return n.t==='g'});
  function place(list,y0,y1){var cx=W/2,cy=(y0+y1)/2,tot=list.reduce(function(a,n){return a+n.f*n.f},0),k=Math.sqrt((W*(y1-y0))*.5/(tot*Math.PI||1));list.forEach(function(n,i){n.r=Math.max(15,n.f*k);var a=i*2.399963,rr=W*.07*Math.sqrt(i+1)*1.5;n.x=cx+rr*Math.cos(a);n.y=cy+rr*Math.sin(a)*.7});
-  for(var it=0;it<240;it++){for(var a=0;a<list.length;a++)for(var b=a+1;b<list.length;b++){var dx=list[b].x-list[a].x,dy=list[b].y-list[a].y,d=Math.sqrt(dx*dx+dy*dy)||.01,ov=list[a].r+list[b].r+4-d;if(ov>0){var ux=dx/d*ov/2,uy=dy/d*ov/2;list[a].x-=ux;list[a].y-=uy;list[b].x+=ux;list[b].y+=uy}}
+  for(var it=0;it<240;it++){for(var a=0;a<list.length;a++)for(var b=a+1;b<list.length;b++){var dx=list[b].x-list[a].x,dy=list[b].y-list[a].y,d=Math.sqrt(dx*dx+dy*dy)||.01,ov=list[a].r+list[b].r+8-d;if(ov>0){var ux=dx/d*ov/2,uy=dy/d*ov/2;list[a].x-=ux;list[a].y-=uy;list[b].x+=ux;list[b].y+=uy}}
    list.forEach(function(q){q.x+=(cx-q.x)*.01;q.y+=(cy-q.y)*.01;q.x=Math.max(q.r+3,Math.min(W-q.r-3,q.x));q.y=Math.max(y0+q.r+3,Math.min(y1-q.r-3,q.y))})}}
  place(top,24,H*.46);place(bot,H*.54,H-6)}
 function links(n){/* trả về tập id nối với node n */var o={};if(n.t==='m'){n.m.vtdp.forEach(function(d){var r=BY[d.kk];if(r)o['g'+grp(r)]=1})}else{MM.forEach(function(m,i){if(m.vtdp.some(function(d){var r=BY[d.kk];return r&&grp(r)===n.k}))o['m'+i]=1})}return o}
-function draw(){var el=$('map'),W=el.clientWidth,H=el.clientHeight;layout(W,H);var L=SEL?links(SEL):null,svg='',h='<div class="gal" style="top:6px">🛠 KHO THIẾT BỊ</div><div class="gal" style="bottom:4px">📦 KHO VẬT TƯ</div><div id="bridge"></div><div id="bl">CÂY CẦU · nối bằng mã KK</div>';
- if(SEL)N.forEach(function(n){if(L[n.id]){svg+='<line x1="'+SEL.x+'" y1="'+SEL.y+'" x2="'+n.x+'" y2="'+n.y+'" stroke="#fde68a" stroke-width="2" stroke-dasharray="5 4" opacity=".85"/>'}});
- h+='<svg>'+svg+'</svg>';
- N.forEach(function(n){var d=n.r*2,lab=n.t==='m'?n.m.ten.replace(' (MẪU)',''):n.k,sub=n.t==='m'?'':n.kks.length+' mã';h+='<button class="orb'+(SEL&&SEL.id===n.id?' on':'')+(SEL&&L[n.id]?' hit':'')+(SEL&&SEL.id!==n.id&&!L[n.id]?' dim':'')+'" data-id="'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;width:'+d+'px;height:'+d+'px;--oc:'+n.col+'"><i style="font-size:'+Math.max(14,n.r*.5)+'px">'+(n.t==='m'?'⚙️':'📦')+'</i>'+(n.r>=24?'<b>'+esc(lab)+'</b>':'')+(n.r>=30&&sub?'<small>'+sub+'</small>':'')+'</button>'});
+function draw(){var el=$('map'),W=el.clientWidth,H=el.clientHeight;layout(W,H);var L=SEL?links(SEL):null,svg='',h='<div class="gal" style="top:6px">🛠 KHO THIẾT BỊ</div><div class="gal" style="bottom:4px">📦 KHO VẬT TƯ</div>',RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,byId={};N.forEach(function(n){byId[n.id]=n});
+ var cnt=0;N.forEach(function(m){if(m.t!=='m')return;var lk=links(m);Object.keys(lk).forEach(function(gid){var g=byId[gid];if(!g)return;var x1=m.x,y1=m.y+m.r,x2=g.x,y2=g.y-g.r,my=(y1+y2)/2,d='M'+x1+','+y1+' C'+x1+','+my+' '+x2+','+my+' '+x2+','+y2,on=SEL&&(SEL.id===m.id||SEL.id===g.id),id='pth'+(cnt++);
+  svg+='<path id="'+id+'" d="'+d+'" fill="none" stroke="'+(on?'#fde68a':'#a5b4fc')+'" stroke-width="'+(on?2.2:1)+'" opacity="'+(on?.88:(SEL?.1:.24))+'"/>';
+  if(!RM&&(on||!SEL))svg+='<circle r="'+(on?3:1.8)+'" fill="'+(on?'#fff7c2':'#c7d2fe')+'" opacity="'+(on?.95:.5)+'"><animateMotion dur="'+(on?3:6+(cnt%4))+'s" repeatCount="indefinite" begin="'+(-(cnt%5))+'s"><mpath href="#'+id+'"/></animateMotion></circle>'})});
+ h+='<div id="bl">CÂY CẦU · nối bằng mã KK</div><svg>'+svg+'</svg>';
+ N.forEach(function(n){var d=n.r*2,lab=n.t==='m'?n.m.ten.replace(' (MẪU)',''):n.k,ns=n.t==='m'?n.m.vtdp.length:n.kks.length,sub=ns+(n.t==='m'?' vật tư':' mã');h+='<button class="orb pl'+(SEL&&SEL.id===n.id?' on':'')+(SEL&&L[n.id]?' hit':'')+(SEL&&SEL.id!==n.id&&!L[n.id]?' dim':'')+'" data-id="'+n.id+'" aria-label="'+esc(lab)+'" style="left:'+n.x+'px;top:'+n.y+'px;width:'+d+'px;height:'+d+'px;--oc:'+n.col+'">'+PL.orbInner(n.id.length*13+ns,3+ns%3)+(n.r>=24?'<b>'+esc(lab)+'</b>':'')+(n.r>=30?'<small>✦ '+sub+'</small>':'')+'</button>'});
  el.innerHTML=h}
+function iris(n){var o={color:n.col};
+ if(n.t==='m'){var m=n.m;o.badge='MÁY MÓC';o.title=m.ten.replace(' (MẪU)','');o.kicker=m.mau?'MÁY MẪU (BỊA ĐỂ THỬ)':'THIẾT BỊ';o.summary=[m.model,m.hang,m.vt].filter(Boolean).join(' · ')||'Vật tư dự phòng nối bằng mã KK.';
+  o.sats=m.vtdp.map(function(x){var r=BY[x.kk];return{n:x.kk+(r?' · '+nm(r).slice(0,20):''),d:(x.vai||'')+(r?' · tồn '+r.sl+' '+(r.dvt||'')+' · ô '+r.vt:' · không có trong kho'),kk:r?x.kk:null}});
+  var gs={};m.vtdp.forEach(function(x){var r=BY[x.kk];if(r)gs[grp(r)]=1});o.stats=[[m.vtdp.length,'Vật tư gắn'],[Object.keys(gs).length,'Nhóm']]}
+ else{var ms=MM.filter(function(m){return m.vtdp.some(function(d){var r=BY[d.kk];return r&&grp(r)===n.k})});o.badge='NHÓM VẬT TƯ';o.title=n.k+(GN[n.k]?' · '+GN[n.k]:'');o.kicker='KHO VẬT TƯ';o.summary=n.kks.length+' mã. '+(ms.length?'Máy dùng: '+ms.map(function(m){return m.ten.replace(' (MẪU)','')}).join(', ')+'.':'Chưa có máy nào ghi dùng nhóm này.');
+  o.sats=n.kks.slice(0,8).map(function(k){var r=BY[k];return{n:k+' · '+nm(r).slice(0,18),d:nm(r)+' · tồn '+r.sl+' '+(r.dvt||'')+' · ô '+r.vt,kk:k}});o.stats=[[n.kks.length,'Mã'],[ms.length,'Máy dùng']]}
+ PL.iris(o)}
 function detail(n){var d=$('det'),h='';
  if(n.t==='m'){var m=n.m;h='<h2>⚙️ '+esc(m.ten)+' <span class="mu">'+esc(m.ma)+'</span></h2><div class="mu">'+esc([m.model,m.hang,m.vt,m.ngay&&('Đưa vào sử dụng '+m.ngay)].filter(Boolean).join(' · '))+'</div><b style="display:block;margin-top:8px">🔗 Vật tư dự phòng ('+m.vtdp.length+')</b><ul class="l">'+m.vtdp.map(function(x){var r=BY[x.kk];return '<li><a class="k" href="index.html#'+esc(x.kk)+'">'+esc(x.kk)+'</a> · '+(r?esc(nm(r))+' · tồn <b>'+esc(r.sl)+' '+esc(r.dvt||'')+'</b> · ô '+esc(r.vt):'<span style="color:#fda4af">không có trong kho</span>')+'<br><span class="mu">'+esc(x.vai||'')+(x.sl?' · cần '+x.sl:'')+'</span></li>'}).join('')+'</ul>'}
  else{h='<h2>📦 Nhóm '+esc(n.k)+(GN[n.k]?' · '+GN[n.k]:'')+' <span class="mu">'+n.kks.length+' mã</span></h2><div class="mu">Bấm mã để mở thẻ vật tư. Quả cầu máy sáng viền = máy có dùng nhóm này.</div><ul class="l">'+n.kks.slice(0,40).map(function(k){var r=BY[k],ms=mach(k);return '<li><a class="k" href="index.html#'+k+'">'+k+'</a> · '+esc(nm(r))+(ms.length?'<br><span class="mu">🔗 Dùng cho: '+ms.map(function(m){return esc(m.ten.replace(' (MẪU)',''))}).join(', ')+'</span>':'')+'</li>'}).join('')+(n.kks.length>40?'<li class="mu">… và '+(n.kks.length-40)+' mã nữa (mở Trang chính để xem đủ)</li>':'')+'</ul>'}
- d.innerHTML=h;d.hidden=false;d.scrollIntoView({behavior:'smooth',block:'nearest'})}
-$('map').onclick=function(e){var o=e.target.closest('.orb');if(!o){SEL=null;$('det').hidden=true;draw();return}var n=N.filter(function(x){return x.id===o.dataset.id})[0];SEL=(SEL&&SEL.id===n.id)?null:n;draw();if(SEL)detail(SEL);else $('det').hidden=true};
+ d.innerHTML=h;d.hidden=false}
+$('map').onclick=function(e){var o=e.target.closest('.orb');if(!o){SEL=null;$('det').hidden=true;draw();return}var n=N.filter(function(x){return x.id===o.dataset.id})[0];SEL=(SEL&&SEL.id===n.id)?null:n;draw();if(SEL){detail(SEL);iris(SEL)}else $('det').hidden=true};
 /* thử thẻ vật tư */
 $('ksel').innerHTML='<option value="">— chọn mã KK —</option>'+ROWS.map(function(r){return '<option value="'+r.kk+'">'+r.kk+' · '+esc(nm(r).slice(0,56))+'</option>'}).join('');
 $('ksel').onchange=function(){var k=this.value,ms=k?mach(k):[];$('kout').innerHTML=k?(ms.length?'<ul class="l">'+ms.map(function(m){var d=m.vtdp.filter(function(x){return x.kk===k})[0];return '<li>🔗 <b>'+esc(m.ten)+'</b> <span class="mu">'+esc(m.ma)+'</span><br><span class="mu">'+esc(d.vai||'')+(d.sl?' · cần '+d.sl:'')+'</span></li>'}).join('')+'</ul>':'<div class="mu" style="margin-top:8px">Chưa có máy nào ghi dùng mã này.</div>'):''};
