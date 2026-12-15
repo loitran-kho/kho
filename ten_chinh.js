@@ -372,7 +372,28 @@ window.TEN_CHINH={
 "KK-0363":{"vi": "Van điện từ SMC SY5120-5LOZ-01", "en": "Solenoid valve SMC SY5120-5LOZ-01", "c": "C"},
 "KK-0364":{"vi": "Van điện từ SMC SY3100-5UF1-NA", "en": "Solenoid valve SMC SY3100-5UF1-NA", "c": "C"},
 "KK-0365":{"vi": "Tấm điều áp Festo VABF-S4-2-R1C2-C-6", "en": "Regulator plate Festo VABF-S4-2-R1C2-C-6", "c": "C"},
-"KK-0366":{"vi": "Van điện từ Festo VSVA-B-M52-MZD-A2-1T1L, DC24V", "en": "Solenoid valve Festo VSVA-B-M52-MZD-A2-1T1L, 24 V DC", "c": "C"}
+"KK-0366":{"vi": "Van điện từ Festo VSVA-B-M52-MZD-A2-1T1L, DC24V", "en": "Solenoid valve Festo VSVA-B-M52-MZD-A2-1T1L, 24 V DC", "c": "C"},
+"KK-0367":{"vi": "Bộ điều áp Festo LR-3/8-D-I-MIDI kèm đồng hồ PAGN-40-16-G14", "en": "Pressure regulator Festo LR-3/8-D-I-MIDI with gauge PAGN-40-16-G14", "c": "C"},
+"KK-0368":{"vi": "Van điện từ Festo MFH-5-3/8-B (5/2)", "en": "Solenoid valve Festo MFH-5-3/8-B (5/2-way)", "c": "C"},
+"KK-0369":{"vi": "Tấm điều áp Festo VABF-S4-2-R1C2-C-6", "en": "Regulator plate Festo VABF-S4-2-R1C2-C-6", "c": "C"},
+"KK-0370":{"vi": "Xy lanh khí nén hai ty PVN TN16X300", "en": "Twin-rod pneumatic cylinder PVN TN16X300", "c": "C"},
+"KK-0371":{"vi": "Van điện từ AirTAC 4V230E-08 (cuộn DC24V)", "en": "Solenoid valve AirTAC 4V230E-08 (DC24V coil)", "c": "C"},
+"KK-0372":{"vi": "Xy lanh khí nén hai trục JELPC TN10X150", "en": "Twin-rod pneumatic cylinder JELPC TN10X150", "c": "C"},
+"KK-0373":{"vi": "Xy lanh khí nén hai trục PVN TN16X150", "en": "Twin-rod pneumatic cylinder PVN TN16X150", "c": "C"},
+"KK-0374":{"vi": "Xy lanh khí nén hai trục Airtac TN16X150S", "en": "Twin-rod pneumatic cylinder Airtac TN16X150S", "c": "C"},
+"KK-0375":{"vi": "Xy lanh khí nén hai trục PVN TN16X60", "en": "Twin-rod pneumatic cylinder PVN TN16X60", "c": "C"},
+"KK-0376":{"vi": "Van điện từ Festo MFH-5-1/4 (van 5/2)", "en": "Solenoid valve Festo MFH-5-1/4 (5/2-way)", "c": "C"},
+"KK-0377":{"vi": "Van điện từ Festo MFH-3-1/8 (van 3/2)", "en": "Solenoid valve Festo MFH-3-1/8 (3/2-way)", "c": "C"},
+"KK-0378":{"vi": "Xi lanh khí nén Festo DSBC-50-150-PPVA-N3", "en": "Pneumatic cylinder Festo DSBC-50-150-PPVA-N3", "c": "C"},
+"KK-0379":{"vi": "Xi lanh khí nén SMC CQ2WB50TF-50DCMZ (cần hai đầu)", "en": "Pneumatic cylinder SMC CQ2WB50TF-50DCMZ (double rod)", "c": "C"},
+"KK-0380":{"vi": "Xy lanh khí nén tiêu chuẩn Festo DSBC-40-20-PPVA-N3 (Ø40, hành trình 20)", "en": "Standard pneumatic cylinder Festo DSBC-40-20-PPVA-N3 (bore 40, stroke 20)", "c": "C"},
+"KK-0381":{"vi": "Xy lanh khí nén đa vị trí Festo ADNM-40-A-P-A-25Z1-30Z2 (Ø40, ren ngoài cần)", "en": "Multi-position cylinder Festo ADNM-40-A-P-A-25Z1-30Z2 (bore 40, male rod thread)", "c": "C"},
+"KK-0382":{"vi": "Xy lanh khí nén gọn Festo ADN-50-20-I-P-A (Ø50, hành trình 20, ren trong cần)", "en": "Compact pneumatic cylinder Festo ADN-50-20-I-P-A (bore 50, stroke 20, female rod thread)", "c": "C"},
+"KK-0383":{"vi": "Xy lanh khí nén gọn Festo ADN-32-20-A-P-A (Ø32, hành trình 20, ren ngoài cần)", "en": "Compact pneumatic cylinder Festo ADN-32-20-A-P-A (bore 32, stroke 20, male rod thread)", "c": "C"},
+"KK-0384":{"vi": "Xy lanh khí nén STNC TGN32x50-S-B", "en": "Pneumatic cylinder STNC TGN32x50-S-B", "c": "C"},
+"KK-0385":{"vi": "Tấm điều áp Festo VABF-S4-2-R1C2-C-6", "en": "Regulator plate Festo VABF-S4-2-R1C2-C-6", "c": "C"},
+"KK-0386":{"vi": "Xy lanh khí nén compact Festo ADVU-25-50-A-P-A (Ø25, hành trình 50)", "en": "Compact pneumatic cylinder Festo ADVU-25-50-A-P-A (25 mm bore, 50 mm stroke)", "c": "C"},
+"KK-0387":{"vi": "Xy lanh khí nén SMC CP96SB32-65C (Ø32, hành trình 65)", "en": "Pneumatic cylinder SMC CP96SB32-65C (32 mm bore, 65 mm stroke)", "c": "C"}
 };
 (function(){
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
