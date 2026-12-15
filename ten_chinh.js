@@ -353,7 +353,26 @@ window.TEN_CHINH={
 "KK-0343":{"vi": "Van điện từ 3/2 SMC VT307-5DZ1-01F (24VDC)", "en": "Solenoid valve SMC VT307-5DZ1-01F (3/2-way; 24 V DC)", "c": "C"},
 "KK-0344":{"vi": "Van điện từ 5/2 hai cuộn AirTAC 4V120-06 (24VDC; PT1/8)", "en": "Solenoid valve AirTAC 4V120-06 (5/2-way double solenoid; 24 V DC; PT1/8)", "c": "C"},
 "KK-0345":{"vi": "Van điện từ 5/2 SMC SYJ3143-5LOU-Q (24VDC; lắp đế)", "en": "Solenoid valve SMC SYJ3143-5LOU-Q (5/2-way; 24 V DC; base mounted)", "c": "C"},
-"KK-0346":{"vi": "Van điện từ 5/2 Festo CPE14-M1BH-5L-1/8 (G1/8)", "en": "Solenoid valve Festo CPE14-M1BH-5L-1/8 (5/2-way; G1/8)", "c": "C"}
+"KK-0346":{"vi": "Van điện từ 5/2 Festo CPE14-M1BH-5L-1/8 (G1/8)", "en": "Solenoid valve Festo CPE14-M1BH-5L-1/8 (5/2-way; G1/8)", "c": "C"},
+"KK-0348":{"vi": "Van tiết lưu một chiều xếp chồng Yuken MSW-01-X-70", "en": "Yuken MSW-01-X-70 throttle and check modular valve", "c": "C"},
+"KK-0349":{"vi": "Van điện từ STNC TG2521-08 (5/2, DC24V)", "en": "STNC TG2521-08 solenoid valve (5/2-way, 24VDC)", "c": "C"},
+"KK-0350":{"vi": "Van điện từ Festo MFH-3-1/4 (3/2, G1/4)", "en": "Festo MFH-3-1/4 solenoid valve (3/2-way, G1/4)", "c": "C"},
+"KK-0351":{"vi": "Van điện từ Pneumax 488.32.0.1.M11 (3/2, G1/8, 24VDC)", "en": "Pneumax 488.32.0.1.M11 solenoid valve (3/2-way, G1/8, 24VDC)", "c": "C"},
+"KK-0352":{"vi": "Van điện từ Pneumax 488.52.0.1.M11 (5/2 - 1/8 in - hồi lò xo - cuộn 24V DC)", "en": "Solenoid valve Pneumax 488.52.0.1.M11 (5/2-way - 1/8 in - spring return - 24V DC coil)", "c": "C"},
+"KK-0353":{"vi": "Van điện từ AirTac 4V210-08A (cuộn DC24V)", "en": "Solenoid valve AirTac 4V210-08A (DC24V coil)", "c": "C"},
+"KK-0354":{"vi": "Van điện từ AirTac 4V120-06 (2 cuộn - AC220V)", "en": "Solenoid valve AirTac 4V120-06 (double solenoid - AC220V)", "c": "C"},
+"KK-0355":{"vi": "Van điện từ SMC VT307-4DZ1-02 (3/2 - cổng 1/4 in - 220V AC)", "en": "Solenoid valve SMC VT307-4DZ1-02 (3/2-way - 1/4 in port - 220V AC)", "c": "C"},
+"KK-0356":{"vi": "Van điện từ TPC RDS3130 (cuộn DC21~26V)", "en": "Solenoid valve TPC RDS3130 (DC21~26 V coil)", "c": "C"},
+"KK-0357":{"vi": "Van điện từ Janatics DS245SS61 (3 cổng G1/4, cuộn 24 V DC)", "en": "Solenoid valve Janatics DS245SS61 (3 ports G1/4, 24 V DC coil)", "c": "C"},
+"KK-0358":{"vi": "Xylanh dẹt Festo EZH-5/20-25-B (Ø12, hành trình 25 mm, tác động đơn)", "en": "Flat cylinder Festo EZH-5/20-25-B (Ø12, 25 mm stroke, single-acting)", "c": "C"},
+"KK-0359":{"vi": "Van điện từ Festo VUVG-L14-M52-AT-G18-1H2L-W1 (cuộn 24 V DC) kèm đầu cắm cáp NEBV-H1G2-KN-0.5-N-LE2", "en": "Solenoid valve Festo VUVG-L14-M52-AT-G18-1H2L-W1 (24 V DC) with plug socket NEBV-H1G2-KN-0.5-N-LE2", "c": "C"},
+"KK-0360":{"vi": "Tấm che Festo VABB-B10-25-E", "en": "Cover plate Festo VABB-B10-25-E", "c": "C"},
+"KK-0361":{"vi": "Van điện từ Festo JMFH-5-1/4", "en": "Solenoid valve Festo JMFH-5-1/4", "c": "C"},
+"KK-0362":{"vi": "Phụ kiện cần gạt van cơ SMC VM-01C (chưa có datasheet)", "en": "SMC VM-01C valve accessory (lever/roller mechanism; datasheet pending)", "c": "T"},
+"KK-0363":{"vi": "Van điện từ SMC SY5120-5LOZ-01", "en": "Solenoid valve SMC SY5120-5LOZ-01", "c": "C"},
+"KK-0364":{"vi": "Van điện từ SMC SY3100-5UF1-NA", "en": "Solenoid valve SMC SY3100-5UF1-NA", "c": "C"},
+"KK-0365":{"vi": "Tấm điều áp Festo VABF-S4-2-R1C2-C-6", "en": "Regulator plate Festo VABF-S4-2-R1C2-C-6", "c": "C"},
+"KK-0366":{"vi": "Van điện từ Festo VSVA-B-M52-MZD-A2-1T1L, DC24V", "en": "Solenoid valve Festo VSVA-B-M52-MZD-A2-1T1L, 24 V DC", "c": "C"}
 };
 (function(){
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
