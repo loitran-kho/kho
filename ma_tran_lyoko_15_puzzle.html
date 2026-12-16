@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ma Trận Lyoko &amp; 15-Puzzle Tái Cấu Trúc Kho F1–F12</title>
+<style>
+  :root {
+    --bg: #040816;
+    --card: #0b142c;
+    --card2: #070e22;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --blue: #38bdf8;
+    --cyan: #22d3ee;
+    --amber: #fbbf24;
+    --red: #fb7185;
+    --green: #34d399;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background:
+      radial-gradient(circle at 15% 5%, rgba(56,189,248,0.16) 0%, transparent 32%),
+      radial-gradient(circle at 82% 8%, rgba(251,113,133,0.12) 0%, transparent 32%),
+      radial-gradient(circle at 50% 80%, rgba(251,191,36,0.08) 0%, transparent 40%),
+      linear-gradient(180deg, #050b1f 0%, #02050f 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.48;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 14px 12px 68px; }
+
+  .topbar {
+    background: rgba(11, 20, 44, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 0 28px rgba(56,189,248,0.1);
+  }
+  .topbar h1 { margin: 0; font-size: 1.18rem; color: #fff; }
+  .topbar p { margin: 4px 0 0; font-size: 0.84rem; color: var(--muted); }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: #071028;
+    color: #cbd5e1;
+  }
+  .b-blue { color: var(--blue); border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.12); }
+  .b-amber { color: var(--amber); border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.12); }
+  .b-red { color: var(--red); border-color: rgba(251,113,133,0.45); background: rgba(251,113,133,0.12); }
+  .b-green { color: var(--green); border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.12); }
+  .b-violet { color: var(--violet); border-color: rgba(167,139,250,0.45); background: rgba(167,139,250,0.12); }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 13px;
+    position: sticky;
+    top: 6px;
+    z-index: 20;
+    background: rgba(4, 8, 22, 0.92);
+    padding: 7px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+  .tab-btn {
+    flex: 1 1 180px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.24), rgba(167,139,250,0.2));
+    color: #fff;
+    border-color: var(--blue);
+    box-shadow: 0 0 16px rgba(56,189,248,0.24);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 14px 16px;
+    margin-bottom: 13px;
+  }
+  .card h2 { margin: 0 0 9px; font-size: 1rem; color: #fff; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 13px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 11px; }
+
+  .notice {
+    border-radius: 11px;
+    padding: 10px 13px;
+    font-size: 0.84rem;
+    border: 1px solid rgba(56,189,248,0.38);
+    background: rgba(56,189,248,0.09);
+    color: #e0f2fe;
+    margin-bottom: 12px;
+  }
+  .notice.warn { border-color: rgba(251,191,36,0.42); background: rgba(251,191,36,0.1); color: #fef3c7; }
+  .notice.xana { border-color: rgba(251,113,133,0.48); background: rgba(251,113,133,0.1); color: #ffe4e6; }
+
+  .kpi {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px;
+  }
+  .kpi-val { font-size: 1.45rem; font-weight: 800; line-height: 1.15; margin: 3px 0; }
+  .muted { color: var(--muted); font-size: 0.82rem; }
+
+  .btn {
+    border: 1px solid rgba(56,189,248,0.5);
+    background: linear-gradient(135deg, #0284c7, #0d9488);
+    color: #fff;
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-ghost {
+    background: #0a1228;
+    border: 1px solid var(--border);
+    color: #e2e8f0;
+  }
+  .btn-amber {
+    background: rgba(251,191,36,0.18);
+    border: 1px solid rgba(251,191,36,0.55);
+    color: #fef3c7;
+  }
+
+  /* Lyoko isometric map */
+  .svg-stage {
+    width: 100%;
+    overflow-x: auto;
+    background:
+      radial-gradient(circle at 50% 55%, rgba(34,211,238,0.11) 0%, transparent 62%),
+      #040919;
+    border: 1px solid rgba(34,211,238,0.28);
+    border-radius: 14px;
+    padding: 6px;
+  }
+  .tower-node { cursor: pointer; transition: filter 0.14s ease; }
+  .tower-node:hover { filter: brightness(1.25); }
+  .portal-arc {
+    stroke-dasharray: 8 6;
+    animation: dashFlow 1.8s linear infinite;
+  }
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -28; }
+  }
+
+  /* 15-Puzzle board */
+  .puzzle-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-width: 520px;
+    margin: 0 auto 12px;
+    background: #050a18;
+    padding: 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(56,189,248,0.35);
+  }
+  .pz-tile {
+    aspect-ratio: 1.05 / 1;
+    border-radius: 11px;
+    border: 1px solid rgba(148,163,184,0.3);
+    background: #101f44;
+    color: #fff;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .pz-tile small { font-size: 0.65rem; font-weight: 600; opacity: 0.85; margin-top: 2px; }
+  .pz-tile.sec-xanh { border-color: rgba(56,189,248,0.65); background: linear-gradient(145deg, rgba(14,116,144,0.45), rgba(15,23,42,0.9)); }
+  .pz-tile.sec-vang { border-color: rgba(251,191,36,0.65); background: linear-gradient(145deg, rgba(180,83,9,0.42), rgba(15,23,42,0.9)); }
+  .pz-tile.sec-do { border-color: rgba(251,113,133,0.65); background: linear-gradient(145deg, rgba(159,18,57,0.42), rgba(15,23,42,0.9)); }
+  .pz-tile.can-move { box-shadow: 0 0 12px rgba(34,211,238,0.45); transform: translateY(-1px); }
+  .pz-tile.empty {
+    background: rgba(52,211,153,0.08);
+    border: 2px dashed var(--green);
+    color: var(--green);
+    cursor: default;
+  }
+
+  .step-card {
+    background: var(--card2);
+    border-left: 3px solid var(--cyan);
+    border-radius: 8px;
+    padding: 8px 11px;
+    margin-bottom: 7px;
+    font-size: 0.84rem;
+  }
+  .formula-box {
+    background: #060d20;
+    border: 1px solid rgba(167,139,250,0.4);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.84rem;
+    color: #e9d5ff;
+    margin-bottom: 12px;
+    overflow-x: auto;
+  }
+  .slider-row { margin-bottom: 8px; font-size: 0.83rem; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--cyan); }
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { padding: 8px 9px; text-align: left; border-bottom: 1px solid rgba(148,163,184,0.14); vertical-align: top; }
+  th { background: #070e22; color: #93c5fd; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+
+  .heart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .heart-box { background: #070e22; border: 1px solid var(--border); border-radius: 11px; padding: 11px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <p style="margin:0 0 4px;font-size:.8rem"><a href="index.html" style="color:#38bdf8">← Về kho</a> · <a href="chan_troi_su_kien_nhap.html" style="color:#38bdf8">Chân trời sự kiện</a> · <b>BẢN NHÁP</b>, số liệu do Antigravity tổng hợp, Acc1 chưa kiểm lại</p><h1>🌐 Ma Trận Lyoko &amp; Thuật Toán 15-Puzzle Tái Cấu Trúc Kho</h1>
+      <p>Kết hợp <b>871 box thật (v5)</b> + <b>1.673 vị trí WMS F1–F12</b> + <b>Top 60 / Tồn âm / Dưới cơ số</b> vào mô hình 3 Sector &amp; Slot Trống Đệm</p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+      <span class="badge b-blue">Xanh F1–F4: 617 box · 53/60 Top</span>
+      <span class="badge b-amber">Vàng F5–F8: 170 box · 12.492 L</span>
+      <span class="badge b-red">Đỏ F9–F12: 84 box · 0/60 Top</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="t1">🌐 1. Bản Đồ Tháp Lyoko (F1–F12)</button>
+    <button class="tab-btn" data-tab="t2">🧩 2. Chơi Thử 15-Puzzle &amp; Hoán Vị Vòng</button>
+    <button class="tab-btn" data-tab="t3">🧮 3. Hệ Phương Trình Trọng Số X (6 Tiêu Chí)</button>
+    <button class="tab-btn" data-tab="t4">🛡️ 4. Cấp Độ Lyoko &amp; Lộ Trình 4 Chặng</button>
+  </div>
+
+  <!-- TAB 1: CODE LYOKO 3-SECTOR ISOMETRIC MAP -->
+  <div id="t1" class="tab-panel active">
+    <div class="notice">
+      🎯 <b>Số liệu thật chứng minh đúng 100% nhận xét của Lợi:</b> Dãy <b>F2</b> chỉ có <code>3.002,8 L</code> (nhỏ hơn cả <b>F5</b> <code>3.769,4 L</code>, <b>F8</b> <code>3.428,4 L</code>, <b>F10</b> <code>3.355,5 L</code>!) nhưng đang bị dồn tới <b>702 vị trí WMS (42%)</b> + <b>25 món Top 60</b> + <b>6 Tồn âm</b>. Chỗ nghẽn là có thật!
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>🗺️ 3 Sector Lyoko — 12 Trạm Năng Lượng &amp; Cổng Dịch Chuyển</span>
+        <button type="button" class="btn btn-ghost" id="btnTogglePortals">✨ Ẩn/Hiện Cổng Dịch Chuyển</button>
+      </h2>
+      <div class="svg-stage">
+        <svg id="lyokoSvg" viewBox="0 0 1000 390" width="100%" style="min-width:720px; display:block;"></svg>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-top:9px; font-size:0.78rem;" class="muted">
+        <div>
+          <span class="badge b-red">🔴 Quá tải (chỉ số ≥ 60)</span>
+          <span class="badge b-amber">🟡 Cân bằng (22–59)</span>
+          <span class="badge b-green">🟢 Rảnh khỏe (&lt; 22)</span>
+          &nbsp;·&nbsp; Chiều cao tháp tỉ lệ với <b>số box vật lý v5</b>; màu đỉnh tháp = áp lực thật.
+        </div>
+        <div>⚠️ Chỉ số áp lực là điểm tương đối từ Top 60 + Dưới cơ số + Tồn âm + WMS (chưa phải % đầy thực đo trong từng box).</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card" id="aisleDetailCard"></div>
+
+      <div class="card">
+        <h2>💎 Trái Tim Lyoko &amp; Cảnh Báo XANA</h2>
+        <div class="heart-grid">
+          <div class="heart-box" style="border-color:rgba(56,189,248,0.45);">
+            <div class="badge b-blue">💙 TRÁI TIM LYOKO</div>
+            <div style="margin-top:6px; font-weight:700;">Google Sheet Tổng</div>
+            <div class="muted">Một nguồn dữ liệu gốc duy nhất (Catalog / Kiểm kê / Nhật ký xuất 16 cột).</div>
+          </div>
+          <div class="heart-box" style="border-color:rgba(167,139,250,0.45);">
+            <div class="badge b-violet">🧬 PHÂN THÂN (AVATAR)</div>
+            <div style="margin-top:6px; font-weight:700;">Các trang GitHub Pages</div>
+            <div class="muted"><code>index.html</code> · <code>the_cha_nhap</code> · <code>tam_nguyen</code> · <code>tram_khong_gian</code> · <code>radar_tien_tri</code></div>
+          </div>
+          <div class="heart-box" style="border-color:rgba(251,113,133,0.5);">
+            <div class="badge b-red">👾 CẢNH BÁO XANA</div>
+            <div style="margin-top:6px; font-weight:700;">22 Tồn âm · 50 Dưới cơ số</div>
+            <div class="muted">Plus <b>33 chờ duyệt</b> và <b>127/187 dòng Ứng không phiếu</b> tuần đầu T8 cần diệt dần bằng Kaizen!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 15-PUZZLE & CYCLE SWAP SIMULATOR -->
+  <div id="t2" class="tab-panel">
+    <div class="notice">
+      🧠 <b>Phân biệt đúng tên trò chơi bạn nhớ:</b> Trò có <b>1 ô trống để đẩy trượt</b> từng mảnh ghép cho thành hình đúng chính là <b>15-Puzzle</b> (không phải Sudoku — Sudoku là điền số, Sokoban là đẩy hộp vào đích). Ngoài kho thật, <b>1 ô trống đệm (Buffer Slot, ví dụ <code>F12.1.3.4</code>)</b> chính là “chìa khóa vàng” chống kẹt cứng!
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>
+          <span>🎮 Chơi thử 15-Puzzle bản kho (4×3 = 11 khu + 1 Slot Trống)</span>
+          <span class="badge b-blue" id="pzMovesBadge">Bước: 0</span>
+        </h2>
+        <div class="puzzle-grid" id="pzGrid"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-bottom:10px;">
+          <button type="button" class="btn btn-amber" id="btnScramble">🔀 Xáo trộn (6–7 bước)</button>
+          <button type="button" class="btn" id="btnSolveBFS">🤖 Tự giải ít bước nhất (BFS)</button>
+          <button type="button" class="btn btn-ghost" id="btnStepSolve" disabled>⏭ Bước tiếp</button>
+          <button type="button" class="btn btn-ghost" id="btnResetGoal">↺ Về đích Lyoko</button>
+        </div>
+        <div id="pzStatus" class="notice" style="margin-bottom:0; text-align:center;">
+          Bấm vào ô sáng viền xanh nằm cạnh <b>⬜ SLOT ĐỆM</b> để đẩy trượt, hoặc bấm <b>Xáo trộn → Tự giải BFS</b> để xem máy tìm đường ngắn nhất!
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🔄 Vì sao ngoài kho thật “Hoán Vị Vòng” còn nhanh hơn 15-Puzzle?</h2>
+        <p class="muted" style="margin-top:0;">
+          15-Puzzle bị ép chỉ đẩy ô <b>kề nhau</b>. Ngoài kho thật bạn bê được 1 box từ <b>F2</b> thẳng sang <b>F10</b>! Chỉ cần giữ <b>1 ô trống đệm (<code>BUFFER = F12.1.3.4</code>)</b>, mọi vòng lệch vị trí gồm <i>N</i> box chỉ tốn tối đa <b><i>N + 1</i> lượt bê</b> (thay vì xáo cả dãy!).
+        </p>
+        <div id="cycleStepsOut"></div>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn btn-ghost" id="btnRunCycleDemo">↻ Tạo ví dụ đảo 5 box thật (F1/F2 ↔ F5/F10)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: WEIGHTED MATRIX SOLVER X -->
+  <div id="t3" class="tab-panel">
+    <div class="card">
+      <h2>
+        <span>🧮 Giải hệ phương trình trọng số tìm X (vị trí tối ưu cho từng vật tư)</span>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" class="btn btn-ghost preset-btn" data-p="bal">⚖️ Cân bằng</button>
+          <button type="button" class="btn btn-ghost preset-btn" data-p="fast">⚡ Ưu tiên lấy nhanh</button>
+          <button type="button" class="btn btn-ghost preset-btn" data-p="std">🏗️ Ưu tiên chủng loại</button>
+        </div>
+      </h2>
+      <div class="formula-box">
+        X(vật tư i) = argmax<sub>dãy k, tầng t</sub> [ w₁·Tần_suất + w₂·Chủng_loại + w₃·Bộ_phận + w₄·Máy/Chuyền + w₅·Nặng_Nhẹ + w₆·Dung_tích_box ]
+      </div>
+
+      <div class="grid2">
+        <div>
+          <div class="slider-row">w₁ · Tần suất xuất (ABC / Top 60): <b id="lblW1">30</b>% <input type="range" id="w1" min="0" max="100" value="30"></div>
+          <div class="slider-row">w₂ · Chuẩn hóa chủng loại / công dụng: <b id="lblW2">25</b>% <input type="range" id="w2" min="0" max="100" value="25"></div>
+          <div class="slider-row">w₃ · Gần bộ phận kỹ thuật (KTBT/HVAC/KTTI): <b id="lblW3">10</b>% <input type="range" id="w3" min="0" max="100" value="10"></div>
+        </div>
+        <div>
+          <div class="slider-row">w₄ · Gom theo cây Máy / Chuyền (Bang_2): <b id="lblW4">10</b>% <input type="range" id="w4" min="0" max="100" value="10"></div>
+          <div class="slider-row">w₅ · An toàn Nặng dưới / Nhẹ trên: <b id="lblW5">15</b>% <input type="range" id="w5" min="0" max="100" value="15"></div>
+          <div class="slider-row">w₆ · Tận dụng box trống F5–F10: <b id="lblW6">10</b>% <input type="range" id="w6" min="0" max="100" value="10"></div>
+        </div>
+      </div>
+      <div class="muted" style="margin-top:4px;">Kéo các thanh trượt để xem Sector &amp; dãy gợi ý thay đổi ngay (10 món đại diện thật từ kho của bạn).</div>
+    </div>
+
+    <div class="card">
+      <h2>📊 Bảng gợi ý X cho 10 vật tư đại diện (chuyển từ dồn cục sang Ma trận Lyoko)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Vật tư (thật)</th>
+              <th>Cấp Lyoko</th>
+              <th>Đặc tính (Tần suất / Trọng lượng)</th>
+              <th>Đề xuất Sector &amp; Dãy X</th>
+              <th>Tầng an toàn</th>
+              <th>Lý do chọn</th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: LYOKO LEVELS & 4-PHASE PLAN -->
+  <div id="t4" class="tab-panel">
+    <div class="card">
+      <h2>🛡️ Mã Số Lyoko — Phân 4 Cấp Độ Vật Tư</h2>
+      <div class="grid2">
+        <div class="kpi" style="border-color:rgba(56,189,248,0.4);">
+          <div class="badge b-blue">CẤP 1 · CƠ BẢN</div>
+          <div style="margin-top:6px; font-weight:700;">Ốc vít, long đền, dây rút, đầu nối nhanh cơ bản</div>
+          <div class="muted">Tần suất cao, giá thấp → ưu tiên đặt <b>Sector Xanh (F1–F2)</b> tầm tay (Tầng 2–3), hộp chia ngăn rõ.</div>
+        </div>
+        <div class="kpi" style="border-color:rgba(45,212,191,0.4);">
+          <div class="badge b-green">CẤP 2 · CHỨC NĂNG</div>
+          <div style="margin-top:6px; font-weight:700;">Van điện từ (MFH/VT307), co/tê đặc biệt, cảm biến</div>
+          <div class="muted">Tần suất trung bình → <b>Sector Xanh biên (F3–F4) hoặc Vàng (F5)</b>, gắn kèm thẻ Giải nghĩa model.</div>
+        </div>
+        <div class="kpi" style="border-color:rgba(251,191,36,0.4);">
+          <div class="badge b-amber">CẤP 3 · QUAN TRỌNG</div>
+          <div style="margin-top:6px; font-weight:700;">Bộ lọc/điều áp (FRC/LR), xi lanh (ADN), đồng hồ áp</div>
+          <div class="muted">Tần suất vừa/thấp, giá cao → <b>Sector Vàng (F5–F8)</b> có thể tích box rộng (`3.400–3.770 L`).</div>
+        </div>
+        <div class="kpi" style="border-color:rgba(251,113,133,0.45);">
+          <div class="badge b-red">CẤP 4 · CHIẾN LƯỢC</div>
+          <div style="margin-top:6px; font-weight:700;">Bơm Watson Marlow, khuôn PANTO, van an toàn, dự phòng hiếm</div>
+          <div class="muted">Ít lấy nhưng mất là dừng chuyền → <b>Sector Đỏ (F9–F10)</b>, vật nặng để Tầng 1–2, đánh dấu mượn/trả bắt buộc.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧭 Lộ trình thực thi 4 chặng (chống ngợp cho 1 người — không đập đi làm lại 1 lần!)</h2>
+      <div class="step-card" style="border-left-color:var(--green);">
+        <b>Chặng 1 · Mở Slot Đệm <code>BUFFER</code> &amp; Dọn XANA (Tuần 1):</b> Giải phóng 1 ô trống đệm duy nhất (ưu tiên <code>F12.1.3.4</code>) và đóng dứt điểm <b>32 dòng Ứng T8</b> + <b>22 mã Tồn âm</b>. Chưa cần chuyển kệ!
+      </div>
+      <div class="step-card" style="border-left-color:var(--blue);">
+        <b>Chặng 2 · Rút áp lực khỏi F1–F2 sang F5–F10 (Tuần 2–3):</b> Áp dụng <b>Hoán vị vòng</b>: nhấc đồ ít xuất / cồng kềnh / Cấp 3–4 đang chiếm chỗ ở <b>F1–F2</b> đẩy qua <code>BUFFER</code> → chuyển sang <b>F5 (3.769 L)</b> và <b>F9–F10 (5.809 L)</b>.
+      </div>
+      <div class="step-card" style="border-left-color:var(--amber);">
+        <b>Chặng 3 · Chuẩn hóa theo Trọng lượng &amp; Chủng loại (Dần dần theo từng tầng 18 box):</b> Nặng Tầng 1–2 · Vừa Tầng 3–4 · Nhẹ Tầng 5–7. Dán thêm nhãn <b>Sector / Cấp Lyoko / Giải nghĩa model</b> vào từng Thẻ Cha.
+      </div>
+      <div class="step-card" style="border-left-color:var(--violet);">
+        <b>Chặng 4 · Đồng bộ “Trái Tim Lyoko”:</b> Ghi 2 cột mới <code>lyoko_sector</code> + <code>lyoko_cap</code> vào Google Sheet Tổng để toàn bộ web <code>index.html</code>, <code>kho_3D_three.html</code>, <code>tram_khong_gian_xuat_kho.html</code> tự phát sáng đồng bộ!
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LYOKO_DATA = {
+  "meta": {
+    "tong_box": 871,
+    "tong_liters": 30239.2,
+    "tong_wms_f1_f12": 1673,
+    "wms_ngoai_f1_f12": 315,
+    "top60_f1_f4": 53,
+    "ton_am_all": 22,
+    "duoi_co_so_all": 50,
+    "cho_duyet_all": 33
+  },
+  "aisles": [
+    {
+      "id": "F1",
+      "num": 1,
+      "sector": "Xanh",
+      "sector_role": "Xương sống · Tần suất cao & khẩn cấp",
+      "boxes": 144,
+      "liters": 3526.4,
+      "dominant_types": [
+        "Box type 1 (108)",
+        "Box type 2 (30)"
+      ],
+      "wms_zones": 156,
+      "wms_loai": "Dùng chung",
+      "top60": 21,
+      "duoi_co_so": 23,
+      "ton_am": 5,
+      "cho_duyet": 12,
+      "load_idx": 79,
+      "tower_state": "qua_tai"
+    },
+    {
+      "id": "F2",
+      "num": 2,
+      "sector": "Xanh",
+      "sector_role": "Xương sống · Tần suất cao & khẩn cấp",
+      "boxes": 270,
+      "liters": 3002.8,
+      "dominant_types": [
+        "Box type 4 (216)",
+        "Box type 2 (36)"
+      ],
+      "wms_zones": 702,
+      "wms_loai": "Dùng chung",
+      "top60": 25,
+      "duoi_co_so": 10,
+      "ton_am": 6,
+      "cho_duyet": 8,
+      "load_idx": 86,
+      "tower_state": "qua_tai"
+    },
+    {
+      "id": "F3",
+      "num": 3,
+      "sector": "Xanh",
+      "sector_role": "Xương sống · Tần suất cao & khẩn cấp",
+      "boxes": 126,
+      "liters": 1645.0,
+      "dominant_types": [
+        "Box type 7 (64)",
+        "Box type 6 (42)"
+      ],
+      "wms_zones": 94,
+      "wms_loai": "Dùng chung",
+      "top60": 1,
+      "duoi_co_so": 3,
+      "ton_am": 0,
+      "cho_duyet": 2,
+      "load_idx": 7,
+      "tower_state": "ranh_khoe"
+    },
+    {
+      "id": "F4",
+      "num": 4,
+      "sector": "Xanh",
+      "sector_role": "Xương sống · Tần suất cao & khẩn cấp",
+      "boxes": 77,
+      "liters": 3111.3,
+      "dominant_types": [
+        "Box type 2 (58)",
+        "Box type 3 (12)"
+      ],
+      "wms_zones": 84,
+      "wms_loai": "Dùng chung",
+      "top60": 6,
+      "duoi_co_so": 6,
+      "ton_am": 3,
+      "cho_duyet": 3,
+      "load_idx": 27,
+      "tower_state": "can_bang"
+    },
+    {
+      "id": "F5",
+      "num": 5,
+      "sector": "Vàng",
+      "sector_role": "Chuyển tiếp · Trung bình / theo mùa",
+      "boxes": 51,
+      "liters": 3769.4,
+      "dominant_types": [
+        "Box type 5 (45)",
+        "Box type 6 (5)"
+      ],
+      "wms_zones": 84,
+      "wms_loai": "Vật tư",
+      "top60": 0,
+      "duoi_co_so": 1,
+      "ton_am": 0,
+      "cho_duyet": 0,
+      "load_idx": 3,
+      "tower_state": "ranh_khoe"
+    },
+    {
+      "id": "F6",
+      "num": 6,
+      "sector": "Vàng",
+      "sector_role": "Chuyển tiếp · Trung bình / theo mùa",
+      "boxes": 36,
+      "liters": 2549.8,
+      "dominant_types": [
+        "Box type 5 (31)",
+        "Box type 8 (4)"
+      ],
+      "wms_zones": 77,
+      "wms_loai": "Vật tư",
+      "top60": 1,
+      "duoi_co_so": 3,
+      "ton_am": 2,
+      "cho_duyet": 4,
+      "load_idx": 12,
+      "tower_state": "ranh_khoe"
+    },
+    {
+      "id": "F7",
+      "num": 7,
+      "sector": "Vàng",
+      "sector_role": "Chuyển tiếp · Trung bình / theo mùa",
+      "boxes": 38,
+      "liters": 2744.3,
+      "dominant_types": [
+        "Box type 5 (30)",
+        "Box type 9 (6)"
+      ],
+      "wms_zones": 84,
+      "wms_loai": "Vật tư",
+      "top60": 0,
+      "duoi_co_so": 2,
+      "ton_am": 2,
+      "cho_duyet": 2,
+      "load_idx": 9,
+      "tower_state": "ranh_khoe"
+    },
+    {
+      "id": "F8",
+      "num": 8,
+      "sector": "Vàng",
+      "sector_role": "Chuyển tiếp · Trung bình / theo mùa",
+      "boxes": 45,
+      "liters": 3428.4,
+      "dominant_types": [
+        "Box type 5 (40)",
+        "Box type 9 (3)"
+      ],
+      "wms_zones": 84,
+      "wms_loai": "Vật tư",
+      "top60": 6,
+      "duoi_co_so": 1,
+      "ton_am": 1,
+      "cho_duyet": 1,
+      "load_idx": 16,
+      "tower_state": "ranh_khoe"
+    },
+    {
+      "id": "F9",
+      "num": 9,
+      "sector": "Đỏ",
+      "sector_role": "Lưu trữ · Ít dùng / dự phòng / nhận hàng",
+      "boxes": 30,
+      "liters": 2453.4,
+      "dominant_types": [
+        "Box type 5 (29)",
+        "Box type 3 (1)"
+      ],
+      "wms_zones": 84,
+      "wms_loai": "Vật tư",
+      "top60": 0,
+      "duoi_co_so": 0,
+      "ton_am": 0,
+      "cho_duyet": 0,
+      "load_idx": 2,
+      "tower_state": "ranh_khoe"
+    },
+    {
+      "id": "F10",
+      "num": 10,
+      "sector": "Đỏ",
+      "sector_role": "Lưu trữ · Ít dùng / dự phòng / nhận hàng",
+      "boxes": 43,
+      "liters": 3355.5,
+      "dominant_types": [
+        "Box type 5 (35)",
+        "Box type 3 (7)"
+      ],
+      "wms_zones": 84,
+      "wms_loai": "Vật tư",
+      "top60": 0,
+      "duoi_co_so": 0,
+      "ton_am": 0,
+      "cho_duyet": 0,
+      "load_idx": 2,
+      "tower_state": "ranh_khoe"
+    },
+    {
+      "id": "F11",
+      "num": 11,
+      "sector": "Đỏ",
+      "sector_role": "Lưu trữ · Ít dùng / dự phòng / nhận hàng",
+      "boxes": 2,
+      "liters": 77.7,
+      "dominant_types": [
+        "Box type 10 (1)",
+        "Box type 9 (1)"
+      ],
+      "wms_zones": 14,
+      "wms_loai": "Vật tư",
+      "top60": 0,
+      "duoi_co_so": 0,
+      "ton_am": 0,
+      "cho_duyet": 0,
+      "load_idx": 0,
+      "tower_state": "ranh_khoe"
+    },
+    {
+      "id": "F12",
+      "num": 12,
+      "sector": "Đỏ",
+      "sector_role": "Lưu trữ · Ít dùng / dự phòng / nhận hàng",
+      "boxes": 9,
+      "liters": 575.2,
+      "dominant_types": [
+        "Box type 3 (8)",
+        "Box type 9 (1)"
+      ],
+      "wms_zones": 126,
+      "wms_loai": "Dùng chung",
+      "top60": 0,
+      "duoi_co_so": 1,
+      "ton_am": 1,
+      "cho_duyet": 1,
+      "load_idx": 6,
+      "tower_state": "ranh_khoe"
+    }
+  ]
+};
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+    document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+    btn.classList.add("active");
+    document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+  });
+});
+
+// TAB 1: ISOMETRIC LYOKO SVG MAP
+var showPortals = true;
+var selectedAisle = "F2";
+
+function stateColor(st) {
+  if (st === "qua_tai") return { fill: "#fb7185", top: "#fda4af", glow: "rgba(251,113,133,0.45)", label: "🔴 Quá tải" };
+  if (st === "can_bang") return { fill: "#fbbf24", top: "#fde68a", glow: "rgba(251,191,36,0.4)", label: "🟡 Cân bằng" };
+  return { fill: "#34d399", top: "#a7f3d0", glow: "rgba(52,211,153,0.35)", label: "🟢 Rảnh khỏe" };
+}
+function sectorAccent(sec) {
+  if (sec === "Xanh") return "#38bdf8";
+  if (sec === "Vàng") return "#fbbf24";
+  return "#fb7185";
+}
+
+function renderLyokoSvg() {
+  var svg = document.getElementById("lyokoSvg");
+  var parts = [];
+  // Defs for glow
+  parts.push('<defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>');
+
+  // Sector ground platforms (Xanh F1-F4, Vàng F5-F8, Đỏ F9-F12)
+  var sectors = [
+    { name: "SECTOR XANH (F1–F4)", sub: "Xương sống · 617 box · 53/60 Top", x: 35, w: 300, color: "#38bdf8" },
+    { name: "SECTOR VÀNG (F5–F8)", sub: "Chuyển tiếp · 170 box · 12.492 L", x: 352, w: 300, color: "#fbbf24" },
+    { name: "SECTOR ĐỎ (F9–F12)", sub: "Lưu trữ & Đệm · 84 box · 0/60 Top", x: 669, w: 300, color: "#fb7185" }
+  ];
+  sectors.forEach(function(sc) {
+    parts.push('<rect x="' + sc.x + '" y="285" width="' + sc.w + '" height="78" rx="14" fill="' + sc.color + '" fill-opacity="0.09" stroke="' + sc.color + '" stroke-opacity="0.45" stroke-width="1.5"/>');
+    parts.push('<text x="' + (sc.x + sc.w / 2) + '" y="330" fill="' + sc.color + '" font-size="13" font-weight="800" text-anchor="middle">' + esc(sc.name) + '</text>');
+    parts.push('<text x="' + (sc.x + sc.w / 2) + '" y="350" fill="#cbd5e1" font-size="11" text-anchor="middle">' + esc(sc.sub) + '</text>');
+  });
+
+  // Portal arcs (Cổng dịch chuyển)
+  var coords = [];
+  LYOKO_DATA.aisles.forEach(function(a, i) {
+    var secIdx = Math.floor(i / 4);
+    var local = i % 4;
+    var baseX = (secIdx === 0 ? 72 : (secIdx === 1 ? 389 : 706)) + local * 72;
+    var baseY = 278;
+    var h = Math.max(22, Math.round((a.boxes / 270) * 195));
+    coords.push({ x: baseX, y: baseY - h, baseY: baseY, a: a, h: h });
+  });
+
+  if (showPortals) {
+    // Main Door portal at left connecting to F1, F2, F5, F10, F12 buffer
+    parts.push('<circle cx="24" cy="240" r="10" fill="#22d3ee" filter="url(#glow)"/>');
+    parts.push('<text x="24" y="218" fill="#67e8f9" font-size="10" font-weight="700" text-anchor="middle">CỬA</text>');
+    var arcs = [
+      { d: "M 24 240 Q 55 110 " + coords[1].x + " " + coords[1].y, c: "#38bdf8" },
+      { d: "M " + coords[1].x + " " + coords[1].y + " Q 330 22 " + coords[4].x + " " + coords[4].y, c: "#fbbf24" },
+      { d: "M " + coords[0].x + " " + coords[0].y + " Q 480 4 " + coords[9].x + " " + coords[9].y, c: "#2dd4bf" },
+      { d: "M " + coords[4].x + " " + coords[4].y + " Q 650 55 " + coords[11].x + " " + coords[11].y, c: "#fb7185" }
+    ];
+    arcs.forEach(function(ar) {
+      parts.push('<path d="' + ar.d + '" fill="none" stroke="' + ar.c + '" stroke-width="2.2" stroke-opacity="0.72" class="portal-arc"/>');
+    });
+  }
+
+  // Draw 12 Isometric Energy Towers
+  coords.forEach(function(p) {
+    var a = p.a;
+    var sc = stateColor(a.tower_state);
+    var isSel = a.id === selectedAisle;
+    var w = 44;
+    var x0 = p.x - w / 2;
+    var yTop = p.y;
+    var yBot = p.baseY;
+    var strokeC = isSel ? "#fff" : sectorAccent(a.sector);
+    var strokeW = isSel ? 2.6 : 1;
+
+    parts.push('<g class="tower-node" onclick="pickAisle(\'' + a.id + '\')">');
+    // Shadow ellipse
+    parts.push('<ellipse cx="' + p.x + '" cy="' + (yBot + 2) + '" rx="24" ry="7" fill="' + sc.fill + '" fill-opacity="0.2"/>');
+    // Tower body (front + isometric side + glowing cap)
+    parts.push('<polygon points="' + x0 + ',' + yBot + ' ' + x0 + ',' + yTop + ' ' + (x0 + 30) + ',' + yTop + ' ' + (x0 + 30) + ',' + yBot + '" fill="' + sc.fill + '" fill-opacity="0.58" stroke="' + strokeC + '" stroke-width="' + strokeW + '"/>');
+    parts.push('<polygon points="' + (x0 + 30) + ',' + yBot + ' ' + (x0 + 30) + ',' + yTop + ' ' + (x0 + 44) + ',' + (yTop - 10) + ' ' + (x0 + 44) + ',' + (yBot - 10) + '" fill="' + sc.fill + '" fill-opacity="0.34" stroke="' + strokeC + '" stroke-width="' + strokeW + '"/>');
+    parts.push('<polygon points="' + x0 + ',' + yTop + ' ' + (x0 + 14) + ',' + (yTop - 10) + ' ' + (x0 + 44) + ',' + (yTop - 10) + ' ' + (x0 + 30) + ',' + yTop + '" fill="' + sc.top + '" stroke="' + strokeC + '" stroke-width="' + strokeW + '"/>');
+    // Load bar label above tower
+    parts.push('<text x="' + p.x + '" y="' + (yTop - 16) + '" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">' + a.boxes + 'b</text>');
+    parts.push('<text x="' + p.x + '" y="' + (yBot + 19) + '" fill="' + (isSel ? "#38bdf8" : "#f8fafc") + '" font-size="12" font-weight="800" text-anchor="middle">' + a.id + '</text>');
+    if (a.id === "F12") {
+      parts.push('<text x="' + p.x + '" y="' + (yTop - 30) + '" fill="#34d399" font-size="10" font-weight="800" text-anchor="middle">BUFFER</text>');
+    }
+    if (a.ton_am > 0) {
+      parts.push('<circle cx="' + (x0 + 36) + '" cy="' + (yTop - 6) + '" r="5" fill="#fb7185"/>');
+    }
+    parts.push('</g>');
+  });
+
+  svg.innerHTML = parts.join("");
+}
+
+window.pickAisle = function(id) {
+  selectedAisle = id;
+  renderLyokoSvg();
+  renderAisleDetail();
+};
+
+function renderAisleDetail() {
+  var a = LYOKO_DATA.aisles.filter(function(x) { return x.id === selectedAisle; })[0] || LYOKO_DATA.aisles[0];
+  var sc = stateColor(a.tower_state);
+  var advise = "";
+  if (a.id === "F2") {
+    advise = "🔥 <b>Điểm nghẽn #1 toàn kho:</b> 270 box nhỏ nhưng chỉ 3.002,8 L, đang gánh 702 vị trí WMS + 25 món Top 60 + 6 Tồn âm. Nên dời dần đồ ít dùng sang <b>F5</b> hoặc <b>F10</b>!";
+  } else if (a.id === "F1") {
+    advise = "🔥 <b>Điểm nghẽn #2:</b> 21 món Top 60 và <b>23 mã Dưới cơ số</b> tập trung ở đây. Chìa khóa: bổ sung dự trù cơ số + dời hàng Cấp 3–4 ít lấy.";
+  } else if (a.id === "F12") {
+    advise = "🟩 <b>Bãi đệm chiến lược (Slot Trống 15-Puzzle):</b> Dùng ô trống ở F12 (như <code>F12.1.3.4</code>) làm bệ chuyển tiếp khi hoán vị vòng F1/F2 ↔ F5/F10.";
+  } else if (a.sector === "Vàng" || a.sector === "Đỏ") {
+    advise = "💎 <b>Khoang năng lượng dư thừa:</b> Thể tích <code>" + a.liters + " L</code> nhưng tải rất thấp (" + a.load_idx + "). Rất lý tưởng để đón vật tư Cấp 3–4 từ F1–F2 giãn ra!";
+  } else {
+    advise = "Giữ đúng vai trò <b>Sector " + a.sector + "</b>, theo dõi cân đối tải định kỳ.";
+  }
+
+  document.getElementById("aisleDetailCard").innerHTML =
+    '<h2><span>📡 Trạm Năng Lượng: ' + esc(a.id) + ' — Sector ' + esc(a.sector) + '</span><span class="badge">' + esc(sc.label) + '</span></h2>' +
+    '<div class="grid3" style="margin-bottom:10px;">' +
+      '<div class="kpi"><div class="muted">Box vật lý (v5)</div><div class="kpi-val" style="color:' + sectorAccent(a.sector) + ';">' + a.boxes + '</div><div class="muted">' + a.liters + ' L lòng tổng</div></div>' +
+      '<div class="kpi"><div class="muted">Vị trí WMS</div><div class="kpi-val" style="color:var(--cyan);">' + a.wms_zones + '</div><div class="muted">' + esc(a.wms_loai) + '</div></div>' +
+      '<div class="kpi"><div class="muted">Chỉ số áp lực</div><div class="kpi-val" style="color:' + sc.fill + ';">' + a.load_idx + '</div><div class="muted">Top 60: <b>' + a.top60 + '</b> · Âm: <b>' + a.ton_am + '</b></div></div>' +
+    '</div>' +
+    '<div style="font-size:0.84rem; margin-bottom:8px;">' +
+      '<b>Vai trò:</b> ' + esc(a.sector_role) + '<br>' +
+      '<b>Loại box chính:</b> ' + esc(a.dominant_types.join(", ") || "Chưa có box") + '<br>' +
+      '<b>Cảnh báo XANA:</b> Dưới cơ số <b>' + a.duoi_co_so + '</b> · Tồn âm <b>' + a.ton_am + '</b> · Chờ duyệt <b>' + a.cho_duyet + '</b>' +
+    '</div>' +
+    '<div class="notice" style="margin-bottom:0;">' + advise + '</div>';
+}
+
+document.getElementById("btnTogglePortals").addEventListener("click", function() {
+  showPortals = !showPortals;
+  renderLyokoSvg();
+});
+
+// TAB 2: 15-PUZZLE (4x3 = 11 TILES + 1 BUFFER) WITH BFS SHORTEST-PATH SOLVER
+var PZ_GOAL = [
+  { id: 1, title: "Khí nén F1", sub: "Cấp 1 · Xanh", cls: "sec-xanh" },
+  { id: 2, title: "Ốc vít/Bulong", sub: "Cấp 1 · Xanh", cls: "sec-xanh" },
+  { id: 3, title: "Cảm biến/Đầu nối", sub: "Cấp 2 · Xanh", cls: "sec-xanh" },
+  { id: 4, title: "Van điện từ", sub: "Cấp 2 · Xanh", cls: "sec-xanh" },
+  { id: 5, title: "Bộ lọc/Điều áp", sub: "Cấp 3 · Vàng", cls: "sec-vang" },
+  { id: 6, title: "Xi lanh ADN", sub: "Cấp 3 · Vàng", cls: "sec-vang" },
+  { id: 7, title: "Thiết bị điện", sub: "Cấp 3 · Vàng", cls: "sec-vang" },
+  { id: 8, title: "Vật tư HVAC", sub: "Cấp 2 · Vàng", cls: "sec-vang" },
+  { id: 9, title: "Bơm dự phòng", sub: "Cấp 4 · Đỏ", cls: "sec-do" },
+  { id: 10, title: "Khuôn PANTO", sub: "Cấp 4 · Đỏ", cls: "sec-do" },
+  { id: 11, title: "Chờ thanh lý", sub: "Lưu trữ · Đỏ", cls: "sec-do" },
+  { id: 0, title: "SLOT ĐỆM", sub: "Trống F12", cls: "empty" }
+];
+var pzState = PZ_GOAL.map(function(x) { return x.id; });
+var pzMoves = 0;
+var bfsPlan = [];
+var bfsPtr = 0;
+
+function goalKey() { return "1,2,3,4,5,6,7,8,9,10,11,0"; }
+function getNeighbors(idx) {
+  var r = Math.floor(idx / 4), c = idx % 4, res = [];
+  if (r > 0) res.push(idx - 4);
+  if (r < 2) res.push(idx + 4);
+  if (c > 0) res.push(idx - 1);
+  if (c < 3) res.push(idx + 1);
+  return res;
+}
+function tileObj(id) {
+  for (var i = 0; i < PZ_GOAL.length; i++) if (PZ_GOAL[i].id === id) return PZ_GOAL[i];
+  return PZ_GOAL[11];
+}
+function renderPuzzle() {
+  var emptyIdx = pzState.indexOf(0);
+  var nbrs = getNeighbors(emptyIdx);
+  document.getElementById("pzMovesBadge").textContent = "Bước: " + pzMoves;
+  document.getElementById("pzGrid").innerHTML = pzState.map(function(tid, idx) {
+    var obj = tileObj(tid);
+    var can = tid !== 0 && nbrs.indexOf(idx) !== -1;
+    return '<button type="button" class="pz-tile ' + obj.cls + (can ? ' can-move' : '') + '" onclick="slideTile(' + idx + ')">' +
+      '<span>' + esc(obj.title) + '</span>' +
+      '<small>' + esc(obj.sub) + '</small>' +
+    '</button>';
+  }).join("");
+
+  if (pzState.join(",") === goalKey()) {
+    document.getElementById("pzStatus").innerHTML = "🎉 <b>ĐÃ VỀ ĐÍCH LYOKO!</b> Xanh (F1–F4) · Vàng (F5–F8) · Đỏ (F9–F12) · Slot đệm sẵn sàng.";
+  }
+}
+
+window.slideTile = function(idx) {
+  var emptyIdx = pzState.indexOf(0);
+  if (getNeighbors(emptyIdx).indexOf(idx) === -1) return;
+  pzState[emptyIdx] = pzState[idx];
+  pzState[idx] = 0;
+  pzMoves++;
+  bfsPlan = [];
+  bfsPtr = 0;
+  document.getElementById("btnStepSolve").disabled = true;
+  renderPuzzle();
+};
+
+document.getElementById("btnResetGoal").addEventListener("click", function() {
+  pzState = PZ_GOAL.map(function(x) { return x.id; });
+  pzMoves = 0;
+  bfsPlan = [];
+  bfsPtr = 0;
+  document.getElementById("btnStepSolve").disabled = true;
+  renderPuzzle();
+});
+
+document.getElementById("btnScramble").addEventListener("click", function() {
+  pzState = PZ_GOAL.map(function(x) { return x.id; });
+  var prevEmpty = -1;
+  var steps = 6;
+  for (var s = 0; s < steps; s++) {
+    var e = pzState.indexOf(0);
+    var nbrs = getNeighbors(e).filter(function(x) { return x !== prevEmpty; });
+    var pick = nbrs[Math.floor(Math.random() * nbrs.length)];
+    pzState[e] = pzState[pick];
+    pzState[pick] = 0;
+    prevEmpty = e;
+  }
+  pzMoves = 0;
+  bfsPlan = [];
+  bfsPtr = 0;
+  document.getElementById("btnStepSolve").disabled = true;
+  document.getElementById("pzStatus").innerHTML = "Đã xáo trộn <b>" + steps + " bước hợp lệ</b>. Bạn thử tự đẩy về đích hoặc bấm <b>Tự giải ít bước nhất (BFS)</b>!";
+  renderPuzzle();
+});
+
+// Exact Breadth-First Search shortest path solver
+function solveBFS(startArr, maxStates) {
+  var target = goalKey();
+  var startKey = startArr.join(",");
+  if (startKey === target) return [];
+  var queue = [{ state: startArr.slice(), path: [] }];
+  var visited = {};
+  visited[startKey] = true;
+  var head = 0;
+  while (head < queue.length && head < (maxStates || 40000)) {
+    var cur = queue[head++];
+    var e = cur.state.indexOf(0);
+    var nbrs = getNeighbors(e);
+    for (var i = 0; i < nbrs.length; i++) {
+      var nb = nbrs[i];
+      var next = cur.state.slice();
+      next[e] = next[nb];
+      next[nb] = 0;
+      var k = next.join(",");
+      if (visited[k]) continue;
+      var np = cur.path.concat([nb]);
+      if (k === target) return np;
+      visited[k] = true;
+      queue.push({ state: next, path: np });
+    }
+  }
+  return null;
+}
+
+document.getElementById("btnSolveBFS").addEventListener("click", function() {
+  var path = solveBFS(pzState, 40000);
+  if (path === null) {
+    document.getElementById("pzStatus").innerHTML = "⚠️ Quá xa để giải nhanh trên điện thoại — bấm <b>Xáo trộn (6–7 bước)</b> rồi giải lại nhé!";
+    return;
+  }
+  if (path.length === 0) {
+    document.getElementById("pzStatus").innerHTML = "✅ Đã ở đúng đích Lyoko rồi (0 bước)!";
+    return;
+  }
+  bfsPlan = path;
+  bfsPtr = 0;
+  document.getElementById("btnStepSolve").disabled = false;
+  document.getElementById("pzStatus").innerHTML = "🤖 <b>BFS tìm được đường ngắn nhất: " + path.length + " bước!</b> Bấm <b>⏭ Bước tiếp</b> từng nhịp để xem cách trượt từng ô vào Slot Đệm.";
+});
+
+document.getElementById("btnStepSolve").addEventListener("click", function() {
+  if (bfsPtr >= bfsPlan.length) return;
+  var moveIdx = bfsPlan[bfsPtr++];
+  var e = pzState.indexOf(0);
+  var movedName = tileObj(pzState[moveIdx]).title;
+  pzState[e] = pzState[moveIdx];
+  pzState[moveIdx] = 0;
+  pzMoves++;
+  renderPuzzle();
+  if (bfsPtr >= bfsPlan.length) {
+    this.disabled = true;
+  } else {
+    document.getElementById("pzStatus").innerHTML = "Bước " + bfsPtr + "/" + bfsPlan.length + ": Đẩy <b>" + esc(movedName) + "</b> vào Slot Trống Đệm → bấm tiếp!";
+  }
+});
+
+// Real Cycle-Swap Demo (N + c moves with 1 Buffer Slot)
+function buildCycleDemo(variant) {
+  var moves = variant === 1 ? [
+    "<b>Bước 1:</b> Nhấc <b>Bơm dự phòng ít dùng</b> (đang nằm ở <code>F2.1</code>) → cất tạm vào <code>BUFFER F12.1.3.4</code>.",
+    "<b>Bước 2:</b> Bê <b>Khí nén F1.1.1 đang quá tải</b> (chia bớt mã Cấp 2) → đặt vào chỗ vừa trống ở <code>F2.1</code>.",
+    "<b>Bước 3:</b> Bê <b>Bộ điều áp LR dự phòng</b> (đang nằm nhầm ở <code>F1.2</code>) → chuyển sang khoang rộng <code>F5</code> (3.769 L).",
+    "<b>Bước 4:</b> Chuyển <b>Ống PVC / Van nước ít lấy</b> từ <code>F1.2</code> → chuyển sang <code>F10</code> (3.355 L).",
+    "<b>Bước 5:</b> Bê <b>Bơm dự phòng</b> từ <code>BUFFER F12.1.3.4</code> → đặt dứt điểm vào <code>F9</code> (Sector Đỏ · Tầng 1 chịu tải)!",
+    "<b>✅ Kết quả:</b> 5 lượt bê (tức <b>N + 1</b>), <b>không bao giờ tắc nghẽn</b>, ô <code>F12.1.3.4</code> lại trống nguyên để dùng cho đợt kế!"
+  ] : [
+    "<b>Bước 1:</b> Đưa <b>Khuôn cũ / Bơm hỏng chờ sửa</b> ở <code>F1.1</code> → ra <code>BUFFER F12.1.3.4</code>.",
+    "<b>Bước 2:</b> Đưa <b>Thùng Co/Nối khí nén Top 60</b> đang kẹt trên cao → hạ xuống tầm tay <code>F1.1</code> (Tầng 2).",
+    "<b>Bước 3:</b> Chuyển <b>Linh kiện Cấp 3 (Xi lanh dự phòng)</b> từ <code>F2.2</code> → dời sang <code>F5</code>.",
+    "<b>Bước 4:</b> Nhấc <b>Khuôn cũ / Bơm hỏng</b> từ <code>BUFFER</code> → đưa về <code>F10</code> (Sector Đỏ · Tầng 1).",
+    "<b>✅ Kết quả:</b> Chỉ 4 lượt bê với đúng <b>1 slot đệm</b> — hoàn tất một vòng đổi mà lối đi vẫn sạch bóng!"
+  ];
+  document.getElementById("cycleStepsOut").innerHTML = moves.map(function(m) {
+    return '<div class="step-card">' + m + '</div>';
+  }).join("");
+}
+var cycVar = 1;
+document.getElementById("btnRunCycleDemo").addEventListener("click", function() {
+  cycVar = cycVar === 1 ? 2 : 1;
+  buildCycleDemo(cycVar);
+});
+
+// TAB 3: WEIGHTED MATRIX SOLVER X
+var ITEMS_SAMPLE = [
+  { name: "Co/Tê khí nén (QST-16, 16R17)", cap: 1, freq: 95, std: 90, dept: 95, mach: 70, weight: 15, bulk: 20, tier: "Tầng 2–3 (Vừa tầm tay)" },
+  { name: "Ốc vít M5/M8, Dây rút 1 tấc", cap: 1, freq: 90, std: 95, dept: 85, mach: 50, weight: 20, bulk: 15, tier: "Tầng 2–3 (Hộp chia ngăn)" },
+  { name: "Van điện từ MFH-5-1/4 & VT307", cap: 2, freq: 65, std: 85, dept: 75, mach: 85, weight: 40, bulk: 35, tier: "Tầng 3 (Nhẹ–Vừa)" },
+  { name: "Cảm biến / Biến trở 504", cap: 2, freq: 50, std: 80, dept: 65, mach: 80, weight: 15, bulk: 20, tier: "Tầng 4 (Nhẹ, chống va đập)" },
+  { name: "Bộ lọc – điều áp FRC-1/2-MIDI", cap: 3, freq: 38, std: 75, dept: 60, mach: 70, weight: 65, bulk: 75, tier: "Tầng 1–2 (Khá nặng)" },
+  { name: "Van điều áp LR-1/4-D-O-MINI", cap: 3, freq: 35, std: 75, dept: 55, mach: 65, weight: 45, bulk: 60, tier: "Tầng 2–3 (Vừa)" },
+  { name: "Xi lanh ADN-20-5-I-P-A", cap: 3, freq: 30, std: 70, dept: 50, mach: 85, weight: 55, bulk: 60, tier: "Tầng 2 (Vừa–Nặng)" },
+  { name: "Đèn LED 1.2m 30W (HVAC)", cap: 2, freq: 55, std: 60, dept: 80, mach: 40, weight: 30, bulk: 85, tier: "Tầng 5–6 (Nhẹ nhưng dài)" },
+  { name: "Bơm nhu động Watson Marlow", cap: 4, freq: 12, std: 45, dept: 40, mach: 90, weight: 95, bulk: 90, tier: "Tầng 1 (Nặng — chịu tải)" },
+  { name: "Khuôn PANTO / Bạc đạn dự phòng", cap: 4, freq: 10, std: 50, dept: 35, mach: 85, weight: 90, bulk: 85, tier: "Tầng 1 (Nặng — cố định)" }
+];
+
+function calcMatrix() {
+  var w1 = Number(document.getElementById("w1").value);
+  var w2 = Number(document.getElementById("w2").value);
+  var w3 = Number(document.getElementById("w3").value);
+  var w4 = Number(document.getElementById("w4").value);
+  var w5 = Number(document.getElementById("w5").value);
+  var w6 = Number(document.getElementById("w6").value);
+  var sum = w1 + w2 + w3 + w4 + w5 + w6 || 1;
+  [w1, w2, w3, w4, w5, w6].forEach(function(v, i) {
+    document.getElementById("lblW" + (i + 1)).textContent = String(Math.round((v / sum) * 100));
+  });
+
+  // Compute score to keep in Sector Xanh (pull score) vs push to Vàng/Đỏ (spread score)
+  var rows = ITEMS_SAMPLE.map(function(it) {
+    var pull = (w1 * it.freq + w3 * it.dept + w4 * it.mach * 0.6) / sum;
+    var spread = (w6 * it.bulk + w5 * it.weight * 0.8 + w2 * (100 - it.freq) * 0.6) / sum;
+    var score = pull - spread * 0.55;
+    var rec, cls, why;
+    if (score >= 28 || (it.freq >= 85 && w1 >= 20)) {
+      rec = "🟦 Sector Xanh · F1–F2";
+      cls = "b-blue";
+      why = "Tần suất cao / sát đội kỹ thuật";
+    } else if (score >= 5) {
+      rec = it.std >= 75 && w2 >= 25 ? "🟦/🟨 F3–F5 (gần ranh Xanh–Vàng)" : "🟨 Sector Vàng · F5–F8";
+      cls = "b-amber";
+      why = "Cân bằng dung tích lớn (F5–F8)";
+    } else {
+      rec = "🟥 Sector Đỏ · F9–F10";
+      cls = "b-red";
+      why = "Ít lấy hoặc nặng/cồng kềnh → giải phóng F1–F2";
+    }
+    return '<tr>' +
+      '<td><b>' + esc(it.name) + '</b></td>' +
+      '<td><span class="badge b-violet">Cấp ' + it.cap + '</span></td>' +
+      '<td class="muted">Tần suất: ' + it.freq + ' · Nặng: ' + it.weight + ' · Cồng kềnh: ' + it.bulk + '</td>' +
+      '<td><span class="badge ' + cls + '">' + esc(rec) + '</span></td>' +
+      '<td>' + esc(it.tier) + '</td>' +
+      '<td class="muted">' + esc(why) + '</td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("matrixBody").innerHTML = rows;
+}
+
+["w1", "w2", "w3", "w4", "w5", "w6"].forEach(function(id) {
+  document.getElementById(id).addEventListener("input", calcMatrix);
+});
+document.querySelectorAll(".preset-btn").forEach(function(b) {
+  b.addEventListener("click", function() {
+    var p = b.getAttribute("data-p");
+    var vals = p === "fast" ? [50, 10, 25, 5, 5, 5] : (p === "std" ? [15, 45, 5, 10, 15, 10] : [30, 25, 10, 10, 15, 10]);
+    vals.forEach(function(v, i) { document.getElementById("w" + (i + 1)).value = String(v); });
+    calcMatrix();
+  });
+});
+
+renderLyokoSvg();
+renderAisleDetail();
+renderPuzzle();
+buildCycleDemo(1);
+calcMatrix();
+</script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Truy Xuất Nguồn Gốc: PN · Serial · Lot/Series · ĐVT Kép (NHÁP)</title>
+<style>
+  :root {
+    --bg: #050a18; --card: #0f1b38; --card2: #081026;
+    --border: rgba(148,163,184,0.24); --text: #f8fafc; --muted: #94a3b8;
+    --cyan: #38bdf8; --teal: #2dd4bf; --amber: #fbbf24; --red: #fb7185; --green: #34d399; --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px 12px 64px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.48; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  h1 { margin: 0 0 4px; font-size: 1.18rem; }
+  h2 { margin: 0 0 10px; font-size: 0.98rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .muted { color: var(--muted); font-size: 0.83rem; }
+  .notice { border-radius: 11px; padding: 10px 12px; border: 1px solid rgba(56,189,248,0.4); background: rgba(56,189,248,0.1); font-size: 0.84rem; margin-bottom: 12px; }
+  .notice.warn { border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.1); color: #fef3c7; }
+  .notice.danger { border-color: rgba(251,113,133,0.5); background: rgba(251,113,133,0.12); color: #ffe4e6; }
+
+  .search-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input, select { background: var(--card2); color: #fff; border: 1px solid rgba(148,163,184,0.34); border-radius: 10px; padding: 9px 11px; font-size: 0.88rem; }
+  .search-bar input { flex: 1 1 240px; }
+  .btn { border: 1px solid var(--border); background: #142449; color: #fff; border-radius: 10px; padding: 9px 12px; font-size: 0.83rem; font-weight: 700; cursor: pointer; }
+  .btn-pri { background: linear-gradient(135deg, #0284c7, #0d9488); border-color: var(--cyan); }
+  .btn-sm { padding: 5px 9px; font-size: 0.76rem; border-radius: 8px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; border: 1px solid var(--border); background: var(--card2); }
+  .b-cyan { color: var(--cyan); border-color: rgba(56,189,248,0.42); }
+  .b-amber { color: var(--amber); border-color: rgba(251,191,36,0.45); }
+  .b-red { color: var(--red); border-color: rgba(251,113,133,0.5); background: rgba(251,113,133,0.12); }
+  .b-green { color: var(--green); border-color: rgba(52,211,153,0.45); }
+  .b-violet { color: var(--violet); border-color: rgba(167,139,250,0.45); }
+
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .def-box { background: var(--card2); border: 1px solid var(--border); border-radius: 11px; padding: 10px; font-size: 0.82rem; }
+  .def-box b { color: var(--cyan); display: block; margin-bottom: 3px; }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { padding: 8px 9px; border-bottom: 1px solid rgba(148,163,184,0.14); text-align: left; vertical-align: top; }
+  th { background: var(--card2); color: #93c5fd; font-size: 0.72rem; text-transform: uppercase; white-space: nowrap; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .miss { color: var(--amber); font-style: italic; }
+  .dup-row { background: rgba(251,113,133,0.1); }
+  .uom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <p style="margin:0 0 6px"><a href="index.html" style="color:#38bdf8">← Về kho</a> · <b>BẢN NHÁP</b> — dữ liệu minh hoạ, chưa nối Sheet</p><h1>🔍 Truy Xuất Nguồn Gốc: Part Number · Serial · Lot/Series · Mat.-No. (NHÁP)</h1>
+    <div class="muted">
+      Nối dữ liệu thật từ WMS (<b>1.680</b> PN gợi ý + <b>531</b> dòng PN gốc trong 4.122 mã) ↔ GitHub <code>KHO_KK</code> ↔ Máy móc.
+      <b>Quy tắc tuyệt đối:</b> KHÔNG tự bịa serial/PN/lot — chỗ nào chưa có trên tem thật ghi rõ <i>“Chưa có dữ liệu”</i>.
+    </div>
+  </div>
+
+  <!-- 4-FIELD CHEAT SHEET -->
+  <div class="grid4">
+    <div class="def-box"><b>Part Number (PN)</b>Mã sản phẩm của hãng (<code>DSR-25-180-P</code>, <code>LM16UU</code>). Dùng mua hàng, tra datasheet, đối chiếu WMS.</div>
+    <div class="def-box"><b>Serial Number (S/N)</b>Số duy nhất từng cái (chỉ dùng cho thiết bị/cảm biến/hàng có tem serial thật). Bạc đạn thường <b>không</b> bắt buộc!</div>
+    <div class="def-box"><b>Lot / Batch / Series</b>Mã lô sản xuất (VD: <code>09-2024</code>). Dùng truy xuất theo lô theo đúng quy ước cũ.</div>
+    <div class="def-box"><b>Mat.-No. (Festo...)</b>Số vật liệu nội bộ hãng (VD: <code>153133</code> của <code>QST-16</code>). Ghi ở Model/Ghi chú — KHÔNG phải serial!</div>
+  </div>
+
+  <!-- SEARCH + VOICE MIC -->
+  <div class="card">
+    <h2>
+      <span>Tìm kiếm mở rộng (gõ PN, Serial, Lot/Series, Mat.-No., KK hoặc nói tiếng Việt)</span>
+      <span class="badge b-cyan">Tích hợp tim_kiem_giong_noi_nhap.js</span>
+    </h2>
+    <div class="search-bar">
+      <input type="text" id="qSearch" placeholder="VD: DSR-25-180-P, 153133, SKF 6202-2Z, EGH111F031, KK-0125...">
+      <button type="button" class="btn" id="btnMic">🎤 Nói</button>
+      <select id="selStatus">
+        <option value="all">Mọi trạng thái</option>
+        <option value="trong_kho">Trong kho</option>
+        <option value="da_xuat">Đã xuất</option>
+        <option value="dang_sua">Đang sửa</option>
+        <option value="chua_xac_nhan">Chưa có dữ liệu serial/lô</option>
+      </select>
+      <button type="button" class="btn btn-pri" id="btnExportCSV">⬇️ Xuất CSV mẫu</button>
+    </div>
+    <div id="micStatus" class="muted" style="margin-top:6px;">Bấm 🎤 (trên GitHub Pages HTTPS / Safari / Chrome) để tìm bằng giọng nói tiếng Việt.</div>
+  </div>
+
+  <div id="dupAlert" class="notice danger" style="display:none;"></div>
+
+  <!-- TRACEABILITY TABLE -->
+  <div class="card">
+    <h2>
+      <span>📋 Sổ Truy Xuất &amp; Serial (bạc đạn mặc định tắt ô serial)</span>
+      <span class="badge b-amber" id="cntRows">0 dòng</span>
+    </h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>KK / WMS</th>
+            <th>Tên vật tư &amp; Lưu ý</th>
+            <th>Part Number · Mat.-No.</th>
+            <th>Lot / Series</th>
+            <th>Serial thật (ngăn bởi <code>;</code>)</th>
+            <th>Trạng thái &amp; Vị trí</th>
+          </tr>
+        </thead>
+        <tbody id="tbTrace"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LIVE DEMO: UOM CONVERSION MODULE -->
+  <div class="card">
+    <h2>
+      <span>⚖️ Thử nhanh module Quy Đổi ĐVT Kép (<code>uom_conversion_nhap.js</code>)</span>
+      <span class="badge b-green">Không dùng Lbs/Pao</span>
+    </h2>
+    <div class="search-bar" style="margin-bottom:10px;">
+      <input type="text" id="qUoM" placeholder="Thử gõ: Can, Kg, Lít, Túi, Sợi, Hộp, Cái, PWT...">
+    </div>
+    <div class="uom-grid" id="uomGrid"></div>
+    <div class="muted" style="margin-top:8px;">⚠️ Hệ số quy đổi của 3 mẫu trên lấy từ ghi chú trao đổi và gắn nhãn <b>CHỜ ĐỐI CHIẾU NHÃN THỰC TẾ</b> (đặc biệt tránh áp nhầm hệ số 1 Hộp = 6 Cái cho mã hộp chỉ có 1 cái!).</div>
+  </div>
+</div>
+
+<script src="./giong_noi.js"></script>
+<script src="./uom_conversion.js"></script>
+<script>
+// Dữ liệu thật lấy từ WMS sạch (M05340, M05315, M06412, M06420, M06920, M06943) & KHO_KK (KK-0125).
+// TUYỆT ĐỐI không bịa serial/lot — mọi serial_list và lot_series khởi tạo rỗng ("Chưa có dữ liệu").
+var TRACE_ITEMS = [
+  {
+    kk: "WMS: M05340", ten: "Xylanh quay FESTO (gộp trùng từ M05388)",
+    part_number: "DSR-25-180-P", mat_no: "", lot_series: "", serial_list: "",
+    has_serial: false, is_bearing: false, nsx: "Festo", ncc: "", vi_tri: "",
+    qr_code: "", status: "trong_kho", note: "Cặp trùng đã phát hiện trong WMS (M05340 giữ, M05388 gộp)."
+  },
+  {
+    kk: "WMS: (15 tên trùng)", ten: "Bạc đạn SKF 6202-2Z",
+    part_number: "6202-2Z", mat_no: "", lot_series: "", serial_list: "",
+    has_serial: false, is_bearing: true, nsx: "SKF", ncc: "", vi_tri: "",
+    qr_code: "", status: "trong_kho", note: "Bạc đạn mặc định quản lý theo PN + Lot + SL, KHÔNG bắt buộc serial."
+  },
+  {
+    kk: "KK-0125", ten: "QST-16 (Tê khí nén cắm nhanh)",
+    part_number: "QST-16", mat_no: "153133", lot_series: "", serial_list: "",
+    has_serial: false, is_bearing: false, nsx: "Festo", ncc: "", vi_tri: "F1.1.1.8",
+    qr_code: "KK-0125", status: "trong_kho", note: "Mat.-No. 153133 (datasheet Festo) ghi ở Model/Ghi chú, không phải serial."
+  },
+  {
+    kk: "WMS: M05315", ten: "Van tạo chân không FESTO",
+    part_number: "VN-10-L-T3-PQ2-VQ2-R01-M", mat_no: "", lot_series: "", serial_list: "",
+    has_serial: false, is_bearing: false, nsx: "Festo", ncc: "", vi_tri: "",
+    qr_code: "", status: "trong_kho", note: "Lưu ý WMS gốc gõ chữ 'RO1' (chữ O) dễ nhận nhầm thành máy RO1 — mã chuẩn là 'R01' (số 0)."
+  },
+  {
+    kk: "WMS: M06412", ten: "PLC máy dập viên Kilian",
+    part_number: "DIO280", mat_no: "", lot_series: "", serial_list: "",
+    has_serial: true, is_bearing: false, nsx: "", ncc: "", vi_tri: "",
+    qr_code: "", status: "trong_kho", note: "Thiết bị điện tử — nên bật kiểm tra serial trên tem thật khi nhập/xuất."
+  },
+  {
+    kk: "WMS: M06420", ten: "Driver máy đóng hộp UHLMANN",
+    part_number: "MR-J3-10A", mat_no: "", lot_series: "", serial_list: "",
+    has_serial: true, is_bearing: false, nsx: "", ncc: "", vi_tri: "",
+    qr_code: "", status: "trong_kho", note: "Thiết bị điện tử — ghi S/N thật từ nhãn máy để truy xuất bảo hành."
+  },
+  {
+    kk: "WMS: M06920", ten: "Sensor nhiệt độ, độ ẩm SAUTER (HVAC1)",
+    part_number: "EGH111F031", mat_no: "", lot_series: "", serial_list: "",
+    has_serial: false, is_bearing: false, nsx: "SAUTER", ncc: "", vi_tri: "",
+    qr_code: "", status: "trong_kho", note: "Chưa có dữ liệu serial/lô."
+  },
+  {
+    kk: "WMS: M06943", ten: "Công tắc hành trình HonYoung (HVAC1)",
+    part_number: "HY-L804", mat_no: "", lot_series: "", serial_list: "",
+    has_serial: false, is_bearing: false, nsx: "HonYoung", ncc: "", vi_tri: "",
+    qr_code: "", status: "trong_kho", note: "Chưa có dữ liệu serial/lô."
+  }
+];
+
+var UOM_DEMO = [
+  {
+    ma: "PWT-SG360", ten: "Hóa chất PWT SpectraGuard 360 (mẫu minh họa)",
+    pack_uom: "Can", base_uom: "Kg", conversion_factor: 20.4,
+    alt_conversion: { uom: "Lít", factor: 18.9 }, packQty: 1,
+    synonyms: ["hóa chất", "RO", "can", "kg", "lít"]
+  },
+  {
+    ma: "CSV-JEG453", ten: "Vật tư đóng túi CSV-JEG453 (mẫu minh họa)",
+    pack_uom: "Túi", base_uom: "Sợi", conversion_factor: 100,
+    alt_conversion: null, baseQty: 150,
+    synonyms: ["túi", "sợi", "dây rút"]
+  },
+  {
+    ma: "NATEC-LM16UU", ten: "Bạc đạn tuyến tính NATEC LM16UU (mẫu minh họa)",
+    pack_uom: "Hộp", base_uom: "Cái", conversion_factor: 6,
+    alt_conversion: null, baseQty: 7,
+    synonyms: ["hộp", "cái", "bạc đạn", "lm16uu"]
+  }
+];
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function findDuplicateSerials(items) {
+  var map = {};
+  var dups = {};
+  items.forEach(function (it) {
+    if (!it.serial_list) return;
+    it.serial_list.split(";").forEach(function (raw) {
+      var sn = raw.trim().toUpperCase();
+      if (!sn) return;
+      if (map[sn]) dups[sn] = (dups[sn] || [map[sn]]).concat([it.kk]);
+      else map[sn] = it.kk;
+    });
+  });
+  return dups;
+}
+
+window.toggleSerialField = function (idx) {
+  TRACE_ITEMS[idx].has_serial = !TRACE_ITEMS[idx].has_serial;
+  renderTrace();
+};
+window.updateSerial = function (idx, val) {
+  TRACE_ITEMS[idx].serial_list = val;
+  renderTrace();
+};
+window.updateLot = function (idx, val) {
+  TRACE_ITEMS[idx].lot_series = val;
+  renderTrace();
+};
+window.updateStatus = function (idx, val) {
+  TRACE_ITEMS[idx].status = val;
+  renderTrace();
+};
+
+function renderTrace() {
+  var q = document.getElementById("qSearch").value.trim().toLowerCase();
+  var stF = document.getElementById("selStatus").value;
+  var dups = findDuplicateSerials(TRACE_ITEMS);
+  var dupKeys = Object.keys(dups);
+  var dupEl = document.getElementById("dupAlert");
+  if (dupKeys.length) {
+    dupEl.style.display = "block";
+    dupEl.innerHTML = "🚨 <b>CẢNH BÁO TRÙNG SERIAL:</b> " + dupKeys.map(function (k) {
+      return "<code>" + esc(k) + "</code> xuất hiện ở " + esc(dups[k].join(", "));
+    }).join(" · ");
+  } else {
+    dupEl.style.display = "none";
+  }
+
+  var filtered = TRACE_ITEMS.map(function (it, idx) { return { it: it, idx: idx }; }).filter(function (o) {
+    var it = o.it;
+    if (stF === "chua_xac_nhan") {
+      if (it.serial_list.trim() && it.lot_series.trim()) return false;
+    } else if (stF !== "all" && it.status !== stF) return false;
+    if (!q) return true;
+    var blob = [it.kk, it.ten, it.part_number, it.mat_no, it.lot_series, it.serial_list, it.nsx, it.vi_tri, it.qr_code].join(" ").toLowerCase();
+    return blob.indexOf(q) !== -1;
+  });
+
+  document.getElementById("cntRows").textContent = filtered.length + " / " + TRACE_ITEMS.length + " dòng";
+  document.getElementById("tbTrace").innerHTML = filtered.map(function (o) {
+    var it = o.it, idx = o.idx;
+    var rowDup = it.serial_list.split(";").some(function (sn) { return !!dups[sn.trim().toUpperCase()]; });
+    var serialCell = it.has_serial
+      ? '<input type="text" class="mono" style="width:100%; min-width:150px; padding:5px 7px; font-size:0.78rem;" value="' + esc(it.serial_list) + '" placeholder="SN1; SN2 (chỉ nhập tem thật)" onchange="updateSerial(' + idx + ', this.value)">' +
+        '<button type="button" class="btn btn-sm" style="margin-top:4px;" onclick="toggleSerialField(' + idx + ')">Ẩn ô serial</button>'
+      : '<div class="miss">Chưa có dữ liệu' + (it.is_bearing ? ' (bạc đạn: mặc định PN + Lot)' : '') + '</div>' +
+        '<button type="button" class="btn btn-sm" style="margin-top:4px;" onclick="toggleSerialField(' + idx + ')">+ Món này có serial riêng</button>';
+
+    return '<tr class="' + (rowDup ? 'dup-row' : '') + '">' +
+      '<td class="mono"><b>' + esc(it.kk) + '</b>' + (it.nsx ? '<div class="muted">' + esc(it.nsx) + '</div>' : '<div class="miss">NSX: Chưa có</div>') + '</td>' +
+      '<td><b>' + esc(it.ten) + '</b><div class="muted" style="font-size:0.76rem;">' + esc(it.note) + '</div></td>' +
+      '<td class="mono"><div>PN: <b>' + esc(it.part_number || "Chưa có") + '</b></div><div class="muted">Mat.-No.: ' + (it.mat_no ? esc(it.mat_no) : '<span class="miss">Chưa có dữ liệu</span>') + '</div></td>' +
+      '<td><input type="text" class="mono" style="width:120px; padding:5px 7px; font-size:0.78rem;" value="' + esc(it.lot_series) + '" placeholder="Chưa có" onchange="updateLot(' + idx + ', this.value)"></td>' +
+      '<td>' + serialCell + '</td>' +
+      '<td><select style="padding:5px 7px; font-size:0.76rem;" onchange="updateStatus(' + idx + ', this.value)">' +
+        '<option value="trong_kho"' + (it.status === "trong_kho" ? " selected" : "") + '>Trong kho</option>' +
+        '<option value="da_xuat"' + (it.status === "da_xuat" ? " selected" : "") + '>Đã xuất</option>' +
+        '<option value="dang_sua"' + (it.status === "dang_sua" ? " selected" : "") + '>Đang sửa</option>' +
+      '</select><div class="muted" style="margin-top:4px;">Ô: ' + (it.vi_tri ? esc(it.vi_tri) : '<span class="miss">Chưa gán</span>') + '</div></td>' +
+    '</tr>';
+  }).join("");
+}
+
+function renderUoM() {
+  var q = document.getElementById("qUoM").value.trim();
+  var list = window.KhoUoM ? window.KhoUoM.searchByUoM(UOM_DEMO, q) : UOM_DEMO;
+  document.getElementById("uomGrid").innerHTML = list.map(function (it) {
+    var dual = window.KhoUoM
+      ? window.KhoUoM.formatDualStock(it, it.packQty != null ? { packQty: it.packQty } : { baseQty: it.baseQty })
+      : "";
+    return '<div class="def-box">' +
+      '<div style="display:flex; justify-content:space-between; gap:6px;"><b class="mono">' + esc(it.ma) + '</b><span class="badge b-amber">Mẫu</span></div>' +
+      '<div style="font-size:0.83rem; margin:3px 0 5px;">' + esc(it.ten) + '</div>' +
+      '<div class="badge b-cyan" style="font-size:0.78rem; padding:4px 9px;">' + esc(dual) + '</div>' +
+      '<div class="muted" style="margin-top:5px;">Đóng gói: <b>' + esc(it.pack_uom) + '</b> ↔ Lẻ: <b>' + esc(it.base_uom) + '</b> (×' + it.conversion_factor + ')</div>' +
+    '</div>';
+  }).join("");
+}
+
+document.getElementById("qSearch").addEventListener("input", renderTrace);
+document.getElementById("selStatus").addEventListener("change", renderTrace);
+document.getElementById("qUoM").addEventListener("input", renderUoM);
+
+// Attach Voice Search
+if (window.KhoVoiceSearch) {
+  window.KhoVoiceSearch.attach({
+    input: document.getElementById("qSearch"),
+    button: document.getElementById("btnMic"),
+    statusEl: document.getElementById("micStatus"),
+    onResult: function () { renderTrace(); }
+  });
+}
+
+// Export CSV
+document.getElementById("btnExportCSV").addEventListener("click", function () {
+  var headers = ["kk_wms", "ten_vat_tu", "part_number", "mat_no", "lot_series", "serial_list", "has_serial", "nsx", "vi_tri", "qr_code", "status"];
+  function cell(v) {
+    var s = String(v == null ? "" : v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  var lines = [headers.join(",")];
+  TRACE_ITEMS.forEach(function (it) {
+    lines.push([it.kk, it.ten, it.part_number, it.mat_no, it.lot_series, it.serial_list, it.has_serial ? "CO" : "KHONG", it.nsx, it.vi_tri, it.qr_code, it.status].map(cell).join(","));
+  });
+  var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "mau_truy_xuat_pn_serial_lot.csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+});
+
+renderTrace();
+renderUoM();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mắt Thần Kaizen — tự quét lỗi</title>
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--fg:#14203d;--mut:#5b6b8c;--bd:#cfd8ea;--red:#c62840;--yel:#a86a00;--grn:#12805c;--acc:#1d4ed8}
+@media(prefers-color-scheme:dark){:root{--bg:#050a18;--card:#0f1b38;--fg:#f1f5f9;--mut:#9fb0d0;--bd:#2c3d6a;--red:#fb7185;--yel:#fbbf24;--grn:#34d399;--acc:#60a5fa}}
+*{box-sizing:border-box}body{margin:0;padding:14px 16px 60px;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.w{max-width:900px;margin:0 auto}.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+h1{font-size:19px;margin:0 0 4px}.m{color:var(--mut);font-size:13px}.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,a.b{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--acc);background:transparent;color:var(--fg);font:600 14px inherit;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button.p{background:var(--acc);color:#fff}.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.k div{border:1px solid var(--bd);border-radius:10px;padding:8px}.k b{display:block;font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}.sc{overflow-x:auto}
+textarea{width:100%;min-height:150px;background:transparent;color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:8px;font:12px ui-monospace,Menlo,monospace}
+.red{color:var(--red)}.yel{color:var(--yel)}.grn{color:var(--grn)}
+</style></head><body><div class="w">
+<div class="c"><h1>👁️ Mắt Thần Kaizen — tự quét lỗi dữ liệu</h1>
+<div class="m">Chỉ <b>quét và báo cáo</b>, KHÔNG tự sửa dữ liệu. Tốn 0 token để dò lỗi; bấm Copy rồi dán cho Claude khi cần sửa (Claude đề xuất → Lợi duyệt → mới làm). Quét theo dữ liệu đóng gói trong <code>data.js</code> + <code>kho_bosung.js</code>; dữ liệu Google Sheet chưa quét ở đây.</div>
+<div class="r"><button class="p" id="go">🔍 Quét lại</button><button id="cp">📋 Copy báo cáo gửi AI</button><button id="dl">⬇️ Tải bug_report.json</button><a class="b" href="index.html">← Về kho</a></div></div>
+<div class="c k"><div><span class="m">Đã quét</span><b id="n">0</b></div><div><span class="m">🔴 Nặng</span><b class="red" id="r">0</b></div><div><span class="m">🟡 Cần bổ sung</span><b class="yel" id="y">0</b></div><div><span class="m">Trạng thái</span><b id="s">—</b></div></div>
+<div class="c"><b>Tóm tắt theo nhóm lỗi</b><div class="sc"><table><thead><tr><th>Mức</th><th>Loại</th><th>SL</th><th>Ví dụ</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="c"><b>Báo cáo ngắn gửi Claude</b><textarea id="tx" readonly></textarea><div class="m" id="msg"></div></div>
+</div>
+<script src="data.js"></script><script src="kho_bosung.js"></script><script src="kaizen_selfcheck.js"></script>
+<script>
+var rep=null;function E(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function run(){var rows=(window.KHO_DATA&&KHO_DATA.rows)||[];rep=KaizenSelfCheck.scan({items:rows});
+ n.textContent=rep.items_checked;r.textContent=rep.summary.red;y.textContent=rep.summary.yellow;
+ s.textContent=rep.summary.status==='red'?'ĐỎ':rep.summary.status==='yellow'?'VÀNG':'XANH';s.className=rep.summary.status==='red'?'red':rep.summary.status==='yellow'?'yel':'grn';
+ var by={};rep.issues.forEach(function(x){(by[x.type]=by[x.type]||{sev:x.severity,l:[]}).l.push(x.target)});
+ tb.innerHTML=Object.keys(by).map(function(k){var b=by[k];return '<tr><td class="'+(b.sev==='red'?'red':'yel')+'">'+(b.sev==='red'?'🔴':'🟡')+'</td><td><code>'+E(k)+'</code></td><td>'+b.l.length+'</td><td>'+E(b.l.slice(0,6).join(', '))+(b.l.length>6?' …':'')+'</td></tr>'}).join('')||'<tr><td colspan="4" class="grn">✅ Sạch lỗi</td></tr>';
+ tx.value=KaizenSelfCheck.formatForAI(rep,8)}
+var n=document.getElementById('n'),r=document.getElementById('r'),y=document.getElementById('y'),s=document.getElementById('s'),tb=document.getElementById('tb'),tx=document.getElementById('tx'),msg=document.getElementById('msg');
+document.getElementById('go').onclick=run;
+document.getElementById('cp').onclick=function(){try{navigator.clipboard.writeText(tx.value).then(function(){msg.textContent='Đã copy — dán cho Claude.'},function(){tx.select();msg.textContent='Chọn sẵn văn bản, bấm Copy thủ công.'})}catch(e){tx.select();msg.textContent='Chọn sẵn văn bản, bấm Copy thủ công.'}};
+document.getElementById('dl').onclick=function(){try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rep,null,2)],{type:'application/json'}));a.download='bug_report.json';document.body.appendChild(a);a.click();a.remove()}catch(e){msg.textContent='Không tải được — dùng nút Copy.'}};
+run();
+</script></body></html>

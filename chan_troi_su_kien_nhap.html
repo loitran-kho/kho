@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chân Trời Sự Kiện — Trạng Thái Tái Thiết Kho</title>
+<style>
+  :root {
+    --bg: #02040a;
+    --panel: rgba(9, 15, 34, 0.88);
+    --panel-solid: #090f22;
+    --border: rgba(56, 189, 248, 0.28);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --teal: #2dd4bf;
+    --amber: #f59e0b;
+    --orange: #fb923c;
+    --red: #fb7185;
+    --green: #34d399;
+    --accent: #38bdf8;
+    --glow: rgba(56, 189, 248, 0.35);
+  }
+  body.mode-critical {
+    --accent: #fb923c;
+    --glow: rgba(251, 146, 60, 0.45);
+    --border: rgba(251, 146, 60, 0.42);
+  }
+  body.mode-unlocked {
+    --accent: #fbbf24;
+    --glow: rgba(251, 191, 36, 0.55);
+    --border: rgba(251, 191, 36, 0.55);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 50% 26%, rgba(14, 34, 72, 0.55) 0%, #02040a 56%, #000 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  /* Subtle sci-fi scanline grid */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 12px 64px;
+  }
+
+  /* Top HUD Bar */
+  .hud-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 15px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    margin-bottom: 12px;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.55);
+  }
+  .hud-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .hud-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .hud-title h1 {
+    margin: 0;
+    font-size: 1.12rem;
+    letter-spacing: 0.03em;
+    color: #fff;
+  }
+  .hud-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    border: 1px solid var(--border);
+    background: rgba(5, 10, 24, 0.9);
+    color: #e2e8f0;
+  }
+  .pill-warn { color: #fde68a; border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.1); }
+  .pill-ok { color: #a7f3d0; border-color: rgba(52,211,153,0.48); background: rgba(52,211,153,0.12); }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.92);
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .btn:hover { border-color: var(--accent); color: #fff; box-shadow: 0 0 14px var(--glow); }
+  .btn.active { background: rgba(56,189,248,0.2); border-color: var(--cyan); color: #fff; }
+  .btn-gold { border-color: rgba(251,191,36,0.55); background: rgba(251,191,36,0.14); color: #fef3c7; }
+
+  /* HERO EVENT HORIZON CHAMBER */
+  .chamber {
+    position: relative;
+    background:
+      radial-gradient(circle at 50% 44%, rgba(2, 6, 23, 0.4) 0%, rgba(4, 9, 26, 0.92) 72%);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px 16px 22px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    box-shadow:
+      inset 0 0 60px rgba(0, 0, 0, 0.85),
+      0 0 40px var(--glow);
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  .chamber-corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--accent);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+  .cc-tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+  .cc-tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+  .cc-bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+  .cc-br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+  .bh-stage {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    height: 310px;
+    margin: 0 auto 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #bhCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .bh-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    text-align: center;
+  }
+  .core-pct {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 2.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+    text-shadow: 0 0 18px var(--glow), 0 0 6px rgba(0,0,0,0.9);
+  }
+  .core-sub {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-top: 2px;
+    text-shadow: 0 0 8px rgba(0,0,0,0.95);
+  }
+
+  /* Spinning CSS containment rings around the core */
+  .seal-ring {
+    position: absolute;
+    width: 186px;
+    height: 186px;
+    border-radius: 50%;
+    border: 1.5px dashed var(--accent);
+    opacity: 0.55;
+    animation: spinCW 26s linear infinite;
+    pointer-events: none;
+  }
+  .seal-ring.r2 {
+    width: 236px;
+    height: 236px;
+    border-style: solid;
+    border-color: transparent var(--accent) transparent var(--accent);
+    opacity: 0.42;
+    animation: spinCCW 18s linear infinite;
+  }
+  body.no-motion .seal-ring { animation: none; }
+  body.mode-unlocked .seal-ring {
+    opacity: 0.9;
+    border-color: #fde68a;
+    animation-duration: 9s;
+  }
+  body.mode-unlocked .seal-ring.r2 {
+    border-color: #38bdf8 #fbbf24 #38bdf8 #fbbf24;
+    animation-duration: 7s;
+  }
+  @keyframes spinCW { to { transform: rotate(360deg); } }
+  @keyframes spinCCW { to { transform: rotate(-360deg); } }
+
+  /* Status text & CTA */
+  .status-block { text-align: center; max-width: 720px; margin: 0 auto; }
+  .status-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    background: rgba(2, 6, 23, 0.85);
+    margin-bottom: 8px;
+  }
+  .status-headline {
+    margin: 0 0 6px;
+    font-size: 1.32rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #fff;
+    text-shadow: 0 0 18px var(--glow);
+  }
+  .status-desc { margin: 0 0 16px; font-size: 0.9rem; color: #cbd5e1; }
+
+  /* Energy Progress Bars */
+  .bars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin: 0 auto 18px;
+    max-width: 760px;
+    text-align: left;
+  }
+  .ebar {
+    background: rgba(5, 10, 26, 0.86);
+    border: 1px solid rgba(148,163,184,0.22);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .ebar-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .ebar-track {
+    height: 11px;
+    border-radius: 999px;
+    background: rgba(148,163,184,0.14);
+    overflow: hidden;
+    position: relative;
+  }
+  .ebar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0284c7, #22d3ee, #34d399);
+    transition: width 0.4s ease;
+    box-shadow: 0 0 12px var(--glow);
+  }
+  body.mode-critical .ebar-fill { background: linear-gradient(90deg, #ea580c, #fb923c, #fbbf24); }
+  body.mode-unlocked .ebar-fill { background: linear-gradient(90deg, #38bdf8, #fbbf24, #fef08a); }
+
+  /* Giant Gate Button */
+  .gate-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 30px;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    cursor: not-allowed;
+    color: #94a3b8;
+    background: rgba(15, 23, 42, 0.9);
+    border: 2px solid rgba(148, 163, 184, 0.35);
+    transition: all 0.25s ease;
+    min-width: 290px;
+  }
+  .gate-btn.unlocked {
+    cursor: pointer;
+    color: #0b0f19;
+    background: linear-gradient(135deg, #fde68a 0%, #fbbf24 45%, #38bdf8 100%);
+    border-color: #fff;
+    box-shadow: 0 0 32px rgba(251, 191, 36, 0.65), 0 0 14px rgba(56, 189, 248, 0.5);
+    animation: pulseGate 2s ease-in-out infinite;
+  }
+  body.no-motion .gate-btn.unlocked { animation: none; }
+  .gate-btn.unlocked:hover { transform: scale(1.03); }
+  @keyframes pulseGate {
+    0%, 100% { box-shadow: 0 0 28px rgba(251,191,36,0.55), 0 0 12px rgba(56,189,248,0.45); }
+    50% { box-shadow: 0 0 46px rgba(251,191,36,0.88), 0 0 22px rgba(56,189,248,0.75); }
+  }
+
+  /* Sector Grid (F1 -> F12) */
+  .sector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sector-card {
+    background: var(--panel);
+    border: 1px solid rgba(148,163,184,0.22);
+    border-radius: 15px;
+    padding: 13px;
+  }
+  .sector-card.sec-xanh { border-top: 3px solid #38bdf8; }
+  .sector-card.sec-vang { border-top: 3px solid #fbbf24; }
+  .sector-card.sec-do { border-top: 3px solid #fb7185; }
+  .sector-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+  }
+  .sector-hdr h2 { margin: 0; font-size: 0.94rem; }
+
+  .aisle-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .aisle-tile {
+    text-align: left;
+    background: rgba(5, 10, 26, 0.92);
+    border: 1px solid rgba(148,163,184,0.24);
+    border-radius: 11px;
+    padding: 9px 10px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .aisle-tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .aisle-tile.st-done { border-color: rgba(52,211,153,0.65); background: rgba(16,185,129,0.1); }
+  .aisle-tile.st-partial { border-color: rgba(251,191,36,0.58); background: rgba(245,158,11,0.09); }
+  .aisle-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+    font-size: 0.92rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .aisle-meta { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+  .mini-bar { height: 5px; border-radius: 999px; background: rgba(148,163,184,0.18); margin-top: 6px; overflow: hidden; }
+  .mini-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+  /* Preview strip */
+  .sim-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 15px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Launch Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 5, 15, 0.86);
+    backdrop-filter: blur(10px);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    max-width: 560px;
+    width: 100%;
+    background: #0a1228;
+    border: 2px solid #fbbf24;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 0 50px rgba(251, 191, 36, 0.35);
+    text-align: center;
+  }
+  .modal h2 { margin: 4px 0 8px; color: #fde68a; font-size: 1.28rem; }
+  .modal-links { display: grid; gap: 8px; margin: 14px 0; text-align: left; }
+  .modal-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-decoration: none;
+    color: #fff;
+    background: rgba(15, 27, 56, 0.95);
+    border: 1px solid rgba(56,189,248,0.4);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .modal-link:hover { border-color: #fbbf24; background: rgba(251,191,36,0.12); }
+
+  @media (max-width: 640px) {
+    .bh-stage { height: 260px; }
+    .seal-ring { width: 158px; height: 158px; }
+    .seal-ring.r2 { width: 204px; height: 204px; }
+    .core-pct { font-size: 1.95rem; }
+    .gate-btn { width: 100%; min-width: 0; font-size: 0.88rem; padding: 13px 16px; }
+    .aisle-list { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud-bar">
+    <div class="hud-title">
+      <span class="hud-kicker">EVENT HORIZON // RECONSTRUCTION GATE</span>
+      <h1>CHÂN TRỜI SỰ KIỆN — TRẠNG THÁI TÁI THIẾT KHO</h1>
+    </div>
+    <div class="hud-controls">
+      <a class="pill" href="index.html" style="text-decoration:none">← Về kho</a><span class="pill pill-warn">MÔ PHỎNG TEST (nối Sheet thật sau)</span>
+      <button type="button" class="btn" id="btnToggleMotion">⚡ Hiệu ứng động: BẬT</button>
+    </div>
+  </div>
+
+  <!-- HERO CHAMBER -->
+  <div class="chamber">
+    <div class="chamber-corner cc-tl"></div>
+    <div class="chamber-corner cc-tr"></div>
+    <div class="chamber-corner cc-bl"></div>
+    <div class="chamber-corner cc-br"></div>
+
+    <div class="bh-stage">
+      <canvas id="bhCanvas" aria-label="Hiệu ứng hố đen năng lượng Chân Trời Sự Kiện"></canvas>
+      <div class="seal-ring"></div>
+      <div class="seal-ring r2"></div>
+      <div class="bh-overlay">
+        <div class="core-pct" id="corePct">0%</div>
+        <div class="core-sub" id="coreSub">ENERGY SEALED</div>
+      </div>
+    </div>
+
+    <div class="status-block">
+      <div class="status-tag" id="statusTag">🔒 CORE LOCKED · ĐANG TÍCH TỤ NĂNG LƯỢNG</div>
+      <h2 class="status-headline" id="statusHeadline">CHƯA ĐỦ DỮ LIỆU — ĐANG TÍCH TỤ NĂNG LƯỢNG TÁI THIẾT</h2>
+      <p class="status-desc" id="statusDesc">
+        Cổng tối ưu Ma Trận Lyoko &amp; 15-Puzzle sẽ chỉ mở khóa khi hoàn tất kiểm kê đủ <b>12/12 dãy kệ (F1–F12)</b>. Bấm trực tiếp từng dãy bên dưới để cập nhật tiến độ hoặc dùng thanh xem trước.
+      </p>
+
+      <div class="bars-grid">
+        <div class="ebar">
+          <div class="ebar-top"><span>TIẾN ĐỘ DÃY KỆ</span><span id="txtRows">0 / 12 dãy</span></div>
+          <div class="ebar-track"><div class="ebar-fill" id="barRows" style="width:0%;"></div></div>
+        </div>
+        <div class="ebar">
+          <div class="ebar-top"><span>BOX ĐÃ KIỂM (v5)</span><span id="txtBoxes">0 / 871 box</span></div>
+          <div class="ebar-track"><div class="ebar-fill" id="barBoxes" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+      <button type="button" class="gate-btn" id="btnGate" disabled>🔒 ĐANG TÍCH TỤ · CHƯA THỂ KÍCH HOẠT</button>
+    </div>
+  </div>
+
+  <!-- 12 AISLES BY LYOKO SECTOR -->
+  <div class="sector-grid" id="sectorGrid"></div>
+
+  <!-- SIMULATION / PREVIEW BAR -->
+  <div class="sim-panel">
+    <div style="font-size:0.83rem; color:#cbd5e1;">
+      <b>🧪 Thanh xem trước (Test UI):</b> Giả lập nhanh trạng thái để chiêm ngưỡng cánh cổng khi nạp đủ năng lượng · Bấm ô <code>F1–F12</code> ở trên để đổi từng dãy (⏳ → 🟡 → ✅).
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+      <button type="button" class="btn" id="btnSimDefault">⏳ Mẫu hiện tại</button>
+      <button type="button" class="btn btn-gold" id="btnSimNear">🔥 Gần hội tụ (10/12)</button>
+      <button type="button" class="btn" id="btnSimUnlock" style="border-color:#fbbf24; color:#fde68a;">🌌 Mở khóa 12/12</button>
+      <button type="button" class="btn" id="btnSimZero">↺ Reset 0/12</button>
+    </div>
+  </div>
+</div>
+
+<!-- LAUNCH MODAL WHEN UNLOCKED -->
+<div class="modal-bg" id="launchModal">
+  <div class="modal">
+    <div class="pill pill-ok">EVENT HORIZON // OPEN</div>
+    <h2>🌌 Tất Cả Dữ Liệu Đã Hội Tụ!</h2>
+    <p style="color:#cbd5e1; font-size:0.9rem; margin:0 0 12px;">
+      12/12 dãy kệ (<b>871 box</b> · <b>30.239,2 L</b>) đã sẵn sàng cho bài toán tối ưu không gian. Chọn phân hệ tái thiết bạn muốn khởi động:
+    </p>
+    <div class="modal-links">
+      <a class="modal-link" href="./ma_tran_lyoko_15_puzzle.html">
+        <span>🌐 Ma Trận Lyoko &amp; Đẩy Ô Trượt 15-Puzzle</span>
+        <span style="color:#38bdf8;">Mở →</span>
+      </a>
+      <a class="modal-link" href="./index.html">
+        <span>📖 Kho vật tư: thẻ có Giải nghĩa model</span>
+        <span style="color:#fbbf24;">Mở →</span>
+      </a>
+      <a class="modal-link" href="./nhap_nhat_ky_xuat_kho.html">
+        <span>📒 Nhật ký xuất kho (nhập nhanh)</span>
+        <span style="color:#34d399;">Mở →</span>
+      </a>
+    </div>
+    <button type="button" class="btn btn-gold" id="btnCloseModal" style="width:100%; padding:10px;">Đóng bảng kích hoạt</button>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// CẤU HÌNH DỮ LIỆU ĐẦU FILE — SAU NÀY CLAUDE CHỈ CẦN NỐI SHEET THẬT VÀO ĐÂY
+// =========================================================================
+const SECTORS = [
+  { id: "Xanh", title: "Sector Xanh (F1–F4)", sub: "Xương sống · Tần suất cao", cls: "sec-xanh", color: "#38bdf8" },
+  { id: "Vàng", title: "Sector Vàng (F5–F8)", sub: "Chuyển tiếp · Trung bình", cls: "sec-vang", color: "#fbbf24" },
+  { id: "Đỏ",   title: "Sector Đỏ (F9–F12)",  sub: "Lưu trữ & Slot đệm BUFFER", cls: "sec-do",   color: "#fb7185" }
+];
+
+// Số box vật lý v5 (871) & thể tích lòng (L) lấy từ dữ liệu thật;
+// `status` mặc định là dữ liệu MÔ PHỎNG để test giao diện (chưa nối Google Sheet trực tiếp).
+const DEFAULT_ROWS_STATUS = [
+  {
+    "id": "F1",
+    "sector": "Xanh",
+    "total_boxes": 144,
+    "liters": 3526.4,
+    "wms_zones": 156,
+    "status": "done",
+    "checked_boxes": 144,
+    "note": "Ưu tiên dọn quá tải F1"
+  },
+  {
+    "id": "F2",
+    "sector": "Xanh",
+    "total_boxes": 270,
+    "liters": 3002.8,
+    "wms_zones": 702,
+    "status": "partial",
+    "checked_boxes": 68,
+    "note": "Điểm nghẽn #1 (702 WMS zones)"
+  },
+  {
+    "id": "F3",
+    "sector": "Xanh",
+    "total_boxes": 126,
+    "liters": 1645.0,
+    "wms_zones": 94,
+    "status": "pending",
+    "checked_boxes": 0,
+    "note": "Chờ kiểm kê dãy F3"
+  },
+  {
+    "id": "F4",
+    "sector": "Xanh",
+    "total_boxes": 77,
+    "liters": 3111.3,
+    "wms_zones": 84,
+    "status": "pending",
+    "checked_boxes": 0,
+    "note": "Chờ kiểm kê dãy F4"
+  },
+  {
+    "id": "F5",
+    "sector": "Vàng",
+    "total_boxes": 51,
+    "liters": 3769.4,
+    "wms_zones": 84,
+    "status": "pending",
+    "checked_boxes": 0,
+    "note": "Chờ kiểm kê dãy F5"
+  },
+  {
+    "id": "F6",
+    "sector": "Vàng",
+    "total_boxes": 36,
+    "liters": 2549.8,
+    "wms_zones": 77,
+    "status": "pending",
+    "checked_boxes": 0,
+    "note": "Chờ kiểm kê dãy F6"
+  },
+  {
+    "id": "F7",
+    "sector": "Vàng",
+    "total_boxes": 38,
+    "liters": 2744.3,
+    "wms_zones": 84,
+    "status": "pending",
+    "checked_boxes": 0,
+    "note": "Chờ kiểm kê dãy F7"
+  },
+  {
+    "id": "F8",
+    "sector": "Vàng",
+    "total_boxes": 45,
+    "liters": 3428.4,
+    "wms_zones": 84,
+    "status": "pending",
+    "checked_boxes": 0,
+    "note": "Chờ kiểm kê dãy F8"
+  },
+  {
+    "id": "F9",
+    "sector": "Đỏ",
+    "total_boxes": 30,
+    "liters": 2453.4,
+    "wms_zones": 84,
+    "status": "pending",
+    "checked_boxes": 0,
+    "note": "Chờ kiểm kê dãy F9"
+  },
+  {
+    "id": "F10",
+    "sector": "Đỏ",
+    "total_boxes": 43,
+    "liters": 3355.5,
+    "wms_zones": 84,
+    "status": "pending",
+    "checked_boxes": 0,
+    "note": "Chờ kiểm kê dãy F10"
+  },
+  {
+    "id": "F11",
+    "sector": "Đỏ",
+    "total_boxes": 2,
+    "liters": 77.7,
+    "wms_zones": 14,
+    "status": "pending",
+    "checked_boxes": 0,
+    "note": "Chờ kiểm kê dãy F11"
+  },
+  {
+    "id": "F12",
+    "sector": "Đỏ",
+    "total_boxes": 9,
+    "liters": 575.2,
+    "wms_zones": 126,
+    "status": "partial",
+    "checked_boxes": 5,
+    "note": "Khu chờ nhập & bãi đệm BUFFER"
+  }
+];
+
+const STORAGE_KEY = "chan_troi_su_kien_rows_v1";
+const UNLOCK_REQUIRED_ROWS = 12;
+
+function cloneDefaults() {
+  return DEFAULT_ROWS_STATUS.map(function(r) {
+    return Object.assign({}, r);
+  });
+}
+
+var ROWS_STATUS = cloneDefaults();
+try {
+  var saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    var parsed = JSON.parse(saved);
+    if (Array.isArray(parsed) && parsed.length === 12) ROWS_STATUS = parsed;
+  }
+} catch (e) {}
+
+function saveRows() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ROWS_STATUS)); } catch (e) {}
+}
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// Compute live stats
+function getStats() {
+  var doneRows = 0, partialRows = 0, totalBoxes = 0, checkedBoxes = 0;
+  ROWS_STATUS.forEach(function(r) {
+    totalBoxes += r.total_boxes;
+    if (r.status === "done") {
+      doneRows++;
+      checkedBoxes += r.total_boxes;
+    } else if (r.status === "partial") {
+      partialRows++;
+      checkedBoxes += Math.min(r.total_boxes, r.checked_boxes || Math.round(r.total_boxes * 0.4));
+    }
+  });
+  var rowPct = Math.round((doneRows / UNLOCK_REQUIRED_ROWS) * 100);
+  var boxPct = totalBoxes ? Math.round((checkedBoxes / totalBoxes) * 100) : 0;
+  var mode = doneRows >= UNLOCK_REQUIRED_ROWS ? "unlocked" : (doneRows >= 9 ? "critical" : "locked");
+  return {
+    doneRows: doneRows,
+    partialRows: partialRows,
+    totalBoxes: totalBoxes,
+    checkedBoxes: checkedBoxes,
+    rowPct: rowPct,
+    boxPct: boxPct,
+    mode: mode
+  };
+}
+
+// Current global visual state for canvas
+var hudMode = "locked";
+var hudProgress = 0;
+
+function renderUI() {
+  var st = getStats();
+  hudMode = st.mode;
+  hudProgress = st.boxPct / 100;
+
+  document.body.classList.remove("mode-critical", "mode-unlocked");
+  if (st.mode === "critical") document.body.classList.add("mode-critical");
+  if (st.mode === "unlocked") document.body.classList.add("mode-unlocked");
+
+  document.getElementById("corePct").textContent = st.rowPct + "%";
+  document.getElementById("txtRows").textContent = st.doneRows + " / 12 dãy" + (st.partialRows ? (" (+" + st.partialRows + " đang kiểm)") : "");
+  document.getElementById("txtBoxes").textContent = st.checkedBoxes + " / " + st.totalBoxes + " box (" + st.boxPct + "%)";
+  document.getElementById("barRows").style.width = st.rowPct + "%";
+  document.getElementById("barBoxes").style.width = st.boxPct + "%";
+
+  var tag = document.getElementById("statusTag");
+  var head = document.getElementById("statusHeadline");
+  var desc = document.getElementById("statusDesc");
+  var btn = document.getElementById("btnGate");
+  var sub = document.getElementById("coreSub");
+
+  if (st.mode === "unlocked") {
+    sub.textContent = "HORIZON OPEN";
+    tag.textContent = "🌌 UNLOCKED · EVENT HORIZON ĐÃ MỞ";
+    head.textContent = "MỞ KHÓA THÀNH CÔNG — SẴN SÀNG TÁI THIẾT KHO!";
+    desc.innerHTML = "<b>Tất cả dữ liệu đã hội tụ. Sẵn sàng tái cấu trúc không gian kho!</b> Bấm nút phát sáng bên dưới để vào bảng kích hoạt Ma Trận Lyoko &amp; 15-Puzzle.";
+    btn.disabled = false;
+    btn.classList.add("unlocked");
+    btn.textContent = "🚀 KÍCH HOẠT TÁI THIẾT KHO";
+  } else if (st.mode === "critical") {
+    sub.textContent = "CRITICAL CHARGE";
+    tag.textContent = "🔥 GẦN HỘI TỤ · " + (12 - st.doneRows) + " DÃY NỮA MỞ KHÓA";
+    head.textContent = "NĂNG LƯỢNG ĐANG DÂNG CAO — CHỈ CÒN VÀI DÃY CUỐI!";
+    desc.innerHTML = "Còn thiếu <b>" + (12 - st.doneRows) + " dãy</b> để đạt ngưỡng tối ưu toàn cục. Vành nhật thực đang nóng dần lên màu cam — hoàn tất nốt là bùng sáng!";
+    btn.disabled = true;
+    btn.classList.remove("unlocked");
+    btn.textContent = "⏳ SẮP MỞ KHÓA (" + st.doneRows + "/12 DÃY)";
+  } else {
+    sub.textContent = "ENERGY SEALED";
+    tag.textContent = "🔒 CORE LOCKED · ĐANG TÍCH TỤ NĂNG LƯỢNG";
+    head.textContent = "CHƯA ĐỦ DỮ LIỆU — ĐANG TÍCH TỤ NĂNG LƯỢNG TÁI THIẾT";
+    desc.innerHTML = "Cánh cổng tối ưu toàn cục (Ma Trận Lyoko / 15-Puzzle) đang khóa cho đến khi kiểm kê đủ <b>12/12 dãy kệ (F1–F12)</b>. Bấm trực tiếp từng dãy bên dưới để cập nhật hoặc dùng nút xem trước.";
+    btn.disabled = true;
+    btn.classList.remove("unlocked");
+    btn.textContent = "🔒 ĐANG TÍCH TỤ · CHƯA THỂ KÍCH HOẠT";
+  }
+
+  // Render 3 sector panels
+  var grid = document.getElementById("sectorGrid");
+  grid.innerHTML = SECTORS.map(function(sec) {
+    var list = ROWS_STATUS.filter(function(r) { return r.sector === sec.id; });
+    var secDone = list.filter(function(r) { return r.status === "done"; }).length;
+    var tiles = list.map(function(r) {
+      var ico = r.status === "done" ? "✅" : (r.status === "partial" ? "🟡" : "⏳");
+      var cls = r.status === "done" ? "st-done" : (r.status === "partial" ? "st-partial" : "");
+      var pct = r.status === "done" ? 100 : (r.status === "partial" ? Math.round((r.checked_boxes / (r.total_boxes || 1)) * 100) : 0);
+      var barC = r.status === "done" ? "#34d399" : (r.status === "partial" ? "#fbbf24" : "#475569");
+      return '<button type="button" class="aisle-tile ' + cls + '" onclick="cycleAisle(\'' + r.id + '\')">' +
+        '<div class="aisle-top"><span>' + esc(r.id) + '</span><span>' + ico + '</span></div>' +
+        '<div class="aisle-meta">' + r.total_boxes + ' box · ' + r.liters + ' L</div>' +
+        '<div class="mini-bar"><div class="mini-fill" style="width:' + pct + '%; background:' + barC + ';"></div></div>' +
+      '</button>';
+    }).join("");
+    return '<div class="sector-card ' + sec.cls + '">' +
+      '<div class="sector-hdr">' +
+        '<div><h2>' + esc(sec.title) + '</h2><div class="aisle-meta">' + esc(sec.sub) + '</div></div>' +
+        '<span class="pill" style="color:' + sec.color + ';">' + secDone + '/4 xong</span>' +
+      '</div>' +
+      '<div class="aisle-list">' + tiles + '</div>' +
+    '</div>';
+  }).join("");
+
+  if (!motionOn) drawBlackHoleFrame(0);
+}
+
+window.cycleAisle = function(id) {
+  for (var i = 0; i < ROWS_STATUS.length; i++) {
+    var r = ROWS_STATUS[i];
+    if (r.id === id) {
+      if (r.status === "pending") {
+        r.status = "partial";
+        r.checked_boxes = Math.max(1, Math.round(r.total_boxes * 0.45));
+      } else if (r.status === "partial") {
+        r.status = "done";
+        r.checked_boxes = r.total_boxes;
+      } else {
+        r.status = "pending";
+        r.checked_boxes = 0;
+      }
+      break;
+    }
+  }
+  saveRows();
+  renderUI();
+};
+
+// Preview Buttons
+document.getElementById("btnSimDefault").addEventListener("click", function() {
+  ROWS_STATUS = cloneDefaults();
+  saveRows();
+  renderUI();
+});
+document.getElementById("btnSimNear").addEventListener("click", function() {
+  ROWS_STATUS = cloneDefaults().map(function(r, idx) {
+    if (idx < 10) { r.status = "done"; r.checked_boxes = r.total_boxes; }
+    else { r.status = "partial"; r.checked_boxes = Math.round(r.total_boxes * 0.5); }
+    return r;
+  });
+  saveRows();
+  renderUI();
+});
+document.getElementById("btnSimUnlock").addEventListener("click", function() {
+  ROWS_STATUS = cloneDefaults().map(function(r) {
+    r.status = "done";
+    r.checked_boxes = r.total_boxes;
+    return r;
+  });
+  saveRows();
+  renderUI();
+});
+document.getElementById("btnSimZero").addEventListener("click", function() {
+  ROWS_STATUS = cloneDefaults().map(function(r) {
+    r.status = "pending";
+    r.checked_boxes = 0;
+    return r;
+  });
+  saveRows();
+  renderUI();
+});
+
+// Gate & Modal
+document.getElementById("btnGate").addEventListener("click", function() {
+  if (this.disabled) return;
+  document.getElementById("launchModal").classList.add("open");
+});
+document.getElementById("btnCloseModal").addEventListener("click", function() {
+  document.getElementById("launchModal").classList.remove("open");
+});
+document.getElementById("launchModal").addEventListener("click", function(e) {
+  if (e.target === this) this.classList.remove("open");
+});
+
+// =========================================================================
+// LIGHTWEIGHT GARGANTUA BLACK HOLE / ACCRETION DISK CANVAS (zero libraries)
+// =========================================================================
+var canvas = document.getElementById("bhCanvas");
+var ctx = canvas.getContext("2d");
+var motionOn = true;
+try {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    motionOn = false;
+  }
+} catch (e) {}
+
+var particles = [];
+for (var p = 0; p < 95; p++) {
+  particles.push({
+    angle: Math.random() * Math.PI * 2,
+    dist: 68 + Math.random() * 145,
+    speed: 0.004 + Math.random() * 0.011,
+    size: 1 + Math.random() * 2.2,
+    tilt: 0.34 + Math.random() * 0.14,
+    phase: Math.random() * Math.PI * 2
+  });
+}
+
+function resizeCanvas() {
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var rect = canvas.getBoundingClientRect();
+  canvas.width = Math.max(300, Math.round(rect.width * dpr));
+  canvas.height = Math.max(220, Math.round(rect.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resizeCanvas();
+window.addEventListener("resize", function() {
+  resizeCanvas();
+  if (!motionOn) drawBlackHoleFrame(0);
+});
+
+var tick = 0;
+function drawBlackHoleFrame(t) {
+  var w = canvas.getBoundingClientRect().width || 520;
+  var h = canvas.getBoundingClientRect().height || 300;
+  var cx = w / 2;
+  var cy = h / 2;
+  var scale = Math.min(w / 520, h / 300);
+
+  ctx.clearRect(0, 0, w, h);
+
+  var palette = hudMode === "unlocked"
+    ? { outer: "rgba(251,191,36,0.48)", inner: "rgba(254,240,138,0.88)", rim: "#fef08a", disk: "rgba(56,189,248,0.5)", speedMul: 2.3 }
+    : (hudMode === "critical"
+      ? { outer: "rgba(251,113,133,0.42)", inner: "rgba(251,146,60,0.82)", rim: "#fdba74", disk: "rgba(245,158,11,0.42)", speedMul: 1.5 }
+      : { outer: "rgba(56,189,248,0.34)", inner: "rgba(34,211,238,0.68)", rim: "#7dd3fc", disk: "rgba(14,165,233,0.32)", speedMul: 0.9 });
+
+  // Outer gravitational aura
+  var aura = ctx.createRadialGradient(cx, cy, 42 * scale, cx, cy, 185 * scale);
+  aura.addColorStop(0, palette.inner);
+  aura.addColorStop(0.32, palette.outer);
+  aura.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 185 * scale, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Tilted accretion disk behind black hole
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.18);
+  ctx.scale(1, 0.34);
+  for (var ring = 0; ring < 4; ring++) {
+    ctx.beginPath();
+    var rad = (100 + ring * 26 + Math.sin(t * 0.03 + ring) * 4) * scale;
+    ctx.arc(0, 0, rad, 0, Math.PI * 2);
+    ctx.strokeStyle = ring % 2 === 0 ? palette.inner : palette.disk;
+    ctx.lineWidth = (10 - ring * 2) * scale;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Orbiting plasma dust
+  particles.forEach(function(pt) {
+    var ang = pt.angle + t * pt.speed * palette.speedMul;
+    var r = pt.dist * scale * (0.94 + Math.sin(t * 0.02 + pt.phase) * 0.06);
+    var px = cx + Math.cos(ang) * r;
+    var py = cy + Math.sin(ang) * r * pt.tilt - Math.cos(ang) * 14 * scale;
+    var alpha = 0.25 + 0.65 * ((Math.sin(ang) + 1) / 2);
+    ctx.fillStyle = hudMode === "unlocked"
+      ? "rgba(254, 240, 138, " + alpha.toFixed(2) + ")"
+      : (hudMode === "critical" ? "rgba(251, 146, 60, " + alpha.toFixed(2) + ")" : "rgba(125, 211, 252, " + alpha.toFixed(2) + ")");
+    ctx.beginPath();
+    ctx.arc(px, py, pt.size * scale, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Relativistic lensing upper arch
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  ctx.arc(0, 0, (66 + (hudMode === "unlocked" ? 5 : 0)) * scale, Math.PI * 1.05, Math.PI * 1.95);
+  ctx.strokeStyle = palette.rim;
+  ctx.lineWidth = 4 * scale;
+  ctx.stroke();
+  ctx.restore();
+
+  // Event Horizon pitch-black core
+  var coreGrad = ctx.createRadialGradient(cx, cy, 42 * scale, cx, cy, 66 * scale);
+  coreGrad.addColorStop(0, "#000000");
+  coreGrad.addColorStop(0.84, "#01030a");
+  coreGrad.addColorStop(1, palette.rim);
+  ctx.fillStyle = coreGrad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 64 * scale, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+var rafId = null;
+function loop() {
+  if (!motionOn) return;
+  tick++;
+  drawBlackHoleFrame(tick);
+  rafId = requestAnimationFrame(loop);
+}
+
+var btnMotion = document.getElementById("btnToggleMotion");
+function syncMotionBtn() {
+  document.body.classList.toggle("no-motion", !motionOn);
+  btnMotion.textContent = motionOn ? "⚡ Hiệu ứng động: BẬT" : "💤 Hiệu ứng động: TẮT";
+}
+btnMotion.addEventListener("click", function() {
+  motionOn = !motionOn;
+  syncMotionBtn();
+  if (motionOn) loop();
+  else {
+    if (rafId) cancelAnimationFrame(rafId);
+    drawBlackHoleFrame(tick);
+  }
+});
+
+syncMotionBtn();
+renderUI();
+if (motionOn) loop();
+else drawBlackHoleFrame(0);
+</script>
+</body>
+</html>
