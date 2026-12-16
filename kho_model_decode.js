@@ -6,10 +6,22 @@ window.KHO_MODEL_DECODE={"quy_tac":{"Festo":{"tien_to":{"MFH":"M=Magnetventil (v
 (function(){
 var D=window.KHO_MODEL_DECODE;
 function norm(m){return String(m||'').toUpperCase().replace(/\s+/g,'').replace(/RO1/g,'R01')}
+/* Mở rộng 16/12: dòng xi lanh Festo đọc theo quy tắc [dòng]-[Ø piston]-[hành trình]-… (suy theo quy tắc dòng, độ tin cậy trung bình) */
+var XL_FAM={ADN:'Xi lanh compact tác động kép, chuẩn ISO 21287',ADVU:'Xi lanh compact tác động kép ADVU',ADVC:'Xi lanh compact tác động kép ADVC',DSBC:'Xi lanh tiêu chuẩn ISO 15552 (DSBC)',DNC:'Xi lanh tiêu chuẩn ISO 15552 (DNC)',DSNU:'Xi lanh tròn ISO 6432 (DSNU)'};
+var XL_SFX={PPV:'Giảm chấn khí điều chỉnh được ở hai đầu (PPV)',PPVA:'PPV = giảm chấn khí điều chỉnh 2 đầu + A = có nam châm gắn cảm biến từ',P:'Giảm chấn đàn hồi ở hai đầu hành trình'};
 function decodeRule(brand,raw){var parts=String(raw).trim().toUpperCase().split(/-+/).filter(Boolean),out=[];
  if(brand==='Festo'){var R=D.quy_tac.Festo;
   parts.forEach(function(p,i){var p2=p.replace(/^RO1$/,'R01');
-   if(i===0&&R.tien_to[p2])out.push({ma:p,ok:1,nghia:R.tien_to[p2]});
+   if(i===0&&XL_FAM[p2]&&!R.tien_to[p2])out.push({ma:p,ok:1,nghia:XL_FAM[p2]});
+   else if(i===0&&p2==='DSR')out.push({ma:p,ok:1,nghia:'Bộ xoay (semi-rotary drive) DSR'});
+   else if(XL_FAM[parts[0]]&&i===1&&/^\d+$/.test(p))out.push({ma:p,ok:1,nghia:'Đường kính piston Ø'+p+' mm'});
+   else if(XL_FAM[parts[0]]&&i===2&&/^\d+$/.test(p))out.push({ma:p,ok:1,nghia:'Hành trình '+p+' mm'});
+   else if(parts[0]==='DSR'&&i===1&&/^\d+$/.test(p))out.push({ma:p,ok:1,nghia:'Cỡ (size) '+p});
+   else if(parts[0]==='DSR'&&i===2&&/^\d+$/.test(p))out.push({ma:p,ok:1,nghia:'Góc xoay '+p+'°'});
+   else if(XL_FAM[parts[0]]&&XL_SFX[p2]&&!(parts[0]==='ADN'||/^(ADVU|ADVC)$/.test(parts[0]))||(XL_FAM[parts[0]]&&p2==='PPVA'))out.push({ma:p,ok:1,nghia:XL_SFX[p2]});
+   else if(/^(ADVU|ADVC)$/.test(parts[0])&&p2==='A'&&i>=3)out.push({ma:p,ok:1,nghia:i===3?'Trên xi lanh '+parts[0]+' (vị trí giữa): đầu ty REN NGOÀI':'Trên xi lanh '+parts[0]+' (vị trí cuối): có nam châm gắn cảm biến từ'});
+   else if(/^(ADVU|ADVC)$/.test(parts[0])&&p2==='I'&&i===3)out.push({ma:p,ok:1,nghia:'Trên xi lanh '+parts[0]+': đầu ty REN TRONG'});
+   else if(i===0&&R.tien_to[p2])out.push({ma:p,ok:1,nghia:R.tien_to[p2]});
    else if(i===0&&/^QST$/.test(p))out.push({ma:p,ok:1,nghia:R.tien_to.QST});
    else if(R.hau_to_va_ma_co[p2]){var d=R.hau_to_va_ma_co[p2];
     if(parts[0]==='ADN'&&p2==='A')d=(i===3)?'Trên xi lanh ADN (vị trí giữa): đầu ty REN NGOÀI':'Trên xi lanh ADN (vị trí cuối): có nam châm gắn cảm biến từ';
