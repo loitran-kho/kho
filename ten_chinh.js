@@ -413,7 +413,23 @@ window.TEN_CHINH={
 "KK-0404":{"vi": "Xy lanh trượt SMC MXH6-5Z", "en": "Air slide table SMC MXH6-5Z", "c": "C"},
 "KK-0405":{"vi": "Van điện từ STNC TG2522-08 (2 cuộn, AC220V)", "en": "Solenoid valve STNC TG2522-08 (double coil, AC220V)", "c": "C"},
 "KK-0406":{"vi": "Xy lanh compact Festo ADN-20-5-I-P-A (Ø20, hành trình 5 mm)", "en": "Compact cylinder Festo ADN-20-5-I-P-A (Ø20, 5 mm stroke)", "c": "C"},
-"KK-0407":{"vi": "Xi lanh khí nén Festo ADN-25-50-A-P-A", "en": "Pneumatic cylinder Festo ADN-25-50-A-P-A", "c": "C"}
+"KK-0407":{"vi": "Xi lanh khí nén Festo ADN-25-50-A-P-A", "en": "Pneumatic cylinder Festo ADN-25-50-A-P-A", "c": "C"},
+"KK-0408":{"vi": "Xy lanh ty đôi SMC CXSM25-20 (Ø25, hành trình 20)", "en": "SMC dual rod cylinder CXSM25-20 (bore 25, stroke 20)", "c": "C"},
+"KK-0409":{"vi": "Xy lanh compact Airtac SDA32X20 (Ø32, hành trình 20)", "en": "Airtac compact cylinder SDA32X20 (bore 32, stroke 20)", "c": "C"},
+"KK-0410":{"vi": "Xy lanh compact Pneumax 1511.40.25 (Ø40, hành trình 25, có từ)", "en": "Pneumax compact cylinder 1511.40.25 (bore 40, stroke 25, magnetic)", "c": "C"},
+"KK-0411":{"vi": "Xy lanh compact Festo ADVU-20-20-A-P-A (Ø20, hành trình 20)", "en": "Festo compact cylinder ADVU-20-20-A-P-A (bore 20, stroke 20)", "c": "C"},
+"KK-0412":{"vi": "Xy lanh khí nén compact STNC TGN32X10-S-B", "en": "Compact pneumatic cylinder STNC TGN32X10-S-B", "c": "C"},
+"KK-0413":{"vi": "Xy lanh khí nén compact Festo ADN-40-15-I-P-A", "en": "Compact pneumatic cylinder Festo ADN-40-15-I-P-A", "c": "C"},
+"KK-0414":{"vi": "Khối phân phối khí Festo FRZ-D-MIDI", "en": "Distributor block Festo FRZ-D-MIDI", "c": "C"},
+"KK-0415":{"vi": "Xy lanh compact Airtac SDA16X10SB (Ø16, hành trình 10)", "en": "Compact cylinder Airtac SDA16X10SB (bore 16, stroke 10)", "c": "C"},
+"KK-0416":{"vi": "Van 3/2 thường đóng nút đẩy Festo V-3-1/4-B (G1/4)", "en": "Stem actuated valve Festo V-3-1/4-B (3/2-way, normally closed, G1/4)", "c": "C"},
+"KK-0417":{"vi": "Xy lanh compact Festo ADVC-20-10-I-P (Ø20, hành trình 10)", "en": "Compact cylinder Festo ADVC-20-10-I-P (bore 20, stroke 10)", "c": "C"},
+"KK-0418":{"vi": "Bộ lọc điều áp Festo LFR-3/8-D-MINI kèm đồng hồ PAGN-40-16-G18 (ren 3/8)", "en": "Filter regulator Festo LFR-3/8-D-MINI with pressure gauge PAGN-40-16-G18 (3/8 thread)", "c": "C"},
+"KK-0419":{"vi": "Xi lanh khí nén Festo AEVC-12-10-I-P (tác động đơn, Ø12, hành trình 10 mm) (SUY)", "en": "Pneumatic cylinder Festo AEVC-12-10-I-P (single-acting, 12 mm bore, 10 mm stroke) (SUY)", "c": "C"},
+"KK-0420":{"vi": "Bộ điều áp Pneumax 0-12 bar (kèm 2 đầu nối nhanh Ø6)", "en": "Pressure regulator Pneumax 0-12 bar (with two Ø6 push-in fittings)", "c": "C"},
+"KK-0421":{"vi": "Xy lanh khí nén SMC CQ2B25-10D", "en": "Pneumatic cylinder SMC CQ2B25-10D", "c": "C"},
+"KK-0422":{"vi": "Xy lanh khí nén Festo ADVC-20-5-I-P", "en": "Pneumatic cylinder Festo ADVC-20-5-I-P", "c": "C"},
+"KK-0423":{"vi": "Xy lanh khí nén SMC CDQ2B32-20DCZ", "en": "Pneumatic cylinder SMC CDQ2B32-20DCZ", "c": "C"}
 };
 (function(){
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}

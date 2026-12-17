@@ -1,6 +1,7 @@
 /* bien_the.js — OVERLAY (không sửa dữ liệu gốc/Sheet). 16/12/2026.
    Hiện khối "Biến thể" trên thẻ vật tư khi 1 KK có >1 biến thể (nhãn/hậu tố khác nhau). Chỉ ghi điều ĐÃ THẤY; điều chưa kiểm chứng ghi rõ "chưa xác nhận". */
 window.BIEN_THE={
+"KK-0409":{"ds":[{"nhan":"SDA32X20B","sl":10,"mo":"acc phụ ghi: ren ngoài (Lợi chưa xác nhận)"},{"nhan":"SDA32X20-B","sl":6,"mo":"acc phụ ghi: ren ngoài (Lợi chưa xác nhận)"},{"nhan":"SDA32X20","sl":2,"mo":"không có hậu tố B; acc phụ ghi: ren trong (Lợi chưa xác nhận)"}],"kiem":"Giữ 1 KK (cùng Ø32, hành trình 20). Ý nghĩa hậu tố B và ren trong/ngoài chưa có tài liệu xác nhận. Nếu khác thật thì tách KK/SKU.","sku":"đề xuất chung XL-0006 tạm thời (như KK-0299)"},
 "KK-0392":{"ds":[{"nhan":"TN25X20","sl":4,"mo":"nhãn hộp; không thấy ghi nam châm"},{"nhan":"TN25-20S","sl":2,"mo":"hậu tố S (theo Airtac = có nam châm để gắn cảm biến; PVN chưa xác nhận)"}],"kiem":"Cách kiểm nhanh: xem thân có rãnh gắn cảm biến / nam châm không. Nếu khác thật thì tách KK (SKU dự phòng XL-0038).","sku":"cùng XL-0030 tạm thời"},
 "KK-0369":{"ds":[{"nhan":"VABF-S4-2-R1C2-C-6-ZF","sl":3,"mo":"thân và nhãn tay có hậu tố ZF; hộp in không ZF"}],"kiem":"Cùng Mat.-No. 540151 với KK-0365/0385/0403 nên gộp SKU KN-0169. Ý nghĩa hậu tố ZF chưa tìm thấy trong tài liệu hãng; nếu sau này khác thật thì tách.","sku":"KN-0169"},
 "KK-0403":{"ds":[{"nhan":"VABF-S4-2-R1C2-C-6-ZF","sl":1,"mo":"thân có ký hiệu ZF"}],"kiem":"Cùng Mat.-No. 540151 với KK-0365/0369/0385 nên gộp SKU KN-0169. Ý nghĩa hậu tố ZF chưa xác nhận.","sku":"KN-0169"}
