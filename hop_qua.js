@@ -76,7 +76,7 @@ function open(loc,o){
       b.onclick=function(e){if(!b.classList.contains('hq-up'))return;var g=e.target.closest&&e.target.closest('[data-go]');
         if(g){e.stopPropagation();var kind=g.getAttribute('data-go');
           if(kind==='card'){close();location.hash=g.getAttribute('data-kk')}
-          else{window.open('spaceship_mode.html#to='+loc,'_blank')}return}
+          else{(location.href='spaceship_mode.html#to='+loc)}return}
         b.classList.toggle('hq-sh')};
       grid.appendChild(b)});
     var np=Math.ceil(items.length/pp);pgEl.hidden=!(np>1);q('.hq-pl').textContent='Trang '+(page+1)+'/'+np;q('[data-a=prev]').disabled=page===0;q('[data-a=next]').disabled=page>=np-1;
@@ -120,7 +120,7 @@ function open(loc,o){
     else if(a==='snd'){mute=!mute;try{localStorage.setItem('kho_mute',mute?'1':'0')}catch(er){}paintSnd()}
     else if(a==='prev')go(-1);else if(a==='next')go(1);
     else if(a==='again'&&!busy)start();
-    else if(a==='space'){window.open('spaceship_mode.html#to='+loc,'_blank')}
+    else if(a==='space'){(location.href='spaceship_mode.html#to='+loc)}
     else if(a==='list'){close();if(o.onList)o.onList()}});
   var cb=q('[data-a=x]');if(cb)cb.focus();
   start();return true}
