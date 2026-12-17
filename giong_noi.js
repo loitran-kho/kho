@@ -30,15 +30,27 @@ function attach(o){var q=o.input,b=o.button,st=o.statusEl,f=o.form,did=o.delegat
  function say(t){var e=did?document.getElementById('gnSt'):st;if(e){e.textContent=t;e.style.display=t?'block':'none'}}
  function on_(fn){if(did)document.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('#'+did))fn()});else b.addEventListener('click',fn)}
  if(!SR){on_(function(){say('Trình duyệt này chưa hỗ trợ tìm bằng giọng nói. Trên iPhone: bấm 🎤 trên bàn phím rồi nói vào ô tìm kiếm.')});return {supported:false}}
- var rec=new SR(),on=false,lab=b.textContent;rec.lang='vi-VN';rec.interimResults=false;rec.maxAlternatives=1;
- rec.onstart=function(){on=true;B().textContent='🔴';say('Đang nghe… nói ví dụ: "phi sáu ren mười", "van điện từ", "ka ka không ba chín sáu".')};
- rec.onresult=function(ev){var t='';try{t=ev.results[0][0].transcript||''}catch(e){}
-  var n=norm(t);q.value=n;try{q.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}
-  say('Nghe được: "'+t+'" → tìm "'+n+'"');if(f){try{f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}catch(e){}}
-  if(typeof o.onResult==='function')o.onResult(n,t)};
+ var rec=new SR(),on=false,lab=b.textContent;rec.lang='vi-VN';rec.interimResults=false;rec.continuous=false;rec.maxAlternatives=1;
+ rec.onstart=function(){on=true;got='';done=false;B().textContent='🔴';say('Đang nghe… nói ví dụ: "phi sáu ren mười", "van điện từ", "ka ka không ba chín sáu".')};
+ var got='',done=false;
+ function go(){ /* chạy tìm kiếm chắc chắn: bấm nút Tìm thật, dự phòng requestSubmit / dispatch submit */
+  if(done)return;done=true;var n=norm(got);if(!n)return;q.value=n;try{q.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}
+  say('Đã nghe: "'+got+'" → Đang tìm "'+n+'"…');
+  try{q.blur()}catch(e){}
+  setTimeout(function(){var sb=f&&f.querySelector('button[type=submit],input[type=submit]');
+   try{if(sb)sb.click();else if(f&&f.requestSubmit)f.requestSubmit();else if(f)f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}catch(e){try{f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}catch(e2){}}
+   try{q.blur()}catch(e){}
+   if(typeof o.onResult==='function')o.onResult(n,got);
+   try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}
+   var r=document.getElementById('out');if(r&&r.scrollIntoView)setTimeout(function(){try{r.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},150)
+  },60)}
+ rec.onresult=function(ev){var t='';try{for(var k=0;k<ev.results.length;k++)t+=ev.results[k][0].transcript+' '}catch(e){}
+  got=t.trim();if(got){q.value=norm(got);say('Đã nghe: "'+got+'"')}
+  try{if(!ev.results[ev.results.length-1].isFinal&&ev.results.length&&rec.interimResults)return}catch(e){}
+  go()};
  rec.onerror=function(ev){var c=ev&&ev.error||'';
   say(c==='not-allowed'||c==='service-not-allowed'?'Chưa cấp quyền Micro cho trang. Bật trong Cài đặt trình duyệt.':c==='no-speech'?'Chưa nghe thấy tiếng — bấm 🎤 thử lại.':'Lỗi giọng nói ('+c+') — gõ tay hoặc dùng mic bàn phím.')};
- rec.onend=function(){on=false;var x=B();if(x)x.textContent=lab};
+ rec.onend=function(){on=false;var x=B();if(x)x.textContent=lab;if(got&&!done)go()};
  on_(function(){if(on){try{rec.stop()}catch(e){}return}try{rec.start()}catch(e){say('Không mở được Micro — thử bấm lại.')}});
  return {supported:true,recognition:rec}}
 function mount(){
@@ -46,6 +58,8 @@ function mount(){
  var b=document.createElement('button');b.type='button';b.id='gnMic';b.textContent='🎤';b.setAttribute('aria-label','Tìm bằng giọng nói');b.title='Tìm bằng giọng nói';
  b.style.cssText='flex:none;min-width:44px;min-height:44px;margin-left:6px;border-radius:10px;border:1px solid #1d4ed8;background:transparent;color:inherit;font-size:20px;cursor:pointer';
  var st=document.createElement('div');st.id='gnSt';st.style.cssText='display:none;margin:4px 0;font-size:13px;opacity:.85';
+ /* Đọc chính tả bằng mic bàn phím iPhone: ô tự điền chữ nhưng không bấm Tìm -> tự tìm sau ~1,2 giây khi dừng */
+ var dt=null;q.addEventListener('input',function(ev){if(!(ev&&/dictation/i.test(ev.inputType||'')))return;clearTimeout(dt);dt=setTimeout(function(){var n=norm(q.value);if(n!==q.value){q.value=n}try{q.blur()}catch(e){}var sb=f.querySelector('button[type=submit]');if(sb)sb.click()},1200)});
  f.appendChild(b);f.parentNode.insertBefore(st,f.nextSibling);attach({input:q,button:b,statusEl:st,form:f,delegateId:'gnMic'})}
 window.KHO_GIONG_NOI={norm:norm,attach:attach};window.KhoVoiceSearch={attach:attach,normalizeWarehouseSpeech:norm,isSupported:function(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition)}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
