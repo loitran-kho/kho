@@ -37,12 +37,15 @@ function attach(o){var q=o.input,b=o.button,st=o.statusEl,f=o.form,did=o.delegat
   if(done)return;done=true;var n=norm(got);if(!n)return;q.value=n;try{q.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}
   say('Đã nghe: "'+got+'" → Đang tìm "'+n+'"…');
   try{q.blur()}catch(e){}
+  var oEl=document.getElementById('out'),snap=oEl?oEl.innerHTML:'';
   setTimeout(function(){var sb=f&&f.querySelector('button[type=submit],input[type=submit]');
    try{if(sb)sb.click();else if(f&&f.requestSubmit)f.requestSubmit();else if(f)f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}catch(e){try{f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}catch(e2){}}
    try{q.blur()}catch(e){}
    if(typeof o.onResult==='function')o.onResult(n,got);
-   try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}
-   var r=document.getElementById('out');if(r&&r.scrollIntoView)setTimeout(function(){try{r.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},150)
+   /* nhảy THẲNG tới dòng kết quả đầu tiên (như bấm "Xem N dòng kết quả bên dưới"), thử lại vài lần vì trang vẽ kết quả hơi trễ */
+   var tries=0;(function jump(){var fresh=!oEl||oEl.innerHTML!==snap||tries>=10;var r=fresh?(document.querySelector('#out a.row')||(tries>=3?document.querySelector('#out .card'):null)):null;tries++;
+    if(r){try{var y=r.getBoundingClientRect().top+(window.pageYOffset||0)-70;window.scrollTo({top:Math.max(0,y),behavior:'smooth'});if(r.tagName==='A')r.classList.add('kb')}catch(e){}return}
+    if(tries<24)setTimeout(jump,150);else{var o2=document.getElementById('out');if(o2&&o2.scrollIntoView)try{o2.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}})()
   },60)}
  rec.onresult=function(ev){var t='';try{for(var k=0;k<ev.results.length;k++)t+=ev.results[k][0].transcript+' '}catch(e){}
   got=t.trim();if(got){q.value=norm(got);say('Đã nghe: "'+got+'"')}
