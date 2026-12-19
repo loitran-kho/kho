@@ -57,6 +57,9 @@ function drawMap(){var q=$('q').value.trim().toLowerCase(),hit={};
 function pick(a,c){selA=a;selC=c||null;upd()}
 ['r1','r2','r3'].forEach(function(id){$(id).addEventListener('click',function(e){var b=e.target.closest('.bay[data-c]');if(b)pick(aisleOf(b.getAttribute('data-c')),b.getAttribute('data-c'))})});
 document.querySelectorAll('.lm').forEach(function(b){b.onclick=function(){mode=b.getAttribute('data-m');document.querySelectorAll('.lm').forEach(function(x){x.classList.toggle('on',x===b)});upd()}});
+/* TODO (nợ): lớp 🌡️ Áp lực xuất/âm — chờ CSV: Ma_KK, Vi_tri, Top60, Ton_am, Duoi_co_so, Tai_trong_kg.
+   Gom Vi_tri lên cụm (F1.1) / dãy (F1); điểm 0–100 = chuẩn hoá(Top60 + Tồn âm + Dưới cơ số + ô quá tải kg). Tính lúc chạy, không ghi vào dữ liệu. */
+$('bAp').onclick=function(){$('ex').innerHTML='🔒 <b>Áp lực xuất/âm</b> chưa bật: đang chờ dữ liệu theo cụm gồm <b>Top 60 xuất nhiều · Tồn âm · Dưới cơ số · ô quá tải kg</b>. Khi có file CSV 6 cột (Ma_KK, Vi_tri, Top60, Ton_am, Duoi_co_so, Tai_trong_kg) lớp này sẽ tự tính. Tạm dùng 🧱 Độ đặc KK.'};
 $('bAll').onclick=function(){selA=selC=null;upd()};$('bI').onclick=function(){$('lg').classList.toggle('open')};
 /* ---------- Mandala ---------- */
 function colr(a){return a.load>=60?'#fb7185':(a.sec==='Xanh'?'#38bdf8':(a.sec==='Vàng'?'#fbbf24':'#c084fc'))}
