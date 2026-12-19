@@ -1,0 +1,64 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mandala kho · Bản đồ đổ nước</title>
+<style>
+:root{--bg:#02050f;--glass:rgba(11,16,33,.78);--bd:rgba(56,189,248,.34);--t:#f8fafc;--m:#94a3b8;--cy:#38bdf8;--am:#fbbf24;--ro:#fb7185;--gr:#34d399;--vi:#a78bfa}
+body.sky-off{--glass:#121827;background:#0b0f19!important}body.sky-off #sky{opacity:0}
+body.no-spin .cw,body.no-spin .cc{animation:none}
+body.no-anim *{animation:none!important;transition:none!important}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{min-height:100vh;color:var(--t);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 22% 14%,rgba(56,189,248,.16),transparent 42%),radial-gradient(circle at 80% 18%,rgba(167,139,250,.14),transparent 38%),#02050f}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;transition:opacity .25s}
+.wrap{position:relative;z-index:1;max-width:1300px;margin:0 auto;padding:10px 12px 92px}
+.g{background:var(--glass);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(0,0,0,.45);margin-bottom:12px;min-width:0}
+h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sp{justify-content:space-between}
+.btn{border:1px solid rgba(148,163,184,.3);background:rgba(9,14,30,.9);color:#e2e8f0;border-radius:10px;padding:7px 10px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;gap:5px;align-items:center}
+.btn.on{background:linear-gradient(135deg,rgba(56,189,248,.26),rgba(45,212,191,.2));border-color:var(--cy);color:#fff}
+.pill{display:inline-flex;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:700;border:1px solid rgba(148,163,184,.3);background:rgba(6,10,24,.9)}
+.split{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}@media(max-width:1000px){.split{grid-template-columns:1fr}}
+#q{flex:1 1 160px;min-width:0;height:40px;border-radius:11px;border:1px solid rgba(56,189,248,.45);background:rgba(3,7,18,.9);color:#fff;padding:6px 12px;font:inherit;outline:none}
+.drw{display:none;margin-top:9px;background:rgba(5,10,24,.94);border:1px solid rgba(167,139,250,.45);border-radius:12px;padding:10px}.drw.open{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.chip{padding:4px 8px;border-radius:7px;border:1px solid rgba(148,163,184,.28);background:#091128;color:#cbd5e1;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer}.chip.on{background:rgba(56,189,248,.24);border-color:var(--cy);color:#fff}
+.wh{display:grid;gap:4px;margin-bottom:5px}.r11{grid-template-columns:repeat(11,minmax(0,1fr))}.r4{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.bay{position:relative;height:74px;background:rgba(8,13,30,.92);border:1px solid rgba(148,163,184,.34);border-radius:8px;overflow:hidden;cursor:pointer;color:#fff;padding:4px 2px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font:inherit;font-variant-numeric:tabular-nums;transition:transform .12s,border-color .12s}
+.bay.dash{border-style:dashed}.bay.sel{border:1px solid #fff;transform:scale(1.04);box-shadow:0 0 16px rgba(56,189,248,.65);z-index:3}.bay.hit{box-shadow:0 0 14px rgba(251,191,36,.8);border-color:var(--am)}
+.liq{position:absolute;left:0;right:0;bottom:0;pointer-events:none;transition:height .55s cubic-bezier(.22,1,.36,1)}
+.liq:before{content:"";position:absolute;left:-10%;right:-10%;top:-3px;height:6px;border-radius:50%;background:rgba(255,255,255,.38)}
+.lg{background:linear-gradient(180deg,rgba(52,211,153,.52),rgba(16,185,129,.72))}.la{background:linear-gradient(180deg,rgba(251,191,36,.52),rgba(217,119,6,.74))}.lr{background:linear-gradient(180deg,rgba(251,113,133,.58),rgba(225,29,72,.78))}.lc{background:linear-gradient(180deg,rgba(56,189,248,.52),rgba(2,132,199,.75))}
+.bc{position:relative;z-index:2;width:100%;text-shadow:0 1px 4px rgba(0,0,0,.9)}.bn{font-size:clamp(.5rem,2.5vw,.76rem);letter-spacing:-.3px;font-weight:800;white-space:nowrap}.bp{font-size:clamp(.58rem,2.6vw,.78rem);font-weight:900}.bs{font-size:clamp(.48rem,2.2vw,.62rem);white-space:nowrap}
+.al{position:absolute;top:2px;right:2px;z-index:2;font-size:.55rem;font-weight:900;color:#fecdd3;background:rgba(159,18,57,.9);padding:0 3px;border-radius:4px}
+.lgd{display:none;margin-top:9px;background:rgba(7,11,26,.96);border:1px solid var(--bd);border-radius:11px;padding:10px 12px;font-size:.76rem;color:#cbd5e1}.lgd.open{display:block}
+.mb svg{width:100%;max-width:480px;display:block;margin:0 auto;user-select:none}
+.cw{transform-origin:400px 400px;animation:rc 80s linear infinite}.cc{transform-origin:400px 400px;animation:rcc 55s linear infinite}
+@keyframes rc{to{transform:rotate(360deg)}}@keyframes rcc{to{transform:rotate(-360deg)}}.mn{cursor:pointer}.mn:hover{filter:brightness(1.3)}
+.it{display:block;background:rgba(7,12,28,.9);border:1px solid rgba(148,163,184,.2);border-radius:10px;padding:7px 10px;margin-bottom:6px;color:inherit;text-decoration:none}
+.it small{color:var(--m)}.it b{font-size:.8rem}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+.tile{display:flex;gap:9px;align-items:center;background:rgba(8,14,32,.88);border:1px solid rgba(148,163,184,.22);border-radius:11px;padding:9px 11px;text-decoration:none;color:#fff;min-width:0}.tile:hover{border-color:var(--cy)}
+.tile span.i{font-size:22px}.tile b{display:block;font-size:.82rem}.tile small{color:var(--m);display:block;font-size:.7rem}.tile>span:last-child{min-width:0}
+.nb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:4px;padding:6px 8px;border-radius:16px;background:rgba(5,9,22,.94);border:1px solid var(--bd);width:calc(100% - 16px);max-width:640px;backdrop-filter:blur(16px)}
+.nb a{flex:1 1 0;white-space:nowrap;font-size:.68rem;color:#cbd5e1;text-decoration:none;text-align:center;font-size:.72rem;font-weight:700;padding:5px 2px;border-radius:10px}.nb a:hover{background:rgba(56,189,248,.16);color:#fff}
+</style></head><body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+<div class="g row sp"><div><h1>☸️ Mandala kho · 🌊 Bản đồ đổ nước</h1><div class="sub" id="hs">Đang nạp dữ liệu…</div></div>
+<div class="row"><button class="btn on" id="bSky">🌌 Bầu trời: BẬT</button><button class="btn on" id="bSpin">💫 Xoay: BẬT</button><button class="btn" id="bAnim">⏸ Tắt hiệu ứng</button><a class="btn" href="trang_chu.html">🏠 Trang chủ</a></div></div>
+<div class="split"><div>
+<div class="g"><div class="row"><input id="q" placeholder="Mã KK, vị trí, tên…" enterkeyhint="search"><button class="btn" id="bMic" hidden>🎤</button><button class="btn" id="bF">🧊 Lọc 4D <span id="fc"></span></button></div>
+<div class="drw" id="dr"><div class="sub" style="margin:0 0 6px">Lọc đoán từ <b>tên vật tư</b> (tính lúc mở trang, không ghi vào dữ liệu) <button class="chip" id="fx" style="color:var(--ro)">✕ Xoá lọc</button></div>
+<div class="chips" data-ax="phi"><span class="pill">Ø</span></div><div class="chips" data-ax="he"><span class="pill">Hệ</span></div></div></div>
+<div class="g" id="secMap"><div class="row sp" style="margin-bottom:8px"><b>🗺️ Mặt bằng kho <span class="pill" id="pk" style="display:none"></span></b>
+<div class="row"><button class="btn on lm" data-m="kg">⚖️ Tải trọng</button><button class="btn lm" data-m="box">📦 Tỉ trọng box</button><button class="btn lm" data-m="den">🧱 Độ đặc KK</button></div></div>
+<div class="row sp" style="margin-bottom:7px"><div class="sub" id="ex" style="flex:1 1 200px"></div><div class="row"><button class="btn" id="bAll" style="display:none">Hiện cả kho</button><button class="btn" id="bI">ℹ️ Chú thích</button></div></div>
+<div class="wh r11" id="r1"></div><div class="wh r11" id="r2"></div><div class="wh r4" id="r3"></div>
+<div class="lgd" id="lg"><b>Cách đọc ô:</b> <code>tên cụm</code> · % mực nước · dòng phụ (<code>kg</code> ước tính / <code>d</code> = số dòng KK; — = chưa kiểm). Xanh &lt;50% · Vàng 50–80% · Đỏ &gt;80%. <b>⚠n</b> = n ô (vị trí) vượt tải hộp theo ước tính. Nét đứt = cụm F1.2…F4.x dùng chung. Mọi số tính từ dữ liệu repo lúc mở trang; kg là <b>ước tính</b> (module Tải trọng), ô chưa kiểm cho 0%.<br><b>Gọi tên:</b> <code>dòng KK</code> = 1 mã KK-xxxx · <code>nhãn KK</code> = tem trên hộp · <code>phiếu</code> = tờ kiểm kê.</div></div>
+<div class="g"><div class="row sp" style="margin-bottom:8px"><b>📋 Kết quả <span class="pill" id="rb"></span></b><span class="sub">Chạm cụm HOẶC cánh Mandala để lọc đồng bộ</span></div><div id="ls" style="max-height:380px;overflow-y:auto"></div></div>
+</div><div>
+<div class="g mb" id="mand"><div class="row sp" style="margin-bottom:6px"><b>☸️ Mandala 12 dãy</b><span class="pill" id="mf">F1</span></div><svg id="sv" viewBox="0 0 800 800" aria-label="Mandala 12 dãy kệ"></svg></div>
+<div class="g" id="bs"></div></div></div>
+<div class="g" id="secTools"><b style="font-size:1.02rem">🍱 Toàn bộ công cụ</b><div class="sub">Gom từ Trang chủ + các trang kho. Nhãn <i>nháp</i> chạy song song, chưa thay thẻ chính.</div>
+<div class="row" id="tf" style="margin-top:8px"></div><div id="tb"></div></div>
+</div>
+<nav class="nb"><a href="#secMap">🌊 Map</a><a href="#mand">☸️ Mandala</a><a href="#secTools">🍱 Công cụ</a><a href="index.html">📦 Thẻ</a><a href="trang_chu.html">🏠 Chủ</a></nav>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_box_v5.js" charset="utf-8"></script><script src="tai_trong.js" charset="utf-8"></script><script src="kho_version.js" charset="utf-8"></script>
+<script src="mandala_kho.js" charset="utf-8"></script>
+</body></html>
