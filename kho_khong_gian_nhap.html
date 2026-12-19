@@ -198,9 +198,22 @@
   .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.9); backdrop-filter: blur(8px); z-index: 60; display: none; align-items: center; justify-content: center; padding: 14px; }
   .modal-bg.open { display: flex; }
   .modal-box { max-width: 680px; width: 100%; background: #0b132b; border: 1.5px solid #38bdf8; border-radius: 16px; padding: 16px; }
+
+  #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;transition:opacity .25s}
+  body.sky-off #sky{opacity:0}
+  .wrap{position:relative;z-index:1}
+  .gcard,.stage-box{box-shadow:0 14px 36px rgba(0,0,0,.5),0 0 0 1px rgba(56,189,248,.10) inset,0 0 28px rgba(56,189,248,.07)}
+  .hdr h1{background:linear-gradient(90deg,#e0f2fe,#7dd3fc 45%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stage-box{background:radial-gradient(circle at 50% 38%,#0a1a3d 0%,#030712 72%)}
+  #spaceCanvas{height:clamp(360px,62vw,520px)}
+  .btn.active{box-shadow:0 0 14px rgba(56,189,248,.35)}
+  .photo-frame{box-shadow:0 0 22px rgba(251,191,36,.18)}
+  .tem-seal{animation:temp 2.4s ease-in-out infinite}@keyframes temp{50%{box-shadow:0 0 0 7px rgba(220,38,38,.28)}}
+  .noanim *{animation:none!important}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="wrap">
   <div class="safety-bar">🚨 TRA CỨU THẬT KĨ TRANG NÀY TRƯỚC KHI RA KHO LẤY ĐỒ</div>
 
@@ -317,6 +330,9 @@ var layers = { route: true, stars: true, elec: true, allLabels: false };
 var uploadedPhotos = {}; // kk + "_" + slotIdx -> DataURL for offline preview on Mac/iPhone
 var curSlotIdx = 0; // 0 = Cận cảnh tem, 1 = Toàn cảnh ô, 2 = Nhãn hãng/lô
 
+(function(){var c=document.getElementById("sky"),x=c.getContext("2d"),st=[],t=0;for(var i=0;i<130;i++)st.push({x:Math.random(),y:Math.random(),r:.5+Math.random()*1.4,p:Math.random()*6.28,s:.01+Math.random()*.02});
+function rs(){var d=Math.min(devicePixelRatio||1,2);c.width=Math.round(innerWidth*d);c.height=Math.round(innerHeight*d);x.setTransform(d,0,0,d,0,0)}rs();addEventListener("resize",rs);
+function f(){if(!document.body.classList.contains("sky-off")){t++;x.clearRect(0,0,innerWidth,innerHeight);st.forEach(function(s){x.globalAlpha=.28+.62*((Math.sin(t*s.s+s.p)+1)/2);x.fillStyle="#fff";x.beginPath();x.arc(s.x*innerWidth,s.y*innerHeight,s.r,0,6.283);x.fill()});x.globalAlpha=1}requestAnimationFrame(f)}f()})();
 document.getElementById("btnSky").addEventListener("click", function() {
   document.body.classList.toggle("sky-off");
   var on = !document.body.classList.contains("sky-off");
@@ -356,7 +372,7 @@ function proj(x, y, z) {
   var rz2 = my * sp + rz1 * cp;
   var rect = canvas.getBoundingClientRect();
   var w = rect.width || 620, h = rect.height || 430;
-  var fov = Math.min(w, h) * 0.72 * camZoom;
+  var fov = Math.min(w * 0.82, h * 1.15) * camZoom;
   var dist = 16 - rz2;
   var s = fov / Math.max(4, dist);
   return { sx: w * 0.5 + rx * s, sy: h * 0.52 - ry * s, depth: rz2 };
@@ -693,7 +709,7 @@ function renderRightPanel() {
         '<div style="font-weight:800; font-size:0.95rem; color:#fff;">' + esc(t.name) + '</div>' +
         '<div style="font-size:0.78rem; color:#cbd5e1; margin:4px 0;">' + esc(t.sub) + '</div>' +
         '<div style="font-size:0.76rem; color:#fde68a; margin-bottom:7px;">' + esc(t.box_health) + '</div>' +
-        '<button type="button" class="btn btn-gold" onclick="openPhotoLightbox()">🔍 Phóng to / Thử ghép ảnh thật</button>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-gold" onclick="openPhotoLightbox()">🔍 Phóng to / Thử ghép ảnh</button>' + (/^KK-\d{4}$/.test(t.kk) ? '<a class="btn btn-pri" href="index.html#' + esc(t.kk) + '">📦 Mở Thẻ vật tư</a>' : '') + '</div>' +
       '</div>' +
     '</div>' +
 
