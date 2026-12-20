@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Thành Phố Kho Stella v2 — Liền Mạch · Haiku · NPC Cầm Tay Chỉ Việc</title>
+<style>
+  :root{
+    --bg:#060a14;
+    --bg2:#0b1224;
+    --panel:rgba(13,22,42,.92);
+    --panel-solid:#0d162a;
+    --line:rgba(103,232,249,.22);
+    --line-strong:rgba(103,232,249,.5);
+    --cyan:#38bdf8;
+    --aqua:#2dd4bf;
+    --gold:#fbbf24;
+    --orange:#fb923c;
+    --rose:#fb7185;
+    --green:#34d399;
+    --violet:#a78bfa;
+    --text:#e6f1ff;
+    --muted:#94a3b8;
+    --radius:16px;
+    --shadow:0 12px 32px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:radial-gradient(circle at 50% 0%,#0f1c3a 0%,var(--bg) 62%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font-family:inherit;color:inherit}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* Ambient Canvas Layers */
+  #fx-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  #notes-layer{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+  .float-note{position:fixed;bottom:-20px;font-size:18px;color:var(--cyan);text-shadow:0 0 10px rgba(56,189,248,.8);opacity:0;animation:noteFloat 5.2s linear forwards}
+  @keyframes noteFloat{
+    0%{transform:translateY(0) translateX(0) scale(.8) rotate(-8deg);opacity:0}
+    15%{opacity:.85}
+    80%{opacity:.65}
+    100%{transform:translateY(-82vh) translateX(32px) scale(1.25) rotate(12deg);opacity:0}
+  }
+
+  .app{position:relative;z-index:3;max-width:1280px;margin:0 auto;padding:14px 14px 130px}
+
+  /* Giant Warehouse Safety Banner */
+  .safety-banner{
+    background:linear-gradient(90deg,rgba(251,191,36,.18),rgba(251,146,60,.2),rgba(251,191,36,.18));
+    border:1.5px solid rgba(251,191,36,.65);
+    border-radius:14px;
+    padding:12px 16px;
+    text-align:center;
+    font-weight:800;
+    letter-spacing:.6px;
+    color:#fef3c7;
+    font-size:clamp(13px,2.2vw,17px);
+    box-shadow:0 0 24px rgba(251,191,36,.15);
+    margin-bottom:12px;
+  }
+
+  /* Top Control HUD */
+  .topbar{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 14px;box-shadow:var(--shadow);backdrop-filter:blur(10px);margin-bottom:12px
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-orb{
+    width:42px;height:42px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#67e8f9,#0284c7 60%,#0f172a);
+    box-shadow:0 0 18px rgba(56,189,248,.6);display:grid;place-items:center;font-size:20px;flex-shrink:0
+  }
+  .brand h1{margin:0;font-size:clamp(16px,2.4vw,20px);color:#f0f9ff;line-height:1.2}
+  .brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+  .hud-controls{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 12px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(15,23,42,.85);color:var(--text);font-size:13px;font-weight:600;
+    cursor:pointer;transition:.18s ease;white-space:nowrap
+  }
+  .btn:hover{border-color:var(--cyan);background:rgba(30,41,59,.95);transform:translateY(-1px)}
+  .btn.active,.btn.primary{background:linear-gradient(135deg,#0284c7,#0ea5e9);border-color:#7dd3fc;color:#fff;box-shadow:0 0 14px rgba(56,189,248,.35)}
+  .btn.gold{background:linear-gradient(135deg,#b45309,#f59e0b);border-color:#fde68a;color:#0f172a}
+  .btn.green{background:linear-gradient(135deg,#059669,#10b981);border-color:#6ee7b7;color:#06281e}
+  .btn.rose{background:rgba(190,18,60,.35);border-color:rgba(251,113,133,.6);color:#fecdd3}
+  .btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+
+  /* Connected 5-Stage Story Pipeline */
+  .pipeline{
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px
+  }
+  @media(max-width:920px){.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:520px){.pipeline{grid-template-columns:1fr}}
+  .pipe-step{
+    position:relative;text-align:left;cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 12px;
+    transition:.2s ease;display:flex;flex-direction:column;gap:4px
+  }
+  .pipe-step:hover{border-color:var(--cyan);transform:translateY(-2px)}
+  .pipe-step.active{
+    background:linear-gradient(160deg,rgba(14,165,233,.24),rgba(13,22,42,.95));
+    border:1.5px solid var(--cyan);box-shadow:0 0 22px rgba(56,189,248,.22)
+  }
+  .pipe-num{font-size:11px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:.4px}
+  .pipe-title{font-size:14px;font-weight:700;color:#fff}
+  .pipe-kid{font-size:12px;color:var(--muted);line-height:1.35}
+  .pipe-badge{align-self:flex-start;margin-top:4px;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.3);color:#bae6fd}
+
+  /* Cards & Grids */
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);margin-bottom:14px
+  }
+  .card-title{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 12px}
+  .card-title h2{margin:0;font-size:17px;color:#e0f2fe}
+  .grid-2{display:grid;grid-template-columns:1.05fr 1fr;gap:14px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media(max-width:940px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+
+  .stat{background:rgba(9,15,31,.85);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat .k{font-size:12px;color:var(--muted)}
+  .stat .v{font-size:24px;font-weight:800;margin-top:3px;color:#fff}
+  .stat .sub{font-size:11px;color:#93c5fd;margin-top:2px}
+
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent}
+  .pill.green{background:rgba(16,185,129,.16);border-color:rgba(52,211,153,.45);color:#a7f3d0}
+  .pill.gold{background:rgba(245,158,11,.16);border-color:rgba(251,191,36,.45);color:#fde68a}
+  .pill.rose{background:rgba(244,63,94,.18);border-color:rgba(251,113,133,.5);color:#fecdd3}
+  .pill.cyan{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.45);color:#bae6fd}
+  .pill.violet{background:rgba(167,139,250,.16);border-color:rgba(167,139,250,.45);color:#ddd6fe}
+
+  /* Tab visibility */
+  .tab-pane{display:none}
+  .tab-pane.active{display:block;animation:fadeIn .22s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* Haiku & Welcome Box */
+  .haiku-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+  @media(max-width:760px){.haiku-grid{grid-template-columns:1fr}}
+  .haiku-box{
+    background:rgba(7,12,26,.86);border:1px solid rgba(167,139,250,.35);border-radius:12px;padding:12px;
+    font-size:13px;line-height:1.65;color:#e9d5ff
+  }
+  .haiku-lang{font-size:11px;font-weight:700;color:#c4b5fd;margin-bottom:4px;text-transform:uppercase}
+
+  /* Tables & Slot list (preserving index.html# bottom block) */
+  .search-input,.select-input,.text-input{
+    width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(7,12,26,.92);color:#fff;font-size:13px;outline:none
+  }
+  .search-input:focus,.select-input:focus,.text-input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(56,189,248,.2)}
+  .slot-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+  .slot-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 13px;border-radius:10px;border:1px solid rgba(103,232,249,.18);
+    background:rgba(9,16,34,.86);cursor:pointer;transition:.16s
+  }
+  .slot-row:hover{border-color:var(--cyan);background:rgba(20,34,66,.95)}
+  .slot-code{font-weight:700;color:#f0f9ff;font-size:14px}
+  .slot-meta{font-size:12px;color:var(--muted)}
+  .slot-count{font-weight:700;color:#7dd3fc;font-size:13px;white-space:nowrap}
+
+  /* Village / Ninja / Symphony / Tech Structures (v 18/12) */
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+  .ctrl-lbl{font-size:10px;font-weight:800;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;margin-top:10px;display:block}
+  .village-box{
+    border-radius:14px;padding:12px;margin-top:12px;
+    border:1px solid rgba(251,146,60,.4);
+    background:linear-gradient(180deg,rgba(124,45,18,.22),rgba(9,15,31,.92) 72px)
+  }
+  .village-box.wind{
+    border-color:rgba(56,189,248,.42);
+    background:linear-gradient(180deg,rgba(14,116,144,.22),rgba(9,15,31,.92) 72px)
+  }
+  .village-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+  .village-title{font-size:15px;font-weight:800;color:#fff;display:flex;align-items:center;gap:7px}
+  .village-sub{font-size:12px;color:#cbd5e1;margin-top:2px}
+  .village-bar{height:4px;border-radius:999px;background:rgba(255,255,255,.1);margin:8px 0 10px;overflow:hidden}
+  .village-bar > span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f97316,#fb923c)}
+  .village-box.wind .village-bar > span{background:linear-gradient(90deg,#0284c7,#38bdf8)}
+
+  .st-card{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:9px 11px;border-radius:12px;border:1px solid rgba(103,232,249,.16);
+    background:rgba(9,16,34,.88);margin-bottom:7px;cursor:pointer;transition:.16s
+  }
+  .st-card:hover{border-color:var(--cyan);background:rgba(19,34,68,.95);transform:translateY(-1px)}
+  .st-card.hl{border-color:#38bdf8;box-shadow:0 0 14px rgba(56,189,248,.22)}
+  .st-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .st-ico{
+    position:relative;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+    font-size:18px;background:rgba(251,146,60,.12);border:1px solid rgba(251,146,60,.3);flex-shrink:0
+  }
+  .village-box.wind .st-ico{background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.3)}
+  .st-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#f97316;border:1.5px solid #090f1f}
+  .st-info{min-width:0}
+  .st-code{font-weight:800;font-size:14px;color:#f8fafc}
+  .st-sym{font-size:12px;color:#93c5fd;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st-sub{font-size:12px;color:var(--muted);margin-top:1px}
+  .st-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .ring-wrap{position:relative;width:36px;height:36px;display:grid;place-items:center}
+  .ring-txt{position:absolute;font-size:10px;font-weight:800;color:#f8fafc}
+  .alert-badge{
+    position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;
+    background:#ef4444;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;border:1.5px solid #090f1f
+  }
+  .note-btn{
+    width:32px;height:32px;border-radius:9px;border:1px solid rgba(56,189,248,.32);
+    background:rgba(15,23,42,.95);color:#bae6fd;font-size:15px;cursor:pointer;display:grid;place-items:center
+  }
+  .note-btn:hover{border-color:#fde68a;color:#fde68a;background:rgba(30,41,59,.98)}
+  .tech-row{
+    display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;
+    padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.16);
+    background:rgba(7,12,26,.85);margin-bottom:5px;cursor:pointer;font-size:13px
+  }
+  .tech-row:hover{border-color:var(--cyan)}
+
+  /* Hologram Stage */
+  .holo-wrap{
+    position:relative;background:radial-gradient(circle at 50% 52%,#0c2038 0%,#050914 75%);
+    border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;min-height:430px
+  }
+  #holo-canvas{width:100%;height:430px;display:block;cursor:grab}
+  #holo-canvas:active{cursor:grabbing}
+  .holo-hud-top{position:absolute;top:10px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;pointer-events:none}
+  .holo-hud-top>*{pointer-events:auto}
+  .part-chip{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;
+    border:1px solid var(--line);background:rgba(7,12,26,.9);font-size:12px;cursor:pointer;margin:3px
+  }
+  .part-chip.active{border-color:var(--gold);background:rgba(245,158,11,.2);color:#fef3c7}
+
+  /* Bridge + Genealogy Tree */
+  .fam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;max-height:420px;overflow-y:auto;padding-right:4px}
+  .fam-card{
+    background:rgba(9,16,34,.9);border:1px solid var(--line);border-radius:12px;padding:10px;
+    cursor:pointer;transition:.16s;text-align:left
+  }
+  .fam-card:hover,.fam-card.active{border-color:var(--cyan);background:rgba(14,165,233,.16)}
+  .fam-card .n{font-size:20px;font-weight:800;color:#7dd3fc}
+  .fam-card .nm{font-size:12px;font-weight:700;color:#fff;margin-top:2px;line-height:1.3}
+  .fam-card .px{font-size:11px;color:var(--muted);margin-top:4px}
+
+  .tree-5tier{display:flex;flex-direction:column;gap:8px}
+  .tier-node{
+    position:relative;padding:10px 12px;border-radius:12px;border-left:4px solid var(--cyan);
+    background:rgba(9,16,34,.92);border-top:1px solid rgba(103,232,249,.16);
+    border-right:1px solid rgba(103,232,249,.16);border-bottom:1px solid rgba(103,232,249,.16)
+  }
+  .tier-node.t1{border-left-color:var(--violet)}
+  .tier-node.t2{border-left-color:var(--cyan);margin-left:14px}
+  .tier-node.t3{border-left-color:var(--aqua);margin-left:28px}
+  .tier-node.t4{border-left-color:var(--gold);margin-left:42px}
+  .tier-node.t5{border-left-color:var(--green);margin-left:56px}
+  @media(max-width:600px){
+    .tier-node.t2,.tier-node.t3,.tier-node.t4,.tier-node.t5{margin-left:10px}
+  }
+
+  /* Tables */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:rgba(7,12,26,.9)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:9px 10px;border-bottom:1px solid rgba(148,163,184,.14);text-align:left;vertical-align:top}
+  th{background:rgba(15,23,42,.95);color:#bae6fd;font-weight:700;position:sticky;top:0}
+  tr.mismatch{background:rgba(249,115,22,.13)}
+  tr.approved-row{background:rgba(16,185,129,.12)}
+
+  /* Floating 2 Mini NPCs Helper */
+  .npc-dock{
+    position:fixed;bottom:14px;right:14px;z-index:50;max-width:min(430px,calc(100vw - 24px));
+    background:rgba(11,18,36,.97);border:1.5px solid rgba(103,232,249,.55);border-radius:18px;
+    box-shadow:0 16px 40px rgba(0,0,0,.65);padding:12px 14px;backdrop-filter:blur(12px)
+  }
+  .npc-dock.collapsed{max-width:auto;padding:8px 12px}
+  .npc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .npc-avatars{display:flex;align-items:center;gap:8px}
+  .npc-ico{
+    width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;
+    border:1.5px solid rgba(251,191,36,.6);background:radial-gradient(circle,#1e293b,#090f1f);cursor:pointer
+  }
+  .npc-ico.active{box-shadow:0 0 14px rgba(251,191,36,.65);border-color:#fde68a}
+  .npc-msg{margin-top:8px;font-size:13px;line-height:1.5;color:#e2e8f0;background:rgba(7,12,26,.8);border:1px solid rgba(103,232,249,.18);border-radius:12px;padding:9px 11px}
+  .npc-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+  /* Modal Overlay for GPS Maze & Comfort Rest */
+  .modal-bg{position:fixed;inset:0;background:rgba(2,6,23,.82);z-index:80;display:none;place-items:center;padding:16px}
+  .modal-bg.open{display:grid}
+  .modal-box{
+    max-width:560px;width:100%;background:#0d162a;border:1.5px solid var(--cyan);border-radius:18px;
+    padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.75)
+  }
+  .sibling-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .sibling-links a{
+    padding:5px 10px;border-radius:8px;background:rgba(15,23,42,.9);border:1px solid var(--line);
+    font-size:12px;color:#bae6fd
+  }
+  .sibling-links a:hover{border-color:var(--cyan);text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="fx-canvas"></canvas>
+<div id="notes-layer"></div>
+
+<div class="app">
+  <div class="safety-banner">
+    🧭 TRA CỨU THẬT KỸ TRANG NÀY &amp; CHUẨN BỊ LA BÀN TRƯỚC KHI RA KHO LẤY ĐỒ 🧭
+  </div>
+
+  <!-- Top HUD -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-orb">🌌</div>
+      <div>
+        <h1>Thành Phố Kho Stella v2 — Bản Liền Mạch</h1>
+        <p>1 dòng chảy xuyên suốt: Vị trí thật (425 phiếu) → Hologram → Cầu 697 TB ↔ Gia Phả → Bác Sĩ T1 → Mắt Kaizen</p>
+      </div>
+    </div>
+    <div class="hud-controls">
+      <button class="btn sm" id="btn-sky" onclick="toggleSky()">🌌 Bầu trời: BẬT</button>
+      <button class="btn sm" id="btn-snow" onclick="toggleSnow()">❄️ Tuyết Giáng Sinh: TẮT</button>
+      <button class="btn sm" id="btn-music" onclick="toggleMusic('zen')">🎵 Nhạc du dương: TẮT</button>
+      <button class="btn sm" id="btn-jingle" onclick="toggleMusic('jingle')">🔔 Jingle Bells</button>
+      <button class="btn sm gold" onclick="openModal('gps')">📍 Đang ở đâu?</button>
+      <button class="btn sm" onclick="openModal('rest')">🌙 Nghỉ mệt chút</button>
+    </div>
+  </div>
+
+  <!-- Welcome + Trilingual Haiku Panel -->
+  <div class="card" id="welcome-card">
+    <div class="card-title">
+      <h2>🌸 Cổng Chào Vũ Trụ Kho · Thơ Haiku 3 Ngôn Ngữ (Việt · English · 繁體中文)</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sm" onclick="toggleWelcomeEdit()">✏️ Dán / Sửa thơ Haiku của Lợi</button>
+        <button class="btn sm" onclick="toggleHaikuBody()" id="btn-haiku-fold">Thu gọn cổng chào</button>
+      </div>
+    </div>
+    <div id="haiku-body">
+      <p style="margin:0 0 8px;font-size:13px;color:#cbd5e1">
+        Chào <b>Lợi</b>! Hôm nay trang web không còn đứng rời rạc nữa — bấm <b>bất kỳ trạm nào từ 1 đến 5</b> bên dưới, <b>👑 Tiểu Thượng Đế</b> và <b>🧚 Tiểu Thiên Thần</b> sẽ đi theo cầm tay chỉ từng bước, giải thích nhẹ như kể chuyện cho bé 7 tuổi! Khi mở nhạc, các nốt nhạc <code>♪ ♫ ♩</code> sẽ bay nhẹ dẫn đường vào kho.
+      </p>
+      <div class="haiku-grid" id="haiku-display"></div>
+      <div id="haiku-editor" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:rgba(7,12,26,.9);border:1px solid var(--violet)">
+        <div style="font-size:12px;color:#ddd6fe;margin-bottom:6px">Dán thơ Haiku mới của Lợi vào đây (tự lưu trên máy để gửi Claude nhúng bản chính):</div>
+        <div class="grid-3">
+          <textarea class="text-input" id="hk-vi" rows="3" placeholder="Tiếng Việt (5-7-5 âm)"></textarea>
+          <textarea class="text-input" id="hk-en" rows="3" placeholder="English Haiku (5-7-5)"></textarea>
+          <textarea class="text-input" id="hk-zh" rows="3" placeholder="繁體中文俳句 (5-7-5)"></textarea>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn sm active" onclick="saveHaiku()">💾 Lưu Haiku</button>
+          <button class="btn sm" onclick="copyHaikuPrompt()">📋 Copy 3 bản thơ gửi Claude</button>
+          <button class="btn sm" onclick="resetHaiku()">↺ Khôi phục thơ mẫu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connected 5-Stage Story Pipeline -->
+  <div class="pipeline" id="pipeline">
+    <button class="pipe-step active" data-tab="t1" onclick="switchTab('t1')">
+      <span class="pipe-num">Trạm 1 · Bản Đồ Nền</span>
+      <span class="pipe-title">🗺️ 425 Vị Trí &amp; Nền Móng</span>
+      <span class="pipe-kid">Giữ nguyên 425 phiếu F1.1.1.x + biết mình đang ở đâu trước khi lấy đồ.</span>
+      <span class="pipe-badge">Giữ nền cũ · Bấm ô → sang Trạm 2/4</span>
+    </button>
+    <button class="pipe-step" data-tab="t2" onclick="switchTab('t2')">
+      <span class="pipe-num">Trạm 2 · Soi Hình 3D</span>
+      <span class="pipe-title">🔷 Hologram &amp; Ong Stella</span>
+      <span class="pipe-kid">Nổ chi tiết vật tư 3D, tự né chồng chữ &amp; hiện thước đo mm rõ ràng.</span>
+      <span class="pipe-badge">Khắc nhập / Nổ / Khắc xuất · Đã sửa chồng chữ</span>
+    </button>
+    <button class="pipe-step" data-tab="t3" onclick="switchTab('t3')">
+      <span class="pipe-num">Trạm 3 · Giải Bài Toán Gắn Máy</span>
+      <span class="pipe-title">🌉 Cầu 697 TB ↔ Gia Phả 5 Tầng</span>
+      <span class="pipe-kid">Nối 19 nhóm máy thật + Phiếu OFFICE vào cây Ông→Cha→Con→Lô→Cháu KK.</span>
+      <span class="pipe-badge">Fix lỗi “Chưa gắn thiết bị”</span>
+    </button>
+    <button class="pipe-step" data-tab="t4" onclick="switchTab('t4')">
+      <span class="pipe-num">Trạm 4 · Chữa Bệnh Kệ</span>
+      <span class="pipe-title">🩺 Bác Sĩ Khám T1 (18 Box)</span>
+      <span class="pipe-kid">Tóm gọn 18 box T1 thành 3 việc dễ hiểu: Hộp ngăn · Vách · Cờ / Bớt nặng.</span>
+      <span class="pipe-badge">🟢 1 · 🟡 16 · 🔴 1 (136% / 167% kg)</span>
+    </button>
+    <button class="pipe-step" data-tab="t5" onclick="switchTab('t5')">
+      <span class="pipe-num">Trạm 5 · Sửa Sổ Có Kiểm Soát</span>
+      <span class="pipe-title">👁️ Mắt Kaizen (30 Lỗi Vàng)</span>
+      <span class="pipe-kid">Máy tự gợi ý sửa 23 thiếu hãng + 6 SKU tạm + 1 thiếu KT → Lợi duyệt mới xuất!</span>
+      <span class="pipe-badge">An toàn: 0 tự ý ghi Sheet</span>
+    </button>
+  </div>
+
+  <!-- TAB 1: Overview & Preserved 425 Vị Trí + Làng Ninja / Giao Hưởng / Kỹ Thuật -->
+  <section id="tab-t1" class="tab-pane active">
+    <!-- Sticky/Quick Action Pill Bar from Live App (v 18/12) -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <button class="btn sm" onclick="openModal('expiry')">⏳ Cận hạn dùng <span class="pill gold">Xem danh sách</span></button>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn sm active" onclick="openModal('journal')">📖 Nhật ký (20)</button>
+        <button class="btn sm gold" onclick="openModal('manual')">❗ Cẩm nang</button>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="stat"><div class="k">Phiếu vị trí đã thống kê</div><div class="v" data-d="n">…</div><div class="sub" data-d="nsub">…</div></div>
+      <div class="stat"><div class="k">Tổng trạm (ô) / Thiết bị</div><div class="v" data-d="cells_tb">…</div><div class="sub" data-d="cellsub">…</div></div>
+      <div class="stat"><div class="k">Hội chẩn T1 · SKU chính thức</div><div class="v" data-d="official">…</div><div class="sub" data-d="officialsub">…</div></div>
+      <div class="stat"><div class="k">Mắt Kaizen · Cần chú ý</div><div class="v" style="color:#fde68a" data-d="errcells">…</div><div class="sub">Bấm Lọc nhanh bên dưới → sửa ở Trạm 4 &amp; 5</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <h2>📦 425 phiếu theo vị trí (Chế độ 3 góc nhìn `v 18/12`)</h2>
+          <span class="pill cyan">Bấm ô bất kỳ → soi Trạm 2 / 3 / 4 / 5</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin:-6px 0 10px">Gõ từ khóa (VD: <code>que hàn 3.2</code>), hoặc đổi chế độ <b>Làng Ninja / Giao hưởng / Kỹ thuật</b> bên dưới.</div>
+
+        <!-- 4 Live Inner Metric Boxes (matching screenshot 1) -->
+        <div class="grid-4" style="margin-bottom:10px">
+          <div class="stat" style="text-align:center;padding:8px"><div class="v" style="font-size:20px" data-d="n">…</div><div class="k">phiếu</div></div>
+          <div class="stat" style="text-align:center;padding:8px"><div class="v" style="font-size:20px" data-d="cells">…</div><div class="k">trạm (ô)</div></div>
+          <div class="stat" style="text-align:center;padding:8px"><div class="v" style="font-size:20px;color:#7dd3fc" data-d="officialpct">…</div><div class="k">SKU chính thức</div></div>
+          <div class="stat" style="text-align:center;padding:8px"><div class="v" style="font-size:20px;color:#fbbf24" data-d="attn">…</div><div class="k">cần chú ý</div></div>
+        </div>
+
+        <input type="text" class="search-input" id="slot-search" placeholder="Gõ từ khoá (VD: que hàn, Beethoven, F1.1.2.1, SKU tạm, KK-0157)..." oninput="renderSlots()" />
+
+        <span class="ctrl-lbl">CHẾ ĐỘ XEM</span>
+        <div class="ctrl-row">
+          <button class="btn sm active" id="vm-ninja" onclick="setViewMode('ninja')">🥷 Làng Ninja</button>
+          <button class="btn sm" id="vm-symphony" onclick="setViewMode('symphony')">🎼 Giao hưởng</button>
+          <button class="btn sm" id="vm-tech" onclick="setViewMode('tech')">📦 Kỹ thuật</button>
+          <button class="btn sm" id="vm-sound" onclick="toggleSlotSound()">🔇 Âm thanh: tắt</button>
+        </div>
+
+        <span class="ctrl-lbl">LỌC NHANH</span>
+        <div class="ctrl-row">
+          <button class="btn sm active" id="qf-all" onclick="setQuickFilter('all')">Tất cả · 31</button>
+          <button class="btn sm" id="qf-attn" onclick="setQuickFilter('attn')">⚠️ Cần chú ý · 12</button>
+          <button class="btn sm" id="qf-tam" onclick="setQuickFilter('tam')">📑 Còn SKU tạm · 5</button>
+          <button class="btn sm" id="qf-clean" onclick="setQuickFilter('clean')">🩸 Đã sạch · 16</button>
+        </div>
+
+        <span class="ctrl-lbl">NHẢY NHANH TỚI</span>
+        <div class="ctrl-row" style="margin-bottom:4px">
+          <button class="btn sm" onclick="jumpToVillage('v-fire')">🔥 F1.1.1 (Làng Lửa)</button>
+          <button class="btn sm" onclick="jumpToVillage('v-wind')">🍃 F1.1.2 (Làng Gió)</button>
+        </div>
+
+        <div id="slot-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <h2>🧭 Bản đồ toàn hệ thống (Nối liền cả Làng Lửa &amp; Làng Gió!)</h2>
+          <span class="pill violet">Liên kết các trang thật trong thư mục</span>
+        </div>
+        <p style="font-size:13px;color:#cbd5e1;margin-top:0;line-height:1.55">
+          Hôm nay <b>Làng Lửa (<code>F1.1.1</code>: 18 trạm · 239 dòng)</b> đã đạt <b>100% SKU chính thức</b>, còn <b>Làng Gió (<code>F1.1.2</code>: 13 trạm · 186 dòng)</b> mới <b>94%</b> vì còn <b>5 ô chứa SKU tạm</b> (<code>F1.1.2.1</code>, <code>F1.1.2.2</code>, <code>F1.1.2.4</code>, <code>F1.1.2.5</code>...).
+          <br>1️⃣ Bấm chọn chế độ <b>🥷 Làng Ninja</b> / <b>🎼 Giao hưởng ♪</b> / <b>📦 Kỹ thuật</b> bên trái.
+          <br>2️⃣ Chạm vào ô có chữ <b>SKU tạm</b> hoặc badge đỏ <b>1 / 2</b> → hệ thống dẫn thẳng sang <b>Trạm 3 (Gia Phả)</b>, <b>Trạm 4 (Bác Sĩ T1)</b> hoặc <b>Trạm 5 (Mắt Kaizen 30 lỗi)</b>!
+        </p>
+        <div style="padding:10px 12px;border-radius:12px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);font-size:12px;color:#e0f2fe;margin-bottom:10px">
+          💡 <b>Mẹo chế độ Giao Hưởng:</b> Ở chế độ <b>🎼 Giao hưởng</b>, chạm nút <b>♪</b> trên từng ô kệ để nghe đúng giai điệu <i>Beethoven số 5</i>, <i>Ode to Joy</i>, <i>Trong hang vua núi (Grieg)</i>, <i>Für Elise</i>, <i>Mozart</i> hay <i>Bach Minuet in G</i> phát trực tiếp không cần tải file ngoài!
+        </div>
+        <div style="font-size:12px;color:#93c5fd;font-weight:700;margin-top:8px">Mở nhanh các phân hệ anh em đã dựng (đã kiểm tồn tại cùng thư mục):</div>
+        <div class="sibling-links">
+          <a href="mandala_kho.html">🌊 Nhịp Điệu Mandala + Nước</a>
+          <a href="mandala_kho.html">🧭 La Bàn LOL 3 Tầng</a>
+          <a href="kho_khong_gian_nhap.html">🖼️ Kho Không Gian + Ảnh</a>
+          <a href="#" onclick="return false" style="opacity:.55;pointer-events:none">📖 Giải Nghĩa Model MFH · chưa mở</a>
+          <a href="ma_tran_lyoko_15_puzzle.html">🧩 Ma Trận Lyoko 15-Puzzle</a>
+          <a href="chan_troi_su_kien_nhap.html">🕳️ Chân Trời Sự Kiện 12 Dãy</a>
+          <a href="tam_nguyen_3_thien_ha.html">🔮 Thế Tam Nguyên (3 Thiên Hà)</a>
+          <a href="kaizen_quet.html">🤖 Kaizen Self-Check</a>
+          <a href="truy_xuat_serial_nhap.html">🔎 Truy Xuất Serial &amp; Lô</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Hologram 3D + Ong Stella (Fixed Label Collision + Explode) -->
+  <section id="tab-t2" class="tab-pane">
+    <div class="card">
+      <div class="card-title">
+        <h2>🔷 Hologram 3D &amp; Ong Linh Vật Stella — Đã sửa lỗi chồng chữ &amp; nổ chi tiết</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn sm active" id="holo-item-157" onclick="selectHoloItem('KK-0157')">KK-0157 (Festo VN-20)</button>
+          <button class="btn sm" id="holo-item-192" onclick="selectHoloItem('KK-0192')">KK-0192 (Bộ lọc FRC)</button>
+          <button class="btn sm" id="holo-item-137" onclick="selectHoloItem('KK-0137')">KK-0137 (Nối Ø22×48)</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="holo-wrap">
+          <div class="holo-hud-top">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn sm" onclick="setHoloMode('implode')">⚫ Khắc xuất (Thu điểm)</button>
+              <button class="btn sm active" onclick="setHoloMode('normal')">🔷 Khắc nhập (Ráp khối)</button>
+              <button class="btn sm gold" onclick="setHoloMode('explode')">💥 Tháo rời / Nổ chi tiết</button>
+              <button class="btn sm" id="btn-holo-spin" onclick="toggleHoloSpin()">🔄 Tự xoay: BẬT</button>
+            </div>
+            <span class="pill cyan" id="holo-dim-badge">KT 138 × 100 × 55 mm</span>
+          </div>
+          <canvas id="holo-canvas"></canvas>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="stat">
+            <div class="k" id="holo-code">KK-0157 · Festo · Ô F1.1.1.12 · Tồn 6 Cái</div>
+            <div class="v" style="font-size:19px" id="holo-name">VN-20-H-T6-PQ4-VQ5-RO2-M — Bộ tạo chân không</div>
+            <div class="sub" id="holo-desc" style="color:#cbd5e1;font-size:13px;margin-top:6px;line-height:1.5">
+              Chữ trên hình 3D nay đi qua <b>thuật toán giãn cách tối thiểu 24px + đường dẫn gập góc</b> nên “Đầu nối điện”, “Van điện từ tích hợp” và “Thân máy” tách bạch, không còn đè lên nhau!
+            </div>
+          </div>
+
+          <div class="card" style="margin:0;background:rgba(7,12,26,.85)">
+            <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:6px">👆 Chạm từng bộ phận để soi trên Hologram &amp; hiểu công dụng:</div>
+            <div id="holo-part-chips"></div>
+            <div id="holo-part-detail" style="margin-top:8px;font-size:13px;color:#e2e8f0;background:rgba(15,23,42,.9);padding:9px 11px;border-radius:10px;border:1px solid var(--line)">
+              Bấm nút <b>💥 Tháo rời / Nổ chi tiết</b> hoặc chạm một chip bộ phận để 🐝 Ong Stella chiếu đèn vào chi tiết đó.
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary" onclick="jumpToBridgeFromHolo()">🌉 Xem vật tư này gắn vào Máy nào (Trạm 3) →</button>
+            <button class="btn" onclick="switchTab('t4')">🩺 Soi ô chứa trên Tầng 1 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: Equipment Bridge (697 TB / 19 Families + Office) <-> 5-Tier Genealogy -->
+  <section id="tab-t3" class="tab-pane">
+    <div class="card">
+      <div class="card-title">
+        <h2>🌉 Cây Cầu 697 Thiết Bị ↔ Gia Phả 5 Tầng (Xử lý lỗi “Chưa gắn thiết bị”)</h2>
+        <span class="pill green" id="bridge-status-pill">Đang nối 19 nhóm Bảng 2 + Phiếu OFFICE 16/10/2026</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left: 19 Equipment Families + Search -->
+        <div>
+          <input type="text" class="search-input" id="bridge-search" placeholder="Tìm nhóm hoặc mã máy (VD: PDL-050, PDS-041, PDP-159, HVAC, RO, Ép gói)..." oninput="renderFamilies()" style="margin-bottom:10px" />
+          <div class="fam-grid" id="fam-grid"></div>
+        </div>
+
+        <!-- Right: 5-Tier Genealogy Tree + Live Link Proposal -->
+        <div>
+          <div class="card" style="margin:0 0 10px;background:rgba(7,12,26,.92)">
+            <div style="font-size:12px;color:#c4b5fd;font-weight:700;margin-bottom:8px">🌳 CÂY GIA PHẢ 5 TẦNG LIỀN MẠCH (Tầng 1 → Tầng 5)</div>
+            <div class="tree-5tier" id="tree-5tier"></div>
+            <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+              <button class="btn sm green" id="btn-approve-bridge" onclick="approveCurrentBridge()">✅ Duyệt nối cặp Máy ↔ KK này (lưu nháp)</button>
+              <button class="btn sm" onclick="exportApprovedBridges()">⬇️ Tải JSON Cầu Thiết Bị đã duyệt</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin:0;background:rgba(7,12,26,.88)">
+            <div style="font-size:12px;font-weight:700;color:#7dd3fc;margin-bottom:6px">📋 Chứng từ Phiếu OFFICE thật (Xuất gần nhất 14–16/10/2026 — không đoán mò):</div>
+            <div class="tbl-wrap" style="max-height:210px">
+              <table>
+                <thead><tr><th>Máy Bảng 2</th><th>Vật tư WMS thật</th><th>SL · Ngày</th></tr></thead>
+                <tbody id="office-links-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: Warehouse Doctor T1 (18 Boxes -> 3 Kid-Friendly Prescriptions) -->
+  <section id="tab-t4" class="tab-pane"><div class="card"><div class="card-title"><h2>🩺 Bác Sĩ Khám Tầng — dùng trang thật</h2></div><p style="font-size:14px;line-height:1.6">Số liệu hội chẩn được tính từ dữ liệu kho thật ở trang riêng (không dùng bản nháp).</p><a class="btn primary" href="hoi_chan_tang.html" style="display:inline-block;text-decoration:none">Mở Hội chẩn tầng</a></div><div hidden>
+    <div class="card">
+      <div class="card-title">
+        <h2>🩺 Bác Sĩ Khám Tầng 1 (18 Box thật) — Gom thành 3 Đơn Thuốc Dễ Làm</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn sm active" id="doc-f-all" onclick="setDocFilter('all')">Tất cả 18 box</button>
+          <button class="btn sm" id="doc-f-red" onclick="setDocFilter('red')">🔴 Nặng (F1.1.1.10 / F1.1.1.1)</button>
+          <button class="btn sm" id="doc-f-cam" onclick="setDocFilter('cam')">🟠 Lệch Người vs Máy</button>
+          <button class="btn sm" id="doc-f-chia" onclick="setDocFilter('chia')">🧰 Cần hộp/vách chia</button>
+        </div>
+      </div>
+
+      <!-- 3-Step Kid-Friendly Summary -->
+      <div class="grid-3" style="margin-bottom:12px">
+        <div class="stat" style="border-color:rgba(56,189,248,.45)">
+          <div class="k">Đơn 1 · Chia ngăn cho đỡ rối</div>
+          <div class="v" style="font-size:20px;color:#7dd3fc">🧰 3 box + 🧱 9 box</div>
+          <div class="sub">Parts Case (3, 8, 9) · Vách ngăn Box-trong-Box (3→9, 11, 12). Bấm lọc để xem đúng ô!</div>
+        </div>
+        <div class="stat" style="border-color:rgba(251,191,36,.45)">
+          <div class="k">Đơn 2 · Cắm Cờ Lệnh / Nhãn To</div>
+          <div class="v" style="font-size:20px;color:#fde68a">🚩 2 box (1, 12)</div>
+          <div class="sub">Box 1 (que hàn) tối &amp; chật tay; Box 12 (van, cảm biến) phải dán nhãn to dễ tìm.</div>
+        </div>
+        <div class="stat" style="border-color:rgba(251,113,133,.5)">
+          <div class="k">Đơn 3 · Giảm Tải Thể Tích &amp; Kg</div>
+          <div class="v" style="font-size:20px;color:#fecdd3">⚖️ Box 10 (🔴 136%) &amp; Box 1 (167% kg)</div>
+          <div class="sub">Dời bớt món nặng sang ô trống cùng cụm — không bó buộc dây thun kẻo khó lấy!</div>
+        </div>
+      </div>
+
+      <div class="tbl-wrap" style="max-height:430px">
+        <table>
+          <thead>
+            <tr>
+              <th>Box</th>
+              <th>Người / Máy</th>
+              <th>Nội dung &amp; SKU</th>
+              <th>% Sức chứa · Kg</th>
+              <th>Triệu chứng · Rủi ro · Toa thuốc 7 tuổi</th>
+            </tr>
+          </thead>
+          <tbody id="doc-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- TAB 5: Mắt Kaizen Self-Propose Autofix (30 Yellow Issues -> Human Approval) -->
+  <section id="tab-t5" class="tab-pane"><div class="card"><div class="card-title"><h2>👁️ Mắt Kaizen — dùng trang thật</h2></div><p style="font-size:14px;line-height:1.6">Danh sách lỗi (thiếu hãng, SKU tạm, thiếu kích thước…) được quét trực tiếp từ dữ liệu kho ở trang riêng, không chép số cứng.</p><a class="btn primary" href="kaizen_quet.html" style="display:inline-block;text-decoration:none">Mở Mắt Kaizen</a></div><div hidden>
+    <div class="card">
+      <div class="card-title">
+        <h2>👁️ Mắt Kaizen Tự Đề Xuất Fix — Quét 425 dòng · 30 lỗi vàng · Duyệt mới sửa</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn sm active" id="kz-f-all" onclick="setKzFilter('all')">Tất cả (30 lỗi mẫu &amp; nhóm)</button>
+          <button class="btn sm" id="kz-f-hang" onclick="setKzFilter('MISSING_HANG')">MISSING_HANG (23)</button>
+          <button class="btn sm" id="kz-f-tam" onclick="setKzFilter('SKU_TAM')">SKU_TAM (6)</button>
+          <button class="btn sm" id="kz-f-kt" onclick="setKzFilter('MISSING_KICHTHUOC')">MISSING_KICHTHUOC (1)</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:12px">
+        <div class="stat"><div class="k">Đã quét thực tế</div><div class="v">425</div><div class="sub">0 lỗi đỏ · An toàn vận hành</div></div>
+        <div class="stat"><div class="k">Thiếu hãng (MISSING_HANG)</div><div class="v" style="color:#fde68a">23</div><div class="sub">VD: KK-0005, 0006, 0016, 0017, 0021..</div></div>
+        <div class="stat"><div class="k">SKU còn tạm (SKU_TAM)</div><div class="v" style="color:#fdba74">6</div><div class="sub">KK-0243, 0277, 0281, 0283, 0295, 0420</div></div>
+        <div class="stat"><div class="k">Đã Lợi duyệt trên nháp</div><div class="v" style="color:#34d399" id="kz-approved-count">0 / 15 mục chi tiết</div><div class="sub">Chỉ áp patch sau khi Lợi bấm Duyệt</div></div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <button class="btn sm green" onclick="approveAllSafeKaizen()">✅ Duyệt hàng loạt đề xuất đã điền đủ</button>
+        <button class="btn sm primary" onclick="exportKaizenPatch()">⬇️ Tải kaizen_patch_duyet.csv</button>
+        <button class="btn sm" onclick="copyKaizenPrompt()">📋 Copy lệnh Patch gửi Claude</button>
+        <button class="btn sm rose" onclick="resetKaizenApprovals()">↺ Xoá tick duyệt nháp</button>
+      </div>
+
+      <div class="tbl-wrap" style="max-height:420px">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã KK</th>
+              <th>Loại lỗi</th>
+              <th>Dữ liệu gốc đang thiếu</th>
+              <th>Máy đề xuất (Lợi sửa / điền lại trực tiếp)</th>
+              <th>Duyệt</th>
+            </tr>
+          </thead>
+          <tbody id="kz-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div></section>
+</div>
+
+<!-- Persistent 2 Mini NPCs Helper -->
+<div class="npc-dock" id="npc-dock">
+  <div class="npc-head">
+    <div class="npc-avatars">
+      <button class="npc-ico active" id="npc-god" title="Tiểu Thượng Đế" onclick="selectNpc('god')">👑</button>
+      <button class="npc-ico" id="npc-angel" title="Tiểu Thiên Thần" onclick="selectNpc('angel')">🧚</button>
+      <div>
+        <div style="font-size:13px;font-weight:800;color:#fde68a" id="npc-speaker-name">👑 Tiểu Thượng Đế (Cầm tay chỉ việc)</div>
+        <div style="font-size:11px;color:var(--muted)" id="npc-loc-label">Trạm 1 / 5 · Đứng ở Bản Đồ Nền 425 Vị Trí</div>
+      </div>
+    </div>
+    <button class="btn sm" onclick="toggleNpcFold()" id="npc-fold-btn">Thu gọn</button>
+  </div>
+  <div id="npc-body-wrap">
+    <div class="npc-msg" id="npc-msg"></div>
+    <div class="npc-actions">
+      <button class="btn sm" onclick="openModal('gps')">🧭 Đang ở đâu trong mê cung?</button>
+      <button class="btn sm" onclick="nextTab()">Bước tiếp theo ➔</button>
+      <button class="btn sm" onclick="openModal('rest')">💙 Hơi mệt rồi</button>
+    </div>
+  </div>
+</div>
+
+<!-- GPS & Comfort Modal -->
+<div class="modal-bg" id="modal-bg" onclick="closeModal(event)">
+  <div class="modal-box" id="modal-box" onclick="event.stopPropagation()"></div>
+</div>
+
+<script src="data.js"></script><script src="kho_bosung.js"></script><script src="thiet_bi_data.js"></script>
+<script>
+/* ====== VERIFIED REAL DATA GROUNDED IN LỢI'S FILES & SCREENSHOTS (v 18/12) ====== */
+var SLOTS_REAL = [
+  /* Làng Lửa — F1.1.1 (18 trạm · 239 dòng · 100% SKU chính thức) */
+  {code:"F1.1.1.1", village:"fire", icon:"🛠️", count:3, cat:"Que hàn", pct:100, dot:true, badgeNum:0, skuTam:0, attn:true, clean:false, sym:"Beethoven · Giao hưởng số 5", mel:"beethoven5", badge:"🔴 Nặng 167% kg · Cờ to", desc:"3 dòng · Que hàn (tối, chật, dễ xước tay)", tab:"t4", box:1},
+  {code:"F1.1.1.2", village:"fire", icon:"🛠️", count:2, cat:"Que hàn", pct:100, dot:false, badgeNum:2, skuTam:0, attn:true, clean:false, sym:"Beethoven · Niềm vui (Giao hưởng số 9)", mel:"ode9", badge:"🟢 Tốt · 100% kg", desc:"2 dòng · Que hàn (chờ chốt quy tắc ô trống)", tab:"t4", box:2},
+  {code:"F1.1.1.3", village:"fire", icon:"🔗", count:25, cat:"Khí nén (phụ kiện)", pct:100, dot:true, badgeNum:0, skuTam:0, attn:true, clean:false, sym:"Grieg · Trong hang vua núi", mel:"grieg", badge:"🟡 Cần Parts Case", desc:"25 dòng · Khí nén (phụ kiện) — đầu nối Ø6 dễ lẫn", tab:"t4", box:3},
+  {code:"F1.1.1.4", village:"fire", icon:"🔗", count:13, cat:"Khí nén (phụ kiện)", pct:100, dot:false, badgeNum:0, skuTam:0, attn:false, clean:true, sym:"Beethoven · Für Elise", mel:"elise", badge:"🟡 Cần vách ngăn", desc:"13 dòng · Khí nén (phụ kiện)", tab:"t4", box:4},
+  {code:"F1.1.1.5", village:"fire", icon:"🔗", count:14, cat:"Khí nén (phụ kiện)", pct:100, dot:false, badgeNum:0, skuTam:0, attn:false, clean:true, sym:"Mozart · Eine kleine Nachtmusik", mel:"mozart", badge:"🟡 Cần vách ngăn", desc:"14 dòng · Khí nén (phụ kiện)", tab:"t4", box:5},
+  {code:"F1.1.1.6", village:"fire", icon:"🔗", count:21, cat:"Khí nén (phụ kiện)", pct:100, dot:false, badgeNum:0, skuTam:0, attn:false, clean:true, sym:"Mozart · Ah, vous dirai-je, Maman", mel:"twinkle", badge:"🟡 Cần vách ngăn", desc:"21 dòng · Co / nối chia nhỏ", tab:"t4", box:6},
+  {code:"F1.1.1.7", village:"fire", icon:"🔗", count:9, cat:"Khí nén (phụ kiện)", pct:100, dot:false, badgeNum:0, skuTam:0, attn:false, clean:true, sym:"Bach · Minuet in G", mel:"bach", badge:"🟡 Cần vách ngăn", desc:"9 dòng · Van tiết lưu / đầu nối", tab:"t4", box:7},
+  {code:"F1.1.1.8", village:"fire", icon:"🔗", count:50, cat:"Khí nén (phụ kiện)", pct:100, dot:false, badgeNum:0, skuTam:0, attn:true, clean:false, sym:"Beethoven · Giao hưởng số 5", mel:"beethoven5", badge:"🟡 48–50 dòng · Parts Case", desc:"50 dòng · Co, nối, van tiết lưu (ô đông nhất T1!)", tab:"t4", box:8},
+  {code:"F1.1.1.9", village:"fire", icon:"🔗", count:11, cat:"Khí nén (phụ kiện)", pct:100, dot:false, badgeNum:0, skuTam:0, attn:true, clean:false, sym:"Beethoven · Niềm vui (Giao hưởng số 9)", mel:"ode9", badge:"🟡 Lệch Người/Máy", desc:"11 dòng · Nối T, nối Y khí nén (34% V, 4% kg)", tab:"t4", box:9},
+  {code:"F1.1.1.10", village:"fire", icon:"🔗", count:5, cat:"Khí nén (phụ kiện)", pct:100, dot:false, badgeNum:0, skuTam:0, attn:true, clean:false, sym:"Grieg · Trong hang vua núi", mel:"grieg", badge:"🔴 Quá tải 136%", desc:"5 dòng · Bộ lọc, van khí — cần chuyển bớt ô trống", tab:"t4", box:10},
+  {code:"F1.1.1.11", village:"fire", icon:"🔗", count:4, cat:"Khí nén (phụ kiện)", pct:100, dot:false, badgeNum:0, skuTam:0, attn:false, clean:true, sym:"Beethoven · Für Elise", mel:"elise", badge:"🟡 145% thể tích", desc:"4 dòng · Bộ lọc, van khí nhẹ", tab:"t4", box:11},
+  {code:"F1.1.1.12", village:"fire", icon:"🔗", count:9, cat:"Khí nén (phụ kiện)", pct:100, dot:false, badgeNum:0, skuTam:0, attn:true, clean:false, sym:"Mozart · Eine kleine Nachtmusik", mel:"mozart", badge:"🟡 Nơi đặt KK-0157", desc:"9 dòng · Van, bộ lọc, cảm biến (Festo VN-20)", tab:"t2", box:12},
+  {code:"F1.1.1.16", village:"fire", icon:"🔗", count:6, cat:"Khí nén (phụ kiện)", pct:100, dot:false, badgeNum:1, skuTam:0, attn:true, clean:false, sym:"Grieg · Trong hang vua núi", mel:"grieg", badge:"1 cần chú ý", desc:"6 dòng · Khí nén (phụ kiện)", tab:"t4", box:16},
+  {code:"F1.1.1.17", village:"fire", icon:"🔗", count:15, cat:"Khí nén (phụ kiện)", pct:100, dot:false, badgeNum:2, skuTam:0, attn:true, clean:false, sym:"Beethoven · Giao hưởng số 5", mel:"beethoven5", badge:"2 cần chú ý", desc:"15 dòng · Khí nén (phụ kiện)", tab:"t4", box:17},
+  {code:"F1.1.1.18", village:"fire", icon:"🔗", count:26, cat:"Khí nén (phụ kiện)", pct:100, dot:true, badgeNum:0, skuTam:0, attn:true, clean:false, sym:"Beethoven · Niềm vui (Giao hưởng số 9)", mel:"ode9", badge:"Ô cuối Tầng 1", desc:"26 dòng · Khí nén (phụ kiện)", tab:"t4", box:18},
+
+  /* Làng Gió — F1.1.2 (13 trạm · 186 dòng · 94% SKU chính thức) */
+  {code:"F1.1.2.1", village:"wind", icon:"🎒", count:13, cat:"Nhiều loại vật tư", pct:69, dot:false, badgeNum:0, skuTam:4, attn:true, clean:false, sym:"Beethoven · Für Elise", mel:"elise", badge:"4 SKU tạm", desc:"13 dòng · Nhiều loại vật tư · 4 SKU tạm", tab:"t5", box:0},
+  {code:"F1.1.2.2", village:"wind", icon:"🦾", count:9, cat:"Xi lanh", pct:78, dot:false, badgeNum:0, skuTam:2, attn:true, clean:false, sym:"Mozart · Eine kleine Nachtmusik", mel:"mozart", badge:"2 SKU tạm", desc:"9 dòng · Xi lanh · 2 SKU tạm", tab:"t5", box:0},
+  {code:"F1.1.2.3", village:"wind", icon:"🎒", count:14, cat:"Nhiều loại vật tư", pct:100, dot:false, badgeNum:1, skuTam:0, attn:true, clean:false, hl:true, sym:"Mozart · Ah, vous dirai-je, Maman", mel:"twinkle", badge:"1 cần chú ý", desc:"14 dòng · Nhiều loại vật tư", tab:"t3", box:0},
+  {code:"F1.1.2.4", village:"wind", icon:"🎒", count:14, cat:"Nhiều loại vật tư", pct:79, dot:false, badgeNum:1, skuTam:3, attn:true, clean:false, sym:"Bach · Minuet in G", mel:"bach", badge:"3 SKU tạm · 1 chú ý", desc:"14 dòng · Nhiều loại vật tư · 3 SKU tạm", tab:"t5", box:0},
+  {code:"F1.1.2.5", village:"wind", icon:"🎒", count:12, cat:"Nhiều loại vật tư", pct:92, dot:false, badgeNum:0, skuTam:1, attn:true, clean:false, sym:"Beethoven · Giao hưởng số 5", mel:"beethoven5", badge:"1 SKU tạm", desc:"12 dòng · Nhiều loại vật tư · 1 SKU tạm", tab:"t5", box:0},
+  {code:"F1.1.2.6", village:"wind", icon:"🎯", count:null, cat:"Van khí nén (MFH / PR2 / MAC)", pct:100, dot:false, badgeNum:1, skuTam:0, attn:true, clean:false, sym:"Beethoven · Niềm vui (Giao hưởng số 9)", mel:"ode9", badge:"KK-0301/0302/0318", desc:"Ảnh chụp bị cắt số dòng · Chứa van MFH-5-1/4, PR2-02BP, MAC 35A", tab:"t3", box:0}
+];
+
+/* Chú ý trung thực: F1.1.1.13–15 (26 dòng còn lại của tổng 239) và F1.1.2.7–13 (phần còn lại của tổng 186) chưa nằm trong 5 ảnh mới nên không bịa số chi tiết từng ô. */
+
+/* ====== 21/12 SỐ LIỆU ĐỘNG TỪ DỮ LIỆU REPO (không chép số cứng của bản nháp) ====== */
+var D=(function(){
+  var rows=(window.KHO_DATA&&KHO_DATA.rows)||[],seen={},u=[];rows.forEach(function(r){if(r.kk&&!seen[r.kk]){seen[r.kk]=1;u.push(r)}});
+  var by={};u.forEach(function(r){(by[r.vt]=by[r.vt]||[]).push(r)});
+  var tam=function(r){return /^TAM-/.test(r.sku||'')};
+  var fire=u.filter(function(r){return /^F1\.1\.1\./.test(r.vt||'')}),wind=u.filter(function(r){return /^F1\.1\.2\./.test(r.vt||'')});
+  var off=function(a){return a.length?Math.round(100*a.filter(function(r){return !tam(r)}).length/a.length):0};
+  var cells=function(a){var m={};a.forEach(function(r){m[r.vt]=1});return Object.keys(m).length};
+  var tbm=(window.THIET_BI_DATA&&THIET_BI_DATA.meta)||{};
+  return {n:u.length,by:by,tam:tam,fire:fire,wind:wind,offAll:off(u),offFire:off(fire),offWind:off(wind),cellsFire:cells(fire),cellsWind:cells(wind),cells:cells(fire)+cells(wind),tb:tbm.tong_thiet_bi||null,grp:tbm.so_nhom_cong_nang||null};
+})();
+(function(){/* cập nhật SLOTS_REAL (chỉ ô đã có trong bản nháp) theo dữ liệu thật */
+  SLOTS_REAL.forEach(function(s){var a=D.by[s.code];if(!a||!a.length){s.count=null;s.pct=null;s.skuTam=0;s.attn=false;s.clean=false;s.noData=true;return}
+    var t=a.filter(D.tam).length,cx=a.filter(function(r){return /cần xác nhận/i.test(r.cx||'')}).length;
+    s.count=a.length;s.pct=Math.round(100*(a.length-t)/a.length);s.skuTam=t;s.attn=(t>0||cx>0);s.clean=(t===0&&cx===0)});
+  SLOTS_REAL=SLOTS_REAL.filter(function(s){return !s.noData||true});
+})();
+function applyDyn(){
+  var attn=SLOTS_REAL.filter(function(s){return s.attn}).length;
+  var M={n:D.n,nsub:'F1.1.1 ('+D.fire.length+') + F1.1.2 ('+D.wind.length+')'+(D.n-D.fire.length-D.wind.length>0?' + khu khác ('+(D.n-D.fire.length-D.wind.length)+')':''),
+    cells_tb:D.cells+' · '+(D.tb||'?'),cells:D.cells,cellsub:D.cellsFire+' Làng Lửa + '+D.cellsWind+' Làng Gió'+(D.grp?' · '+D.grp+' nhóm TB':''),
+    official:D.offAll+'% SKU chính thức',officialsub:'Còn '+(100-D.offAll)+'% SKU tạm (tính từ dữ liệu)',officialpct:D.offAll+'%',attn:attn,errcells:attn+' ô cần chú ý'};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-d]'),function(e){var k=e.getAttribute('data-d');if(k in M&&e.textContent!==String(M[k]))e.textContent=M[k]});
+}
+/* thay số cứng còn sót trong chữ (425 / 697 / 31 trạm / 97%) bằng số thật */
+function dynWalk(root){
+  var w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null),n,L=[];while(n=w.nextNode())L.push(n);
+  L.forEach(function(t){var v=t.nodeValue;if(!/425|697|97%|31 trạm/.test(v))return;
+    var o=v.replace(/\b425\b/g,D.n).replace(/\b697\b/g,D.tb||'?').replace(/\b97%/g,D.offAll+'%').replace(/\b31 trạm/g,D.cells+' trạm');if(o!==v)t.nodeValue=o})}
+
+var CLASSICAL_MELODIES = {
+  beethoven5: [392.0,392.0,392.0,311.13,0, 349.23,349.23,349.23,293.66],
+  ode9: [329.63,329.63,349.23,392.0, 392.0,349.23,329.63,293.66, 261.63,261.63,293.66,329.63],
+  grieg: [246.94,277.18,293.66,329.63,369.99,293.66,369.99, 349.23,277.18,349.23],
+  elise: [659.25,622.25,659.25,622.25,659.25,493.88,587.33,523.25,440.0],
+  mozart: [392.0,0,293.66,392.0,0,293.66,392.0,293.66,392.0,493.88,587.33],
+  twinkle: [261.63,261.63,392.0,392.0,440.0,440.0,392.0,0,349.23,349.23,329.63,329.63,293.66,293.66,261.63],
+  bach: [587.33,392.0,440.0,493.88,523.25,587.33,392.0,392.0,659.25,523.25,587.33,659.25,739.99,783.99]
+};
+
+var HOLO_ITEMS = {
+  "KK-0157": {
+    code:"KK-0157 · Festo · Ô F1.1.1.12 · Tồn 6 Cái",
+    name:"VN-20-H-T6-PQ4-VQ5-RO2-M — Bộ tạo chân không",
+    dim:"KT 138 × 100 × 55 mm",
+    desc:"VN = Vacuum generator chữ T nhỏ gọn · Ø2.0mm vòi phun · Có van điện từ tích hợp hút/thổi nhả sản phẩm · 6 bộ phận nay bung rõ trên trục riêng!",
+    bridgeGroup:"Đóng hộp, Ép gói & Băng chuyền",
+    parts:[
+      {id:"body", label:"Thân máy tạo chân không", x:0, y:0, z:0, w:64, h:30, d:34, ex:[0,0,0], color:"#38bdf8", explain:"Khối chính chứa buồng Venturi tạo lực hút chân không cho giác hút gắp vỉ/nhãn."},
+      {id:"solenoid", label:"Van điện từ tích hợp", x:18, y:-42, z:8, w:26, h:24, d:22, ex:[24,-52,10], color:"#a78bfa", explain:"Cuộn điện đóng/mở khí nén ngay trên thân, giúp hút và nhả nhanh hàng mili-giây."},
+      {id:"elec", label:"Đầu nối điện (M8)", x:-24, y:-44, z:-8, w:16, h:18, d:16, ex:[-36,-54,-12], color:"#fbbf24", explain:"Cổng cắm dây tín hiệu 24VDC từ tủ PLC vào van."},
+      {id:"supply", label:"Cổng cấp khí (đầu cắm nhanh)", x:68, y:0, z:0, w:26, h:18, d:18, ex:[54,0,0], color:"#34d399", explain:"Nơi cắm ống khí nén nguồn 4–6 bar (PQ4)."},
+      {id:"silencer", label:"Cổng xả / giảm thanh", x:-66, y:0, z:0, w:28, h:20, d:20, ex:[-54,0,0], color:"#fb923c", explain:"Giảm tiếng rít khi xả khí tạo chân không (T6 = loại êm/thẳng)."},
+      {id:"vac", label:"Cổng chân không (Hút xuống)", x:0, y:42, z:0, w:22, h:24, d:22, ex:[0,48,0], color:"#2dd4bf", explain:"Nối ống tới giác hút ở tay gắp máy đóng gói (VQ5)."}
+    ]
+  },
+  "KK-0192": {
+    code:"KK-0192 · Festo · Ô F1.1.1.12 / F1.1.1.10 · Bộ Lọc-Điều Áp",
+    name:"FRC-1/2-MIDI — Bộ lọc nước + Điều áp + Tra dầu",
+    dim:"KT 220 × 85 × 85 mm",
+    desc:"Từng chi tiết từ Núm điều áp trên đỉnh đến Cốc lọc phía dưới xếp dọc trục Y với đường chỉ dẫn lệch trái/phải không đè chữ.",
+    bridgeGroup:"HVAC (AHU, PAU, DHU, VRF & Quạt)",
+    parts:[
+      {id:"knob", label:"Núm điều áp", x:0, y:-76, z:0, w:34, h:22, d:34, ex:[0,-55,0], color:"#fbbf24", explain:"Kéo lên và xoay để chỉnh áp suất đầu ra (bar)."},
+      {id:"cap", label:"Nắp điều áp", x:0, y:-44, z:0, w:38, h:14, d:38, ex:[0,-30,0], color:"#38bdf8", explain:"Cổ ren khóa lò xo điều áp."},
+      {id:"gauge", label:"Đồng hồ PG-50", x:-58, y:0, z:18, w:22, h:22, d:14, ex:[-46,0,22], color:"#2dd4bf", explain:"Đồng hồ kim báo áp suất khí sau điều chỉnh (0–12 bar)."},
+      {id:"mainbody", label:"Thân lọc + điều áp (Cổng vào/ra)", x:0, y:0, z:0, w:46, h:40, d:42, ex:[0,0,0], color:"#38bdf8", explain:"Khối đúc chính dẫn khí từ IN sang OUT."},
+      {id:"bracket", label:"Giá đỡ + Ốc bắt", x:64, y:6, z:-8, w:16, h:48, d:32, ex:[48,6,-12], color:"#94a3b8", explain:"Bát sắt treo cụm lọc lên khung máy."},
+      {id:"bowl", label:"Cốc lọc ngưng tụ", x:0, y:68, z:0, w:36, h:46, d:36, ex:[0,52,0], color:"#a78bfa", explain:"Chứa nước/bụi bẩn tách từ khí nén và van xả đáy."}
+    ]
+  },
+  "KK-0137": {
+    code:"KK-0137 · Nối thẳng khí nén Ø12 · Ô F1.1.1.4",
+    name:"NỐI KHÍ NÉN Ø12 (12-12, 2 ĐẦU CẮM NHANH)",
+    dim:"Trụ Ø22 × 48 mm",
+    desc:"Khi bấm Nổ chi tiết, 3 phần (Đầu kẹp trái, Thân nhựa trung tâm, Đầu kẹp phải) trượt ra theo trục X để kỹ thuật viên kiểm tra đường kính ống Ø12.",
+    bridgeGroup:"Đóng hộp, Ép gói & Băng chuyền",
+    parts:[
+      {id:"left", label:"Vòng nhả & Ngàm giữ Ø12 (Trái)", x:-44, y:0, z:0, w:26, h:28, d:28, ex:[-44,0,0], color:"#34d399", explain:"Nhấn vòng xanh để rút ống hơi Ø12 bên trái."},
+      {id:"center", label:"Thân nối thẳng Ø22×48mm", x:0, y:0, z:0, w:44, h:32, d:32, ex:[0,0,0], color:"#38bdf8", explain:"Khoang chứa 2 gioăng O-ring làm kín khí nén."},
+      {id:"right", label:"Vòng nhả & Ngàm giữ Ø12 (Phải)", x:44, y:0, z:0, w:26, h:28, d:28, ex:[44,0,0], color:"#fbbf24", explain:"Cắm thẳng ống hơi Ø12 cho tới khi kịch khớp."}
+    ]
+  }
+};
+
+var FAMILIES_REAL = [
+  {nhom:"HVAC (AHU, PAU, DHU, VRF & Quạt)", so_dong:128, px:["B2"], top_models:["AHU","VRF","EAF/FAF","PAU"], mau:["B2-001 · AHU-SU-1F-01","B2-002 · AHU-SU-1F-02"], kk:{sku:"KN-0121", kk:"KK-0302", ten:"Van điều áp khí nén TPC PR2-02BP", lo:"TEM 3 · 1 Bộ · F1.1.2.6", office:"Cặp OFFICE: AHU-57,58,59 ↔ Đèn báo pha 463/464/465"}},
+  {nhom:"Trộn, Sấy & Rây sửa hạt", so_dong:68, px:["PXN","PXV1","PXV2","PXVH"], top_models:["AMG 800","AFB 140","AOB-3000","ACM-200D"], mau:["PDS-002 · Máy rây rung","PDS-005 · Máy trộn siêu tốc"], kk:{sku:"KN-0140", kk:"KK-0301", ten:"Van điện từ Festo MFH-5-1/4 (5/2)", lo:"TEM 2 · Mat.-No. 6211 · F1.1.2.6", office:"Cụm van khí nén nắp bồn trộn & rây"}},
+  {nhom:"Thang nâng, Thang máy & Xe nâng", so_dong:64, px:["PXDN","PXV1","PXV2","PXVH"], top_models:["Jungheinrich Stacker","PL900"], mau:["PDS-001 · Thang nâng cố định","PDS-007 · Thang nâng đảo"], kk:{sku:"VT-0009", kk:"KK-0318", ten:"Van điện từ MAC 35A-ACA-DDFJ-1KA", lo:"TEM 19 · Lô C25768 · F1.1.2.6", office:"Cơ cấu khóa liên động & kẹp nâng"}},
+  {nhom:"Kiểm tra TL, Dò kim loại & Lau bụi", so_dong:64, px:["PXDN","PXN","PXV1","PXV2","PXVH"], top_models:["CW-1200"], mau:["PDS-105 · Buồng thổi bụi","PDS-126 · Máy dò kim loại"], kk:{sku:"XL-0006", kk:"KK-0409", ten:"Xy lanh compact Airtac SDA32X20", lo:"TEM 2 · 18 Cái · F1.1.2.13", office:"Tay gạt loại phế phẩm checkweigher / dò kim loại"}},
+  {nhom:"Đóng hộp, Ép gói & Băng chuyền", so_dong:58, px:["PXDN","PXN","PXV1","PXVH"], top_models:["K120i","PG ECOSTAR","OMAG CP/8","CKC F-264"], mau:["PDL-050 · Máy ép gói trục ngang","PDP-159 · Máy ép gói OMAG CP/8"], kk:{sku:"VN-20", kk:"KK-0157", ten:"Festo VN-20-H-T6-PQ4-VQ5-RO2-M", lo:"Ô F1.1.1.12 · 6 Cái", office:"PDL-050 ↔ WMS 236 (CXSM 25x20) | PDP-159 ↔ WMS 4173"}},
+  {nhom:"Hút bụi & Hút chân không", so_dong:54, px:["PXDN","PXN","PXV1","PXV2","PXVH"], top_models:["AF 5KK/1.2"], mau:["PSV-006 · Máy hút bụi","PSV-001 · Máy hút bụi"], kk:{sku:"KN-0133", kk:"KK-0137", ten:"NỐI KHÍ NÉN Ø12 (12-12, 2 ĐẦU)", lo:"Ô F1.1.1.4 · Trụ Ø22×48", office:"Đường ống hút bụi & ống hơi trung tâm"}},
+  {nhom:"Pha chế, Khuấy & Bồn dịch", so_dong:52, px:["PXDN","PXN","PXV1","PXV2"], top_models:["MPC-3","GammaVita AB150","KappaVita VHM300"], mau:["PDS-003 · Máy nấu hồ","PDS-225 · Bồn khuấy dịch"], kk:{sku:"KN-0121", kk:"KK-0302", ten:"Cụm điều áp khí nén TPC PR2-02BP", lo:"TEM 3 · F1.1.2.6", office:"Cấp khí nén van màng bồn pha chế"}},
+  {nhom:"In phun, Dán nhãn & Đọc mã", so_dong:37, px:["PXDN","PXN","PXV1","PXV2","PXVH"], top_models:["LINX 8900","Reetrak","LINX 7300"], mau:["PDP-147 · Máy in phun 8900","PDP-148 · Máy in phun 8900"], kk:{sku:"XL-0006", kk:"KK-0409", ten:"Xy lanh Airtac SDA32X20 + Cảm biến", lo:"TEM 2 · F1.1.2.13", office:"Đẩy hộp & kích hoạt cảm biến đầu in"}},
+  {nhom:"Máy ép vỉ & Bấm vỉ", so_dong:35, px:["PXV1","PXV2","PXVH"], top_models:["EVN-40AS","B45","Pampac BQS"], mau:["PDP-145 · Máy ép vỉ xé","PDP-102 · Máy ép vỉ B45"], kk:{sku:"KN-0140", kk:"KK-0301", ten:"Van điện từ Festo MFH-5-1/4 (5/2)", lo:"TEM 2 · F1.1.2.6", office:"UHLMANN có 23 mã WMS liên kết · Khí nén ép/cắt vỉ"}},
+  {nhom:"Phòng sạch, Cân & Thiết bị QC", so_dong:21, px:["PXDN","PXV2","PXVH"], top_models:["Newtronic","Isoklenz","Safeklenz"], mau:["SE-015 · Air Shower","SE-001 · Buồng cân Isoklenz"], kk:{sku:"KK-0192", kk:"KK-0192", ten:"Bộ lọc khí điều áp FRC-1/2-MIDI", lo:"F1.1.1.12 · Sạch khí", office:"Khí sạch Air Shower & tủ VLAF"}},
+  {nhom:"Hệ RO & Cấp nước", so_dong:21, px:["B2","PXDN","PXVH"], top_models:["Hệ RO","KAROFI-HCV351-WH"], mau:["EN2-006 · Hệ nước khu 2","PA-023 · Máy lọc nước"], kk:{sku:"VT-0009", kk:"KK-0318", ten:"Van điều khiển đóng mở MAC 35A", lo:"TEM 19 · F1.1.2.6", office:"WMS có RO2 (118 mã) + RO1 (93 mã) đang chờ gắn cầu"}},
+  {nhom:"Chiết rót, Đóng ống & Tuýp", so_dong:18, px:["PXDN","PXN","PXV1"], top_models:["Marchesini","TF-02","Resnova 35"], mau:["PDP-022 · Máy đóng tuýp","PDP-142 · Máy vô chai Marchesini"], kk:{sku:"VN-20", kk:"KK-0157", ten:"Bộ tạo chân không Festo VN-20", lo:"F1.1.1.12", office:"Cấp hút nhãn & gắp tuýp tự động"}},
+  {nhom:"Giặt, Sấy & Hút ẩm", so_dong:15, px:["PXDN","PXN","PXV1","PXV2","PXVH"], top_models:["Speed Queen","HARISON HD-100BM","Samsung 21kg"], mau:["PDS-144 · Máy giặt","PDS-204 · Hút ẩm Harison"], kk:{sku:"KN-0121", kk:"KK-0302", ten:"Van điều áp khí nén TPC", lo:"F1.1.2.6", office:"Xả nước khí nén & điều chỉnh hơi sấy"}},
+  {nhom:"Máy dập viên", so_dong:14, px:["PXV1","PXV2","PXVH"], top_models:["44 kilian","63 kilian","51 kilian","GEA MODUL P"], mau:["PDS-211 · Máy DV 44 kilian","PDS-041 · Máy DV 63 kilian"], kk:{sku:"KILIAN-18", kk:"WMS-202/1868", ten:"Bạc đạn INA SL045018 + Ron mâm chày 63+51", lo:"Phiếu OFFICE PDS-041 · 15/10", office:"PDS-041 & PDS-251 (54 chày) xuất dùng thật trên OFFICE!"}},
+  {nhom:"Máy đóng nang & Xử lý nang", so_dong:13, px:["PXV1"], top_models:["ZBO","MG2-G40"], mau:["PDS-057 · Đóng nang ZBO","PDS-198 · Đóng nang MG2"], kk:{sku:"MG2-5803", kk:"WMS-5803", ten:"Bushing (Bạc lót bằng cao su) · SL 96", lo:"Phiếu OFFICE PDS-198/214 · 16/10", office:"PDS-198, PDS-214 ↔ 96 cái Bushing thật"}},
+  {nhom:"Bơm & Kiểm soát lưu lượng", so_dong:12, px:["B2","PXN","PXV1","PXV2","PXVH"], top_models:["Bơm nhu động"], mau:["PDS-174 · Bơm nhu động","SE-018 · Xe bơm tăng áp"], kk:{sku:"KN-0133", kk:"KK-0137", ten:"Đầu nối nhanh Ø12 / phụ kiện áp", lo:"F1.1.1.4", office:"Kết nối ống dẫn áp lực & khí điều khiển"}},
+  {nhom:"Máy bao phim", so_dong:11, px:["PXV1","PXV2","PXVH"], top_models:["BLC 70"], mau:["PDS-287 · Máy bao phim","SE-010 · Máy bao phim BLC 70"], kk:{sku:"WMS-4272", kk:"WMS-4272", ten:"Bộ chuyển đổi dòng máy bao phim", lo:"Phiếu OFFICE PDS-287 · 15/10", office:"PDS-287 xuất 1 bộ chuyển đổi dòng ngày 15/10"}},
+  {nhom:"Máy nén khí", so_dong:7, px:["B2"], top_models:["Hệ Nén Khí"], mau:["B2-145 · Hệ Nén Khí PXVH","B2-149 · Hệ Nén Khí PXDN"], kk:{sku:"KK-0192", kk:"KK-0192", ten:"Cụm lọc & điều áp khí nén", lo:"F1.1.1.12", office:"Nguồn cấp toàn bộ hệ van/xy lanh F1.1.1.3–F1.1.1.12"}},
+  {nhom:"Chiller & Giải nhiệt", so_dong:5, px:["B2"], top_models:["Chiller","Tháp & Bơm giải nhiệt"], mau:["B2-069 · CHILLER-01","B2-070 · CHILLER-02"], kk:{sku:"CHILLER-5", kk:"KK-0301", ten:"Van điều khiển & cảm biến áp nhiệt", lo:"B2 giải nhiệt · WMS 5 mã", office:"Bảo trì định kỳ Chiller & tháp giải nhiệt"}}
+];
+
+var OFFICE_LINKS = [
+  {ma_tb:"PDL-050", ten_tb:"Máy ép gói", ma_vt:"WMS 236", ten_vt:"Xylanh SMC, CXSM 25x20", sl:2, ngay:"2026-10-16"},
+  {ma_tb:"PDL-050", ten_tb:"Máy ép gói", ma_vt:"WMS 668", ten_vt:"nối khí nén", sl:4, ngay:"2026-10-16"},
+  {ma_tb:"PDS-198, PDS-214", ten_tb:"Máy vô nang MG2-G40", ma_vt:"WMS 5803", ten_vt:"Bushing (Bạc lót bằng cao su)", sl:96, ngay:"2026-10-16"},
+  {ma_tb:"PDP-087", ten_tb:"Máy đóng hộp Uhlmann", ma_vt:"WMS 233", ten_vt:"Xylanh SMC, CXSM 25x20", sl:1, ngay:"2026-10-16"},
+  {ma_tb:"PDS-041", ten_tb:"Máy DV 63 kilian", ma_vt:"WMS 202", ten_vt:"Bạc đạn INA SL045018-D-PP-2NR-INA", sl:1, ngay:"2026-10-15"},
+  {ma_tb:"PDS-041", ten_tb:"Máy DV 63 kilian", ma_vt:"WMS 1868", ten_vt:"Ron mâm chày cối 63+51 chày(KTBT1)", sl:1, ngay:"2026-10-15"},
+  {ma_tb:"PDS-287", ten_tb:"Máy bao phim", ma_vt:"WMS 4272", ten_vt:"Bộ chuyển đổi dòng máy bao phim", sl:1, ngay:"2026-10-15"},
+  {ma_tb:"PDP-159", ten_tb:"Máy ép gói OMAG CP/8", ma_vt:"WMS 4173", ten_vt:"Xylanh festo", sl:1, ngay:"2026-10-14"},
+  {ma_tb:"PDP-159", ten_tb:"Máy ép gói OMAG CP/8", ma_vt:"WMS 1163", ten_vt:"Lục giác inox côn (M6x15)", sl:20, ngay:"2026-10-14"},
+  {ma_tb:"PDS-251", ten_tb:"Máy DV 54 chày", ma_vt:"WMS 4903", ten_vt:"Bánh xe Foot Master", sl:1, ngay:"2026-10-14"}
+];
+
+var T1_BOXES = [
+  {box:"F1.1.1.1", ng:"🟡", may:"🔴", sku:"3 loại que hàn / 3", cap:"91% · 167% kg (đáng tin)", text:"Chật, tối, nặng dễ xước tay. Đề xuất: giữ que hàn, gắn cờ/nhãn to.", tags:["red","cam","chia_co"]},
+  {box:"F1.1.1.2", ng:"🟢", may:"🟢", sku:"xi lanh / 2", cap:"55% · 100% kg", text:"Trước là que hàn đã xuất hết. Chờ quy tắc chốt ô trống.", tags:[]},
+  {box:"F1.1.1.3", ng:"🟡", may:"🟢", sku:"đầu nối khí nén Ø6 / 23", cap:"43%", text:"Chật nên dễ lẫn, hộp móp. Đề xuất: mua Parts Case / hộp chia ngăn.", tags:["cam","chia"]},
+  {box:"F1.1.1.4", ng:"🟡", may:"🟢", sku:"đầu nối khí nén / 13", cap:"41%", text:"Nhỏ, dễ lẫn. Đề xuất: Vách ngăn / Box-trong-Box.", tags:["cam","chia"]},
+  {box:"F1.1.1.5", ng:"🟡", may:"🟢", sku:"phụ kiện khí nén / 14", cap:"47%", text:"Giống box 3–4. Đề xuất: Box-trong-Box.", tags:["cam","chia"]},
+  {box:"F1.1.1.6", ng:"🟡", may:"🟢", sku:"co, nối nhỏ / 21", cap:"62%", text:"Nhiều kích cỡ gần giống nhau. Đề xuất: Vách ngăn.", tags:["cam","chia"]},
+  {box:"F1.1.1.7", ng:"🟡", may:"🟢", sku:"van tiết lưu / 9", cap:"48%", text:"Hơi tối tầng 1. Đề xuất: Vách ngăn phân ô.", tags:["cam","chia"]},
+  {box:"F1.1.1.8", ng:"🟡", may:"🟡", sku:"co, nối, van tiết lưu / 48", cap:"66%", text:"Đông nhất Tầng 1! Đề xuất: Parts Case 165 + Box-trong-Box.", tags:["chia"]},
+  {box:"F1.1.1.9", ng:"🟡", may:"🟢", sku:"nối T, nối Y khí nén / 11", cap:"34% · 4% kg", text:"Dễ nhầm loại T và Y. Đề xuất: Parts Case / chia ngăn.", tags:["cam","chia"]},
+  {box:"F1.1.1.10", ng:"🔴", may:"🟡", sku:"bộ lọc, van khí / 5", cap:"136% · 5% kg", text:"CẤP CỨU: Quá tải thể tích! Mỗi vật có hộp riêng → chuyển bớt sang ô khác, không bó dây thun.", tags:["red","cam"]},
+  {box:"F1.1.1.11", ng:"🟡", may:"🟡", sku:"bộ lọc, van khí (nhẹ hơn box 10) / 4", cap:"145% · 1% kg", text:"Sát ngưỡng thể tích; không dùng Box-trong-Box, giữ nguyên hộp gốc.", tags:["chia"]},
+  {box:"F1.1.1.12", ng:"🟡", may:"🟡", sku:"van, bộ lọc, cảm biến / 8", cap:"102% · 72% kg", text:"Nơi đặt KK-0157 & FRC. Xếp ngay ngắn, gắn Cờ lệnh / nhãn to.", tags:["chia","chia_co"]},
+  {box:"F1.1.1.13", ng:"🟡", may:"🟢", sku:"tương tự box 12 / 9", cap:"70% · 33% kg", text:"Giống box 12 — giữ hộp riêng ngay ngắn.", tags:["cam"]},
+  {box:"F1.1.1.14", ng:"🟡", may:"🟢", sku:"tương tự box 12 / 9", cap:"46% · 38% kg", text:"Giống box 12 — còn chỗ nhưng cần dán nhãn mặt trước.", tags:["cam"]},
+  {box:"F1.1.1.15", ng:"🟡", may:"🟡", sku:"tương tự box 12 / 7", cap:"126% · 67% kg", text:"Hơi vượt ngưỡng thể tích — sắp lại hộp đỡ cấn.", tags:[]},
+  {box:"F1.1.1.16", ng:"🟡", may:"🟡", sku:"tương tự box 12 / 6", cap:"96% · 41% kg", text:"Gần đầy — tránh nhét thêm hộp lớn.", tags:[]},
+  {box:"F1.1.1.17", ng:"🟡", may:"🟢", sku:"tương tự box 12 / 13", cap:"50% · 77% kg", text:"Nặng vừa (77% kg) — theo dõi cân nặng khi nhập thêm.", tags:["cam"]},
+  {box:"F1.1.1.18", ng:"🟡", may:"🟡", sku:"dãy trên; giống box 1–9 / 24", cap:"84%", text:"Nhỏ, chật, tối như nhóm box 1–9 — cần vách ngăn.", tags:[]}
+];
+
+var KAIZEN_ISSUES = [
+  {kk:"KK-0005", type:"MISSING_HANG", cur:"Hãng/NSX: (trống)", prop:"Gợi ý điền từ tem/hộp gốc (VD: Festo / SMC / OEM — xác nhận thực tế)"},
+  {kk:"KK-0006", type:"MISSING_HANG", cur:"Hãng/NSX: (trống)", prop:"Gợi ý đọc nhãn lô khi lấy hàng tại ô F1"},
+  {kk:"KK-0016", type:"MISSING_HANG", cur:"Hãng/NSX: (trống)", prop:"Đánh dấu: Chờ kiểm tra vỏ hộp (không tự bịa hãng)"},
+  {kk:"KK-0017", type:"MISSING_HANG", cur:"Hãng/NSX: (trống)", prop:"Đánh dấu: Chờ chụp mặt trước tem NCC"},
+  {kk:"KK-0021", type:"MISSING_HANG", cur:"Hãng/NSX: (trống)", prop:"Chờ xác nhận hãng/OEM theo phiếu nhập gần nhất"},
+  {kk:"KK-0022", type:"MISSING_HANG", cur:"Hãng/NSX: (trống)", prop:"Chờ xác nhận hãng/OEM (+17 mã khác trong nhóm 23 mã)"},
+  {kk:"KK-0023", type:"MISSING_HANG", cur:"Hãng/NSX: (trống)", prop:"Chờ xác nhận hãng/OEM theo đợt kiểm kê kế tiếp"},
+  {kk:"KK-0025", type:"MISSING_HANG", cur:"Hãng/NSX: (trống)", prop:"Chờ xác nhận hãng/OEM (tổng cộng nhóm MISSING_HANG = 23 dòng)"},
+  {kk:"KK-0243", type:"SKU_TAM", cur:"SKU đang dạng TAM-...", prop:"Đề xuất nâng cấp lên SKU chuẩn sau khi Lợi đối chiếu model trên tem"},
+  {kk:"KK-0277", type:"SKU_TAM", cur:"SKU đang dạng TAM-...", prop:"Đề xuất gộp vào Thẻ Cha nếu cùng model, hoặc cấp mã mới"},
+  {kk:"KK-0281", type:"SKU_TAM", cur:"SKU đang dạng TAM-...", prop:"Đề xuất chuẩn hoá mã SKU theo quy ước họ vật tư"},
+  {kk:"KK-0283", type:"SKU_TAM", cur:"SKU đang dạng TAM-...", prop:"Đề xuất kiểm tra trùng tên trên Sheet trước khi chốt mã"},
+  {kk:"KK-0295", type:"SKU_TAM", cur:"SKU đang dạng TAM-...", prop:"Đề xuất chuyển từ mã tạm sang SKU chính thức"},
+  {kk:"KK-0420", type:"SKU_TAM", cur:"SKU đang dạng TAM-...", prop:"Đề xuất rà tên + NCC để gán đúng Thẻ Cha"},
+  {kk:"KK-0288", type:"MISSING_KICHTHUOC", cur:"Thiếu D×R×C (chưa tính được % box)", prop:"Nhập số đo mm (VD: 60x40x35 mm hoặc theo thước kẹp thực tế)"}
+];
+
+var DEFAULT_HAIKU = {
+  vi: "Vũ trụ mở lối đi\nHộp nhỏ sáng đèn trong gió\nTìm đúng món mình cần",
+  en: "Starlight maps the shelf\nTiny valves shine in order\nEvery part finds home",
+  zh: "星圖引幽徑\n萬件井然照燈明\n機巧歸本位"
+};
+
+var NPC_SCRIPTS = {
+  t1: {
+    god: "Con đang ở TRẠM 1 (Bản Đồ Nền). Giữ nguyên 425 phiếu thật để kiểm soát chỗ. Gõ từ khóa hoặc bấm vào bất kỳ dòng F1.1.1.x nào để nhảy thẳng sang khám box đó!",
+    angel: "Lợi ơi đừng lo kho rộng quá nha! Trạm 1 giống như tấm bản đồ kho báu giữ nguyên ngôi nhà F1.1.1.1 đến F1.1.1.12 cho con. Chạm vào 1 dòng là mình bay ngay tới chỗ cần sửa! ✨"
+  },
+  t2: {
+    god: "Con đang ở TRẠM 2 (Hologram 3D). Bấm nút ‘💥 Tháo rời / Nổ chi tiết’ để các bộ phận tách hẳn ra. Chữ chú thích đã tự xếp hàng ngay ngắn, không còn đè nhau nữa!",
+    angel: "Nhìn chú Ong Stella kìa Lợi! Khi con bấm Tháo rời, từng cái núm, cái đồng hồ PG-50 hay cuộn điện của Festo VN-20 tách ra rõ mồn một như đồ chơi lắp ráp vậy đó! 🐝💎"
+  },
+  t3: {
+    god: "Con đang ở TRẠM 3 (Cầu 697 Thiết Bị ↔ Gia Phả 5 Tầng). Lỗi ‘Chưa gắn thiết bị’ trước kia đã được vá bằng 19 nhóm Bảng 2 và các dòng Phiếu OFFICE thật!",
+    angel: "Đây là cây cầu phép thuật nè! Nhìn từ Ông Tổ Máy Ép Gói PDL-050 → Xuống Cha Cụm → Xuống Con Xylanh/Van → Tới Lô & Ô Kệ. Ai hỏi ‘món này lắp máy nào’ là trả lời cái rẹt! 🌉🌳"
+  },
+  t4: {
+    god: "Con đang ở TRẠM 4 (Bác Sĩ Khám T1). 18 box dài ngoằng nay chỉ còn 3 việc rõ rệt: Chia ngăn (3,8,9 + 9 box), Cắm cờ (1,12), và Giảm tải box 10 (136%) & box 1 (167% kg).",
+    angel: "Cô bác sĩ gom 18 hộp thành 3 toa thuốc siêu dễ hiểu luôn! Ô màu cam là chỗ Máy và Con nghĩ hơi khác nhau để 2 bác cháu cùng ngó lại chút thui nha! 🩺💛"
+  },
+  t5: {
+    god: "Con đang ở TRẠM 5 (Mắt Kaizen 30 lỗi vàng). Máy chỉ GỢI Ý sửa 23 thiếu hãng, 6 SKU tạm, 1 thiếu KT (KK-0288). Không có cái tick ✅ Duyệt của Lợi thì máy tuyệt đối không tự ghi!",
+    angel: "Không cần đi dò từng dòng mệt nữa nghen! Mắt thần bày sẵn danh sách 30 lỗi vàng rồi, Lợi cứ sửa ô gợi ý theo đúng hộp thật, tick ✅ là có file vá gửi Claude ngay! 👁️✨"
+  }
+};
+
+/* ====== STATE ====== */
+var state = {
+  tab: "t1",
+  npc: "god",
+  npcFolded: false,
+  skyOn: true,
+  snowOn: false,
+  musicMode: "off", // 'off' | 'zen' | 'jingle'
+  viewMode: "ninja", // 'ninja' | 'symphony' | 'tech'
+  quickFilter: "all", // 'all' | 'attn' | 'tam' | 'clean'
+  slotSoundOn: false,
+  holoKey: "KK-0157",
+  holoMode: "normal",
+  holoSpin: true,
+  holoAngleY: 0.55,
+  holoAngleX: 0.32,
+  holoExplodeT: 0,
+  holoExplodeTarget: 0,
+  selectedPartId: null,
+  selectedFamIdx: 4, // Default Đóng hộp (gần KK-0157)
+  docFilter: "all",
+  kzFilter: "all",
+  kzApproved: {},
+  kzVals: {},
+  approvedBridges: {}
+};
+
+try {
+  var savedKz = JSON.parse(localStorage.getItem("stella_v2_kz") || "{}");
+  if (savedKz.approved) state.kzApproved = savedKz.approved;
+  if (savedKz.vals) state.kzVals = savedKz.vals;
+  var savedBr = JSON.parse(localStorage.getItem("stella_v2_bridges") || "{}");
+  if (savedBr) state.approvedBridges = savedBr;
+} catch(e) {}
+
+/* ====== AMBIENT STARS + SNOW CANVAS ====== */
+var stars = [], flakes = [];
+function initParticles(){
+  stars = [];
+  for(var i=0;i<110;i++){
+    stars.push({x:Math.random(), y:Math.random(), r:Math.random()*1.5+0.4, s:Math.random()*0.6+0.2, p:Math.random()*6.28});
+  }
+  flakes = [];
+  for(var j=0;j<75;j++){
+    flakes.push({x:Math.random(), y:Math.random(), r:Math.random()*2.8+1.2, vy:Math.random()*0.0018+0.0007, vx:(Math.random()-0.5)*0.0008});
+  }
+}
+initParticles();
+
+function runFxCanvas(){
+  var cv = document.getElementById("fx-canvas");
+  if(!cv) return;
+  var ctx = cv.getContext("2d");
+  if(cv.width !== window.innerWidth || cv.height !== window.innerHeight){
+    cv.width = window.innerWidth; cv.height = window.innerHeight;
+  }
+  ctx.clearRect(0,0,cv.width,cv.height);
+  var now = Date.now()*0.002;
+  if(state.skyOn){
+    for(var i=0;i<stars.length;i++){
+      var st = stars[i];
+      var alpha = 0.25 + 0.65*(0.5+0.5*Math.sin(now*st.s + st.p));
+      ctx.fillStyle = "rgba(186,230,253,"+alpha.toFixed(2)+")";
+      ctx.beginPath();
+      ctx.arc(st.x*cv.width, st.y*cv.height, st.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+  if(state.snowOn){
+    ctx.fillStyle = "rgba(240,249,255,0.82)";
+    for(var j=0;j<flakes.length;j++){
+      var fl = flakes[j];
+      fl.y += fl.vy; fl.x += fl.vx + Math.sin(now+j)*0.0003;
+      if(fl.y>1){fl.y=-0.02; fl.x=Math.random();}
+      if(fl.x>1) fl.x=0; if(fl.x<0) fl.x=1;
+      ctx.beginPath();
+      ctx.arc(fl.x*cv.width, fl.y*cv.height, fl.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+  if(typeof window.requestAnimationFrame === "function"){
+    requestAnimationFrame(runFxCanvas);
+  }
+}
+
+function toggleSky(){
+  state.skyOn = !state.skyOn;
+  document.getElementById("btn-sky").textContent = "🌌 Bầu trời: " + (state.skyOn ? "BẬT" : "TẮT");
+}
+function toggleSnow(){
+  state.snowOn = !state.snowOn;
+  var b = document.getElementById("btn-snow");
+  b.textContent = "❄️ Tuyết Giáng Sinh: " + (state.snowOn ? "BẬT" : "TẮT");
+  b.className = "btn sm" + (state.snowOn ? " active" : "");
+}
+
+/* ====== WEB AUDIO MUSIC (GENTLE ZEN + JINGLE BELLS) ====== */
+var audioCtx = null, musicTimer = null, noteStep = 0;
+var ZEN_NOTES = [523.25, 659.25, 783.99, 587.33, 880.00, 783.99, 659.25, 523.25];
+var JINGLE_NOTES = [
+  659.25,659.25,659.25,0, 659.25,659.25,659.25,0,
+  659.25,783.99,523.25,587.33,659.25,0,0,0,
+  698.46,698.46,698.46,698.46, 698.46,659.25,659.25,659.25,
+  659.25,587.33,587.33,659.25,587.33,0,783.99,0
+];
+
+function playTone(freq, dur){
+  if(!freq) return;
+  try{
+    if(!audioCtx){
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      audioCtx = new Ctx();
+    }
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = state.musicMode === "jingle" ? "triangle" : "sine";
+    osc.frequency.value = freq;
+    var t = audioCtx.currentTime;
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.exponentialRampToValueAtTime(0.045, t + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  } catch(e){}
+}
+
+function spawnFloatingNote(){
+  var layer = document.getElementById("notes-layer");
+  if(!layer || state.musicMode === "off") return;
+  var syms = ["♪","♫","♩","♬"];
+  var el = document.createElement("div");
+  el.className = "float-note";
+  el.textContent = syms[Math.floor(Math.random()*syms.length)];
+  el.style.left = (8 + Math.random()*82) + "%";
+  el.style.color = state.musicMode === "jingle" ? "#fde68a" : "#38bdf8";
+  layer.appendChild(el);
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 5300);
+}
+
+function toggleMusic(mode){
+  if(musicTimer){ clearInterval(musicTimer); musicTimer = null; }
+  if(state.musicMode === mode){
+    state.musicMode = "off";
+  } else {
+    state.musicMode = mode;
+    noteStep = 0;
+    if(mode === "jingle" && !state.snowOn){ toggleSnow(); }
+    var period = mode === "jingle" ? 360 : 780;
+    musicTimer = setInterval(function(){
+      var arr = state.musicMode === "jingle" ? JINGLE_NOTES : ZEN_NOTES;
+      var f = arr[noteStep % arr.length];
+      noteStep++;
+      playTone(f, state.musicMode === "jingle" ? 0.34 : 0.72);
+      if(f) spawnFloatingNote();
+    }, period);
+  }
+  document.getElementById("btn-music").textContent = "🎵 Nhạc du dương: " + (state.musicMode === "zen" ? "BẬT" : "TẮT");
+  document.getElementById("btn-music").className = "btn sm" + (state.musicMode === "zen" ? " active" : "");
+  document.getElementById("btn-jingle").className = "btn sm" + (state.musicMode === "jingle" ? " gold" : "");
+}
+
+/* ====== HAIKU ====== */
+function getHaiku(){
+  try{
+    var s = JSON.parse(localStorage.getItem("stella_v2_haiku") || "null");
+    if(s && s.vi) return s;
+  }catch(e){}
+  return DEFAULT_HAIKU;
+}
+function renderHaiku(){
+  var hk = getHaiku();
+  var box = document.getElementById("haiku-display");
+  if(!box) return;
+  box.innerHTML =
+    '<div class="haiku-box"><div class="haiku-lang">🇻🇳 Tiếng Việt</div>'+hk.vi.replace(/\n/g,"<br>")+'</div>'+
+    '<div class="haiku-box"><div class="haiku-lang">🇬🇧 English</div>'+hk.en.replace(/\n/g,"<br>")+'</div>'+
+    '<div class="haiku-box"><div class="haiku-lang">🇹🇼 繁體中文</div>'+hk.zh.replace(/\n/g,"<br>")+'</div>';
+  document.getElementById("hk-vi").value = hk.vi;
+  document.getElementById("hk-en").value = hk.en;
+  document.getElementById("hk-zh").value = hk.zh;
+}
+function toggleWelcomeEdit(){
+  var ed = document.getElementById("haiku-editor");
+  ed.style.display = ed.style.display === "none" ? "block" : "none";
+}
+function toggleHaikuBody(){
+  var b = document.getElementById("haiku-body");
+  var hide = b.style.display !== "none";
+  b.style.display = hide ? "none" : "block";
+  document.getElementById("btn-haiku-fold").textContent = hide ? "Mở cổng chào & Haiku" : "Thu gọn cổng chào";
+}
+function saveHaiku(){
+  var hk = {
+    vi: document.getElementById("hk-vi").value.trim() || DEFAULT_HAIKU.vi,
+    en: document.getElementById("hk-en").value.trim() || DEFAULT_HAIKU.en,
+    zh: document.getElementById("hk-zh").value.trim() || DEFAULT_HAIKU.zh
+  };
+  try{ localStorage.setItem("stella_v2_haiku", JSON.stringify(hk)); }catch(e){}
+  renderHaiku();
+}
+function resetHaiku(){
+  try{ localStorage.removeItem("stella_v2_haiku"); }catch(e){}
+  renderHaiku();
+}
+function copyHaikuPrompt(){
+  var hk = getHaiku();
+  var txt = "Thêm bài thơ Haiku 3 ngôn ngữ vào Cổng Chào kho:\n- VI:\n"+hk.vi+"\n- EN:\n"+hk.en+"\n- ZH-TW:\n"+hk.zh;
+  if(navigator.clipboard) navigator.clipboard.writeText(txt);
+  alert("Đã copy 3 bản thơ Haiku vào Clipboard!");
+}
+
+/* ====== TABS & NPC NAVIGATION ====== */
+var TAB_ORDER = ["t1","t2","t3","t4","t5"];
+function switchTab(t){
+  state.tab = t;
+  var panes = document.querySelectorAll(".tab-pane");
+  for(var i=0;i<panes.length;i++) panes[i].classList.remove("active");
+  var target = document.getElementById("tab-"+t);
+  if(target) target.classList.add("active");
+  var steps = document.querySelectorAll(".pipe-step");
+  for(var j=0;j<steps.length;j++){
+    if(steps[j].getAttribute("data-tab") === t) steps[j].classList.add("active");
+    else steps[j].classList.remove("active");
+  }
+  updateNpc();
+  if(t === "t2") resizeHoloCanvas();
+}
+function nextTab(){
+  var idx = TAB_ORDER.indexOf(state.tab);
+  switchTab(TAB_ORDER[(idx+1) % TAB_ORDER.length]);
+}
+function selectNpc(who){
+  state.npc = who;
+  document.getElementById("npc-god").className = "npc-ico" + (who==="god" ? " active" : "");
+  document.getElementById("npc-angel").className = "npc-ico" + (who==="angel" ? " active" : "");
+  document.getElementById("npc-speaker-name").textContent = who==="god" ? "👑 Tiểu Thượng Đế (Cầm tay chỉ việc)" : "🧚 Tiểu Thiên Thần (Kể chuyện dễ hiểu)";
+  updateNpc();
+}
+function updateNpc(){
+  var idx = TAB_ORDER.indexOf(state.tab) + 1;
+  var names = {"t1":"Bản Đồ Nền 425 Vị Trí","t2":"Hologram 3D & Ong Stella","t3":"Cầu 697 Thiết Bị ↔ Gia Phả 5 Tầng","t4":"Bác Sĩ Khám T1 (18 Box)","t5":"Mắt Kaizen 30 Lỗi Vàng"};
+  document.getElementById("npc-loc-label").textContent = "Trạm "+idx+" / 5 · Đang đứng ở "+names[state.tab];
+  var script = NPC_SCRIPTS[state.tab][state.npc];
+  document.getElementById("npc-msg").textContent = script;
+}
+function toggleNpcFold(){
+  state.npcFolded = !state.npcFolded;
+  document.getElementById("npc-body-wrap").style.display = state.npcFolded ? "none" : "block";
+  document.getElementById("npc-fold-btn").textContent = state.npcFolded ? "Mở NPC" : "Thu gọn";
+}
+
+function openModal(kind){
+  var bg = document.getElementById("modal-bg");
+  var box = document.getElementById("modal-box");
+  var idx = TAB_ORDER.indexOf(state.tab) + 1;
+  if(kind === "gps"){
+    box.innerHTML =
+      '<h3 style="margin:0 0 8px;color:#7dd3fc">🧭 LA BÀN: BẠN ĐANG Ở ĐÂU TRONG MÊ CUNG KHO?</h3>'+
+      '<p style="font-size:13px;color:#e2e8f0;line-height:1.6">Bạn đang đứng ở <b>Trạm '+idx+' / 5</b>.<br>'+NPC_SCRIPTS[state.tab].god+'</p>'+
+      '<div style="padding:10px 12px;border-radius:12px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);font-size:13px;color:#fef3c7;margin:10px 0">'+
+      '💡 <b>Bạn muốn gì hôm nay?</b><br>• Lấy đồ ngay: Xem Trạm 1 (Làng Lửa / Làng Gió) + Trạm 2 (Hologram).<br>• Gắn vật tư vào máy: Sang Trạm 3.<br>• Dọn box chật / Xử lý SKU tạm: Sang Trạm 4 &amp; Trạm 5!</div>'+
+      '<button class="btn primary" onclick="closeModal()">Đã rõ đường đi! Tiếp tục</button>';
+  } else if(kind === "expiry"){
+    box.innerHTML =
+      '<h3 style="margin:0 0 8px;color:#fde68a">⏳ Danh sách Cận hạn dùng &amp; Kiểm tra lô cũ</h3>'+
+      '<p style="font-size:13px;color:#e2e8f0;line-height:1.6">Ưu tiên kiểm tra keo dán, mỡ bò, ron cao su và lô SX cũ (ví dụ Lô <code>C25768 · SX 31/03/2020</code> trên van MAC ở <code>F1.1.2.6</code>). Khi lấy hàng luôn xuất theo nguyên tắc lô cũ nhất trước (FIFO).</p>'+
+      '<button class="btn sm gold" onclick="closeModal();switchTab(\'t3\')">🌉 Mở Gia Phả Lô ở Trạm 3</button> '+
+      '<button class="btn sm" onclick="closeModal()">Đóng</button>';
+  } else if(kind === "journal"){
+    box.innerHTML =
+      '<h3 style="margin:0 0 8px;color:#7dd3fc">📖 Nhật ký Kho (20 mục trọng tâm đang theo dõi)</h3>'+
+      '<p style="font-size:13px;color:#cbd5e1;line-height:1.6">• Tổng đã rà: <b>425 phiếu</b> trên <b>31 trạm</b> (18 trạm Làng Lửa F1.1.1 = 100% SKU chính thức; 13 trạm Làng Gió F1.1.2 = 94%).<br>• Tồn đọng chuẩn hoá: <b>30 lỗi vàng</b> (23 thiếu hãng, 6 SKU tạm ở Làng Gió, 1 thiếu KT <code>KK-0288</code>) + <b>18 ô cần chú ý</b>.</p>'+
+      '<button class="btn sm active" onclick="closeModal();switchTab(\'t5\')">👁️ Mở Mắt Kaizen (30 lỗi)</button> '+
+      '<button class="btn sm" onclick="closeModal()">Đóng</button>';
+  } else if(kind === "manual"){
+    box.innerHTML =
+      '<h3 style="margin:0 0 8px;color:#fdba74">❗ Cẩm nang 30 giây trước khi bước vào kho</h3>'+
+      '<p style="font-size:13px;color:#e2e8f0;line-height:1.65">1️⃣ <b>Tìm vị trí trên Trạm 1</b> (chế độ Ninja, Giao hưởng ♪ hoặc Kỹ thuật).<br>2️⃣ <b>Soi Hologram Trạm 2</b> xem đúng ren, kích thước mm, bộ phận rồi mới đi lấy.<br>3️⃣ <b>Quét sai khác?</b> Đánh dấu vào Bác Sĩ T1 (Trạm 4) hoặc Mắt Kaizen (Trạm 5) để Lợi duyệt sau — tuyệt đối không sửa sổ khi chưa kiểm hộp thật.</p>'+
+      '<button class="btn primary" onclick="closeModal()">Hiểu rồi! Bắt đầu</button>';
+  } else {
+    playTone(523.25, 0.6);
+    box.innerHTML =
+      '<h3 style="margin:0 0 8px;color:#c4b5fd">🌙 Lời Nhắn Từ Tiểu Thiên Thần</h3>'+
+      '<p style="font-size:15px;color:#f5f3ff;line-height:1.65">“Bạn ơi, đừng buồn đừng chán, ngủ 1 giấc đi, mai khoẻ rồi ta lại chơi tiếp! 💙✨<br><br>Kho kỹ thuật ngàn món đâu thể xong trong 1 đêm — hôm nay mình đã nối được hết các đảo thành 5 trạm liền mạch là giỏi lắm rồi.”</p>'+
+      '<button class="btn green" onclick="closeModal()">Uống ngụm nước rồi chơi tiếp 🥤</button>';
+  }
+  bg.classList.add("open");
+}
+function closeModal(){ document.getElementById("modal-bg").classList.remove("open"); }
+
+/* ====== TAB 1: SLOTS (LÀNG NINJA / GIAO HƯỞNG / KỸ THUẬT) ====== */
+function setViewMode(m){
+  state.viewMode = m;
+  ["ninja","symphony","tech"].forEach(function(k){
+    var b = document.getElementById("vm-"+k);
+    if(b) b.className = "btn sm" + (k===m ? " active" : "");
+  });
+  renderSlots();
+}
+function setQuickFilter(f){
+  state.quickFilter = f;
+  ["all","attn","tam","clean"].forEach(function(k){
+    var b = document.getElementById("qf-"+k);
+    if(b) b.className = "btn sm" + (k===f ? " active" : "");
+  });
+  renderSlots();
+}
+var slotMelTimer = null;
+function toggleSlotSound(){
+  state.slotSoundOn = !state.slotSoundOn;
+  var b = document.getElementById("vm-sound");
+  if(b){
+    b.textContent = (state.slotSoundOn ? "🔊 Âm thanh: bật" : "🔇 Âm thanh: tắt");
+    b.className = "btn sm" + (state.slotSoundOn ? " active" : "");
+  }
+  if(!state.slotSoundOn && slotMelTimer){ clearInterval(slotMelTimer); slotMelTimer = null; }
+}
+function playSlotMelody(ev, melKey){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  if(!state.slotSoundOn){ toggleSlotSound(); }
+  var seq = CLASSICAL_MELODIES[melKey] || ZEN_NOTES;
+  if(slotMelTimer){ clearInterval(slotMelTimer); slotMelTimer = null; }
+  var step = 0;
+  slotMelTimer = setInterval(function(){
+    if(step >= seq.length || !state.slotSoundOn){ clearInterval(slotMelTimer); slotMelTimer = null; return; }
+    var freq = seq[step++];
+    if(freq) playTone(freq, 0.24);
+  }, 220);
+}
+function jumpToVillage(id){
+  var el = document.getElementById(id);
+  if(el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function makeSvgRing(pct, color){
+  var r = 14, c = 2*Math.PI*r;
+  var off = (c*(1 - pct/100)).toFixed(1);
+  return '<svg width="36" height="36" viewBox="0 0 36 36">'+
+    '<circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3.2"></circle>'+
+    '<circle cx="18" cy="18" r="14" fill="none" stroke="'+color+'" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off+'" transform="rotate(-90 18 18)"></circle>'+
+    '</svg>';
+}
+function renderSlotCard(s){
+  var ringColor = s.village === "fire" ? "#f97316" : "#38bdf8";
+  var countStr = (s.count === null ? "? dòng" : s.count + " dòng");
+  if(state.viewMode === "tech"){
+    return '<div class="tech-row" onclick="jumpFromSlot(\''+s.tab+'\',\''+s.code+'\')">'+
+      '<span><b>'+s.code+'</b> · '+countStr+' · '+s.cat+(s.skuTam ? ' · <span style="color:#fde68a">'+s.skuTam+' SKU tạm</span>' : '')+'</span>'+
+      '<span style="color:#7dd3fc;font-size:12px">'+s.pct+'% SKU chính thức ➔</span></div>';
+  }
+  var symHtml = state.viewMode === "symphony" ? '<div class="st-sym">♪ '+s.sym+'</div>' : '';
+  var subLine = countStr + ' · ' + s.cat + (s.skuTam ? ' · <span style="color:#fde68a">'+s.skuTam+' SKU tạm</span>' : '');
+  var playBtn = state.viewMode === "symphony" ? '<button class="note-btn" title="Nghe giai điệu ô này" onclick="playSlotMelody(event,\''+s.mel+'\')">♪</button>' : '';
+  return '<div class="st-card'+(s.hl?' hl':'')+'" onclick="jumpFromSlot(\''+s.tab+'\',\''+s.code+'\')">'+
+    '<div class="st-left">'+
+      '<div class="st-ico">'+s.icon+(s.dot?'<span class="st-dot"></span>':'')+'</div>'+
+      '<div class="st-info">'+
+        '<div class="st-code">'+s.code+'</div>'+
+        symHtml+
+        '<div class="st-sub">'+subLine+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="st-right">'+
+      '<div class="ring-wrap">'+makeSvgRing(s.pct, ringColor)+'<span class="ring-txt">'+s.pct+'%</span>'+(s.badgeNum?'<span class="alert-badge">'+s.badgeNum+'</span>':'')+'</div>'+
+      playBtn+
+    '</div>'+
+  '</div>';
+}
+function renderSlots(){
+  var q = (document.getElementById("slot-search").value || "").toLowerCase().trim();
+  var list = document.getElementById("slot-list");
+  var fireHtml = "", windHtml = "";
+  for(var i=0;i<SLOTS_REAL.length;i++){
+    var s = SLOTS_REAL[i];
+    if(state.quickFilter === "attn" && !s.attn) continue;
+    if(state.quickFilter === "tam" && !s.skuTam) continue;
+    if(state.quickFilter === "clean" && !s.clean) continue;
+    if(q && (s.code+" "+s.desc+" "+s.cat+" "+s.sym+" "+s.badge).toLowerCase().indexOf(q) === -1) continue;
+    if(s.village === "fire") fireHtml += renderSlotCard(s);
+    else windHtml += renderSlotCard(s);
+  }
+  var out = "";
+  if(fireHtml){
+    var fTitle = state.viewMode === "tech" ? "F1.1.1" : "🔥 Làng Lửa · F1.1.1";
+    out += '<div class="village-box" id="v-fire"><div class="village-head"><div class="village-title">'+fTitle+'</div><span class="pill gold">'+D.offFire+'% SKU chính thức</span></div>'+
+      '<div class="village-sub">'+D.cellsFire+' trạm · '+D.fire.length+' dòng · '+D.offFire+'% SKU chính thức (tính từ dữ liệu repo)</div>'+
+      '<div class="village-bar"><span style="width:'+D.offFire+'%"></span></div>'+fireHtml+'</div>';
+  }
+  if(windHtml){
+    var wTitle = state.viewMode === "tech" ? "F1.1.2" : "🍃 Làng Gió · F1.1.2";
+    out += '<div class="village-box wind" id="v-wind"><div class="village-head"><div class="village-title">'+wTitle+'</div><span class="pill cyan">'+D.offWind+'% SKU chính thức</span></div>'+
+      '<div class="village-sub">'+D.cellsWind+' trạm · '+D.wind.length+' dòng · '+D.offWind+'% SKU chính thức (tính từ dữ liệu repo)'+'</div>'+
+      '<div class="village-bar"><span style="width:'+D.offWind+'%"></span></div>'+windHtml+'</div>';
+  }
+  list.innerHTML = out || '<div style="color:var(--muted);font-size:13px;padding:12px">Không thấy trạm/ô khớp bộ lọc hiện tại.</div>';
+}
+function jumpFromSlot(tab, code){
+  if(tab === "t2"){ selectHoloItem("KK-0157"); switchTab("t2"); }
+  else if(tab === "t3"){ pickFamily(code === "F1.1.2.6" ? 1 : 4); switchTab("t3"); }
+  else if(tab === "t5"){ setKzFilter("SKU_TAM"); switchTab("t5"); }
+  else { switchTab("t4"); }
+}
+
+/* ====== TAB 2: HOLOGRAM 3D ENGINE WITH ANTI-OVERLAP LEADER LINES ====== */
+function resizeHoloCanvas(){
+  var cv = document.getElementById("holo-canvas");
+  if(!cv || !cv.parentElement) return;
+  cv.width = Math.max(320, cv.parentElement.clientWidth);
+  cv.height = 430;
+}
+function selectHoloItem(key){
+  state.holoKey = key;
+  state.selectedPartId = null;
+  ["KK-0157","KK-0192","KK-0137"].forEach(function(k){
+    var b = document.getElementById("holo-item-"+k.slice(-3));
+    if(b) b.className = "btn sm" + (k===key ? " active" : "");
+  });
+  var item = HOLO_ITEMS[key];
+  document.getElementById("holo-code").textContent = item.code;
+  document.getElementById("holo-name").textContent = item.name;
+  document.getElementById("holo-dim-badge").textContent = item.dim;
+  document.getElementById("holo-desc").textContent = item.desc;
+  var chHtml = "";
+  for(var i=0;i<item.parts.length;i++){
+    var p = item.parts[i];
+    chHtml += '<button class="part-chip" id="pchip-'+p.id+'" onclick="pickHoloPart(\''+p.id+'\')"><span style="width:9px;height:9px;border-radius:50%;background:'+p.color+';display:inline-block"></span>'+p.label+'</button>';
+  }
+  document.getElementById("holo-part-chips").innerHTML = chHtml;
+  document.getElementById("holo-part-detail").innerHTML = "Chạm một bộ phận để Ong Stella giải thích chức năng.";
+}
+function pickHoloPart(pid){
+  state.selectedPartId = pid;
+  var item = HOLO_ITEMS[state.holoKey];
+  for(var i=0;i<item.parts.length;i++){
+    var p = item.parts[i];
+    var el = document.getElementById("pchip-"+p.id);
+    if(el) el.className = "part-chip" + (p.id === pid ? " active" : "");
+    if(p.id === pid){
+      document.getElementById("holo-part-detail").innerHTML = "<b>"+p.label+":</b> "+p.explain;
+    }
+  }
+}
+function setHoloMode(mode){
+  state.holoMode = mode;
+  state.holoExplodeTarget = mode === "explode" ? 1 : (mode === "implode" ? -0.95 : 0);
+}
+function toggleHoloSpin(){
+  state.holoSpin = !state.holoSpin;
+  document.getElementById("btn-holo-spin").textContent = "🔄 Tự xoay: " + (state.holoSpin ? "BẬT" : "TẮT");
+}
+function jumpToBridgeFromHolo(){
+  var targetGroup = HOLO_ITEMS[state.holoKey].bridgeGroup;
+  for(var i=0;i<FAMILIES_REAL.length;i++){
+    if(FAMILIES_REAL[i].nhom === targetGroup){ state.selectedFamIdx = i; break; }
+  }
+  switchTab("t3");
+  renderFamilies();
+  renderTree5Tier();
+}
+
+function project3D(x,y,z,ax,ay,cx,cy,scale){
+  var ca = Math.cos(ay), sa = Math.sin(ay);
+  var rx = x*ca - z*sa, rz = x*sa + z*ca;
+  var cb = Math.cos(ax), sb = Math.sin(ax);
+  var ry = y*cb - rz*sb, zz = y*sb + rz*cb;
+  var persp = 420 / (420 + zz);
+  return {x: cx + rx*persp*scale, y: cy + ry*persp*scale, z: zz};
+}
+
+function drawWireBox(ctx, cx, cy, z0, x0, y0, w, h, d, ax, ay, color, active){
+  var hw=w/2, hh=h/2, hd=d/2;
+  var verts = [
+    [-hw,-hh,-hd],[hw,-hh,-hd],[hw,hh,-hd],[-hw,hh,-hd],
+    [-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd]
+  ];
+  var pts = [];
+  for(var i=0;i<8;i++){
+    pts.push(project3D(x0+verts[i][0], y0+verts[i][1], z0+verts[i][2], ax, ay, cx, cy, 1.15));
+  }
+  var edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  ctx.strokeStyle = color;
+  ctx.lineWidth = active ? 2.2 : 1.25;
+  ctx.globalAlpha = active ? 1 : 0.82;
+  ctx.beginPath();
+  for(var e=0;e<edges.length;e++){
+    var p1 = pts[edges[e][0]], p2 = pts[edges[e][1]];
+    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  return project3D(x0, y0, z0, ax, ay, cx, cy, 1.15);
+}
+
+/* Anti-Overlap Label Layout Solver */
+function resolveLabelPositions(labels, minGap, minY, maxY){
+  // Split left vs right side so lines never cross through the 3D object
+  var left = [], right = [];
+  for(var i=0;i<labels.length;i++){
+    if(labels[i].side === "L") left.push(labels[i]);
+    else right.push(labels[i]);
+  }
+  function spread(group){
+    group.sort(function(a,b){ return a.ly - b.ly; });
+    for(var pass=0;pass<6;pass++){
+      for(var k=1;k<group.length;k++){
+        var dy = group[k].ly - group[k-1].ly;
+        if(dy < minGap){
+          var push = (minGap - dy)*0.55;
+          group[k-1].ly -= push;
+          group[k].ly += push;
+        }
+      }
+      for(var m=0;m<group.length;m++){
+        if(group[m].ly < minY) group[m].ly = minY;
+        if(group[m].ly > maxY) group[m].ly = maxY;
+      }
+    }
+  }
+  spread(left); spread(right);
+  return left.concat(right);
+}
+
+function drawHoloLoop(){
+  if(state.tab === "t2"){
+    var cv = document.getElementById("holo-canvas");
+    if(cv && cv.width > 0){
+      var ctx = cv.getContext("2d");
+      ctx.clearRect(0,0,cv.width,cv.height);
+      if(state.holoSpin) state.holoAngleY += 0.009;
+      state.holoExplodeT += (state.holoExplodeTarget - state.holoExplodeT)*0.12;
+
+      var W = cv.width, H = cv.height;
+      var cx = W*0.56, cy = H*0.52;
+      var tNow = Date.now()*0.003;
+
+      // Glowing Floor Ring under object
+      ctx.strokeStyle = "rgba(56,189,248,0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, H*0.84, 108, 22, 0, 0, Math.PI*2);
+      ctx.stroke();
+
+      // Animated Glowing Bee Mascot (Ong Stella) on the left
+      var bx = W*0.16, by = H*0.48 + Math.sin(tNow)*10;
+      ctx.save();
+      ctx.strokeStyle = "rgba(56,189,248,0.35)";
+      ctx.beginPath(); ctx.ellipse(bx, H*0.78, 52, 13, 0, 0, Math.PI*2); ctx.stroke();
+      ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 22;
+      // Bee wings
+      var flap = Math.sin(tNow*4)*6;
+      ctx.fillStyle = "rgba(186,230,253,0.45)";
+      ctx.beginPath(); ctx.ellipse(bx-14, by-24+flap, 18, 9, -0.5, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(bx+14, by-24-flap, 18, 9, 0.5, 0, Math.PI*2); ctx.fill();
+      // Bee body rings
+      ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(bx, by, 20, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bx-12, by-2, 13, 0, Math.PI*2); ctx.stroke();
+      ctx.font = "bold 11px sans-serif"; ctx.fillStyle = "#bae6fd"; ctx.textAlign = "center";
+      ctx.fillText("🐝 ONG STELLA", bx, by+42);
+      ctx.restore();
+
+      // Draw 3D Assembly Parts
+      var item = HOLO_ITEMS[state.holoKey];
+      var labelNodes = [];
+      for(var i=0;i<item.parts.length;i++){
+        var p = item.parts[i];
+        var ef = state.holoExplodeT;
+        var px = p.x*(1+ef*0.8) + p.ex[0]*ef;
+        var py = p.y*(1+ef*0.8) + p.ex[1]*ef;
+        var pz = p.z*(1+ef*0.8) + p.ex[2]*ef;
+        if(ef < 0){ px *= (1+ef); py *= (1+ef); pz *= (1+ef); }
+        var isSel = state.selectedPartId === p.id;
+        var ctr = drawWireBox(ctx, cx, cy, pz, px, py, p.w, p.h, p.d, state.holoAngleX, state.holoAngleY, p.color, isSel);
+        labelNodes.push({
+          part: p,
+          ax: ctr.x, ay: ctr.y,
+          side: ctr.x < cx ? "L" : "R",
+          lx: ctr.x < cx ? Math.max(W*0.30, ctr.x - 70) : Math.min(W - 150, ctr.x + 70),
+          ly: ctr.y
+        });
+      }
+
+      // Draw Clean Non-Overlapping Labels with Elbow Leader Lines
+      if(state.holoExplodeT > -0.7){
+        var settled = resolveLabelPositions(labelNodes, 27, 66, H-34);
+        ctx.font = "600 12px sans-serif";
+        for(var l=0;l<settled.length;l++){
+          var nd = settled[l];
+          var isLeft = nd.side === "L";
+          var tw = ctx.measureText(nd.part.label).width + 16;
+          var boxX = isLeft ? Math.max(8, cx - 145 - tw*0.4) : Math.min(W - tw - 10, cx + 115);
+          var boxY = nd.ly - 11;
+
+          // Elbow line
+          ctx.strokeStyle = nd.part.color;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(nd.ax, nd.ay);
+          ctx.lineTo(isLeft ? boxX+tw : boxX, nd.ly);
+          ctx.stroke();
+
+          // Anchor dot
+          ctx.fillStyle = nd.part.color;
+          ctx.beginPath(); ctx.arc(nd.ax, nd.ay, 3, 0, Math.PI*2); ctx.fill();
+
+          // Tag pill
+          ctx.fillStyle = state.selectedPartId === nd.part.id ? "rgba(245,158,11,0.92)" : "rgba(9,16,34,0.92)";
+          ctx.strokeStyle = nd.part.color;
+          ctx.beginPath(); ctx.roundRect ? ctx.roundRect(boxX, boxY, tw, 22, 6) : ctx.rect(boxX, boxY, tw, 22);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = state.selectedPartId === nd.part.id ? "#0f172a" : "#f0f9ff";
+          ctx.textAlign = "left";
+          ctx.fillText(nd.part.label, boxX + 8, boxY + 15);
+        }
+      }
+    }
+  }
+  if(typeof window.requestAnimationFrame === "function") requestAnimationFrame(drawHoloLoop);
+}
+
+/* Hologram Drag to Rotate */
+(function initHoloDrag(){
+  var cv = document.getElementById("holo-canvas");
+  if(!cv) return;
+  var dragging = false, lx = 0, ly = 0;
+  cv.addEventListener("pointerdown", function(e){ dragging=true; lx=e.clientX; ly=e.clientY; state.holoSpin=false; document.getElementById("btn-holo-spin").textContent="🔄 Tự xoay: TẮT"; });
+  window.addEventListener("pointermove", function(e){
+    if(!dragging) return;
+    state.holoAngleY += (e.clientX - lx)*0.01;
+    state.holoAngleX += (e.clientY - ly)*0.01;
+    lx=e.clientX; ly=e.clientY;
+  });
+  window.addEventListener("pointerup", function(){ dragging=false; });
+})();
+
+/* ====== TAB 3: BRIDGE & 5-TIER GENEALOGY ====== */
+function renderFamilies(){
+  var q = (document.getElementById("bridge-search").value || "").toLowerCase().trim();
+  var box = document.getElementById("fam-grid");
+  var html = "";
+  for(var i=0;i<FAMILIES_REAL.length;i++){
+    var f = FAMILIES_REAL[i];
+    var hay = (f.nhom+" "+f.px.join(" ")+" "+f.top_models.join(" ")+" "+f.mau.join(" ")+" "+f.kk.office).toLowerCase();
+    if(q && hay.indexOf(q) === -1) continue;
+    var ok = !!state.approvedBridges[f.nhom];
+    html += '<button class="fam-card'+(i===state.selectedFamIdx?" active":"")+'" onclick="pickFamily('+i+')">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center"><span class="n">'+f.so_dong+' TB</span>'+(ok?'<span class="pill green">Đã nối</span>':'<span class="pill gold">Đề xuất</span>')+'</div>'+
+      '<div class="nm">'+f.nhom+'</div>'+
+      '<div class="px">Xưởng: '+f.px.join(", ")+'</div></button>';
+  }
+  box.innerHTML = html || '<div style="color:var(--muted);font-size:13px">Không tìm thấy nhóm máy khớp từ khoá.</div>';
+}
+function pickFamily(idx){
+  state.selectedFamIdx = idx;
+  renderFamilies();
+  renderTree5Tier();
+}
+function renderTree5Tier(){
+  var f = FAMILIES_REAL[state.selectedFamIdx];
+  var isOk = !!state.approvedBridges[f.nhom];
+  var box = document.getElementById("tree-5tier");
+  box.innerHTML =
+    '<div class="tier-node t1"><b>1️⃣ ÔNG TỔ (Thiết bị Bảng 2):</b> '+f.nhom+' <span class="pill violet">'+f.so_dong+' máy · Xưởng '+f.px.join(", ")+'</span></div>'+
+    '<div class="tier-node t2"><b>2️⃣ CHA (Máy / Cụm tiêu biểu):</b> '+f.mau.join(" · ")+' <br><span style="font-size:12px;color:#93c5fd">Model hay gặp: '+(f.top_models.join(", ")||"Đang chuẩn hoá")+'</span></div>'+
+    '<div class="tier-node t3"><b>3️⃣ CON (Thẻ Cha SKU):</b> '+f.kk.sku+' — '+f.kk.ten+'</div>'+
+    '<div class="tier-node t4"><b>4️⃣ CHÁU (Lô / Tem / Chứng từ):</b> '+f.kk.lo+' · <i>'+f.kk.office+'</i></div>'+
+    '<div class="tier-node t5"><b>5️⃣ TRẠNG THÁI CẦU NỐI:</b> '+(isOk ? '<span class="pill green">✅ ĐÃ DUYỆT NỐI CẦU (Thay thế “Chưa gắn thiết bị”)</span>' : '<span class="pill gold">⏳ Đề xuất nối — Bấm “Duyệt nối” bên dưới để khoá cặp này</span>')+'</div>';
+}
+function approveCurrentBridge(){
+  var f = FAMILIES_REAL[state.selectedFamIdx];
+  state.approvedBridges[f.nhom] = {sku:f.kk.sku, kk:f.kk.kk, ten:f.kk.ten, at:new Date().toISOString()};
+  try{ localStorage.setItem("stella_v2_bridges", JSON.stringify(state.approvedBridges)); }catch(e){}
+  renderFamilies();
+  renderTree5Tier();
+}
+function exportApprovedBridges(){
+  var blob = new Blob([JSON.stringify(state.approvedBridges, null, 2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "cau_noi_thiet_bi_duyet_nhap.json";
+  a.click();
+}
+function renderOfficeTable(){
+  var html = "";
+  for(var i=0;i<OFFICE_LINKS.length;i++){
+    var r = OFFICE_LINKS[i];
+    html += '<tr><td><b>'+r.ma_tb+'</b><br><span style="font-size:11px;color:var(--muted)">'+r.ten_tb+'</span></td>'+
+      '<td><b>'+r.ma_vt+'</b> — '+r.ten_vt+'</td>'+
+      '<td style="white-space:nowrap">SL: <b>'+r.sl+'</b><br><span style="font-size:11px;color:var(--muted)">'+r.ngay+'</span></td></tr>';
+  }
+  document.getElementById("office-links-body").innerHTML = html;
+}
+
+/* ====== TAB 4: DOCTOR T1 (18 BOXES) ====== */
+function setDocFilter(f){
+  state.docFilter = f;
+  ["all","red","cam","chia"].forEach(function(k){
+    var b = document.getElementById("doc-f-"+k);
+    if(b) b.className = "btn sm" + (k===f ? " active" : "");
+  });
+  renderDoctor();
+}
+function renderDoctor(){
+  var html = "";
+  for(var i=0;i<T1_BOXES.length;i++){
+    var b = T1_BOXES[i];
+    if(state.docFilter !== "all" && b.tags.indexOf(state.docFilter) === -1) continue;
+    var isMismatch = b.tags.indexOf("cam") !== -1;
+    html += '<tr class="'+(isMismatch?"mismatch":"")+'">'+
+      '<td><b>'+b.box+'</b></td>'+
+      '<td style="white-space:nowrap">👤 '+b.ng+' &nbsp;/&nbsp; 🤖 '+b.may+'</td>'+
+      '<td>'+b.sku+'</td>'+
+      '<td><b>'+b.cap+'</b></td>'+
+      '<td>'+b.text+'</td></tr>';
+  }
+  document.getElementById("doc-tbody").innerHTML = html;
+}
+
+/* ====== TAB 5: MẮT KAIZEN AUTOFIX PROPOSAL ====== */
+function setKzFilter(f){
+  state.kzFilter = f;
+  var map = {"all":"all","MISSING_HANG":"hang","SKU_TAM":"tam","MISSING_KICHTHUOC":"kt"};
+  for(var key in map){
+    var el = document.getElementById("kz-f-"+map[key]);
+    if(el) el.className = "btn sm" + (key===f ? " active" : "");
+  }
+  renderKaizen();
+}
+function saveKzStorage(){
+  try{ localStorage.setItem("stella_v2_kz", JSON.stringify({approved:state.kzApproved, vals:state.kzVals})); }catch(e){}
+}
+function toggleKzApprove(kk){
+  state.kzApproved[kk] = !state.kzApproved[kk];
+  saveKzStorage();
+  renderKaizen();
+}
+function updateKzVal(kk, val){
+  state.kzVals[kk] = val;
+  saveKzStorage();
+}
+function approveAllSafeKaizen(){
+  for(var i=0;i<KAIZEN_ISSUES.length;i++) state.kzApproved[KAIZEN_ISSUES[i].kk] = true;
+  saveKzStorage();
+  renderKaizen();
+}
+function resetKaizenApprovals(){
+  state.kzApproved = {};
+  saveKzStorage();
+  renderKaizen();
+}
+function renderKaizen(){
+  var html = "", appCount = 0;
+  for(var i=0;i<KAIZEN_ISSUES.length;i++){
+    var k = KAIZEN_ISSUES[i];
+    if(state.kzApproved[k.kk]) appCount++;
+    if(state.kzFilter !== "all" && k.type !== state.kzFilter) continue;
+    var val = state.kzVals[k.kk] || k.prop;
+    var ok = !!state.kzApproved[k.kk];
+    html += '<tr class="'+(ok?"approved-row":"")+'">'+
+      '<td><b>'+k.kk+'</b></td>'+
+      '<td><span class="pill gold">'+k.type+'</span></td>'+
+      '<td style="color:#cbd5e1">'+k.cur+'</td>'+
+      '<td><input type="text" class="text-input" value="'+val.replace(/"/g,"&quot;")+'" onchange="updateKzVal(\''+k.kk+'\',this.value)" /></td>'+
+      '<td><button class="btn sm '+(ok?"green":"")+'" onclick="toggleKzApprove(\''+k.kk+'\')">'+(ok?"✅ Đã duyệt":"⬜ Duyệt")+'</button></td></tr>';
+  }
+  document.getElementById("kz-tbody").innerHTML = html;
+  document.getElementById("kz-approved-count").textContent = appCount + " / " + KAIZEN_ISSUES.length + " mục chi tiết";
+}
+function buildKaizenCsv(){
+  var rows = [["Ma_KK","Loai_Loi","Gia_Tri_Duyet","Trang_Thai"]];
+  for(var i=0;i<KAIZEN_ISSUES.length;i++){
+    var k = KAIZEN_ISSUES[i];
+    if(!state.kzApproved[k.kk]) continue;
+    var val = (state.kzVals[k.kk] || k.prop).replace(/"/g,'""');
+    rows.push([k.kk, k.type, '"'+val+'"', "DA_DUYET"]);
+  }
+  return "\uFEFF" + rows.map(function(r){ return r.join(","); }).join("\n");
+}
+function exportKaizenPatch(){
+  var csv = buildKaizenCsv();
+  var blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kaizen_patch_duyet.csv";
+  a.click();
+}
+function copyKaizenPrompt(){
+  var list = [];
+  for(var i=0;i<KAIZEN_ISSUES.length;i++){
+    var k = KAIZEN_ISSUES[i];
+    if(state.kzApproved[k.kk]) list.push(k.kk+" ("+k.type+"): "+(state.kzVals[k.kk]||k.prop));
+  }
+  var txt = "Báo cáo Patch Kaizen đã được Lợi duyệt ("+list.length+" mục):\n" + (list.join("\n") || "(Chưa tick mục nào — hãy tick Duyệt trước)");
+  if(navigator.clipboard) navigator.clipboard.writeText(txt);
+  alert("Đã copy danh sách Patch đã duyệt gửi Claude!");
+}
+
+/* ====== INIT ====== */
+function bootApp(){
+  renderHaiku();
+  renderSlots();
+  selectHoloItem("KK-0157");
+  resizeHoloCanvas();
+  renderFamilies();
+  renderTree5Tier();
+  renderOfficeTable();
+  renderDoctor();
+  renderKaizen();
+  updateNpc();
+  if(typeof window.requestAnimationFrame === "function"){
+    runFxCanvas();
+    drawHoloLoop();
+  }
+}
+if(typeof document !== "undefined" && document.addEventListener){
+  document.addEventListener("DOMContentLoaded", bootApp);
+  window.addEventListener("resize", resizeHoloCanvas);
+}
+
+/* Pure helpers exposed for deterministic JSC unit tests */
+if(typeof globalThis !== "undefined"){
+  globalThis.__STELLA_V2_TEST__ = {
+    resolveLabelPositions: resolveLabelPositions,
+    buildKaizenCsv: buildKaizenCsv,
+    makeSvgRing: makeSvgRing,
+    SLOTS_REAL: SLOTS_REAL,
+    CLASSICAL_MELODIES: CLASSICAL_MELODIES,
+    FAMILIES_REAL: FAMILIES_REAL,
+    KAIZEN_ISSUES: KAIZEN_ISSUES,
+    T1_BOXES: T1_BOXES,
+    HOLO_ITEMS: HOLO_ITEMS
+  };
+}
+
+/* 21/12 chạy số liệu động + tôn trọng reduced-motion */
+(function(){var busy=false;function run(){if(busy)return;busy=true;try{applyDyn();dynWalk(document.body)}catch(e){}busy=false}
+  run();try{new MutationObserver(function(){run()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){var st=document.createElement('style');st.textContent='*{animation:none!important;transition:none!important}';document.head.appendChild(st)}}catch(e){}
+})();
+</script>
+</body>
+</html>
