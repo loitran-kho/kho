@@ -163,7 +163,10 @@ renderer.setAnimationLoop(()=>{if(document.hidden)return;const dt=Math.min(.05,c
  if(modeX==='auto'){const c=t%11;kT=(c>1&&c<5.6)?1:0}
  kC+=(kT-kC)*Math.min(1,dt*2.6);const e=kC*kC*(3-2*kC);
  parts.forEach(p=>{p.g.position.copy(p.base).addScaledVector(p.ex,e);const a=p.gl.geometry.attributes.position;a.setXYZ(0,p.base.x,p.base.y,p.base.z);a.setXYZ(1,p.g.position.x,p.g.position.y,p.g.position.z);a.needsUpdate=true;p.gl.visible=e>.02});
- item.updateMatrixWorld(true);parts.forEach(p=>{if(!p.lb.textContent)return;V.copy(p.g.localToWorld(p.anchor.clone()));V.project(camera);p.lb.style.left=((V.x+1)/2*innerWidth)+'px';p.lb.style.top=((1-V.y)/2*innerHeight)+'px';p.lb.style.opacity=e>.7&&V.z<1?1:0});
+ item.updateMatrixWorld(true);const LBS=[];parts.forEach(p=>{if(!p.lb.textContent)return;V.copy(p.g.localToWorld(p.anchor.clone()));V.project(camera);const vis=e>.7&&V.z<1;p.lb.style.opacity=vis?1:0;if(vis)LBS.push({el:p.lb,x:(V.x+1)/2*innerWidth,y:(1-V.y)/2*innerHeight,w:p.lb.offsetWidth||80,h:p.lb.offsetHeight||18});else{p.lb.style.left=((V.x+1)/2*innerWidth)+'px';p.lb.style.top=((1-V.y)/2*innerHeight)+'px'}});
+ /* chống đè chữ: giữ nhãn trong màn hình, rồi đẩy xuống nếu chồng nhãn trước (khoảng cách tối thiểu 4px) */
+ LBS.sort((a,b)=>a.y-b.y);for(let i=0;i<LBS.length;i++){const a=LBS[i];a.x=Math.max(a.w/2+4,Math.min(innerWidth-a.w/2-4,a.x));a.y=Math.max(a.h*1.2+4,a.y);for(let j=0;j<i;j++){const b=LBS[j];if(Math.abs(a.x-b.x)<(a.w+b.w)/2+4&&Math.abs(a.y-b.y)<a.h+4)a.y=b.y+a.h+4}}
+ LBS.forEach(a=>{a.el.style.left=a.x+'px';a.el.style.top=a.y+'px'});
  /* phát sáng khi chạm */
  ['bee','item'].forEach(w=>{pulse[w]=Math.max(0,pulse[w]-dt*1.1);const g=1+1.6*pulse[w]*pulse[w];regs[w].forEach(r=>{r.m.opacity=Math.min(1,r.o*g)})});
  pedestals.forEach((p,i)=>{p.r2.scale.setScalar(1+.06*Math.sin(t*2+i));p.r1.rotation.z=t*.3});
