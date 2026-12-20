@@ -157,12 +157,14 @@ function chipTok(tok){return new RegExp('(^|[,\\s])'+tok.replace(/ /g,'\\s?')+'(
 function qNorm(v){return fold(v)}
 function chipsUI(){
  var f=document.getElementById('f'),q=document.getElementById('q');if(!f||!q||document.getElementById('tho-chips'))return;
- var d=document.createElement('div');d.id='tho-chips';d.style.cssText='margin:8px 0 4px;display:flex;flex-direction:column;gap:6px';
+ var d=document.createElement('div');d.id='tho-chips';d.style.cssText='margin:4px 0 8px;display:flex;flex-direction:column;gap:6px';
  var st=document.createElement('style');st.textContent='#tho-chips .r{display:flex;gap:6px;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}#tho-chips .r b{flex:none;font-size:12px;opacity:.7;min-width:30px}#tho-chips button{flex:none;min-height:36px;padding:0 13px;border-radius:18px;border:1px solid #1d4ed8;background:transparent;color:inherit;font:600 14px system-ui;cursor:pointer;white-space:nowrap}#tho-chips button.on{background:#1d4ed8;color:#fff}#tho-chips .clr{border-color:#999;font-weight:500}';
  document.head.appendChild(st);
  d.innerHTML=CHG.map(function(g,gi){return '<div class="r"><b>'+g[0]+'</b>'+g[1].map(function(c){return '<button type="button" data-ck="'+gi+'|'+c[0]+'">'+c[1]+'</button>'}).join('')+(gi===CHG.length-1?'<button type="button" class="clr" data-ck="clr">✕ Xoá lọc</button>':'')+'</div>'}).join('');
- f.parentNode.insertBefore(d,f.nextSibling);
- function sync(){var v=qNorm(q.value);d.querySelectorAll('[data-ck]').forEach(function(b){var k=b.getAttribute('data-ck');if(k==='clr')return;var t=k.split('|')[1];b.classList.toggle('on',chipTok(t).test(v))})}
+ var w=document.createElement('details');w.id='tho-4d';w.style.cssText='margin:8px 0 4px;border:1px solid #1d4ed8;border-radius:12px;padding:2px 10px';
+ var sm=document.createElement('summary');sm.style.cssText='cursor:pointer;min-height:40px;display:flex;align-items:center;font:700 14px system-ui';sm.textContent='\uD83E\uDDCA L\u1ECDc 4D (\u00D8 \u00B7 Ren \u00B7 H\u00ECnh \u00B7 IP \u00B7 \u0110i\u1EC7n \u00E1p)';
+ w.appendChild(sm);w.appendChild(d);f.parentNode.insertBefore(w,f.nextSibling);
+ function sync(){var v=qNorm(q.value),n=0;d.querySelectorAll('[data-ck]').forEach(function(b){var k=b.getAttribute('data-ck');if(k==='clr')return;var t=k.split('|')[1],on=chipTok(t).test(v);if(on)n++;b.classList.toggle('on',on)});sm.textContent='\uD83E\uDDCA L\u1ECDc 4D (\u00D8 \u00B7 Ren \u00B7 H\u00ECnh \u00B7 IP \u00B7 \u0110i\u1EC7n \u00E1p)'+(n?' \u2014 \u0111ang l\u1ECDc '+n:'')}
  d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ck]');if(!b)return;var k=b.getAttribute('data-ck'),v=q.value;
   var all=[];CHG.forEach(function(g){g[1].forEach(function(c){all.push({t:c[0],g:g})})});
   function rm(tok){v=v.replace(new RegExp('(^|[,\\s])'+tok.replace(/ /g,'\\s*')+'(?=$|[,\\s])','ig'),'$1')}
