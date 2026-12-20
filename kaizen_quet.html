@@ -18,6 +18,11 @@ textarea{width:100%;min-height:150px;background:transparent;color:var(--fg);bord
 <div class="r"><button class="p" id="go">🔍 Quét lại</button><button id="cp">📋 Copy báo cáo gửi AI</button><button id="dl">⬇️ Tải bug_report.json</button><a class="b" href="index.html">← Về kho</a></div></div>
 <div class="c k"><div><span class="m">Đã quét</span><b id="n">0</b></div><div><span class="m">🔴 Nặng</span><b class="red" id="r">0</b></div><div><span class="m">🟡 Cần bổ sung</span><b class="yel" id="y">0</b></div><div><span class="m">Trạng thái</span><b id="s">—</b></div></div>
 <div class="c"><b>Tóm tắt theo nhóm lỗi</b><div class="sc"><table><thead><tr><th>Mức</th><th>Loại</th><th>SL</th><th>Ví dụ</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="c" id="dv"><b>✍️ Duyệt &amp; điền sửa từng lỗi (xuất CSV vá, KHÔNG ghi Sheet)</b>
+<div class="m">Máy chỉ liệt kê lỗi có thật trong dữ liệu. Anh gõ giá trị đúng vào ô (không có gợi ý tự bịa), tick ✅ Duyệt, rồi tải <code>kaizen_patch_duyet.csv</code> gửi Acc1. Chỉ dòng đã Duyệt và có giá trị mới vào file. Tick/giá trị lưu trên trình duyệt này.</div>
+<div class="r" id="dvf"></div>
+<div class="r"><span class="m" id="dvc">0 / 0 đã duyệt</span><button class="p" id="dvx">⬇️ Tải kaizen_patch_duyet.csv</button><button id="dvp">📋 Copy bản vá gửi Claude</button><button id="dvr">♻️ Xoá tick nháp</button></div>
+<div class="sc"><table><thead><tr><th>KK</th><th>Lỗi</th><th>Hiện có</th><th>Giá trị đúng (anh điền)</th><th>Duyệt</th></tr></thead><tbody id="dvb"></tbody></table></div></div>
 <div class="c"><b>Báo cáo ngắn gửi Claude</b><textarea id="tx" readonly></textarea><div class="m" id="msg"></div></div>
 </div>
 <script src="data.js"></script><script src="kho_bosung.js"></script><script src="kaizen_selfcheck.js"></script>
@@ -33,5 +38,27 @@ var n=document.getElementById('n'),r=document.getElementById('r'),y=document.get
 document.getElementById('go').onclick=run;
 document.getElementById('cp').onclick=function(){try{navigator.clipboard.writeText(tx.value).then(function(){msg.textContent='Đã copy — dán cho Claude.'},function(){tx.select();msg.textContent='Chọn sẵn văn bản, bấm Copy thủ công.'})}catch(e){tx.select();msg.textContent='Chọn sẵn văn bản, bấm Copy thủ công.'}};
 document.getElementById('dl').onclick=function(){try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rep,null,2)],{type:'application/json'}));a.download='bug_report.json';document.body.appendChild(a);a.click();a.remove()}catch(e){msg.textContent='Không tải được — dùng nút Copy.'}};
-run();
+
+/* ĐỢT 5: duyệt & điền từng lỗi -> CSV vá. Chỉ đọc dữ liệu; không ghi Sheet. */
+var FIX={MISSING_HANG:'hang',SKU_TAM:'sku',BAD_SKU_FORMAT:'sku',MISSING_KICHTHUOC:'kt',MISSING_TEN:'ten',MISSING_DVT:'dvt'},DKEY='kaizen_duyet_v1',DS={},DF='all';
+try{DS=JSON.parse(localStorage.getItem(DKEY)||'{}')}catch(e){DS={}}
+function dsave(){try{localStorage.setItem(DKEY,JSON.stringify(DS))}catch(e){}}
+function byKK(){var m={};((window.KHO_DATA&&KHO_DATA.rows)||[]).forEach(function(r){m[r.kk]=r});((window.KHO_BOSUNG&&KHO_BOSUNG.rows)||[]).forEach(function(r){if(m[r.kk])for(var k in r)if(r[k]!==''&&r[k]!=null)m[r.kk][k]=r[k]});return m}
+function dlist(){var M=byKK(),L=[];rep.issues.forEach(function(x){var f=FIX[x.type],k=/KK-\d{4}/.exec(x.target||'');if(!f||!k)return;var r=M[k[0]]||{};L.push({id:k[0]+'|'+f,kk:k[0],type:x.type,f:f,cur:String(r[f]==null?'':r[f])})});return L}
+function drender(){var L=dlist(),types={};L.forEach(function(x){types[x.type]=(types[x.type]||0)+1});
+ $('dvf').innerHTML='<button data-f="all" class="'+(DF==='all'?'p':'')+'">Tất cả ('+L.length+')</button>'+Object.keys(types).map(function(t){return '<button data-f="'+t+'" class="'+(DF===t?'p':'')+'">'+t+' ('+types[t]+')</button>'}).join('');
+ var V=L.filter(function(x){return DF==='all'||x.type===DF});
+ $('dvb').innerHTML=V.map(function(x){var d=DS[x.id]||{};return '<tr><td><a href="index.html#'+x.kk+'">'+x.kk+'</a></td><td><code>'+E(x.type)+'</code></td><td>'+(x.cur?E(x.cur):'<span class="m">(trống)</span>')+'</td><td><input data-v="'+x.id+'" value="'+E(d.v||'')+'" placeholder="'+x.f+'" style="width:100%;min-width:120px;box-sizing:border-box;padding:6px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:var(--fg)"></td><td><label><input type="checkbox" data-a="'+x.id+'"'+(d.a?' checked':'')+'> Duyệt</label></td></tr>'}).join('')||'<tr><td colspan="5" class="grn">✅ Không có lỗi nào cần điền</td></tr>';
+ $('dvc').textContent=Object.keys(DS).filter(function(k){return DS[k].a&&DS[k].v}).length+' / '+L.length+' đã duyệt (có giá trị)'}
+function $(i){return document.getElementById(i)}
+function dcsv(){var L=dlist(),q=function(s){s=String(s==null?'':s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s},t=new Date().toISOString().slice(0,10),o=['KK,truong,gia_tri_hien_tai,gia_tri_de_xuat,loai_loi,ngay_duyet'];
+ L.forEach(function(x){var d=DS[x.id];if(d&&d.a&&String(d.v||'').trim())o.push([x.kk,x.f,x.cur,d.v.trim(),x.type,t].map(q).join(','))});return {n:o.length-1,t:o.join('\n')}}
+document.addEventListener('input',function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(v){(DS[v]=DS[v]||{}).v=e.target.value;dsave();$('dvc').textContent=''; drender2()}});
+function drender2(){var n=Object.keys(DS).filter(function(k){return DS[k].a&&DS[k].v}).length;$('dvc').textContent=n+' đã duyệt (có giá trị)'}
+document.addEventListener('change',function(e){var a=e.target.getAttribute&&e.target.getAttribute('data-a');if(a){(DS[a]=DS[a]||{}).a=e.target.checked;dsave();drender2()}});
+document.addEventListener('click',function(e){var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(f){DF=f;drender()}});
+$('dvx').onclick=function(){var c=dcsv();if(!c.n){msg.textContent='Chưa có dòng nào vừa Duyệt vừa có giá trị.';return}try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c.t],{type:'text/csv;charset=utf-8'}));a.download='kaizen_patch_duyet.csv';document.body.appendChild(a);a.click();a.remove();msg.textContent='Đã tải '+c.n+' dòng vá.'}catch(er){msg.textContent='Không tải được — dùng nút Copy.'}};
+$('dvp').onclick=function(){var c=dcsv();if(!c.n){msg.textContent='Chưa có dòng nào vừa Duyệt vừa có giá trị.';return}var t='Bản vá Kaizen đã Lợi duyệt ('+c.n+' dòng). Áp vào overlay kho_bosung, ghi chú ngày vào cột gc, KHÔNG tự đổi gì khác:\n'+c.t;try{navigator.clipboard.writeText(t).then(function(){msg.textContent='Đã copy bản vá.'},function(){tx.value=t;tx.select();msg.textContent='Chọn sẵn văn bản, bấm Copy thủ công.'})}catch(er){tx.value=t;tx.select()}};
+$('dvr').onclick=function(){DS={};dsave();drender()};
+var _run=run;run=function(){_run();drender()};document.getElementById('go').onclick=run;run();
 </script></body></html>
