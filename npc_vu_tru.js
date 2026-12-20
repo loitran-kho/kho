@@ -207,13 +207,13 @@
   md.addEventListener('click', function (e) { if (e.target === md || (e.target.getAttribute && e.target.getAttribute('data-x'))) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); wlClose(); openPn(false); } });
 
-  function isHomePage() { var p = location.pathname.split('/').pop(); return p === '' || p === 'index.html'; }
+  function isHomePage() { var p = location.pathname.split('/').pop(); return p === '' || p === 'index.html' || p === 'mandala_kho.html'; }
   $('npcWhere').addEventListener('click', function () {
     var r = route();
     var home = isHomePage();
     var go = home
       ? '<button type="button" class="npc-b go" id="npcGoQ">🔍 Tìm vật tư</button>'
-      : '<a class="npc-b go" style="display:inline-flex;align-items:center;text-decoration:none" href="index.html">🏠 Về Trang chủ</a>';
+      : '<a class="npc-b go" style="display:inline-flex;align-items:center;text-decoration:none" href="mandala_kho.html">🏠 Về Trang chủ</a>';
     showModal(
       '<h2>🧭 La bàn: bạn đang ở đâu trong kho?</h2>' +
       '<div class="bc">📍 ' + esc(home ? whereText(r) : 'Trang công cụ: ' + (document.title || '')) + '</div>' +
@@ -380,7 +380,7 @@
     $('npcWm').addEventListener('click', function () { wlClose(); startMusic('zen'); });
     $('npcWq').addEventListener('click', wlClose);
   }
-  if (isHomePage() && !location.hash && ls('npc_welcome_day') !== today()) {
+  if (/mandala_kho/.test(location.pathname) && !location.hash && ls('npc_welcome_day') !== today()) {
     ls('npc_welcome_day', today());
     setTimeout(openWelcome, 400);
   }

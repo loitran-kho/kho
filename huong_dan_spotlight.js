@@ -53,6 +53,6 @@ function start(force){if(on)return;if(!force&&seen())return;css();
 window.KHO_LOL={start:start,close:close,reset:function(){try{localStorage.removeItem(KEY)}catch(e){}}};
 function init(){var h=document.getElementById('nbHelp');if(h)h.onclick=function(ev){ev.preventDefault();start(true)};
  if(/[?&]lol=1\b/.test(location.search))setTimeout(function(){start(true)},700);
- else if(page==='mandala'&&!seen())setTimeout(function(){start(false)},1200)}
+ else if(page==='mandala'&&!seen()){var n=0,t=setInterval(function(){n++;var w=document.getElementById('npcWl');var o=w&&/open/.test(w.className);if(!o&&n>2){clearInterval(t);start(false)}else if(n>100)clearInterval(t)},600)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
