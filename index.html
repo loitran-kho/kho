@@ -170,6 +170,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 .head .loc:first-of-type{display:inline-block;margin:2px 0 2px}
 #faqb,#nkb{bottom:calc(14px + env(safe-area-inset-bottom))!important}
 @media(max-width:420px){#faqb,#nkb{font-size:15px!important;padding:0 12px!important;min-height:42px!important}#nkb{right:136px!important}}
+.bento{gap:8px}.bento b{width:100%;font-weight:600}.bento .bt{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:600 13px system-ui;cursor:pointer}.bento .bt i{width:14px;height:14px;border-radius:4px}.bento .bt.on{outline:2px solid #fbbf24;background:rgba(251,191,36,.14)}
+.lgd2{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px}.lgd2>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:700;font-size:13px}
 </style>
 </head><body>
 <div class="wrap">
@@ -387,8 +389,8 @@ function TW(){return window.TT||null}
 function clusterW(cl){var T=TW();if(!T)return null;var es=(window.KHO_VITRI&&vtIdx()[cl])||[],kg=0,n=0,N=0,cell=0;
   es.forEach(function(e){var c=capOf(e[0]);if(!c.rs.length)return;var t=T.cell(e[0],c.rs,c.type);kg+=t.kg;n+=t.n;N+=t.N;cell++});
   var cap=T.rackCap(cl);return {kg:kg,n:n,N:N,cap:cap,pct:(n?kg/cap*100:null)}}
-function deptLegend(){if(!window.LT)return '';var d=LT.DEPTS;return '<div class="legend dl"><b>Phân khu liên bang (vạch màu ở mép cụm: dưới→trên = tầng 1→7; nét đứt = dùng chung, chưa chia tầng):</b>'+Object.keys(d).map(function(k){return '<span><i style="background:'+d[k]+'"></i>'+esc(k)+'</span>'}).join('')+'</div>'}
-function legend(){return deptLegend()+'<div class="legend"><span><i class="cg"></i>&lt;'+CAP_LO+'% còn nhiều chỗ</span><span><i class="cy"></i>'+CAP_LO+'–'+CAP_HI+'% vừa</span><span><i class="cr"></i>&gt;'+CAP_HI+'% sắp đầy</span><span><i class="cx"></i>&gt;100% quá tải</span><span><i class="has"></i>có dòng KK, chưa tính được %</span><span><b>📦 % = thể tích vật tư chiếm trong box (KHÔNG phải tiến độ kiểm kê)</b> · ⚖️ tải trọng (kg ước tính / sức chịu tải cụm kệ — số GIẢ ĐỊNH, xem Cẩm nang)</span><span><b class="need">⚠n</b> = có n ô quá tải bên trong cụm, dù % chung của cụm còn thấp</span><span><i class="hlg"></i>khớp tìm kiếm</span></div>'}
+function deptLegend(){if(!window.LT)return '';var d=LT.DEPTS;return '<div class="legend dl bento"><b>🍱 Phân khu liên bang — chạm một bộ phận để làm sáng các cụm của họ (chạm lại để bỏ lọc)</b>'+Object.keys(d).map(function(k){return '<button type="button" class="bt'+(GOV===k?' on':'')+'" data-gov="'+esc(k)+'"><i style="background:'+d[k]+'"></i>'+esc(k)+'</button>'}).join('')+(GOV?'<button type="button" class="bt" data-gov="">✕ Bỏ lọc</button>':'')+'</div>'}
+function legend(){return deptLegend()+'<details class="lgd2"><summary>ℹ️ Chú thích (cách đọc màu, %, tải trọng)</summary><div class="legend"><span><i class="cg"></i>&lt;'+CAP_LO+'% còn nhiều chỗ</span><span><i class="cy"></i>'+CAP_LO+'–'+CAP_HI+'% vừa</span><span><i class="cr"></i>&gt;'+CAP_HI+'% sắp đầy</span><span><i class="cx"></i>&gt;100% quá tải</span><span><i class="has"></i>có dòng KK, chưa tính được %</span><span><b>📦 % = thể tích vật tư chiếm trong box (KHÔNG phải tiến độ kiểm kê)</b> · ⚖️ tải trọng (kg ước tính / sức chịu tải cụm kệ — số GIẢ ĐỊNH, xem Cẩm nang)</span><span><b class="need">⚠n</b> = có n ô quá tải bên trong cụm, dù % chung của cụm còn thấp</span><span><i class="hlg"></i>khớp tìm kiếm</span><span>Vạch màu ở mép cụm: dưới→trên = tầng 1→7; nét đứt = dùng chung, chưa chia tầng.</span></div></details>'}
 function occ(){var o={};DATA.forEach(function(r){o[r.vt]=(o[r.vt]||0)+1});return o}
 var GOV='';
 function govDim(c){return GOV&&window.LT&&LT.clusterOwners(c).indexOf(GOV)<0}
@@ -487,6 +489,7 @@ function locView(l){var p=l.split('.');
   if(p.length>=4)return '<a class="back" href="#'+hashOf(p[0]+'.'+p[1])+'">← Cụm '+p[0]+'.'+p[1]+' (mặt đứng)</a>'+(D3.indexOf(p[0]+'.'+p[1])>=0?' <a class="back" href="khung_3D_three.html#'+hashOf(l)+'">🧊 Xem ô này trong 3D</a> <a class="back" href="tim_duong.html#go='+l+'">🧭 Chỉ đường tới ô này</a> <a class="back" href="kho_3D_three.html#to='+l+'&walk=1">🔴 Đường đỏ 3D</a>':'')+crumb(l)+boxView(l);
   return clusterView(l);
 }
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gov]');if(!b)return;e.preventDefault();var g=b.getAttribute('data-gov');GOV=(g===GOV)?'':g;render()});
 function render(){
   CAPC=null;SKUI=null;
   var h=decodeURIComponent(location.hash.replace(/^#/,''));if(!h){var mq=/[?&]o=([^&]+)/.exec(location.search);if(mq)h=decodeURIComponent(mq[1]);}

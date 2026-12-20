@@ -14,7 +14,7 @@ h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px
 .btn{border:1px solid rgba(148,163,184,.3);background:rgba(9,14,30,.9);color:#e2e8f0;border-radius:10px;padding:7px 10px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;gap:5px;align-items:center}
 .btn.on{background:linear-gradient(135deg,rgba(56,189,248,.26),rgba(45,212,191,.2));border-color:var(--cy);color:#fff}
 .pill{display:inline-flex;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:700;border:1px solid rgba(148,163,184,.3);background:rgba(6,10,24,.9)}
-.split{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}@media(max-width:1000px){.split{grid-template-columns:1fr}}
+.split{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}@media(max-width:1000px){.split{display:flex;flex-direction:column;gap:12px}.split>div{display:contents}#mand{order:1}#bs{order:2}#secSearch{order:3}#secMap{order:4}#secRes{order:5}}
 #q{flex:1 1 160px;min-width:0;height:40px;border-radius:11px;border:1px solid rgba(56,189,248,.45);background:rgba(3,7,18,.9);color:#fff;padding:6px 12px;font:inherit;outline:none}
 .drw{display:none;margin-top:9px;background:rgba(5,10,24,.94);border:1px solid rgba(167,139,250,.45);border-radius:12px;padding:10px}.drw.open{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.chip{padding:4px 8px;border-radius:7px;border:1px solid rgba(148,163,184,.28);background:#091128;color:#cbd5e1;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer}.chip.on{background:rgba(56,189,248,.24);border-color:var(--cy);color:#fff}
@@ -43,7 +43,7 @@ h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px
 <div class="g row sp"><div><h1>☸️ Mandala kho · 🌊 Bản đồ đổ nước</h1><div class="sub" id="hs">Đang nạp dữ liệu…</div></div>
 <div class="row"><button class="btn on" id="bSky">🌌 Bầu trời: BẬT</button><button class="btn on" id="bSpin">💫 Xoay: BẬT</button><button class="btn" id="bAnim">⏸ Tắt hiệu ứng</button><a class="btn" href="trang_chu.html">🏠 Trang chủ</a></div></div>
 <div class="split"><div>
-<div class="g"><div class="row"><input id="q" placeholder="Mã KK, vị trí, tên…" enterkeyhint="search"><button class="btn" id="bMic" hidden>🎤</button><button class="btn" id="bF">🧊 Lọc 4D <span id="fc"></span></button></div>
+<div class="g" id="secSearch"><div class="row"><input id="q" placeholder="Mã KK, vị trí, tên…" enterkeyhint="search"><button class="btn" id="bMic" hidden>🎤</button><button class="btn" id="bF">🧊 Lọc 4D <span id="fc"></span></button></div>
 <div class="drw" id="dr"><div class="sub" style="margin:0 0 6px">Lọc đoán từ <b>tên vật tư</b> (tính lúc mở trang, không ghi vào dữ liệu) <button class="chip" id="fx" style="color:var(--ro)">✕ Xoá lọc</button></div>
 <div class="chips" data-ax="phi"><span class="pill">Ø</span></div><div class="chips" data-ax="he"><span class="pill">Hệ</span></div></div></div>
 <div class="g" id="secMap"><div class="row sp" style="margin-bottom:8px"><b>🗺️ Mặt bằng kho <span class="pill" id="pk" style="display:none"></span></b>
@@ -51,7 +51,7 @@ h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px
 <div class="row sp" style="margin-bottom:7px"><div class="sub" id="ex" style="flex:1 1 200px"></div><div class="row"><button class="btn" id="bAll" style="display:none">Hiện cả kho</button><button class="btn" id="bI">ℹ️ Chú thích</button></div></div>
 <div class="wh r11" id="r1"></div><div class="wh r11" id="r2"></div><div class="wh r4" id="r3"></div>
 <div class="lgd" id="lg"><b>Cách đọc ô:</b> <code>tên cụm</code> · % mực nước · dòng phụ (<code>kg</code> ước tính / <code>d</code> = số dòng KK; — = chưa kiểm). Xanh &lt;50% · Vàng 50–80% · Đỏ &gt;80%. <b>⚠n</b> = n ô (vị trí) vượt tải hộp theo ước tính. Nét đứt = cụm F1.2…F4.x dùng chung. Mọi số tính từ dữ liệu repo lúc mở trang; kg là <b>ước tính</b> (module Tải trọng), ô chưa kiểm cho 0%.<br><b>Gọi tên:</b> <code>dòng KK</code> = 1 mã KK-xxxx · <code>nhãn KK</code> = tem trên hộp · <code>phiếu</code> = tờ kiểm kê.</div></div>
-<div class="g"><div class="row sp" style="margin-bottom:8px"><b>📋 Kết quả <span class="pill" id="rb"></span></b><span class="sub">Chạm cụm HOẶC cánh Mandala để lọc đồng bộ</span></div><div id="ls" style="max-height:380px;overflow-y:auto"></div></div>
+<div class="g" id="secRes"><div class="row sp" style="margin-bottom:8px"><b>📋 Kết quả <span class="pill" id="rb"></span></b><span class="sub">Chạm cụm HOẶC cánh Mandala để lọc đồng bộ</span></div><div id="ls" style="max-height:380px;overflow-y:auto"></div></div>
 </div><div>
 <div class="g mb" id="mand"><div class="row sp" style="margin-bottom:6px"><b>☸️ Mandala 12 dãy</b><span class="pill" id="mf">F1</span></div><svg id="sv" viewBox="0 0 800 800" aria-label="Mandala 12 dãy kệ"></svg></div>
 <div class="g" id="bs"></div></div></div>
