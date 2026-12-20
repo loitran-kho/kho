@@ -1,0 +1,42 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thư viện Hologram</title>
+<style>
+:root{--bg:#04121c;--fg:#bdefff;--mu:#7fb8cc;--ac:#1fb6d8;--ln:#1b4b60;--cd:#071c2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding:12px 14px 80px}
+h1{font-size:19px;margin:6px 0 2px}.s{color:var(--mu);font-size:13px;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+input{flex:1 1 180px;min-height:44px;border-radius:10px;border:1px solid var(--ln);background:#031018;color:#fff;padding:0 12px;font-size:16px}
+.chip{min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--ac);background:transparent;color:var(--fg);font:600 13px system-ui;cursor:pointer}.chip.on{background:var(--ac);color:#04121c}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.it{display:block;text-decoration:none;color:inherit;border:1px solid var(--ln);background:var(--cd);border-radius:12px;padding:10px;min-width:0}
+.it b{color:#fff}.it small{display:block;color:var(--mu);overflow-wrap:anywhere}.it .dm{font:600 12px ui-monospace,monospace;color:#7fe6ff;margin-top:4px}
+.it.no{opacity:.65;border-style:dashed}.it.no .dm{color:#fbbf24}
+.nav a{color:var(--ac)}
+</style></head><body>
+<div class="row nav"><a href="mandala_kho.html">☸️ Mandala</a><a href="sieu_thu_combo.html">🦾 Siêu thú vật tư</a></div>
+<h1>🔷 Thư viện Hologram</h1>
+<p class="s" id="st">Đang nạp…</p>
+<div class="row"><input id="q" placeholder="Mã KK, tên, vị trí…" type="search"></div>
+<div class="row"><button class="chip on" data-f="all">Tất cả</button><button class="chip" data-f="ok">✅ Dựng được</button><button class="chip" data-f="no">⚠ Chưa đủ kích thước</button></div>
+<div class="grid" id="g"></div>
+<p class="s" style="margin-top:14px">Hologram chỉ được dựng khi bạn mở một thẻ (không vẽ hàng loạt, nhẹ cho điện thoại). Thẻ chưa có kích thước ghi rõ “Chưa đủ kích thước”, không bịa số.</p>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script>
+<script>
+(function(){
+var rows=((window.KHO_DATA||{}).rows||[]).concat((window.KHO_BOSUNG||{}).rows||[]),seen={},R=[];
+rows.forEach(function(r){if(!r.kk||seen[r.kk])return;seen[r.kk]=1;R.push(r)});
+function dims(s){var m=String(s||'').replace(/,/g,'.').match(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)(?:\s*[x×*]\s*(\d+(?:\.\d+)?))?/i);return m?[m[1],m[2],m[3]||null]:null}
+R.forEach(function(r){var d=dims(r.kt);r._d=d&&d[2]?d:null});
+var ok=R.filter(function(r){return r._d}).length;
+document.getElementById('st').textContent=R.length+' vật tư · '+ok+' dựng được hologram · '+(R.length-ok)+' chưa đủ kích thước';
+var f='all',g=document.getElementById('g'),q=document.getElementById('q');
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function draw(){var t=q.value.trim().toLowerCase(),n=0,h='';
+ R.forEach(function(r){if(f==='ok'&&!r._d)return;if(f==='no'&&r._d)return;if(t&&(r.kk+' '+r.ten+' '+r.vt).toLowerCase().indexOf(t)<0)return;n++;if(n>120)return;
+  h+='<a class="it'+(r._d?'':' no')+'" href="hologram.html#'+esc(r.kk)+'"><b>'+esc(r.kk)+'</b><small>'+esc(r.ten)+'</small><div class="dm">'+(r._d?esc(r.kt):'Chưa đủ kích thước để dựng Hologram')+'</div></a>'});
+ g.innerHTML=h+(n>120?'<div class="s">… còn '+(n-120)+' món, gõ để thu hẹp.</div>':'')||'<div class="s">Không có món nào khớp.</div>'}
+q.addEventListener('input',draw);
+Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(b){b.onclick=function(){f=b.getAttribute('data-f');Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(x){x.classList.toggle('on',x===b)});draw()}});
+draw();
+})();
+</script></body></html>
