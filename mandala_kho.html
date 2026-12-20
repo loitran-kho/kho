@@ -14,7 +14,7 @@ h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px
 .btn{border:1px solid rgba(148,163,184,.3);background:rgba(9,14,30,.9);color:#e2e8f0;border-radius:10px;padding:7px 10px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;gap:5px;align-items:center}
 .btn.on{background:linear-gradient(135deg,rgba(56,189,248,.26),rgba(45,212,191,.2));border-color:var(--cy);color:#fff}
 .pill{display:inline-flex;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:700;border:1px solid rgba(148,163,184,.3);background:rgba(6,10,24,.9)}
-.split{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}@media(max-width:1000px){.split{display:flex;flex-direction:column;gap:12px}.split>div{display:contents}#mand{order:1}#bs{order:2}#secSearch{order:3}#secMap{order:4}#secRes{order:5}}
+.split{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}@media(max-width:1000px){.split{display:flex;flex-direction:column;gap:12px}.split>div{display:contents}#mand{order:1}#bs{order:2}#secSearch{order:3}#secBento{order:4}#secMap{order:5}#secRes{order:6}}
 #q{flex:1 1 160px;min-width:0;height:40px;border-radius:11px;border:1px solid rgba(56,189,248,.45);background:rgba(3,7,18,.9);color:#fff;padding:6px 12px;font:inherit;outline:none}
 .drw{display:none;margin-top:9px;background:rgba(5,10,24,.94);border:1px solid rgba(167,139,250,.45);border-radius:12px;padding:10px}.drw.open{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.chip{padding:4px 8px;border-radius:7px;border:1px solid rgba(148,163,184,.28);background:#091128;color:#cbd5e1;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer}.chip.on{background:rgba(56,189,248,.24);border-color:var(--cy);color:#fff}
@@ -37,7 +37,11 @@ h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px
 .tile span.i{font-size:22px}.tile b{display:block;font-size:.82rem}.tile small{color:var(--m);display:block;font-size:.7rem}.tile>span:last-child{min-width:0}
 .nb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:4px;padding:6px 8px;border-radius:16px;background:rgba(5,9,22,.94);border:1px solid var(--bd);width:calc(100% - 16px);max-width:640px;backdrop-filter:blur(16px)}
 .nb a{flex:1 1 0;white-space:nowrap;font-size:.68rem;color:#cbd5e1;text-decoration:none;text-align:center;font-size:.72rem;font-weight:700;padding:5px 2px;border-radius:10px}.nb a:hover{background:rgba(56,189,248,.16);color:#fff}
-</style></head><body>
+#dnPill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:45;padding:10px 16px;border-radius:999px;border:1px solid #fbbf24;background:#1c1400;color:#fde68a;font:700 14px system-ui;cursor:pointer;animation:dnb 1.2s ease-in-out infinite}@keyframes dnb{50%{transform:translateX(-50%) translateY(5px)}}
+#bs.flash{animation:fl 1.4s ease-out}@keyframes fl{0%{box-shadow:0 0 0 3px #fbbf24}100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bg{border:1px solid rgba(148,163,184,.28);border-radius:12px;padding:4px 10px;min-width:0}.bg[open]{grid-column:1/-1}.bg>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:.85rem}.bg .chip{min-height:36px}.bg .chip.on{background:#fbbf24;color:#1c1400;border-color:#fbbf24}
+</style>
+</head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="wrap">
 <div class="g row sp"><div><h1>☸️ Mandala kho · 🌊 Bản đồ đổ nước</h1><div class="sub" id="hs">Đang nạp dữ liệu…</div></div>
@@ -47,6 +51,7 @@ h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px
 <div class="g" id="secSearch"><div class="row"><input id="q" placeholder="Mã KK, vị trí, tên…" enterkeyhint="search"><button class="btn" id="bMic" hidden>🎤</button><button class="btn" id="bF">🧊 Lọc 4D <span id="fc"></span></button></div>
 <div class="drw" id="dr"><div class="sub" style="margin:0 0 6px">Lọc đoán từ <b>tên vật tư</b> (tính lúc mở trang, không ghi vào dữ liệu) <button class="chip" id="fx" style="color:var(--ro)">✕ Xoá lọc</button></div>
 <div class="chips" data-ax="phi"><span class="pill">Ø</span></div><div class="chips" data-ax="he"><span class="pill">Hệ</span></div></div></div>
+<div class="g" id="secBento"><div class="row sp" style="margin-bottom:6px"><b>🍱 Lọc nhanh <span class="pill" id="bn"></span></b><button class="btn" id="bx" style="display:none">✕ Xoá lọc</button></div><div class="bgrid" id="bg"></div><div class="sub" style="margin-top:6px">Chọn nhiều nút để thu hẹp danh sách ở mục “Kết quả” bên dưới.</div></div>
 <div class="g" id="secMap"><div class="row sp" style="margin-bottom:8px"><b>🗺️ Mặt bằng kho <span class="pill" id="pk" style="display:none"></span></b>
 <div class="row"><button class="btn on lm" data-m="kg">⚖️ Tải trọng</button><button class="btn lm" data-m="box">📦 Tỉ trọng box</button><button class="btn lm" data-m="den">🧱 Độ đặc KK</button><button class="btn" id="bAp" style="opacity:.55" aria-disabled="true">🌡️ Áp lực xuất/âm 🔒</button></div></div>
 <div class="row sp" style="margin-bottom:7px"><div class="sub" id="ex" style="flex:1 1 200px"></div><div class="row"><button class="btn" id="bAll" style="display:none">Hiện cả kho</button><button class="btn" id="bI">ℹ️ Chú thích</button></div></div>
@@ -59,7 +64,8 @@ h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px
 <div class="g" id="secTools"><b style="font-size:1.02rem">🍱 Toàn bộ công cụ</b><div class="sub">Gom từ Trang chủ + các trang kho. Nhãn <i>nháp</i> chạy song song, chưa thay thẻ chính.</div>
 <div class="row" id="tf" style="margin-top:8px"></div><div id="tb"></div></div>
 </div>
+<button type="button" id="dnPill" hidden></button>
 <nav class="nb" id="nbMain"><a href="#mand">☸️ Mandala</a><a href="#secMap">🌊 Mức nước</a><a href="index.html?tc=1">🔎 Tra cứu</a><a href="#secTools">🧰 Công cụ</a><a href="#" id="nbHelp">❓ Hướng dẫn</a></nav>
 <script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_box_v5.js" charset="utf-8"></script><script src="tai_trong.js" charset="utf-8"></script><script src="kho_version.js" charset="utf-8"></script>
-<script src="mandala_kho.js" charset="utf-8"></script><script src="huong_dan_spotlight.js" charset="utf-8"></script>
+<script src="mandala_kho.js" charset="utf-8"></script><script src="huong_dan_spotlight.js" charset="utf-8"></script><script src="npc_vu_tru.js" charset="utf-8"></script>
 </body></html>
