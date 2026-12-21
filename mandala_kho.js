@@ -43,9 +43,15 @@ document.querySelectorAll('.chips').forEach(function(box){box.addEventListener('
  box.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-v')===F[ax])});upd()})});
 $('fx').onclick=function(){F={phi:'',he:''};document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});upd()};
 $('bF').onclick=function(){$('dr').classList.toggle('open')};
+/* ---------- lớp 🌡️ Áp lực xuất/âm (ƯỚC TÍNH từ cảnh báo sẵn có, chưa nối WMS) ---------- */
+var AP=(function(){var X=window.XUAT_KHO_DATA;if(!X)return null;var o={};
+ function add(v,k){var c=cumOf(v);if(!c||!ST[c])return;(o[c]=o[c]||{top:0,am:0,cs:0,ov:0})[k]++}
+ (X.top_nhien_lieu||[]).forEach(function(x){add(x.vitri,'top')});(X.ton_am_all||[]).forEach(function(x){add(x.vitri,'am')});(X.duoi_co_so_top||[]).forEach(function(x){add(x.vitri,'cs')});
+ Object.keys(ST).forEach(function(c){if(ST[c].over){(o[c]=o[c]||{top:0,am:0,cs:0,ov:0}).ov=ST[c].over}});
+ var mx=0;Object.keys(o).forEach(function(c){var q=o[c];q.sc=q.top+2*q.am+q.cs+2*q.ov;if(q.sc>mx)mx=q.sc});o._max=mx;return o})();
 /* ---------- bản đồ nước ---------- */
-var EX={kg:'⚖️ <b>Tải trọng ước tính</b> mỗi cụm / sức chịu cụm (7 tầng). Chỉ gồm dòng KK đã kiểm; chưa kiểm = nước 0%.',box:'📦 <b>Tỉ trọng box</b> theo bản vẽ v5 (so với cụm đông nhất = '+maxBox+' box).',den:'🧱 <b>Độ đặc KK</b> = số dòng KK trên mỗi box (so với cụm đặc nhất). Cụm 0% = chưa kiểm.'};
-function lvl(c){var s=ST[c];if(mode==='kg'){var p=s.cap?Math.min(100,Math.round(s.kg/s.cap*100)):0;return{p:p,t:p+'%',s:s.n?s.kg+'kg':'—',c:p>=80?'lr':(p>=50?'la':'lg')}}
+var EX={ap:'🌡️ <b>Áp lực xuất/âm</b> — <i>ước tính từ cảnh báo sẵn có, chưa nối WMS</i>. Điểm mỗi cụm = Top 60 xuất nhiều (×1) + Tồn âm (×2) + Dưới cơ số (×1) + ô vượt tải (×2), so với cụm cao nhất. Cụm không có dữ liệu = 0.',kg:'⚖️ <b>Tải trọng ước tính</b> mỗi cụm / sức chịu cụm (7 tầng). Chỉ gồm dòng KK đã kiểm; chưa kiểm = nước 0%.',box:'📦 <b>Tỉ trọng box</b> theo bản vẽ v5 (so với cụm đông nhất = '+maxBox+' box).',den:'🧱 <b>Độ đặc KK</b> = số dòng KK trên mỗi box (so với cụm đặc nhất). Cụm 0% = chưa kiểm.'};
+function lvl(c){var s=ST[c];if(mode==='ap'){var q=(AP&&AP[c])||{sc:0,top:0,am:0,cs:0,ov:0},mxa=AP?AP._max:0,pa=mxa?Math.round(q.sc/mxa*100):0;return{p:pa,t:q.sc?String(q.sc):'0',s:q.sc?((q.am?q.am+'âm ':'')+(q.cs?q.cs+'cs ':'')+(q.top?q.top+'top':'')).trim()||'—':'—',c:pa>=75?'lr':(pa>=35?'la':'lg')}}if(mode==='kg'){var p=s.cap?Math.min(100,Math.round(s.kg/s.cap*100)):0;return{p:p,t:p+'%',s:s.n?s.kg+'kg':'—',c:p>=80?'lr':(p>=50?'la':'lg')}}
  if(mode==='box'){var p2=maxBox?Math.round(s.box/maxBox*100):0;return{p:p2,t:s.box+'b',s:s.n?s.n+'d':'—',c:p2>=75?'lr':(p2>=35?'la':'lc')}}
  var p3=maxDen?Math.round(s.den/maxDen*100):0;return{p:p3,t:s.n?(Math.round(s.den*10)/10)+'/b':'0',s:s.n?s.n+'d':'—',c:p3>=75?'lr':(p3>=35?'la':'lg')}}
 function drawMap(){var q=$('q').value.trim().toLowerCase(),hit={};
@@ -56,10 +62,11 @@ function drawMap(){var q=$('q').value.trim().toLowerCase(),hit={};
  $('ex').innerHTML=EX[mode];var pk=$('pk');if(selC||selA){pk.style.display='inline-flex';pk.textContent='Đang xem: '+(selC||selA);$('bAll').style.display='inline-flex'}else{pk.style.display='none';$('bAll').style.display='none'}}
 function pick(a,c){selA=a;selC=c||null;upd();hint()}
 ['r1','r2','r3'].forEach(function(id){$(id).addEventListener('click',function(e){var b=e.target.closest('.bay[data-c]');if(b)pick(aisleOf(b.getAttribute('data-c')),b.getAttribute('data-c'))})});
-document.querySelectorAll('.lm').forEach(function(b){b.onclick=function(){mode=b.getAttribute('data-m');document.querySelectorAll('.lm').forEach(function(x){x.classList.toggle('on',x===b)});upd()}});
+document.querySelectorAll('.lm').forEach(function(b){b.onclick=function(){mode=b.getAttribute('data-m');document.querySelectorAll('.lm').forEach(function(x){x.classList.toggle('on',x===b)});$('bAp').classList.remove('on');upd()}});
 /* TODO (nợ): lớp 🌡️ Áp lực xuất/âm — chờ CSV: Ma_KK, Vi_tri, Top60, Ton_am, Duoi_co_so, Tai_trong_kg.
    Gom Vi_tri lên cụm (F1.1) / dãy (F1); điểm 0–100 = chuẩn hoá(Top60 + Tồn âm + Dưới cơ số + ô quá tải kg). Tính lúc chạy, không ghi vào dữ liệu. */
-$('bAp').onclick=function(){$('ex').innerHTML='🔒 <b>Áp lực xuất/âm</b> chưa bật: đang chờ dữ liệu theo cụm gồm <b>Top 60 xuất nhiều · Tồn âm · Dưới cơ số · ô quá tải kg</b>. Khi có file CSV 6 cột (Ma_KK, Vi_tri, Top60, Ton_am, Duoi_co_so, Tai_trong_kg) lớp này sẽ tự tính. Tạm dùng 🧱 Độ đặc KK.'};
+$('bAp').onclick=function(){if(!AP){$('ex').innerHTML='🔒 Chưa có dữ liệu xuất kho (xuat_kho_data.js).';return}mode='ap';document.querySelectorAll('.lm').forEach(function(x){x.classList.remove('on')});$('bAp').classList.add('on');upd()};
+$('bZoom').onclick=function(){var z=$('secMap').classList.toggle('zoomtxt');$('bZoom').setAttribute('aria-pressed',z);$('bZoom').textContent=z?'🗺️ Toàn cảnh':'🔍 Rõ chữ'};
 $('bAll').onclick=function(){selA=selC=null;upd()};$('bI').onclick=function(){$('lg').classList.toggle('open')};
 /* ---------- Mandala ---------- */
 function colr(a){return a.load>=60?'#fb7185':(a.sec==='Xanh'?'#38bdf8':(a.sec==='Vàng'?'#fbbf24':'#c084fc'))}
