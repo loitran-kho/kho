@@ -41,6 +41,7 @@ h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px
 #bs.flash{animation:fl 1.4s ease-out}@keyframes fl{0%{box-shadow:0 0 0 3px #fbbf24}100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}}
 .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bg{border:1px solid rgba(148,163,184,.28);border-radius:12px;padding:4px 10px;min-width:0}.bg[open]{grid-column:1/-1}.bg>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:.85rem}.bg .chip{min-height:36px}.bg .chip.on{background:#fbbf24;color:#1c1400;border-color:#fbbf24}
 @media(min-width:1001px){.mb svg{max-width:640px;min-height:520px}}
+#secMap.zoomtxt{overflow-x:auto}#secMap.zoomtxt .wh{min-width:820px}#secMap.zoomtxt .bn{font-size:14px}#secMap.zoomtxt .bp{font-size:15px}
 </style>
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -54,7 +55,7 @@ h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px
 <div class="chips" data-ax="phi"><span class="pill">Ø</span></div><div class="chips" data-ax="he"><span class="pill">Hệ</span></div></div></div>
 <div class="g" id="secBento"><div class="row sp" style="margin-bottom:6px"><b>🍱 Lọc nhanh <span class="pill" id="bn"></span></b><button class="btn" id="bx" style="display:none">✕ Xoá lọc</button></div><div class="bgrid" id="bg"></div><div class="sub" style="margin-top:6px">Chọn nhiều nút để thu hẹp danh sách ở mục “Kết quả” bên dưới.</div></div>
 <div class="g" id="secMap"><div class="row sp" style="margin-bottom:8px"><b>🗺️ Mặt bằng kho <span class="pill" id="pk" style="display:none"></span></b>
-<div class="row"><button class="btn on lm" data-m="kg">⚖️ Tải trọng</button><button class="btn lm" data-m="box">📦 Tỉ trọng box</button><button class="btn lm" data-m="den">🧱 Độ đặc KK</button><button class="btn" id="bAp" style="opacity:.55" aria-disabled="true">🌡️ Áp lực xuất/âm 🔒</button></div></div>
+<div class="row"><button class="btn on lm" data-m="kg">⚖️ Tải trọng</button><button class="btn lm" data-m="box">📦 Tỉ trọng box</button><button class="btn lm" data-m="den">🧱 Độ đặc KK</button><button class="btn" id="bAp">🌡️ Áp lực xuất/âm</button><button class="btn" id="bZoom" aria-pressed="false">🔍 Rõ chữ</button></div></div>
 <div class="row sp" style="margin-bottom:7px"><div class="sub" id="ex" style="flex:1 1 200px"></div><div class="row"><button class="btn" id="bAll" style="display:none">Hiện cả kho</button><button class="btn" id="bI">ℹ️ Chú thích</button></div></div>
 <div class="wh r11" id="r1"></div><div class="wh r11" id="r2"></div><div class="wh r4" id="r3"></div>
 <div class="lgd" id="lg"><b>Cách đọc ô:</b> <code>tên cụm</code> · % mực nước · dòng phụ (<code>kg</code> ước tính / <code>d</code> = số dòng KK; — = chưa kiểm). Xanh &lt;50% · Vàng 50–80% · Đỏ &gt;80%. <b>⚠n</b> = n ô (vị trí) vượt tải hộp theo ước tính. Nét đứt = cụm F1.2…F4.x dùng chung. Mọi số tính từ dữ liệu repo lúc mở trang; kg là <b>ước tính</b> (module Tải trọng), ô chưa kiểm cho 0%.<br><b>Gọi tên:</b> <code>dòng KK</code> = 1 mã KK-xxxx · <code>nhãn KK</code> = tem trên hộp · <code>phiếu</code> = tờ kiểm kê.</div></div>
@@ -67,6 +68,6 @@ h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px
 </div>
 <button type="button" id="dnPill" hidden></button>
 <nav class="nb" id="nbMain"><a href="#mand">☸️ Mandala</a><a href="#secMap">🌊 Mức nước</a><a href="index.html?tc=1">🔎 Tra cứu</a><a href="#secTools">🧰 Công cụ</a><a href="#" id="nbHelp">❓ Hướng dẫn</a></nav>
-<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_box_v5.js" charset="utf-8"></script><script src="tai_trong.js" charset="utf-8"></script><script src="kho_version.js" charset="utf-8"></script>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_box_v5.js" charset="utf-8"></script><script src="tai_trong.js" charset="utf-8"></script><script src="xuat_kho_data.js" charset="utf-8"></script><script src="kho_version.js" charset="utf-8"></script>
 <script src="mandala_kho.js" charset="utf-8"></script><script src="huong_dan_spotlight.js" charset="utf-8"></script><script src="npc_vu_tru.js" charset="utf-8"></script>
 </body></html>
