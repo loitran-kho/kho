@@ -42,12 +42,16 @@ h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px
 .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bg{border:1px solid rgba(148,163,184,.28);border-radius:12px;padding:4px 10px;min-width:0}.bg[open]{grid-column:1/-1}.bg>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:.85rem}.bg .chip{min-height:36px}.bg .chip.on{background:#fbbf24;color:#1c1400;border-color:#fbbf24}
 @media(min-width:1001px){.mb svg{max-width:640px;min-height:520px}}
 #secMap.zoomtxt{overflow-x:auto}#secMap.zoomtxt .wh{min-width:820px}#secMap.zoomtxt .bn{font-size:14px}#secMap.zoomtxt .bp{font-size:15px}
+.td3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:8px}.tdc{min-width:0;background:rgba(8,14,32,.88);border:1px solid rgba(148,163,184,.22);border-radius:11px;padding:9px 11px}
+.fbc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.fbc a{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;border:1px solid rgba(251,191,36,.6);color:#fde68a;text-decoration:none;font-size:.78rem;min-height:34px}.fbc a b{font-size:.95rem}.fbc a.r{border-color:#fb7185;color:#fecdd3}.fbc a.g{border-color:#34d399;color:#a7f3d0}
+.tll{list-style:none;margin:6px 0;padding:0 0 0 14px;border-left:2px solid rgba(148,163,184,.3)}.tll li{position:relative;margin:0 0 8px;font-size:.8rem}.tll li:before{content:"";position:absolute;left:-20px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--cy)}.tll .x:before{background:#fb923c}.tll small{color:var(--m)}.tll a{color:#7dd3fc}
+.kzq{font-size:.95rem;font-weight:700;margin:6px 0}.kzc{border-style:dashed;border-color:#34d399}#kzok.ok{background:#047857;border-color:#34d399}
 </style>
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="wrap">
 <div class="g row sp"><div><h1>☸️ Mandala kho · 🌊 Bản đồ đổ nước</h1><div class="sub" id="hs">Đang nạp dữ liệu…</div></div>
-<div class="row"><button class="btn on" id="bSky">🌌 Bầu trời: BẬT</button><button class="btn on" id="bSpin">💫 Xoay: BẬT</button><button class="btn" id="bAnim">⏸ Tắt hiệu ứng</button><a class="btn" href="trang_chu.html">🏠 Trang chủ</a></div></div>
+<div class="row"><button class="btn on" id="bSky">🌌 Bầu trời: BẬT</button><button class="btn on" id="bSpin">💫 Xoay: BẬT</button><button class="btn" id="bAnim">⏸ Tắt hiệu ứng</button><button class="btn" id="bHelp">❓ Hướng dẫn</button></div></div>
 <div class="g row" id="secHero"><a class="btn" href="thu_vien_hologram.html" style="flex:1 1 150px;text-decoration:none;text-align:center">🔷 Thư viện Hologram</a><a class="btn" href="sieu_thu_combo.html" style="flex:1 1 150px;text-decoration:none;text-align:center">🦾 Siêu thú vật tư (combo 3D)</a></div>
 <div class="split"><div>
 <div class="g" id="secSearch"><div class="row"><input id="q" placeholder="Mã KK, vị trí, tên…" enterkeyhint="search"><button class="btn" id="bMic" hidden>🎤</button><button class="btn" id="bF">🧊 Lọc 4D <span id="fc"></span></button></div>
@@ -63,11 +67,15 @@ h1{margin:0;font-size:1.1rem}.sub{color:var(--m);font-size:.78rem;margin-top:3px
 </div><div>
 <div class="g mb" id="mand"><div class="row sp" style="margin-bottom:6px"><b>☸️ Mandala 12 dãy</b><span class="pill" id="mf">F1</span></div><svg id="sv" viewBox="0 0 800 800" aria-label="Mandala 12 dãy kệ"></svg></div>
 <div class="g" id="bs"></div></div></div>
-<div class="g" id="secTools"><b style="font-size:1.02rem">🍱 Toàn bộ công cụ</b><div class="sub">Gom từ Trang chủ + các trang kho. Nhãn <i>nháp</i> chạy song song, chưa thay thẻ chính.</div>
+<div class="g" id="secToday"><b style="font-size:1.02rem">📌 Hôm nay</b><div class="sub">Gom từ trang chủ cũ: việc cần xử lý, thao tác gần nhất và một việc Kaizen nhỏ. Số liệu tính lúc mở trang từ dữ liệu repo và máy này.</div>
+<div class="td3"><div class="tdc" id="tdFb"><div class="sub"><b>🔁 Vòng lặp phản hồi · cần xử lý</b></div><div class="fbc" id="fb"></div><small id="fbn" class="sub"></small></div>
+<div class="tdc" id="tdTl"><div class="sub"><b>🕑 5 thao tác gần nhất</b></div><ul class="tll" id="tl"></ul><small class="sub">Lấy từ nhật ký lưu trên máy này (📖 Nhật ký trong thẻ vật tư).</small></div>
+<div class="tdc kzc" id="kz"><div class="sub"><b>🌱 KAIZEN mỗi ngày</b> · <span id="kzd"></span></div><div class="kzq" id="kzq"></div><div id="kzl" class="sub"></div><div class="row" style="margin-top:6px"><button class="btn" id="kzok">✅ Hôm nay mình đã thử</button><button class="btn" id="kzn">🔀 Gợi ý khác</button></div><div class="sub" id="kzs"></div></div></div></div>
+<div class="g" id="secTools"><b style="font-size:1.02rem">🍱 Toàn bộ công cụ</b><div class="sub">Gom toàn bộ công cụ của kho (trang lưới cũ đã được dồn vào đây). Nhãn <i>nháp</i> chạy song song, chưa thay thẻ chính.</div>
 <div class="row" id="tf" style="margin-top:8px"></div><div id="tb"></div></div>
 </div>
 <button type="button" id="dnPill" hidden></button>
 <nav class="nb" id="nbMain"><a href="#mand">☸️ Mandala</a><a href="#secMap">🌊 Mức nước</a><a href="index.html?tc=1">🔎 Tra cứu</a><a href="#secTools">🧰 Công cụ</a><a href="#" id="nbHelp">❓ Hướng dẫn</a></nav>
 <script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_box_v5.js" charset="utf-8"></script><script src="tai_trong.js" charset="utf-8"></script><script src="xuat_kho_data.js" charset="utf-8"></script><script src="kho_version.js" charset="utf-8"></script>
-<script src="mandala_kho.js" charset="utf-8"></script><script src="huong_dan_spotlight.js" charset="utf-8"></script><script src="npc_vu_tru.js" charset="utf-8"></script>
+<script src="mandala_kho.js" charset="utf-8"></script><script src="mandala_hom_nay.js" charset="utf-8"></script><script src="huong_dan_spotlight.js" charset="utf-8"></script><script src="npc_vu_tru.js" charset="utf-8"></script>
 </body></html>
