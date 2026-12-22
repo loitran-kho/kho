@@ -1,0 +1,31 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Câu hỏi còn bỏ ngõ</title>
+<style>
+:root{--bg:#070b1a;--c:#0e1630;--t:#e6ecff;--m:#93a4cf;--bd:rgba(148,163,184,.25);--am:#fbbf24;--cy:#38bdf8}
+*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,sans-serif;padding:12px 14px 40px}
+.w{max-width:820px;margin:auto}h1{font-size:1.15rem;margin:6px 0}.sub{color:var(--m);font-size:.8rem}
+.warn{background:#1b1a10;border-left:3px solid var(--am);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:.82rem;color:#fde68a}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.bar input{flex:1 1 180px;min-width:0;font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--c);color:var(--t)}
+.chip{min-height:38px;padding:0 11px;border-radius:10px;border:1px solid var(--bd);background:var(--c);color:var(--t);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}.chip.on{background:rgba(56,189,248,.24);border-color:var(--cy)}
+.it{background:var(--c);border:1px solid var(--bd);border-radius:12px;padding:9px 11px;margin-bottom:8px;min-width:0}
+.it h2{font-size:.9rem;margin:0 0 4px}.it h2 a{color:#7dd3fc}.q{font-weight:700;font-size:.88rem;margin:5px 0 2px;overflow-wrap:anywhere}.a{font-size:.82rem;color:#dbe4ff;border-left:3px solid var(--am);padding-left:8px;overflow-wrap:anywhere}
+.s{font-size:.72rem;color:var(--m);margin-top:3px;overflow-wrap:anywhere}.s a{color:#7dd3fc}.tg{display:inline-block;font-size:.7rem;border-radius:6px;padding:1px 6px;border:1px solid var(--bd);margin-right:4px}.tg.o{border-color:#fb7185;color:#fecdd3}
+a.back{display:inline-block;margin-bottom:6px;color:#7dd3fc;text-decoration:none;font-weight:700}
+</style></head><body><div class="w">
+<a class="back" href="mandala_kho.html">☸️ Mandala</a>
+<h1>❓ Câu hỏi còn bỏ ngõ <span class="sub" id="cnt"></span></h1>
+<div class="sub">Mục kết thúc mở: câu hỏi cần ra kệ xem hoặc cần người có chuyên môn. <b>Không chặn việc</b> — ai biết thì trả lời sau.</div>
+<div class="warn">🟡 Câu trả lời ở đây là của <b>AI Claude tra (SUY)</b>, <b>chưa phải xác nhận của người</b>. Cần kỹ thuật xác minh khi có dịp.</div>
+<div class="bar"><input id="q" placeholder="Lọc theo mã KK hoặc từ khoá…" enterkeyhint="search"><button class="chip on" data-f="all">Tất cả</button><button class="chip" data-f="ai">AI đã trả lời trước</button><button class="chip" data-f="no">Chưa trả lời được</button></div>
+<div id="ls"></div></div>
+<script src="cau_hoi_mo.js" charset="utf-8"></script>
+<script>
+(function(){var D=window.CAU_HOI_MO||[],f='all',$=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function src(n){var u=String(n||'').match(/https?:\/\/[^\s)]+/g)||[];var t=esc(String(n||'').replace(/https?:\/\/[^\s)]+/g,'').replace(/[;,\s]+$/,'').trim());return (t?t+' ':'')+u.slice(0,3).map(function(x){return '<a href="'+esc(x)+'" target="_blank" rel="noopener">nguồn</a>'}).join(' · ')}
+function draw(){var q=$('q').value.trim().toLowerCase(),G={},ks=[];
+ D.forEach(function(x){if(f==='ai'&&/chưa trả lời được/.test(x.tt))return;if(f==='no'&&!/chưa trả lời được/.test(x.tt))return;
+  if(q&&(x.kk+' '+x.q+' '+x.a).toLowerCase().indexOf(q)<0)return;if(!G[x.kk]){G[x.kk]=[];ks.push(x.kk)}G[x.kk].push(x)});
+ $('cnt').textContent='· '+ks.length+' KK · '+D.length+' câu';
+ $('ls').innerHTML=ks.length?ks.map(function(k){return '<div class="it"><h2><a href="index.html?tc=1#'+esc(k)+'">'+esc(k)+'</a></h2>'+G[k].map(function(x){return '<div class="q">❓ '+esc(x.q)+'</div><div class="a">🤖 '+esc(x.a||'(AI chưa trả lời được)')+'</div><div class="s"><span class="tg'+(/chưa trả lời được/.test(x.tt)?' o':'')+'">'+esc(x.tt)+'</span><span class="tg">tin cậy: '+esc(x.tc)+'</span><span class="tg">'+esc(x.d)+'</span> '+src(x.n)+(x.tl?'<div class="a" style="border-color:#34d399">✅ '+esc(x.tl)+'</div>':'')+'</div>'}).join('')+'</div>'}).join(''):'<div class="sub">Không có kết quả.</div>'}
+$('q').addEventListener('input',draw);document.querySelector('.bar').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;f=b.getAttribute('data-f');[].forEach.call(document.querySelectorAll('[data-f]'),function(c){c.classList.toggle('on',c===b)});draw()});draw()})();
+</script></body></html>
