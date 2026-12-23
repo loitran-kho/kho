@@ -341,6 +341,11 @@ document.getElementById("btnSky").addEventListener("click", function() {
   this.textContent = on ? "🌌 Nền vũ trụ: BẬT" : "🌑 Nền vũ trụ: TẮT";
 });
 
+/* 23/12 sửa toạ độ: x của mục tiêu PHẢI nằm trong dãy kệ của nó (trước đây F1 bị ghi x=8.2 → rơi vào dãy F3/F4). Lấy x từ bảng dãy SPACE.aisles. */
+SPACE.targets.forEach(function(t) {
+  var a = SPACE.aisles.filter(function(x) { return x.id === t.aisle; })[0];
+  if (a) { t.coord.x_cu = t.coord.x; t.coord.x = a.x; }
+});
 function getTarget() {
   for (var i = 0; i < SPACE.targets.length; i++) if (SPACE.targets[i].id === curTargetId) return SPACE.targets[i];
   return SPACE.targets[0];
