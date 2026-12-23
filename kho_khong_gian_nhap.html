@@ -248,6 +248,7 @@
           <button type="button" class="btn" data-cam="door">🚪 Từ cửa vào O(0,0)</button>
           <button type="button" class="btn" data-cam="rack">🔍 Soi thẳng F1.1</button>
           <button type="button" class="btn" data-cam="iso" id="btnCamReset">↺ Đặt lại góc nhìn</button>
+          <button type="button" class="btn" id="btnMirror">↔ Lật trái/phải</button>
           <button type="button" class="btn" id="btnZoomIn" title="Phóng to 3D">➕</button>
           <button type="button" class="btn" id="btnZoomOut" title="Thu nhỏ 3D">➖</button>
         </div>
@@ -326,6 +327,7 @@ function esc(s) {
 // =========================================================================
 var curTargetId = "F1.1.2.13";
 var curCam = "iso"; // "iso" | "top" | "door" | "rack"
+var mirrorX = true; /* F1 hiện bên TRÁI khi nhìn từ cửa (theo Lợi 23/12); nút ↔ để lật lại */
 var camYaw = -0.58, camPitch = 0.52, camZoom = 1.0;
 var layers = { route: true, stars: true, elec: true, allLabels: false };
 var uploadedPhotos = {}; // kk + "_" + slotIdx -> DataURL for offline preview on Mac/iPhone
@@ -341,10 +343,17 @@ document.getElementById("btnSky").addEventListener("click", function() {
   this.textContent = on ? "🌌 Nền vũ trụ: BẬT" : "🌑 Nền vũ trụ: TẮT";
 });
 
-/* 23/12 sửa toạ độ: x của mục tiêu PHẢI nằm trong dãy kệ của nó (trước đây F1 bị ghi x=8.2 → rơi vào dãy F3/F4). Lấy x từ bảng dãy SPACE.aisles. */
+/* 23/12 sửa toạ độ: mỗi dãy gồm 2 kệ (.1 gần cửa, .2 phía trong). Toạ độ mục tiêu tính từ hình học dãy:
+   x = x của dãy; z = nằm TRONG kệ của nó (cột = ô mod 9 với tầng 1–3 có 9 cột/2 hàng chồng; tầng 4–7 có 6 cột). */
+var RACK_GAP = 0.2;
+function rackZ(a, sub) { var mid = (a.z1 + a.z2) / 2; return sub === 2 ? [mid + RACK_GAP / 2, a.z2] : [a.z1, mid - RACK_GAP / 2]; }
 SPACE.targets.forEach(function(t) {
   var a = SPACE.aisles.filter(function(x) { return x.id === t.aisle; })[0];
-  if (a) { t.coord.x_cu = t.coord.x; t.coord.x = a.x; }
+  if (!a) return;
+  var sub = parseInt(String(t.cum).split(".")[1], 10) || 1, r = rackZ(a, sub);
+  var n = t.tier >= 4 ? 6 : 9, col = ((t.slot - 1) % n) + 1;
+  t.coord.x_cu = t.coord.x; t.coord.z_cu = t.coord.z;
+  t.coord.x = a.x; t.coord.z = r[0] + (col - 0.5) / n * (r[1] - r[0]); t.rack = sub;
 });
 function getTarget() {
   for (var i = 0; i < SPACE.targets.length; i++) if (SPACE.targets[i].id === curTargetId) return SPACE.targets[i];
@@ -369,7 +378,7 @@ window.addEventListener("resize", function() { resize3D(); draw3D(); });
 
 function proj(x, y, z) {
   // Center warehouse model roughly at (x=5.8, y=1.5, z=3.5)
-  var mx = x - 5.8, my = y - 1.4, mz = z - 3.5;
+  var mx = (x - 5.8) * (mirrorX ? -1 : 1), my = y - 1.4, mz = z - 3.5;
   var cy = Math.cos(camYaw), sy = Math.sin(camYaw);
   var rx = mx * cy - mz * sy;
   var rz1 = mx * sy + mz * cy;
@@ -496,7 +505,21 @@ function draw3D() {
     var num = parseInt(a.id.slice(1), 10);
     var col = isTgtAisle ? "#fbbf24" : (num <= 4 ? "rgba(56,189,248,0.45)" : (num <= 8 ? "rgba(251,191,36,0.28)" : "rgba(251,113,133,0.32)"));
     var fill = isTgtAisle ? "rgba(251,191,36,0.16)" : "rgba(15,23,42,0.18)";
-    drawBoxWire(a.x - 0.28, 0, a.z1, a.x + 0.28, 3.2, a.z2, col, isTgtAisle ? 2.2 : 1, fill);
+    [1, 2].forEach(function(sub) {
+      var rz = rackZ(a, sub), isTgtRack = isTgtAisle && tgt.rack === sub;
+      var c2 = isTgtRack ? "#fbbf24" : col, lw = isTgtRack ? 2.4 : 1;
+      drawBoxWire(a.x - 0.28, 0, rz[0], a.x + 0.28, 3.7, rz[1], c2, lw, isTgtRack ? "rgba(251,191,36,0.2)" : fill);
+      for (var ti = 0; ti < 7; ti++) {   /* 7 tầng: dầm cam ở độ cao tầng */
+        var yb = 0.25 + ti * 0.56;
+        drawLine3D([[a.x - 0.28, yb, rz[0]], [a.x + 0.28, yb, rz[0]], [a.x + 0.28, yb, rz[1]], [a.x - 0.28, yb, rz[1]], [a.x - 0.28, yb, rz[0]]],
+          isTgtRack ? "rgba(251,146,60,0.85)" : "rgba(251,146,60,0.32)", isTgtRack ? 1.3 : 0.7);
+      }
+      if (isTgtRack || layers.allLabels) {
+        var pk = proj(a.x, 3.85, (rz[0] + rz[1]) / 2);
+        ctx.fillStyle = isTgtRack ? "#fde68a" : "#94a3b8"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(a.id + "." + sub, pk.sx, pk.sy);
+      }
+    });
 
     // LoD Label culling: ALWAYS show target aisle label; skip overlapping neighbor labels unless forced!
     if (layers.stars || layers.allLabels || isTgtAisle) {
@@ -566,6 +589,7 @@ document.querySelectorAll("#camBar .btn").forEach(function(b) {
   });
 });
 
+document.getElementById("btnMirror").addEventListener("click", function() { mirrorX = !mirrorX; renderRightPanel(); draw3D(); });
 canvas.addEventListener("dblclick", function() { var r=document.getElementById("btnCamReset"); if (r) r.click(); });
 document.getElementById("btnZoomIn").addEventListener("click", function() {
   camZoom = Math.min(2.0, camZoom + 0.15);
@@ -681,7 +705,7 @@ function renderRightPanel() {
   var slotLabels = ["📷 Ảnh 1: Món + TEM #" + (t.tem || "?"), "📦 Ảnh 2: Toàn cảnh Ô", "🏷️ Ảnh 3: Tem hãng/Lô"];
 
   var stepsHtml = t.path_steps.map(function(st) {
-    return '<div class="step-box">' + esc(st) + '</div>';
+    return '<div class="step-box">' + esc(mirrorX ? st.replace(/Đông/g, 'Tây') : st) + '</div>';
   }).join("");
 
   var liveUrl = "./" + slotRepoPath(t, curSlotIdx);
@@ -693,7 +717,7 @@ function renderRightPanel() {
     ? '<span class="pill p-rose">🪜 Tầng cao ' + t.height_mm + ' mm (cần xe thang)</span>'
     : '<span class="pill p-green">🧍 Vừa tầm với (' + t.height_mm + ' mm)</span>';
 
-  document.getElementById("coordBadge").textContent = "Đích " + t.id + ": X=" + t.coord.x + "m · Z=" + t.coord.z + "m · Cao Y=" + t.height_mm + "mm";
+  document.getElementById("coordBadge").textContent = "Đích " + t.id + ": X=" + t.coord.x.toFixed(1) + "m · Z=" + t.coord.z.toFixed(1) + "m · Cao Y=" + t.height_mm + "mm";
 
   document.getElementById("rightInspector").innerHTML =
     '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:9px;">' +

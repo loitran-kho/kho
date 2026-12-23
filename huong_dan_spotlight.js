@@ -57,6 +57,7 @@ function start(force){if(on)return;if(!force&&seen())return;css();
 window.KHO_LOL={start:start,close:close,reset:function(){try{localStorage.removeItem(KEY)}catch(e){}}};
 function init(){['nbHelp','bHelp'].forEach(function(id){var h=document.getElementById(id);if(h)h.onclick=function(ev){ev.preventDefault();start(true)}});
  if(/[?&]lol=1\b/.test(location.search))setTimeout(function(){start(true)},700);
- else if(page==='mandala'&&!seen()){var n=0,t=setInterval(function(){n++;var w=document.getElementById('npcWl');var o=w&&/open/.test(w.className);if(!o&&n>2){clearInterval(t);start(false)}else if(n>2000)clearInterval(t)},600)}}
+ else if(page==='mandala'&&!seen()){var n=0,t=setInterval(function(){n++;var w=document.getElementById('npcWl');var o=w&&/open/.test(w.className);if(!o&&n>2){clearInterval(t);start(false)}else if(n>2000)clearInterval(t)},600)}
+ else if(page==='index'&&!seen()&&!location.hash){setTimeout(function(){start(false)},2500)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
