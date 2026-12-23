@@ -247,6 +247,7 @@
           <button type="button" class="btn" data-cam="top">🗺️ Nhìn từ trên (2D)</button>
           <button type="button" class="btn" data-cam="door">🚪 Từ cửa vào O(0,0)</button>
           <button type="button" class="btn" data-cam="rack">🔍 Soi thẳng F1.1</button>
+          <button type="button" class="btn" data-cam="iso" id="btnCamReset">↺ Đặt lại góc nhìn</button>
           <button type="button" class="btn" id="btnZoomIn" title="Phóng to 3D">➕</button>
           <button type="button" class="btn" id="btnZoomOut" title="Thu nhỏ 3D">➖</button>
         </div>
@@ -372,8 +373,8 @@ function proj(x, y, z) {
   var rz2 = my * sp + rz1 * cp;
   var rect = canvas.getBoundingClientRect();
   var w = rect.width || 620, h = rect.height || 430;
-  var fov = Math.min(w * 0.82, h * 1.15) * camZoom;
-  var dist = 16 - rz2;
+  var fov = Math.min(w * 0.82, h * 1.15) * camZoom * (30 / 16);  /* 22/12: camera xa hơn → ít méo, các dãy luôn song song */
+  var dist = 30 - rz2;
   var s = fov / Math.max(4, dist);
   return { sx: w * 0.5 + rx * s, sy: h * 0.52 - ry * s, depth: rz2 };
 }
@@ -540,7 +541,7 @@ canvas.addEventListener("pointerdown", function(e) { dragging = true; lastX = e.
 window.addEventListener("pointerup", function() { dragging = false; });
 canvas.addEventListener("pointermove", function(e) {
   if (!dragging) return;
-  camYaw += (e.clientX - lastX) * 0.008;
+  camYaw = Math.max(-1.0, Math.min(1.0, camYaw + (e.clientX - lastX) * 0.008));
   camPitch = Math.max(0.08, Math.min(1.48, camPitch + (e.clientY - lastY) * 0.007));
   lastX = e.clientX; lastY = e.clientY;
   draw3D();
@@ -560,6 +561,7 @@ document.querySelectorAll("#camBar .btn").forEach(function(b) {
   });
 });
 
+canvas.addEventListener("dblclick", function() { var r=document.getElementById("btnCamReset"); if (r) r.click(); });
 document.getElementById("btnZoomIn").addEventListener("click", function() {
   camZoom = Math.min(2.0, camZoom + 0.15);
   draw3D();

@@ -84,24 +84,32 @@ function elevSVG(loc){
   var cl=p[0]+'.'+p[1],ft=+p[2];
   var es=V.filter(function(e){return e[1]===cl});if(!es.length)return '';
   var tangs=[];es.forEach(function(e){if(tangs.indexOf(e[2])<0)tangs.push(e[2])});tangs.sort(function(a,b){return b-a});
-  var by={},maxN=0;
-  tangs.forEach(function(t){by[t]=es.filter(function(e){return e[2]===t}).sort(function(a,b){return (a[4]-b[4])||(a[3]-b[3])});if(by[t].length>maxN)maxN=by[t].length});
-  var rowH=26,padL=34,cw=20,gap=2,padT=6,hmm=HEIGHT_MM[loc],padR=hmm?80:8;
-  var W=padL+maxN*(cw+gap)+padR,H=padT+tangs.length*rowH+6;
+  /* 23/12: mỗi tầng có thể có 2 hàng chồng nhau (như trang Tra cứu): hàng e[4] nhỏ ở TRÊN (ô 10–18), hàng lớn ở DƯỚI (ô 1–9); trong hàng đi từ trái sang phải theo số ô */
+  var by={},maxN=0,lineH=22;
+  tangs.forEach(function(t){var g={};es.filter(function(e){return e[2]===t}).forEach(function(e){(g[e[4]]=g[e[4]]||[]).push(e)});
+    var ks=Object.keys(g).map(Number).sort(function(a,b){return a-b});
+    by[t]=ks.map(function(k){var L=g[k].sort(function(a,b){return a[3]-b[3]});if(L.length>maxN)maxN=L.length;return L})});
+  var padL=34,cw=20,gap=2,padT=6,hmm=HEIGHT_MM[loc],padR=hmm?80:8;
+  var tot=0;tangs.forEach(function(t){tot+=by[t].length*lineH+6});
+  var W=padL+maxN*(cw+gap)+padR,H=padT+tot+4;
   var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Mặt đứng kệ '+esc(cl)+', ô '+esc(loc)+'">';
-  tangs.forEach(function(t,i){
-    var y=padT+i*rowH;
-    if(t===ft)s+='<rect class="ft" x="0" y="'+y+'" width="'+W+'" height="'+(rowH-2)+'" rx="4"/>';
-    s+='<text class="t" x="4" y="'+(y+rowH/2+3)+'">T'+t+'</text>';
-    by[t].forEach(function(e,j){
-      var x=padL+j*(cw+gap),on=(e[0]===loc);
-      s+='<g><title>'+esc(e[0])+'</title><rect class="'+(on?'hl':'c')+'" x="'+x+'" y="'+(y+2)+'" width="'+cw+'" height="'+(rowH-6)+'" rx="3"/>'
-        +'<text class="'+(on?'hn':'cn')+'" x="'+(x+cw/2)+'" y="'+(y+rowH/2+3)+'" text-anchor="middle">'+e[3]+'</text></g>';
+  var y=padT;
+  tangs.forEach(function(t){
+    var th=by[t].length*lineH+4;
+    if(t===ft)s+='<rect class="ft" x="0" y="'+y+'" width="'+W+'" height="'+th+'" rx="4"/>';
+    s+='<text class="t" x="4" y="'+(y+th/2+3)+'">T'+t+'</text>';
+    by[t].forEach(function(line,li){
+      var ly=y+2+li*lineH;
+      line.forEach(function(e,j){
+        var x=padL+j*(cw+gap),on=(e[0]===loc);
+        s+='<g><title>'+esc(e[0])+'</title><rect class="'+(on?'hl':'c')+'" x="'+x+'" y="'+ly+'" width="'+cw+'" height="'+(lineH-3)+'" rx="3"/>'
+          +'<text class="'+(on?'hn':'cn')+'" x="'+(x+cw/2)+'" y="'+(ly+lineH/2+1)+'" text-anchor="middle">'+e[3]+'</text></g>';
+      });
+      if(t===ft&&hmm&&li===by[t].length-1){
+        s+='<line class="rl" x1="'+padL+'" y1="'+(ly+lineH-2)+'" x2="'+(W-70)+'" y2="'+(ly+lineH-2)+'"/><text class="rt" x="'+(W-66)+'" y="'+(ly+lineH+2)+'">≈'+hmm+' mm</text>';
+      }
     });
-    if(t===ft&&hmm){
-      var yl=y+2;
-      s+='<line class="rl" x1="'+padL+'" y1="'+yl+'" x2="'+(W-70)+'" y2="'+yl+'"/><text class="rt" x="'+(W-66)+'" y="'+(yl+4)+'">≈'+hmm+' mm</text>';
-    }
+    y+=th+2;
   });
   s+='</svg>';
   return '<div class="cnp-el">'+s+'</div>'
