@@ -1,8 +1,8 @@
 /* huong_dan_spotlight.js — Hướng dẫn "tắt tối màn hình, chỉ sáng mục đang chỉ" (cầm tay chỉ việc).
-   Chạy tự động 1 lần ở Mandala (trang chủ); xem lại bằng nút ❓ Hướng dẫn. Lưu "đã xem": localStorage 'kho_lol_v2' (đổi số để hiện lại 1 lần sau khi có thay đổi lớn).
+   Chạy tự động 1 lần ở Mandala (trang chủ); xem lại bằng nút ❓ Hướng dẫn. Lưu "đã xem": localStorage 'kho_lol_v3' (đổi số để hiện lại 1 lần sau khi có thay đổi lớn).
    Không đổi dữ liệu, không gọi mạng. Chạy thủ công: KHO_LOL.start(true). Sang trang Tra cứu: index.html?tc=1&lol=1 */
 (function(){
-var KEY='kho_lol_v2',Z=2147483000;
+var KEY='kho_lol_v3',Z=2147483000;
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
 var page=/mandala_kho/.test(location.pathname)?'mandala':'index';
