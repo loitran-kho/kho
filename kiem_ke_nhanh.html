@@ -1,0 +1,95 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kiểm kê nhanh · Tra ren/phi</title>
+<style>
+:root{--bg:#070b1a;--c:#0e1630;--t:#e6ecff;--m:#93a4cf;--bd:rgba(148,163,184,.25);--cy:#38bdf8;--am:#fbbf24;--gr:#34d399;--rd:#fb7185}
+*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 system-ui,sans-serif;padding:10px 14px 60px}
+.w{max-width:820px;margin:auto}h1{font-size:1.15rem;margin:4px 0}h2{font-size:1rem;margin:14px 0 6px;color:#fde68a}.sub{color:var(--m);font-size:.8rem}
+a.back{color:#7dd3fc;text-decoration:none;font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tab{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--bd);background:var(--c);color:var(--t);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}.tab.on{background:rgba(56,189,248,.25);border-color:var(--cy)}
+.p{display:none}.p.on{display:block}.card{background:var(--c);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0;min-width:0}
+.card b.k{color:var(--am)}ol,ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
+.warn{background:#1b1a10;border-left:3px solid var(--am);border-radius:8px;padding:8px 10px;font-size:.82rem;color:#fde68a;margin:8px 0}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.82rem}th,td{border:1px solid var(--bd);padding:5px 7px;text-align:left;vertical-align:top}th{background:rgba(56,189,248,.12)}
+tr.hit td{background:rgba(52,211,153,.18)}
+input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--bd);background:#08102a;color:var(--t);min-width:0;max-width:100%}
+.btn{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--cy);background:rgba(56,189,248,.18);color:var(--t);font:inherit;font-weight:700;cursor:pointer;margin:4px 6px 0 0}
+.res{margin-top:8px;font-size:.9rem}.ok{color:var(--gr)}.no{color:var(--rd)}
+code{background:#08102a;padding:1px 5px;border-radius:5px;font-size:.85em}
+</style></head><body><div class="w">
+<a class="back" href="mandala_kho.html">☸️ Mandala</a>
+<h1>🧭 Kiểm kê nhanh · Tra ren / phi</h1>
+<div class="sub">Gọn cho điện thoại, chạy offline. Quy tắc và bảng tra là kiến thức chung; <b>ren thật vẫn phải đo bằng thước kẹp</b> để chắc.</div>
+<div class="tabs" id="tabs"><button class="tab on" data-p="p1">1 · Quy trình</button><button class="tab" data-p="p2">2 · Checklist</button><button class="tab" data-p="p3">3 · Tra ren/phi</button><button class="tab" data-p="p4">4 · Mẫu CSV</button><button class="tab" data-p="p5">5 · Phân vai</button></div>
+
+<div class="p on" id="p1">
+<div class="card"><b class="k">Đi cuốn chiếu, chốt sổ cục bộ</b>
+<ol><li>Đi <b>tuần tự từng dãy</b> (F1.1 → F1.2 → F2.1 …). Mỗi người một đoạn liền nhau, không nhảy cóc.</li>
+<li>Chọn <b>1 ô/box</b>. Đếm hết, chụp ảnh <b>trước</b>, ghi số vào file.</li>
+<li><b>Chốt ô</b>: dán tem “ĐÃ KIỂM + ngày giờ + tên” lên box/ô. Từ giờ phút đó số trong file = số tại thời điểm chốt.</li>
+<li>Xuất/nhập sau khi chốt <b>không sửa số cũ</b>. Ghi vào <b>Sổ biến động (Delta)</b>: ngày giờ · mã · +/− · số lượng · lý do.</li>
+<li>Cuối ngày/đợt: <b>Tồn cuối = số chốt + tổng Delta</b>. Hàng nhập mới chưa kiểm để ở <b>ô đệm</b> (buffer) có nhãn “CHƯA KIỂM”.</li></ol></div>
+<div class="card"><b class="k">Lỡ xuất đúng món vừa kiểm xong?</b><br>Ghi 1 dòng Delta <code>−số lượng</code>. Không quay lại sửa dòng đã chốt. Cuối đợt cộng lại ra tồn chuẩn.</div>
+<div class="card"><b class="k">5S với hộp Aeon / hộp thực phẩm</b>
+<ul><li>1 hộp = <b>1 mã</b> (hoặc 1 nhóm cùng loại, chia ngăn). Không trộn ren/phi khác nhau trong 1 ngăn.</li>
+<li>Nhãn <b>to</b> mặt trước: <b>Mã KK · tên ngắn · phi/ren · vị trí</b> (+ QR nếu có).</li>
+<li>Lấy xong <b>trả đúng ngăn</b>. Hàng mới nhập để ô đệm, không nhét vào hộp đã chốt.</li>
+<li>Hộp không làm chậm kiểm kê nếu <b>chốt theo hộp</b>: mở hộp, đếm, chốt, đóng. Đây là 1 thao tác.</li></ul></div>
+<div class="warn">Đây là đề xuất quy trình, chưa phải quy định chính thức của kho. Cần anh em và người phụ trách đồng ý trước khi áp dụng.</div>
+</div>
+
+<div class="p" id="p2">
+<div class="card"><b class="k">Checklist 1 trang cho người mới</b>
+<ol><li>Nhận file CSV của <b>dãy mình</b>. Không sửa cột Mã, Tên.</li>
+<li>Đi từ vị trí nhỏ đến lớn. <b>Không bỏ ô nào</b>, kể cả ô trống (ghi 0 + ảnh).</li>
+<li>Một mã nằm nhiều chỗ = <b>nhiều dòng</b>. Ghi từng dòng, <b>không xoá dòng trùng</b>.</li>
+<li>Ô “Số lượng đếm được” <b>để trống = chưa kiểm</b>. Chỉ ghi 0 khi đã thấy và không còn.</li>
+<li>Gặp vật tư <b>ngoài list</b>: thêm dòng cuối file, Mã = <code>NGOAI-LIST</code>, ghi tên, <b>đo phi/ren (mm)</b>, số lượng, vị trí.</li>
+<li>Chụp ảnh <b>trước và sau</b> mỗi ô (thấy cả tem). Ghi ngày giờ.</li>
+<li>Không đoán số lượng, vị trí, hãng. Không rõ thì ghi “không rõ” + ảnh.</li>
+<li>Xong ô → dán tem <b>ĐÃ KIỂM</b>. Cuối ngày gửi file cho người nhập CSV.</li></ol></div>
+</div>
+
+<div class="p" id="p3">
+<div class="card"><b class="k">Đo ra bao nhiêu mm?</b><div class="sub">Dùng thước kẹp đo <b>đường kính ngoài phần ren</b>.</div>
+<input id="mm" type="number" inputmode="decimal" step="0.1" placeholder="vd 9.7" style="width:110px"> mm <button class="btn" id="go">Tra</button>
+<div class="res" id="res"></div></div>
+<div class="card"><b class="k">Ren ống hệ inch (R / Rc / G / PT / BSP)</b> <div class="sub">Thợ hay gọi theo số mm gần đúng.</div>
+<div class="tw"><table id="tb"><tr><th>Cỡ ren</th><th>Đo ngoài ≈ mm</th><th>Thợ gọi</th></tr></table></div></div>
+<div class="card"><b class="k">Ren hệ mét (M)</b><div class="tw"><table id="tm"><tr><th>Cỡ</th><th>Đo ngoài ≈ mm</th><th>Ghi chú</th></tr></table></div></div>
+<div class="card"><b class="k">Ống khí nén (phi ống)</b><br>Ø4 · Ø6 · Ø8 · Ø10 · Ø12 · Ø16 = <b>đường kính ngoài của ống</b> (mm), không phải cỡ ren.<br>Tên kiểu <code>6R10</code>/<code>Ø6 ren 10</code> = cắm ống Ø6, ren ngoài ≈ 10 mm (≈ 1/8").</div>
+<div class="warn">Lưu ý: ren <b>R/PT/G</b> (góc 55°) khác ren <b>NPT</b> (góc 60°), vặn lẫn dễ hỏng. “Ren 5” thường là <b>M5</b> (hệ mét), không phải inch. Bảng chỉ là kiến thức chung, hãy so với vật thật hoặc ren mẫu.</div>
+</div>
+
+<div class="p" id="p4">
+<div class="card"><b class="k">Tạo file mẫu để tải</b><div class="sub">Tạo ngay trên máy, không gửi đi đâu. Lưu ý: tên file có ngày hôm nay.</div>
+<button class="btn" data-f="kk">⬇ Phiếu kiểm kê (đổ WMS)</button><button class="btn" data-f="ng">⬇ Vật tư ngoài list</button><button class="btn" data-f="dl">⬇ Sổ biến động (Delta)</button></div>
+<div class="card"><b class="k">Cột của phiếu kiểm kê</b><br><code>Mã, Tên, Hãng, Vị trí, Số lượng đếm được, Đơn vị, Ngày giờ, Người kiểm, Ảnh, Ghi chú</code><br><span class="sub">Cùng một file này đổ WMS trước, rồi dùng chính ảnh/ghi chú đó để cập nhật thư viện kho sau.</span></div>
+</div>
+
+<div class="p" id="p5">
+<div class="card"><b class="k">Phân vai 3–4 bạn</b>
+<ul><li><b>Người đếm:</b> đếm từng ô, đọc số.</li><li><b>Người chụp:</b> ảnh trước/sau + tem, ghi giờ.</li><li><b>Người nhập CSV:</b> gõ số vào file, không đoán.</li><li><b>Người kiểm chéo:</b> mỗi ngày bốc ngẫu nhiên 5 ô, đếm lại, so số.</li></ul>
+<div class="sub">Nếu chỉ có 2 người: 1 đếm + chụp, 1 nhập + kiểm chéo.</div></div>
+<div class="card"><b class="k">Điểm kiểm soát chất lượng</b><ul><li>Sai lệch kiểm chéo &gt; 5% → đếm lại cả ô.</li><li>Mã nằm &gt; 1 vị trí → kiểm có đủ dòng chưa.</li><li>Ô để trống cuối ngày → ghi rõ vì sao chưa kiểm.</li></ul></div>
+</div>
+</div>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+var T=document.getElementById('tabs');T.addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;[].forEach.call(T.children,function(x){x.classList.toggle('on',x===b)});[].forEach.call(document.querySelectorAll('.p'),function(p){p.classList.toggle('on',p.id===b.getAttribute('data-p'))})});
+var IN=[['1/8"',9.7,'ren 10 / R10'],['1/4"',13.2,'ren 13 / R13'],['3/8"',16.7,'ren 17 / R17'],['1/2"',21.0,'ren 21 / R21'],['3/4"',26.4,'ren 27'],['1"',33.2,'ren 34']];
+var MM=[['M3',3,''],['M4',4,''],['M5',5,'“ren 5” hay gặp ở co Ø4/Ø6'],['M6',6,''],['M8',8,''],['M10',10,'dễ nhầm với 1/8" (9,7 mm)'],['M12',12,'']];
+function fill(id,A,low){var t=$(id);A.forEach(function(a){var r=t.insertRow();r.insertCell().textContent=a[0];r.insertCell().textContent=a[1];r.insertCell().textContent=a[2]})}
+fill('tb',IN);fill('tm',MM);
+function go(){var v=parseFloat($('mm').value.replace(',','.'));var r=$('res');if(!(v>0)){r.innerHTML='<span class="no">Nhập số mm đo được.</span>';return}
+ var all=IN.map(function(a){return{n:a[0],d:a[1],g:a[2],k:'inch'}}).concat(MM.map(function(a){return{n:a[0],d:a[1],g:a[2],k:'mét'}}));
+ all.forEach(function(a){a.e=Math.abs(a.d-v)});all.sort(function(a,b){return a.e-b.e});var o=all.filter(function(a){return a.e<=0.6}).slice(0,3);
+ r.innerHTML=o.length?o.map(function(a){return '<div class="ok">≈ <b>'+a.n+'</b> ('+a.k+', '+a.d+' mm'+(a.g?' · '+a.g:'')+') lệch '+a.e.toFixed(1)+' mm</div>'}).join('')+'<div class="sub">Nếu 2 kết quả gần nhau (vd 10 mm: M10 hay 1/8"), nhìn ren: ren ống có <b>côn</b> và bước nhỏ; hãy so với ren mẫu.</div>':'<span class="no">Không khớp cỡ thường gặp. Đo lại, hoặc ghi “không rõ” + ảnh.</span>'}
+$('go').onclick=go;$('mm').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+var D=new Date(),ds=D.getFullYear()+('0'+(D.getMonth()+1)).slice(-2)+('0'+D.getDate()).slice(-2);
+var F={kk:['phieu_kiem_ke_'+ds+'.csv','Mã,Tên,Hãng,Vị trí,Số lượng đếm được,Đơn vị,Ngày giờ,Người kiểm,Ảnh (Có/Không),Ghi chú\n'],
+ ng:['vat_tu_ngoai_list_'+ds+'.csv','Tên (đọc trên tem),Hãng,Phi ống (mm),Ren (đo mm),Số lượng,Đơn vị,Vị trí,Ngày giờ,Người kiểm,Ảnh tem (Có/Không),Ghi chú\n'],
+ dl:['so_bien_dong_'+ds+'.csv','Ngày giờ,Mã,Vị trí,+/−,Số lượng,Lý do (xuất/nhập),Người ghi,Ghi chú\n']};
+document.querySelector('#p4').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;var f=F[b.getAttribute('data-f')];
+ try{var bl=new Blob(['\ufeff'+f[1]],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f[0];document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}catch(x){alert('Không tải được file trên trình duyệt này.')}});
+})();
+</script></body></html>
