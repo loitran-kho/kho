@@ -1,0 +1,45 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nối KK ↔ mã sổ KTBT (bản demo)</title>
+<style>
+:root{--bg:#0b1020;--c:#141b34;--l:#2a3566;--t:#e8eeff;--m:#9fb0e0;--ok:#34d399;--w:#fbbf24;--r:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+h1{font-size:19px;margin:0 0 6px}.sub{color:var(--m);font-size:13px}.warn{background:#2a2410;border:1px solid #7a6420;color:#fde68a;border-radius:10px;padding:9px 11px;margin:10px 0;font-size:13px}
+input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--l);background:#0a0f20;color:var(--t);font-size:16px;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.chip{border:1px solid var(--l);background:var(--c);color:var(--t);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}.chip.on{background:#1d3fa8;border-color:#7aa7ff}
+.card{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:10px 12px;margin:8px 0;min-width:0;overflow-wrap:anywhere}
+.k a{color:#7aa7ff;font-weight:700;text-decoration:none}.pill{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:4px}
+.cao{background:#0d3a2c;color:#6ee7b7}.uv{background:#3a300d;color:#fde68a}.lech{background:#3a1420;color:#fda4af}
+.row{font-size:13px;color:var(--m);margin-top:3px}.row b{color:var(--t)}a.back{color:#7aa7ff;text-decoration:none;font-size:13px}
+</style></head><body>
+<a class="back" href="mandala_kho.html">↩ Về Mandala</a>
+<h1>🔗 Nối KK ↔ mã sổ KTBT <small class="sub">(bản demo)</small></h1>
+<div class="sub">Gợi ý ghép KK với mã M trong phiếu kiểm kê KTBT 5000 dòng, theo <b>model/tên</b>.</div>
+<div class="warn">⚠️ <b>Chưa ai xác nhận.</b> AI Claude đối chiếu 24/12 — cần kỹ thuật xác minh tại kệ. Mã M ở đây là mã trong phiếu kiểm kê, <b>không phải</b> mã danh mục WMS (M05xxx trở lên). Đang sửa dần.</div>
+<input id="q" placeholder="Gõ KK, model, tên hoặc mã M…" autocomplete="off">
+<div class="chips" id="ch"></div><div id="cnt" class="sub"></div><div id="ls"></div>
+<script src="noi_ma_wms.js"></script>
+<script>
+(function(){
+var D=window.NOI_MA_WMS||[],f='all',q='';
+var F=[['all','Tất cả'],['CAO','Khớp model (cao)'],['UNG_VIEN','Ứng viên'],['LECH','Lệch dãy']];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function draw(){
+ var h='';F.forEach(function(x){h+='<button type="button" class="chip'+(f===x[0]?' on':'')+'" data-f="'+x[0]+'">'+x[1]+'</button>'});
+ document.getElementById('ch').innerHTML=h;
+ var t=q.toLowerCase(),n=0,o='';
+ D.forEach(function(r){
+  if(f==='CAO'&&r.muc!=='CAO')return;if(f==='UNG_VIEN'&&r.muc!=='UNG_VIEN')return;if(f==='LECH'&&r.day!=='LECH')return;
+  var hay=(r.kk+' '+r.ten+' '+r.model+' '+r.hang+' '+r.m.join(' ')).toLowerCase();if(t&&hay.indexOf(t)<0)return;
+  n++;if(n>120)return;
+  o+='<div class="card"><div class="k"><a href="index.html#'+esc(r.kk)+'">'+esc(r.kk)+'</a>'+(r.muc==='CAO'?'<span class="pill cao">model khớp</span>':'<span class="pill uv">ứng viên</span>')+(r.day==='LECH'?'<span class="pill lech">lệch dãy</span>':'')+'</div>'
+   +'<div>'+esc(r.ten)+'</div>'
+   +'<div class="row">Model: <b>'+esc(r.model||'—')+'</b> · Ô KK: <b>'+esc(r.o)+'</b></div>'
+   +'<div class="row">Mã sổ KTBT: <b>'+esc(r.m.join(' ; '))+'</b> · vị trí sổ: '+esc(r.vt.join(' ; '))+'</div></div>';
+ });
+ document.getElementById('cnt').textContent=n+' kết quả'+(n>120?' (hiện 120 đầu, gõ thêm để lọc)':'');
+ document.getElementById('ls').innerHTML=o||'<div class="sub">Không có dòng khớp.</div>';
+}
+document.getElementById('ch').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(b){f=b.getAttribute('data-f');draw()}});
+document.getElementById('q').addEventListener('input',function(e){q=e.target.value;draw()});
+draw();
+})();
+</script></body></html>
