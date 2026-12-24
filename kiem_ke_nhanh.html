@@ -69,6 +69,9 @@ code{background:#08102a;padding:1px 5px;border-radius:5px;font-size:.85em}
 <div class="card"><b class="k">Phân vai 3–4 bạn</b>
 <ul><li><b>Người đếm:</b> đếm từng ô, đọc số.</li><li><b>Người chụp:</b> ảnh trước/sau + tem, ghi giờ.</li><li><b>Người nhập CSV:</b> gõ số vào file, không đoán.</li><li><b>Người kiểm chéo:</b> mỗi ngày bốc ngẫu nhiên 5 ô, đếm lại, so số.</li></ul>
 <div class="sub">Nếu chỉ có 2 người: 1 đếm + chụp, 1 nhập + kiểm chéo.</div></div>
+<div class="card"><b class="k">Hai mức số liệu: SƠ BỘ → CHUẨN</b>
+<ul><li><b>🟡 SƠ BỘ:</b> đếm nhanh + dọn gọn (5S). Có thể sai vài cái. Ghi rõ “SƠ BỘ” ở cột Mức tin cậy.</li><li><b>🔴 RỔ ĐỎ:</b> món lạ, mờ nhãn, ren không khớp → bỏ riêng kèm giấy ghi ô, <b>không đoán</b>, chờ người có kinh nghiệm xem.</li><li><b>🟢 CHUẨN:</b> sau khi kiểm mẫu 10–20% + xử lý rổ đỏ + đo ren. Chỉ số CHUẨN mới đưa vào bản nộp chính thức.</li></ul>
+<div class="sub">Tốc độ thật lúc mới làm quanh <b>4 box / 8 giờ</b> (đã đo ngày đầu). Hãy bấm giờ vài ô rồi mới ước số ngày; đừng dùng con số lý tưởng. Đây là đề xuất, chưa phải quy định chính thức.</div></div>
 <div class="card"><b class="k">Điểm kiểm soát chất lượng</b><ul><li>Sai lệch kiểm chéo &gt; 5% → đếm lại cả ô.</li><li>Mã nằm &gt; 1 vị trí → kiểm có đủ dòng chưa.</li><li>Ô để trống cuối ngày → ghi rõ vì sao chưa kiểm.</li></ul></div>
 </div>
 </div>
@@ -86,7 +89,7 @@ function go(){var v=parseFloat($('mm').value.replace(',','.'));var r=$('res');if
  r.innerHTML=o.length?o.map(function(a){return '<div class="ok">≈ <b>'+a.n+'</b> ('+a.k+', '+a.d+' mm'+(a.g?' · '+a.g:'')+') lệch '+a.e.toFixed(1)+' mm</div>'}).join('')+'<div class="sub">Nếu 2 kết quả gần nhau (vd 10 mm: M10 hay 1/8"), nhìn ren: ren ống có <b>côn</b> và bước nhỏ; hãy so với ren mẫu.</div>':'<span class="no">Không khớp cỡ thường gặp. Đo lại, hoặc ghi “không rõ” + ảnh.</span>'}
 $('go').onclick=go;$('mm').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
 var D=new Date(),ds=D.getFullYear()+('0'+(D.getMonth()+1)).slice(-2)+('0'+D.getDate()).slice(-2);
-var F={kk:['phieu_kiem_ke_'+ds+'.csv','Mã,Tên,Hãng,Vị trí,Số lượng đếm được,Đơn vị,Ngày giờ,Người kiểm,Ảnh (Có/Không),Ghi chú\n'],
+var F={kk:['phieu_kiem_ke_'+ds+'.csv','Mã,Tên,Hãng,Vị trí,Số lượng đếm được,Đơn vị,Mức tin cậy (SƠ BỘ/CHUẨN/RỔ ĐỎ),Ngày giờ,Người kiểm,Ảnh (Có/Không),Ghi chú\n'],
  ng:['vat_tu_ngoai_list_'+ds+'.csv','Tên (đọc trên tem),Hãng,Phi ống (mm),Ren (đo mm),Số lượng,Đơn vị,Vị trí,Ngày giờ,Người kiểm,Ảnh tem (Có/Không),Ghi chú\n'],
  dl:['so_bien_dong_'+ds+'.csv','Ngày giờ,Mã,Vị trí,+/−,Số lượng,Lý do (xuất/nhập),Người ghi,Ghi chú\n']};
 document.querySelector('#p4').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;var f=F[b.getAttribute('data-f')];
