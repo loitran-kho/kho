@@ -273,3 +273,18 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* 24/12: nút nổi (Cẩm nang / Nhật ký) tự ẩn khi cuộn XUỐNG để không che chữ; cuộn lên / về đầu / cuối trang thì hiện lại */
+(function(){
+  var last=window.pageYOffset||0,tk=false;
+  function upd(){
+    var y=window.pageYOffset||0,h=document.documentElement.scrollHeight-window.innerHeight,dn=y>last+8,up=y<last-8;
+    if(y<120||y>h-160||up)document.body.classList.remove('fabh');
+    else if(dn)document.body.classList.add('fabh');
+    if(dn||up)last=y;tk=false;
+  }
+  window.addEventListener('scroll',function(){if(!tk){tk=true;(window.requestAnimationFrame||setTimeout)(upd)}},{passive:true});
+  try{var st=document.createElement('style');
+   st.textContent='#faqb,#nkb{transition:transform .2s ease,opacity .2s ease}body.fabh #faqb,body.fabh #nkb{transform:translateY(120px);opacity:0;pointer-events:none}.mdc{scroll-margin-bottom:120px;margin-bottom:12px}';
+   document.head.appendChild(st)}catch(e){}
+})();
