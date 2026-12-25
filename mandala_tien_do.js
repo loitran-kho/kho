@@ -9,6 +9,8 @@ V.forEach(function(e){var c=e[1],code=e[0];if(!groups[c]){groups[c]={n:0,d:0,cel
  var g=groups[c],k=used[code]||0;g.n++;tot++;if(k){g.d++;done++}g.cells.push([code,k])});
 function key(c){var m=/^F(\d+)\.(\d+)$/.exec(c);return m?(+m[1])*100+(+m[2]):0}
 order.sort(function(a,b){return key(a)-key(b)});
+window.KHO_TIEN_DO={};order.forEach(function(c){window.KHO_TIEN_DO[c]={d:groups[c].d,n:groups[c].n}});
+if(window.MANDALA_REDRAW){try{window.MANDALA_REDRAW()}catch(e){}}
 var pct=tot?(done*100/tot):0;
 var h='<b style="font-size:1.02rem">📊 Tiến độ kiểm kê</b><div class="sub">Toàn kho có <b>'+tot+'</b> ô định khu (box hoặc ô trống). “Đã làm” = ô đã có ít nhất 1 vật tư trong dữ liệu. Ô kiểm xong mà trống thì chưa được ghi nhận.</div>'
  +'<div class="pgBig"><b>'+done+'</b> / '+tot+' ô <span>('+pct.toFixed(1).replace('.',',')+'%)</span></div><div class="pgBar"><i style="width:'+Math.max(pct,done?1:0)+'%"></i></div>'
