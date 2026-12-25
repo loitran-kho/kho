@@ -122,6 +122,13 @@ window.MANDALA_REDRAW=function(){upd()};
 window.MANDALA_API={ovc:function(){return OVC},pick:function(a,c){pick(a,c)},cumOf:cumOf,aisleOf:aisleOf,setQ:function(v){$('q').value=v;upd()},goTo:function(id){goTo(id)},rows:function(){return rows}};
 function upd(){drawMap();drawMand();drawList();drawStats();drawBento()}
 $('q').addEventListener('input',upd);
+function goSearch(){upd();var q=$('q').value.trim(),st=$('qst');try{$('q').blur()}catch(e){}
+ if(!q){st.style.display='none';return}
+ var n=($('rb')&&$('rb').textContent)||'',m=/^KK-?(\d{1,4})$/i.exec(q),kk=m?'KK-'+('0000'+m[1]).slice(-4):'',link=kk?' · <a href="index.html#'+kk+'" style="color:#7dd3fc">Mở thẻ '+kk+' →</a>':'';
+ st.innerHTML='🔎 Tìm “'+q.replace(/[<>&]/g,'')+'”: '+(n?'<b>'+n+'</b> kết quả':'xem danh sách bên dưới')+link+' · <a href="#secRes" id="qgo" style="color:#7dd3fc">xuống Kết quả ↓</a>';st.style.display='block';
+ var r=document.getElementById('secRes');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})}
+$('q').addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13){e.preventDefault();goSearch()}});
+$('bGo').onclick=goSearch;
 /* ---------- giọng nói (nếu trình duyệt hỗ trợ) ---------- */
 (function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;var b=$('bMic');b.hidden=false;b.onclick=function(){try{var r=new SR();r.lang='vi-VN';r.onresult=function(e){$('q').value=e.results[0][0].transcript;upd()};r.start()}catch(x){}}})();
 /* ---------- công cụ ---------- */
