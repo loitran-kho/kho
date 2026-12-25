@@ -117,7 +117,7 @@ label{display:block;font-size:12.5px;font-weight:700;color:#cbd5e1;margin:8px 0 
  <div class="pn"><b>Ý lệnh:</b> <span id="ylenh"></span></div>
 </section>
 </div>
-<script src="pha_le.js"></script><script src="data.js"></script><script src="kho_dvt.js"></script><script src="kho_bosung.js"></script><script src="kho_ten.js"></script><script src="ten_chinh.js"></script><script src="ngoai_quan.js"></script><script src="tai_trong.js"></script><script src="kho_combo.js"></script>
+<script src="pha_le.js"></script><script src="min_max_goi_y.js"></script><script src="data.js"></script><script src="kho_dvt.js"></script><script src="kho_bosung.js"></script><script src="kho_ten.js"></script><script src="ten_chinh.js"></script><script src="ngoai_quan.js"></script><script src="tai_trong.js"></script><script src="kho_combo.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -156,11 +156,15 @@ function card(r,i){var s=stt(r.kk),n=nm(r),a=atk(r.kk),d=def(r.kk);
  +'<div class="nm">'+esc(n.vi)+'</div>'+(n.en?'<div class="en">'+esc(n.en)+'</div>':'')+'<div class="sb">'+esc(n.sub)+'</div>'
  +(r.gc&&/lệch|trùng|thiếu/i.test(r.gc)?'<div class="fx">⚠ '+esc(r.gc.replace(/\s*\|\s*\[NET\].*/,'').slice(0,110))+'…</div>':'')
  +'<div class="sd"><b>ATK '+(a==null?'?':a)+' '+esc(r.dvt||'')+'</b><span class="step" title="Ngưỡng tối thiểu DEF"><button data-d="-1">−</button><b>DEF '+d+'</b><button data-d="1">+</button></span></div>'
- +'<div class="acts"><button class="in" data-a="NHAP">+ Nhập 1</button><button class="out" data-a="XUAT">− Xuất 1</button><button data-a="SOI">🌳 Soi</button></div></div>'}
+ +MMX(r.kk)
+ +'<div class="acts"><button class="in" data-a="NHAP">+ Nhập 1</button><button class="out" data-a="XUAT">− Xuất 1</button><button data-a="SOI">🌳 Soi</button></div>'
+ +'<a class="mu" href="index.html#'+r.kk+'" style="display:block;margin-top:8px;font-size:13px">📋 Mở thẻ vật tư (xem ảnh, vị trí, ghi chú)</a></div>'}
+function MMX(kk){var m=window.KHO_MINMAX&&KHO_MINMAX[kk];if(!m)return '';return '<div class="mu" style="font-size:12px;margin-top:6px" title="Gợi ý tạm của AI, chưa được duyệt">💡 Gợi ý MIN '+m[0]+' · MAX '+m[1]+(m[2]?' (tạm)':' (WMS)')+' <button data-m="'+m[0]+'" style="font-size:12px;padding:2px 8px">Dùng MIN</button></div>'}
 function rG(){var b=$('box').value,rs=ROWS.filter(function(r){return r.vt===b});$('grid').innerHTML=rs.map(card.bind(null)).join('')||'<div class="mu">Box trống.</div>';$('nsel').textContent=Object.keys(SEL).filter(function(k){return SEL[k]}).length}
 $('box').onchange=function(){SEL={};DEAL=false;rG()};
 $('open').onclick=function(e){var bt=$('open');bt.classList.remove('shake');void bt.offsetWidth;bt.classList.add('shake');tone(180,.2,'triangle');var x=e.clientX||innerWidth/2,y=e.clientY||200;setTimeout(function(){DEAL=true;rG();var n=document.querySelectorAll('#grid .yc').length;for(var i=0;i<Math.min(n,12);i++)(function(i){setTimeout(function(){tone(660+i*45,.09)},i*70)})(i);confetti(x,y,28);$('grid').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})},RM?0:450)};
 $('grid').onclick=function(e){var c=e.target.closest('.yc');if(!c)return;var kk=c.dataset.kk,b=e.target.closest('button');
+ if(b&&b.dataset.m){DEF[kk]=parseInt(b.dataset.m,10);sv('tb_def_v1',DEF);DEAL=false;rG();return}
  if(b&&b.dataset.d){DEF[kk]=Math.max(0,def(kk)+parseInt(b.dataset.d,10));sv('tb_def_v1',DEF);DEAL=false;rG();return}
  if(b&&b.dataset.a==='SOI'){focus(kk);return}
  if(b&&b.dataset.a){addEv(kk,b.dataset.a,1,'(thẻ bài)','nhập/xuất nhanh');DEAL=false;rG();tone(b.dataset.a==='NHAP'?880:330,.12);return}
@@ -243,5 +247,7 @@ function sky(){var el=$('sky');if(el.dataset.done)return;var W=el.clientWidth||3
   var dt=new Date(m.t*1000),ds=dt.getDate()+'/'+(dt.getMonth()+1)+'/'+dt.getFullYear(),cl=getComputedStyle(o).getPropertyValue('--oc').trim()||'#fbbf24';
   PL.iris({color:cl,badge:'TIỂU VŨ TRỤ',title:m.n,kicker:'CÓ TỪ '+ds,summary:m.d,sats:m.s||[],stats:[[(m.s||[]).length,'Nhân'],[ds,'Ra đời']],main:m.tab?{label:'Mở trong trang này',fn:function(){showTab(m.tab)}}:{label:'Mở '+m.n,go:m.go}})}}
 sky();
+/* mở thẳng theo #KK-xxxx (từ thẻ vật tư bấm sang) */
+(function(){var m=/^#(KK-\d+)/.exec(location.hash);if(!m||!BY[m[1]])return;var r=BY[m[1]];$('box').value=r.vt;if($('box').value!==r.vt)return;SEL={};SEL[r.kk]=true;rG();showTab(TABS[1][0]);var c=document.querySelector('#grid .yc[data-kk="'+r.kk+'"]');if(c)c.scrollIntoView({block:'center'})})();
 })();
 </script></body></html>
