@@ -1,0 +1,27 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Có gì mới · Test nhanh</title><script src="kho_version.js"></script>
+<style>
+:root{--bg:#0b1020;--pn:#141b33;--ln:#26325a;--tx:#e8ecff;--mu:#9aa6d6;--ac:#5eead4;--rd:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,system-ui,sans-serif;padding:12px 14px 40px}
+h1{font-size:20px;margin:6px 0}.sub{color:var(--mu);font-size:13px}
+.c{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px;margin:10px 0}
+.c h2{font-size:15px;margin:0 0 4px}.pr{color:var(--ac)}ol{margin:6px 0;padding-left:20px}
+.go{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:var(--ac);color:var(--bg);font-weight:700;text-decoration:none;margin:8px 0}
+.st{display:flex;gap:6px}.st button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--ln);background:transparent;color:var(--mu);font-size:13px}
+.st button.on[data-v=ok]{background:#14532d;color:#fff;border-color:#22c55e}.st button.on[data-v=loi]{background:#5b1a1a;color:#fff;border-color:var(--rd)}.st button.on[data-v=chua]{border-color:var(--ac);color:var(--ac)}
+.tip{border:1px dashed var(--ln);border-radius:12px;padding:10px;font-size:13px;color:var(--mu)}
+</style></head><body>
+<h1>🧪 Có gì mới · Test nhanh</h1>
+<p class="sub">Sau mỗi lần merge: bấm "Mở đúng chỗ" → làm 3 bước → so kết quả → đánh dấu.</p>
+<div class="tip">Mẹo: mở xong bấm <b>Cmd+Shift+R</b> (Mac) để bỏ cache; iPhone thì đóng hẳn tab rồi mở lại. Lỗi thì chụp màn hình gửi Claude kèm link. Trạng thái chỉ lưu trên máy này.</div>
+<div id="l"></div>
+<script src="kiem_tra_cap_nhat_data.js"></script>
+<script>
+var K='ktcn_st';function ld(){try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}}
+function sv(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function draw(){var S=ld(),h='';(window.KTCN||[]).forEach(function(x){var v=S[x.pr]||'chua';
+h+='<div class="c"><h2><span class="pr">#'+x.pr+'</span> · '+esc(x.t)+' <span class="sub">'+esc(x.d)+'</span></h2><ol>'+x.s.map(function(s){return'<li>'+esc(s)+'</li>'}).join('')+'</ol><div class="sub">Mong đợi: '+esc(x.e)+'</div><a class="go" href="'+esc(x.u)+'">Mở đúng chỗ →</a><div class="st">'+[['chua','Chưa test'],['ok','✅ OK'],['loi','❌ Lỗi']].map(function(b){return'<button data-p="'+x.pr+'" data-v="'+b[0]+'" class="'+(v===b[0]?'on':'')+'">'+b[1]+'</button>'}).join('')+'</div></div>'});
+document.getElementById('l').innerHTML=h;var bs=document.querySelectorAll('.st button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){var S=ld();S[this.getAttribute('data-p')]=this.getAttribute('data-v');sv(S);draw()}}
+draw();
+</script></body></html>
