@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sơ đồ dự án STELLA</title>
+<script src="kho_version.js"></script>
+<style>
+:root{--bg:#0b1020;--pn:#141b33;--ln:#26325a;--tx:#e8ecff;--mu:#9aa6d6;--ac:#5eead4;--rd:#ff6b6b;--vi:#c4a1ff;--ye:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:12px 14px 40px}
+h1{font-size:20px;margin:6px 0 2px}h2{font-size:16px;margin:0 0 6px}
+.sub{color:var(--mu);font-size:13px;margin:0 0 10px}
+.tabs{display:flex;gap:8px;margin:10px 0}
+.tabs button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--pn);color:var(--tx);font-size:15px;font-weight:600}
+.tabs button.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.tabs button.b.on{border-color:var(--vi);box-shadow:0 0 0 1px var(--vi) inset}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px;margin:10px 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.flow span.s{background:#1b2547;border:1px solid var(--ln);border-radius:8px;padding:3px 8px}
+.flow i{color:var(--mu);font-style:normal}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.filters button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--mu);font-size:13px}
+.filters button.on{color:var(--bg);background:var(--ac);border-color:var(--ac)}
+.lay{margin:10px 0}.lay h3{font-size:13px;color:var(--mu);margin:0 0 6px;letter-spacing:.04em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.nd{min-height:40px;padding:4px 10px;border-radius:10px;border:1px solid var(--ln);background:#1b2547;color:var(--tx);font-size:13px;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.nd.crit{border-color:var(--rd)}
+.nd.sel{outline:2px solid var(--ac)}
+.nd.rel{background:#16423f;border-color:var(--ac)}
+.nd.dim{opacity:.35}
+#det{position:sticky;bottom:8px;background:#0f1730;border:1px solid var(--ac);border-radius:14px;padding:12px;margin-top:12px;display:none}
+#det.show{display:block}
+#det h2 code{color:var(--ac)}
+.k{color:var(--mu);font-size:12px}
+.tag{display:inline-block;border-radius:6px;padding:0 6px;font-size:12px;margin-right:4px;border:1px solid var(--ln)}
+.tag.r{border-color:var(--rd);color:var(--rd)}
+.ban{border:2px dashed var(--vi);background:#1d1540;border-radius:14px;padding:12px;margin:10px 0;font-weight:600;color:#e4d6ff}
+.mod{border-left:3px solid var(--vi);padding:6px 10px;margin:8px 0;background:#18123a;border-radius:0 10px 10px 0}
+.mod b{display:block}.mod small{color:var(--mu)}
+.st{font-size:12px;border-radius:6px;padding:0 6px;margin-left:6px;border:1px solid}
+.st.have{color:var(--ac);border-color:var(--ac)}.st.part{color:var(--ye);border-color:var(--ye)}.st.idea{color:var(--vi);border-color:var(--vi)}
+a{color:var(--ac)}
+.foot{color:var(--mu);font-size:12px;margin-top:18px}
+[hidden]{display:none!important}
+</style></head><body>
+<h1>🗺️ Sơ đồ dự án STELLA</h1>
+<p class="sub">Hai bản đồ: <b>Hiện tại</b> (đọc từ repo thật) và <b>Song song</b> (giả tưởng, do AI vẽ).</p>
+<div class="tabs"><button id="tA" class="on">🗺️ Hiện tại (thật)</button><button id="tB" class="b">🌌 Song song (giả tưởng)</button></div>
+
+<section id="A">
+ <div class="card"><h2>Luồng chính</h2>
+  <div class="flow"><span class="s">data.js + kho_bosung.js</span><i>→</i><span class="s">mandala_kho.js (upd())</span><i>→</i><span class="s">mandala_tien_do / tram_hd</span><i>→</i><span class="s">màn hình</span></div>
+  <p class="sub" style="margin-top:8px">Bấm 1 ô bên dưới để xem file đó nối với file nào. Viền đỏ = hàm/file trọng yếu: sửa là vỡ nhiều chỗ.</p></div>
+ <div class="filters" id="fl"></div>
+ <div id="lays"></div>
+ <div id="det"></div>
+ <div class="card"><h2>Cách vẽ bản đồ này (trung thực)</h2>
+  <p class="sub">• Nối <b>HTML → JS</b>: đọc đúng thẻ <code>&lt;script src&gt;</code> trong từng trang.<br>• Nối <b>JS → JS</b>: đọc biến <code>window.*</code> (Graphify không thấy phần này).<br>• Graphify: <span id="gs"></span>, chỉ thấy hàm gọi hàm <i>trong cùng 1 file</i>.<br>• Chỉ vẽ 29 file chính trong tổng 156 file; file nào có trong sơ đồ đều có thật trong repo.</p></div>
+</section>
+
+<section id="B" hidden>
+ <div class="ban">🌌 GIẢ TƯỞNG / MÔ PHỎNG — KHÔNG PHẢI DỮ LIỆU THẬT. Đây là bản thiết kế tương lai do AI vẽ để mình nhìn hướng đi. Chưa có gì ở đây ghi vào WMS hay Google Sheet. Mọi đề xuất đều "CHỜ DUYỆT".</div>
+ <div id="bl"></div>
+ <div class="card"><h2>Nguyên tắc vàng của bản song song</h2>
+  <p class="sub">1) Chỉ đề xuất, người duyệt rồi mới ghi. 2) Cùng một mã định danh nối mọi tầng (KK, SKU, mã máy, số phiếu). 3) Làm cuốn chiếu, mỗi bước có sản phẩm cụ thể. 4) Thiếu dữ liệu thì để trống/"chưa rõ", không bịa.</p></div>
+</section>
+<p class="foot">Sơ đồ chụp từ bản <span id="cm"></span> ngày <span id="dt"></span> · <a href="mandala_kho.html">Mandala</a> · <a href="index.html">Tra cứu</a></p>
+<script>
+var D={"layers": [["du", "Dữ liệu"], ["trang", "Trang (HTML)"], ["mandala", "Lõi Mandala"], ["chung", "Dùng chung"], ["tra", "Tra cứu & thẻ"]], "nodes": [{"id": "data.js", "l": "du", "d": "136 dòng vật tư gốc → window.KHO_DATA.rows. 62 trang nạp.", "c": 0, "u": 62, "x": ["KHO_DATA"]}, {"id": "kho_bosung.js", "l": "du", "d": "Lớp bổ sung chồng lên data.js → gộp thành 454 mã KK. Chỉ chồng lớp, không sửa gốc.", "c": 0, "u": 60, "x": ["KHO_BOSUNG", "KHO_PATCH_LOG"]}, {"id": "vi_tri.js", "l": "du", "d": "Danh sách 1.562 ô kệ → window.KHO_VITRI.", "c": 0, "u": 6, "x": ["KHO_VITRI"]}, {"id": "tai_trong.js", "l": "du", "d": "Tính tải trọng từng ô → window.TT.", "c": 0, "u": 21, "x": ["TT"]}, {"id": "xuat_kho_data.js", "l": "du", "d": "Số xuất kho cũ từ WMS. Mới khớp 2/454 KK nên chưa đủ để tính MIN/MAX thật.", "c": 0, "u": 2, "x": ["XUAT_KHO_DATA"]}, {"id": "kho_box_v5.js", "l": "du", "d": "Hộp/ngăn của kho → window.WAREHOUSE_DATA (dùng cho Mandala & 3D).", "c": 0, "u": 8, "x": ["WAREHOUSE_DATA"]}, {"id": "min_max_goi_y.js", "l": "du", "d": "MIN/MAX tạm (AI gợi ý, chưa duyệt) cho 454 KK → window.KHO_MINMAX.", "c": 0, "u": 1, "x": ["KHO_MINMAX"]}, {"id": "anh_don.js", "l": "du", "d": "Bảng ảnh đơn → img/don/KK-xxxx.jpg.", "c": 0, "u": 1, "x": ["ANH_DON"]}, {"id": "kho_geo.js", "l": "du", "d": "Hình học kho (tọa độ, hành lang) → window.KG. Dùng cho chỉ đường & 3D.", "c": 0, "u": 21, "x": ["KG"]}, {"id": "trong_luong.js", "l": "du", "d": "Trọng lượng/ghi đè tải → TT_CAM, TT_OVR.", "c": 0, "u": 18, "x": ["TT_CAM", "TT_OVR"]}, {"id": "mandala_kho.html", "l": "trang", "d": "Trang Mandala: bản đồ đổ nước, danh sách, Trạm Hành Động. Nạp 13 script theo thứ tự cố định.", "c": 0, "u": 0, "x": []}, {"id": "index.html", "l": "trang", "d": "Trang Tra cứu chính. Nạp 39 script rời (nhiều nhất kho).", "c": 0, "u": 0, "x": []}, {"id": "the_bai_gia_pha_nhap.html", "l": "trang", "d": "Thẻ Bài / Gia Phả (bản nháp) + gợi ý MIN/MAX.", "c": 0, "u": 0, "x": []}, {"id": "tim_duong.html", "l": "trang", "d": "Chỉ đường đến ô (tim_duong.html#go=ô).", "c": 0, "u": 0, "x": []}, {"id": "kho_3D_three.html", "l": "trang", "d": "Kho 3D (three.js), mở bằng #to=ô.", "c": 0, "u": 0, "x": []}, {"id": "spaceship_mode.html", "l": "trang", "d": "Chế độ phi thuyền (khám phá kho).", "c": 0, "u": 0, "x": []}, {"id": "may_moc_nhap.html", "l": "trang", "d": "Máy móc ↔ vật tư (bản nháp).", "c": 0, "u": 0, "x": []}, {"id": "danh_gia_tang.html", "l": "trang", "d": "Đánh giá tầng kệ.", "c": 0, "u": 0, "x": []}, {"id": "mandala_kho.js", "l": "mandala", "d": "LÕI: gom dòng theo cụm, vẽ bản đồ/danh sách/thống kê. upd() là trái tim (gọi 5 hàm vẽ, 14 chỗ gọi). Phơi MANDALA_API, MANDALA_REDRAW.", "c": 1, "u": 1, "x": ["MANDALA_API", "MANDALA_OVER", "MANDALA_REDRAW", "MANDALA_ROWS"]}, {"id": "mandala_tien_do.js", "l": "mandala", "d": "Bảng 📊 Tiến độ kiểm kê + lớp bản đồ \"Tiến độ ô\" → window.KHO_TIEN_DO.", "c": 0, "u": 1, "x": ["KHO_TIEN_DO"]}, {"id": "mandala_tram_hd.js", "l": "mandala", "d": "🚨 Trạm Hành Động: ô quá tải, việc nên làm tiếp, Hồ sơ nhanh. Đọc lõi qua MANDALA_API.", "c": 0, "u": 1, "x": ["MANDALA_REDRAW"]}, {"id": "mandala_hom_nay.js", "l": "mandala", "d": "Khối \"Hôm nay\" của Mandala.", "c": 0, "u": 1, "x": []}, {"id": "giong_noi.js", "l": "chung", "d": "Mô-đun giọng nói dùng chung (attach) → KHO_GIONG_NOI. Mandala đang viết giọng nói riêng → nên gộp lại.", "c": 0, "u": 2, "x": ["KHO_GIONG_NOI"]}, {"id": "kho_version.js", "l": "chung", "d": "Dấu phiên bản → KHO_VER. Mỗi PR chỉ sửa dòng V. 22 trang nạp.", "c": 0, "u": 22, "x": ["KHO_VER"]}, {"id": "onboarding_tour.js", "l": "chung", "d": "Hướng dẫn lần đầu → KHO_TOUR. 26 trang nạp.", "c": 0, "u": 26, "x": ["KHO_TOUR", "KHO_TOUR_AUTO"]}, {"id": "tim_nang_cap.js", "l": "tra", "d": "Tìm kiếm nâng cấp → KHO_SEARCH (có fold() bỏ dấu riêng).", "c": 0, "u": 2, "x": ["KHO_SEARCH"]}, {"id": "trai_nghiem.js", "l": "tra", "d": "Thẻ chi tiết + thư viện ảnh 3 ô (Món+TEM / Toàn cảnh ô / Nhãn hãng).", "c": 0, "u": 1, "x": []}, {"id": "npc_vu_tru.js", "l": "chung", "d": "NPC chào/hướng dẫn → NPC_VU_TRU. Nói \"bạn\".", "c": 0, "u": 2, "x": ["NPC_VU_TRU", "__NPC_VU_TRU"]}, {"id": "huong_dan_spotlight.js", "l": "chung", "d": "Spotlight hướng dẫn → KHO_LOL.", "c": 0, "u": 2, "x": ["KHO_LOL"]}], "edges": [["danh_gia_tang.html", "data.js"], ["danh_gia_tang.html", "kho_bosung.js"], ["danh_gia_tang.html", "trong_luong.js"], ["danh_gia_tang.html", "tai_trong.js"], ["danh_gia_tang.html", "kho_geo.js"], ["danh_gia_tang.html", "kho_box_v5.js"], ["danh_gia_tang.html", "kho_version.js"], ["danh_gia_tang.html", "onboarding_tour.js"], ["tim_duong.html", "data.js"], ["tim_duong.html", "kho_geo.js"], ["tim_duong.html", "onboarding_tour.js"], ["kho_3D_three.html", "data.js"], ["kho_3D_three.html", "kho_bosung.js"], ["kho_3D_three.html", "kho_geo.js"], ["kho_3D_three.html", "kho_box_v5.js"], ["kho_3D_three.html", "kho_version.js"], ["kho_3D_three.html", "onboarding_tour.js"], ["spaceship_mode.html", "data.js"], ["spaceship_mode.html", "kho_bosung.js"], ["spaceship_mode.html", "kho_geo.js"], ["spaceship_mode.html", "trong_luong.js"], ["spaceship_mode.html", "tai_trong.js"], ["spaceship_mode.html", "kho_version.js"], ["spaceship_mode.html", "vi_tri.js"], ["spaceship_mode.html", "onboarding_tour.js"], ["mandala_kho.html", "data.js"], ["mandala_kho.html", "kho_bosung.js"], ["mandala_kho.html", "kho_box_v5.js"], ["mandala_kho.html", "tai_trong.js"], ["mandala_kho.html", "xuat_kho_data.js"], ["mandala_kho.html", "kho_version.js"], ["mandala_kho.html", "mandala_kho.js"], ["mandala_kho.html", "vi_tri.js"], ["mandala_kho.html", "mandala_tien_do.js"], ["mandala_kho.html", "mandala_tram_hd.js"], ["mandala_kho.html", "mandala_hom_nay.js"], ["mandala_kho.html", "huong_dan_spotlight.js"], ["mandala_kho.html", "npc_vu_tru.js"], ["the_bai_gia_pha_nhap.html", "min_max_goi_y.js"], ["the_bai_gia_pha_nhap.html", "data.js"], ["the_bai_gia_pha_nhap.html", "kho_bosung.js"], ["the_bai_gia_pha_nhap.html", "tai_trong.js"], ["index.html", "data.js"], ["index.html", "kho_bosung.js"], ["index.html", "vi_tri.js"], ["index.html", "tai_trong.js"], ["index.html", "trong_luong.js"], ["index.html", "giong_noi.js"], ["index.html", "anh_don.js"], ["index.html", "onboarding_tour.js"], ["index.html", "tim_nang_cap.js"], ["index.html", "trai_nghiem.js"], ["index.html", "npc_vu_tru.js"], ["index.html", "huong_dan_spotlight.js"], ["may_moc_nhap.html", "data.js"], ["may_moc_nhap.html", "kho_bosung.js"], ["mandala_tien_do.js", "mandala_kho.js", "MANDALA_REDRAW"], ["mandala_tram_hd.js", "mandala_kho.js", "MANDALA_API"], ["mandala_tram_hd.js", "vi_tri.js", "KHO_VITRI"], ["mandala_kho.js", "data.js", "KHO_DATA"], ["mandala_kho.js", "tai_trong.js", "TT"], ["the_bai_gia_pha_nhap.html", "min_max_goi_y.js", "KHO_MINMAX"], ["mandala_tien_do.js", "vi_tri.js", "KHO_VITRI"], ["mandala_tram_hd.js", "mandala_tien_do.js", "KHO_TIEN_DO"], ["mandala_kho.js", "mandala_tien_do.js", "KHO_TIEN_DO"]], "commit": "e62430d", "date": "26/12/2026", "tot": {"html": 86, "js": 70, "nodes": 403, "edges": 662, "kk": 454, "o": 1562}};
+var B=[{"t": "Tầng 1 · Vật lý (Digital Twin)", "m": [{"n": "Kho 3D sống", "s": "part", "d": "Ô vừa xuất/nhập đổi màu, đổi mực nước gần thời gian thực.", "f": "kho_3D_three.html"}, {"n": "Bản đồ đổ nước + tải trọng", "s": "have", "d": "Mực nước từng ô theo % tải; ô vượt tải nổi bật.", "f": "mandala_kho.html"}, {"n": "Chỉ đường tới ô", "s": "have", "d": "Từ cửa O(0,0) qua hành lang đến ô cần lấy.", "f": "tim_duong.html"}]}, {"t": "Tầng 2 · Vật tư", "m": [{"n": "Thẻ vật tư đủ 3 ảnh", "s": "part", "d": "Món+TEM / Toàn cảnh ô / Nhãn hãng-lô; trạng thái Mới/Cũ.", "f": "trai_nghiem.js"}, {"n": "MIN/MAX theo dữ liệu thật", "s": "part", "d": "Hiện là quy tắc tạm. Cần xuất 12 tháng + thời gian chờ hàng từ WMS.", "f": "min_max_goi_y.js"}, {"n": "Mã KK ↔ SKU ↔ lô", "s": "have", "d": "454 mã KK bất biến, khai tử thay vì xóa.", "f": "data.js + kho_bosung.js"}]}, {"t": "Tầng 3 · Thiết bị", "m": [{"n": "Cây gia phả máy → cụm → vật tư (BOM)", "s": "part", "d": "Bấm 1 máy thấy ngay vật tư tiêu hao, vị trí kệ, tồn.", "f": "may_moc_nhap.html"}, {"n": "Lịch bảo trì → dự trù tự động", "s": "idea", "d": "Từ lịch bảo trì sinh gợi ý phiếu dự trù (chờ duyệt)."}]}, {"t": "Tầng 4 · Giao dịch", "m": [{"n": "Dự trù → Nhập → Xuất → Chuyển → Kiểm kê", "s": "idea", "d": "Mỗi bước có mã phiếu, có dấu vết. Tầng thiếu dữ liệu nhất hiện nay."}, {"n": "Thanh lý / Hủy vật tư", "s": "idea", "d": "Trạng thái rõ ràng, có người duyệt."}, {"n": "Kiểm kê cuốn chiếu", "s": "part", "d": "Đã đo tiến độ ô (32/1562).", "f": "mandala_tien_do.js"}]}, {"t": "Tầng 5 · Tri thức & AI", "m": [{"n": "Trạm Mô Phỏng What-If", "s": "idea", "d": "Thử dời đồ trên kịch bản, xem % tải trước/sau. Không ghi đè dữ liệu thật. Nhãn: MÔ PHỎNG – CHỜ DUYỆT."}, {"n": "Lộ trình lấy đồ tối ưu", "s": "idea", "d": "Chọn vài KK, tự xếp thứ tự đi ngắn nhất từ cửa."}, {"n": "Nhiệm vụ hôm nay", "s": "part", "d": "Đã có 'việc nên làm tiếp' (ô kế tiếp cần kiểm).", "f": "mandala_tram_hd.js"}, {"n": "Auto-Kaizen", "s": "idea", "d": "Quét lỗi dữ liệu, sinh CSV nháp để người duyệt."}, {"n": "Trợ lý ảo cho thợ", "s": "idea", "d": "Nói tên máy/vật tư → ra vị trí, tồn, có sẵn hay phải đặt. Giọng nói dùng chung.", "f": "giong_noi.js"}]}];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+var sel=null,flt='all';
+function nodeById(i){for(var k=0;k<D.nodes.length;k++)if(D.nodes[k].id===i)return D.nodes[k]}
+function rel(i){var r={};D.edges.forEach(function(e){if(e[0]===i)r[e[1]]=1;if(e[1]===i)r[e[0]]=1});return r}
+function draw(){
+  var R=sel?rel(sel):{},h='';
+  D.layers.forEach(function(L){
+    if(flt!=='all'&&flt!==L[0])return;
+    var c='';
+    D.nodes.forEach(function(n){if(n.l!==L[0])return;
+      var cl='nd'+(n.c?' crit':'')+(sel===n.id?' sel':'')+(sel&&R[n.id]?' rel':'')+(sel&&sel!==n.id&&!R[n.id]?' dim':'');
+      c+='<button class="'+cl+'" data-id="'+esc(n.id)+'">'+esc(n.id)+(n.c?' ⚠':'')+'</button>'});
+    h+='<div class="lay"><h3>'+esc(L[1])+'</h3><div class="chips">'+c+'</div></div>'});
+  $('lays').innerHTML=h;
+  var bs=$('lays').getElementsByTagName('button');
+  for(var i=0;i<bs.length;i++)bs[i].onclick=function(){var id=this.getAttribute('data-id');sel=(sel===id)?null:id;draw();det()};
+}
+function det(){
+  var d=$('det');if(!sel){d.className='';d.innerHTML='';return}
+  var n=nodeById(sel),ins=[],outs=[];
+  D.edges.forEach(function(e){
+    if(e[0]===sel)outs.push(e[1]+(e[2]?' ('+e[2]+')':''));
+    if(e[1]===sel)ins.push(e[0]+(e[2]?' ('+e[2]+')':''))});
+  var isH=/\.html$/.test(sel);
+  var h='<h2><code>'+esc(sel)+'</code>'+(n.c?' <span class="tag r">trọng yếu</span>':'')+'</h2><p>'+esc(n.d)+'</p>';
+  if(isH&&outs.length)h+='<p class="k">Nạp (trong 29 file chính của sơ đồ):</p><p>'+esc(outs.join(', '))+'</p>';
+  if(!isH&&n.u)h+='<p class="k">Được '+n.u+' trang HTML nạp (đếm trên cả repo).</p>';
+  if(!isH&&ins.length)h+='<p class="k">Trong sơ đồ, được dùng bởi:</p><p>'+esc(ins.join(', '))+'</p>';
+  if(!isH&&outs.length)h+='<p class="k">Đọc dữ liệu/hàm từ:</p><p>'+esc(outs.join(', '))+'</p>';
+  if(n.x&&n.x.length)h+='<p class="k">Phơi ra (window.*): '+esc(n.x.join(', '))+'</p>';
+  d.innerHTML=h;d.className='show';
+}
+function filters(){
+  var h='<button data-f="all" class="on">Tất cả</button>';
+  D.layers.forEach(function(L){h+='<button data-f="'+L[0]+'">'+esc(L[1])+'</button>'});
+  $('fl').innerHTML=h;
+  var bs=$('fl').getElementsByTagName('button');
+  for(var i=0;i<bs.length;i++)bs[i].onclick=function(){flt=this.getAttribute('data-f');for(var j=0;j<bs.length;j++)bs[j].className=bs[j]===this?'on':'';draw()};
+}
+function bmap(){
+  var T={have:'đã có thật',part:'có mầm',idea:'ý tưởng'},h='';
+  B.forEach(function(L){
+    h+='<div class="card"><h2>'+esc(L.t)+'</h2>';
+    L.m.forEach(function(m){
+      h+='<div class="mod"><b>'+esc(m.n)+'<span class="st '+m.s+'">'+T[m.s]+'</span></b><small>'+esc(m.d)+'</small>'+(m.f?'<br><small>Mầm hiện có: <code>'+esc(m.f)+'</code></small>':'')+'</div>'});
+    h+='</div>'});
+  $('bl').innerHTML=h;
+}
+function tab(b){$('A').hidden=b;$('B').hidden=!b;$('tA').className=b?'':'on';$('tB').className=b?'b on':'b'}
+$('tA').onclick=function(){tab(false)};$('tB').onclick=function(){tab(true)};
+$('cm').textContent=D.commit;$('dt').textContent=D.date;
+$('gs').textContent=D.tot.nodes+' nút, '+D.tot.edges+' cạnh';
+filters();draw();bmap();
+if(location.hash==='#giatuong')tab(true);
+</script></body></html>
