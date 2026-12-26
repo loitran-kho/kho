@@ -1,5 +1,7 @@
 /* Danh sách PR vừa merge → link test thẳng. Thêm dòng MỚI Ở ĐẦU mỗi lần giao bản. Không chứa tên người/giá/PO. */
 window.KTCN=[
+{pr:102,d:'27/12',t:'Nút 🧪 Có gì mới ở trang chủ + Mandala',u:'index.html',s:['Mở link','Nhìn góc dưới bên trái: nút 🧪 Có gì mới','Bấm nút → mở trang Có gì mới'],e:'Nút hiện, không che nút ❓ bên phải. Mandala: hàng nút đầu trang có 🧪 và 🗺️'},
+{pr:101,d:'26/12',t:'Trang 🧪 Có gì mới',u:'kiem_tra_cap_nhat.html',s:['Mở link','Bấm ✅ OK ở 1 thẻ','Tải lại trang'],e:'Dấu OK vẫn còn (lưu trên máy này)'},
 {pr:100,d:'26/12',t:'Sơ đồ dự án (thật + giả tưởng)',u:'so_do_du_an.html',s:['Mở link','Bấm file mandala_kho.js → các file nối sáng lên','Bấm tab 🌌 Song song → thấy banner GIẢ TƯỞNG'],e:'2 tab chạy, không tràn ngang trên iPhone'},
 {pr:99,d:'26/12',t:'Mandala: Enter / nút Tìm / giọng nói',u:'mandala_kho.html',s:['Gõ "dau noi khi nen"','Bấm Enter (hoặc 🔎 Tìm)','Nhìn dòng trạng thái dưới ô tìm'],e:'Hiện "N dòng kết quả", trang tự cuộn xuống danh sách. Mic: nói "đầu nối khí nén". Safari iPhone có thể không có mic → dùng 🎤 bàn phím.'},
 {pr:98,d:'26/12',t:'🚨 Trạm Hành Động (Mandala)',u:'mandala_kho.html',s:['Nhìn cột trái, dưới bản đồ nhỏ','Bấm 🧭 Chỉ đường ở 1 ô quá tải','Bấm 👁 Xem nhanh ở 1 dòng kết quả'],e:'Thẻ ô quá tải + "Việc nên làm tiếp" + hồ sơ nhanh'},
