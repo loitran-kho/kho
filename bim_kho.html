@@ -1,0 +1,82 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BIM Kho · Bản vẽ số (chỉ xem)</title>
+<script src="kho_version.js"></script>
+<style>
+:root{--bg:#0b1020;--pn:#141b33;--ln:#26325a;--tx:#e8ecff;--mu:#9aa6d6;--ac:#5eead4;--rd:#ff6b6b;--am:#fbbf24;--gr:#34d399;--bl:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;padding:10px 12px 40px}
+h1{font-size:19px;margin:4px 0}h2{font-size:15px;margin:0 0 6px}.sub{color:var(--mu);font-size:13px}
+.ban{border:1px solid var(--ac);background:#0f2a2c;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:10px;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row button,.row select,.row label{min-height:40px;border-radius:10px;border:1px solid var(--ln);background:#1b2547;color:var(--tx);padding:0 10px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.row button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.cc{border:1px solid var(--ln);background:#101831;border-radius:10px;padding:6px 8px;text-align:left;color:var(--tx);font-size:12px;min-width:0}
+.cc.sel{outline:2px solid var(--ac)}.cc b{font-size:14px}
+.bar{height:5px;border-radius:3px;background:#243058;margin:4px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.tg{margin:6px 0}.tg .lb{font-size:12px;color:var(--mu);margin-bottom:2px}
+.cl{display:flex;flex-wrap:wrap;gap:3px}
+.c{width:18px;height:18px;border-radius:4px;border:1px solid #3a4a80;background:#1a2342;padding:0}
+.c.sel{outline:2px solid #fff}
+.s-trong{background:#1a2342}.s-chua{background:#2a4a8a;border-color:var(--bl)}.s-ok{background:#146c4f;border-color:var(--gr)}
+.s-warn{background:#9a7210;border-color:var(--am)}.s-estover{background:#8a5a1c;border-color:#f59e0b;border-style:dashed}.s-over{background:#a82a2a;border-color:var(--rd)}
+.leg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--mu);margin:6px 0}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #3a4a80;vertical-align:-2px;margin-right:3px}
+#pp{border-color:var(--ac)}table{width:100%;border-collapse:collapse;font-size:13px}td{padding:4px 0;border-bottom:1px solid #26325a;vertical-align:top}td:first-child{color:var(--mu);width:38%}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:0 6px;border:1px solid var(--ln);margin-left:4px}.tag.g{color:var(--am);border-color:var(--am)}.tag.m{color:var(--bl);border-color:var(--bl)}
+a{color:var(--ac)}.lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lk a{min-height:40px;display:inline-flex;align-items:center;padding:0 10px;border:1px solid var(--ln);border-radius:10px;text-decoration:none;font-size:13px}
+[hidden]{display:none!important}
+</style></head><body>
+<h1>🏗️ BIM Kho · Bản vẽ số <span class="tag m">CHỈ XEM</span></h1>
+<div class="ban"><b>DỮ LIỆU THẬT từ repo</b> (vi_tri.js, data.js, kho_bosung.js, tai_trong.js). Trang này <b>không ghi</b> gì vào WMS/Sheet. Số kg là <b>ƯỚC</b> theo <code>tai_trong.js</code>; sức chịu tải kệ là <b>GIẢ ĐỊNH</b> chờ đối chiếu tem/catalog. Ô chưa kiểm kê thì để trống, không đoán.</div>
+<div class="sub" id="st"></div>
+<div class="card"><h2>Các cụm kệ</h2><div class="ov" id="ov"></div></div>
+<div class="card"><div class="row" id="ctl"></div><div class="leg" id="leg"></div><div id="elev"></div></div>
+<div class="card" id="pp"><h2>Thuộc tính ô</h2><div id="pb" class="sub">Chạm 1 ô vuông để xem.</div></div>
+<div class="sub">Bước sau (chưa làm): bộ xếp chỗ / What-If (PR-B), lớp phủ trên Mandala + CSV vá nháp (PR-C). · <a href="so_do_du_an.html#giatuong">Sơ đồ dự án</a> · <a href="kiem_tra_cap_nhat.html">🧪 Có gì mới</a></div>
+<script src="data.js"></script><script src="kho_bosung.js"></script><script src="vi_tri.js"></script><script src="trong_luong.js"></script><script src="tai_trong.js"></script><script src="twin_kho.js"></script>
+<script>
+var T=window.KHO_TWIN,S={cl:T.order[0],tang:0,mode:'tai',only:false,sel:null};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var NAME={trong:'Trống / chưa kiểm kê',chua:'Có hàng, chưa ước được kg',ok:'Ổn (có căn cứ)',warn:'Sắp đầy (≥80%)',estover:'Ước tính nặng (cân thử)',over:'Quá tải (số có căn cứ)'};
+function head(){var s=T.stats;$('st').textContent=s.slots+' ô · '+s.occ+' ô đã có dữ liệu ('+(100*s.occ/s.slots).toFixed(1)+'%) · '+s.kk+' mã KK · '+s.over+' ô quá tải có căn cứ · '+s.est+' ô chỉ ước nặng'}
+function overview(){var h='';T.order.forEach(function(id){var k=T.clusters[id],p=k.slots?100*k.occ/k.slots:0;
+ h+='<button class="cc'+(S.cl===id?' sel':'')+'" data-c="'+id+'"><b>'+id+'</b><div class="bar"><i style="width:'+p+'%"></i></div>'+k.occ+'/'+k.slots+' ô'+(k.over?' · <span style="color:#ff6b6b">⚖️'+k.over+'</span>':'')+'</button>'});
+ $('ov').innerHTML=h;var b=$('ov').children;for(var i=0;i<b.length;i++)b[i].onclick=function(){S.cl=this.getAttribute('data-c');S.tang=0;S.sel=null;draw()}}
+function ctl(){var tg=T.tangOf(S.cl),h='<select id="stang"><option value="0">Mọi tầng</option>';
+ tg.forEach(function(t){h+='<option value="'+t+'"'+(S.tang===t?' selected':'')+'>Tầng '+t+'</option>'});h+='</select>';
+ [['tai','Theo tải'],['co','Có hàng/trống']].forEach(function(m){h+='<button data-m="'+m[0]+'" class="'+(S.mode===m[0]?'on':'')+'">'+m[1]+'</button>'});
+ h+='<label><input type="checkbox" id="only"'+(S.only?' checked':'')+'> Chỉ ô có hàng</label>';
+ $('ctl').innerHTML='<b>'+S.cl+'</b>'+h;
+ $('stang').onchange=function(){S.tang=+this.value;draw()};$('only').onchange=function(){S.only=this.checked;draw()};
+ var b=$('ctl').getElementsByTagName('button');for(var i=0;i<b.length;i++)b[i].onclick=function(){S.mode=this.getAttribute('data-m');draw()};
+ var L=S.mode==='tai'?['trong','chua','ok','warn','estover','over']:['trong','ok'];
+ $('leg').innerHTML=L.map(function(s){return'<span><i class="s-'+s+'"></i>'+(S.mode==='co'&&s==='ok'?'Có hàng':NAME[s])+'</span>'}).join('')}
+function cls(c){if(S.mode==='co')return c.rows.length?'s-ok':'s-trong';return 's-'+c.st}
+function elev(){var tg=T.tangOf(S.cl),h='',n=0;
+ tg.slice().reverse().forEach(function(t){if(S.tang&&S.tang!==t)return;
+  var cs=T.cellsOf(S.cl,t).filter(function(c){return !S.only||c.rows.length});if(!cs.length)return;
+  h+='<div class="tg"><div class="lb">Tầng '+t+' · '+cs.length+' ô</div><div class="cl">'+cs.map(function(c){n++;return'<button class="c '+cls(c)+(S.sel===c.id?' sel':'')+'" data-i="'+c.id+'" title="'+c.id+'" aria-label="'+c.id+'"></button>'}).join('')+'</div></div>'});
+ $('elev').innerHTML=h||'<div class="sub">Không có ô nào khớp bộ lọc.</div>';
+ var b=$('elev').getElementsByTagName('button');for(var i=0;i<b.length;i++)b[i].onclick=function(){S.sel=this.getAttribute('data-i');draw();$('pp').scrollIntoView({behavior:'smooth',block:'nearest'})}}
+function props(){if(!S.sel){$('pb').innerHTML='Chạm 1 ô vuông để xem.';return}
+ var c=T.byId[S.sel],x=c.t,K=T.clusters[c.cum],tt=window.TT.CFG,h='<table>';
+ h+='<tr><td>Mã ô</td><td><code>'+esc(c.id)+'</code> (cụm '+c.cum+', tầng '+c.tang+', ô '+c.o+')</td></tr>';
+ h+='<tr><td>Loại hộp/zone</td><td>'+esc(c.loai)+(c.type?' · '+esc(c.type):'')+'</td></tr>';
+ h+='<tr><td>Trạng thái</td><td><b>'+NAME[c.st]+'</b></td></tr>';
+ if(x){h+='<tr><td>Số dòng vật tư</td><td>'+c.rows.length+' (ước được kg cho '+x.n+')</td></tr>';
+  h+='<tr><td>Khối lượng ước</td><td>≈'+TT.fmt(x.kg)+' kg <span class="tag g">ƯỚC</span>'+(x.kgL?' (trong đó '+TT.fmt(x.kgL)+' kg tin cậy thấp)':'')+'</td></tr>';
+  h+='<tr><td>Giới hạn hộp</td><td>'+(x.cap?x.cap+' kg <span class="tag g">GIẢ ĐỊNH</span>':'chưa có')+(x.pct!=null?' · có căn cứ '+Math.round(x.pct)+'%':'')+(x.pctE!=null?' · ước '+Math.round(x.pctE)+'%':'')+'</td></tr>';
+  if(x.warn.length)h+='<tr><td>Cảnh báo</td><td>'+x.warn.map(esc).join('<br>')+'</td></tr>'}
+ else h+='<tr><td>Hàng</td><td>Chưa có dòng kiểm kê nào ở ô này</td></tr>';
+ h+='<tr><td>Sức chịu tải cụm</td><td>≈'+K.rackCap+' kg cả cụm <span class="tag g">GIẢ ĐỊNH</span> ('+tt.RACK_TANG.def+' kg/tầng × '+tt.TANG_N.def+' tầng)</td></tr>';
+ h+='<tr><td>Kích thước ô</td><td><span class="tag m">chưa đo</span></td></tr></table>';
+ if(c.rows.length){h+='<div class="lb" style="margin-top:8px">Vật tư trong ô</div>'+c.rows.map(function(r){var e=window.TT.est(r);
+  return'<div style="margin:4px 0"><a href="index.html?tc=1#'+esc(r.kk)+'">'+esc(r.kk)+'</a> · '+esc(r.ten)+' · SL '+esc(r.sl)+(e&&e.kg!=null?' · ≈'+TT.fmt(e.kg)+' kg <span class="tag g">'+esc(e.conf)+'</span>':'')+'</div>'}).join('')}
+ h+='<div class="lk"><a href="tim_duong.html#go='+encodeURIComponent(c.id)+'">🧭 Chỉ đường</a><a href="kho_3D_three.html#to='+encodeURIComponent(c.id)+'">🧊 Kho 3D</a><a href="mandala_kho.html">☸️ Mandala</a></div>';
+ $('pb').innerHTML=h}
+var TT=window.TT;
+function draw(){overview();ctl();elev();props()}
+head();draw();
+</script></body></html>
