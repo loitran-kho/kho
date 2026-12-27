@@ -52,6 +52,7 @@ function decodeRule(brand,raw){var parts=String(raw).trim().toUpperCase().split(
 function specs(esc,title,obj,cls){if(!obj)return '';
  return '<div class="mdc-sp"><div class="mdc-st '+cls+'">'+title+'</div>'+Object.keys(obj).map(function(k){var v=String(obj[k]);var miss=/Chưa tra|Phụ thuộc/.test(v);
   return '<div class="mdc-row"><span>'+esc(k)+'</span><b class="'+(miss?'mdc-miss':'')+'">'+esc(v)+'</b></div>'}).join('')+'</div>'}
+window.KHO_DECODE_RULE=decodeRule;
 window.MODEL_DECODE_HTML=function(r,esc){
  var brand=/festo/i.test(r.hang||'')?'Festo':/smc/i.test(r.hang||'')?'SMC':'';var model=String(r.model||'').split(/\s*[;+\/]\s+|\s*;\s*/)[0].trim();
  if(!brand||!model)return '';
