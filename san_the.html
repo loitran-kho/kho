@@ -93,4 +93,4 @@ var T=[['qs','🎯 Hôm nay'],['bo','🧩 Bộ thẻ'],['xu','📤 Xuất số �
 $('tabs').innerHTML=T.map(function(t,i){return'<button class="tb'+(i?'':' on')+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('');
 Array.prototype.forEach.call($('tabs').children,function(b){b.onclick=function(){tab=this.getAttribute('data-t');Array.prototype.forEach.call($('tabs').children,function(x){x.classList.toggle('on',x===b)});render()}});
 render();
-</script><script src="giai_thich_bong.js" charset="utf-8"></script></body></html>
+</script><script src="giai_thich_bong.js" charset="utf-8"></script><script src="khung_chung.js" charset="utf-8"></script></body></html>

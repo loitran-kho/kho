@@ -3,6 +3,8 @@
 var f=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 var G={
 'index.html':['🔍 Tìm đồ','Con gõ tên món đồ. Bạn hiện ra tấm thẻ của món đó: nó tên gì, nằm ngăn nào, còn mấy cái.','Chạm một món trong danh sách để mở thẻ.','KK = số báo danh món đồ · ngăn = ô trên kệ'],
+'ban_do_vu_tru.html':['🌌 Bản đồ các trang','Đây là bảng chỉ đường của cả vũ trụ kho. Mỗi ô là một trang, có một dòng nói trang đó để làm gì.','Gõ vài chữ vào ô lọc, rồi bấm Mở. Trang nặng có nút ↗ Tab mới.','nháp = bản thử, chưa chính thức · mô phỏng = chơi thử, chưa làm thật'],
+'kiem_tra_chuan_box14.html':['✅ Hộp nào còn thiếu thông tin','Mỗi hộp cần đủ vài thông tin như mã hàng, kích thước, cân nặng, ảnh. Trang này chỉ ra hộp nào còn thiếu gì.','Chọn lọc, bấm một hộp để mở thẻ, rồi bổ sung từ từ từng hộp.','Mat.-No. = mã hàng của hãng · Serie = mã lô thật · G.W = cân nặng ghi trên nhãn'],
 'mandala_kho.html':['☸️ Bản đồ tròn','Nhìn cả kho một lượt. Ô màu đỏ là ngăn đang nặng quá, màu xanh là ổn.','Chạm một ô để xem trong đó có gì.','Quá tải = nhét nặng quá · ✨ = đang chơi thử xếp đồ trên giấy'],
 'tim_duong.html':['🧭 Chỉ đường','Gõ món đồ cần tìm, bạn vẽ đường đi tới đúng ngăn, như bản đồ kho báu.','Chọn món, rồi đi theo đường được vẽ.','Cụm = một cái tủ · tầng = ngăn thứ mấy từ dưới lên'],
 'bim_kho.html':['🏗️ Bản vẽ từng tủ','Mỗi ô vuông nhỏ là một ngăn. Chạm vào xem trong ngăn có gì và có nặng quá không.','Chọn tủ ở trên, chạm ô vuông. Bấm PA1 để chơi thử dời đồ trên giấy.','ƯỚC = đoán gần đúng · MÔ PHỎNG = chơi thử, chưa dời đồ thật'],

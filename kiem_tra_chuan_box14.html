@@ -64,4 +64,4 @@ $('bc').onclick=function(){var s=csv();try{navigator.clipboard.writeText(s).then
 $('bd').onclick=function(){try{var b=new Blob(['\ufeff'+csv()],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='VIEC_CON_THIEU_CHUAN_HOA.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){window.prompt('Copy CSV:',csv())}};
 paint();
 })();
-</script></body></html>
+</script><script src="giai_thich_bong.js" charset="utf-8"></script><script src="khung_chung.js" charset="utf-8"></script></body></html>

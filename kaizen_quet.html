@@ -61,4 +61,4 @@ $('dvx').onclick=function(){var c=dcsv();if(!c.n){msg.textContent='Chưa có dò
 $('dvp').onclick=function(){var c=dcsv();if(!c.n){msg.textContent='Chưa có dòng nào vừa Duyệt vừa có giá trị.';return}var t='Bản vá Kaizen đã Lợi duyệt ('+c.n+' dòng). Áp vào overlay kho_bosung, ghi chú ngày vào cột gc, KHÔNG tự đổi gì khác:\n'+c.t;try{navigator.clipboard.writeText(t).then(function(){msg.textContent='Đã copy bản vá.'},function(){tx.value=t;tx.select();msg.textContent='Chọn sẵn văn bản, bấm Copy thủ công.'})}catch(er){tx.value=t;tx.select()}};
 $('dvr').onclick=function(){DS={};dsave();drender()};
 var _run=run;run=function(){_run();drender()};document.getElementById('go').onclick=run;run();
-</script></body></html>
+</script><script src="khung_chung.js" charset="utf-8"></script></body></html>
