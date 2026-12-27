@@ -23,6 +23,11 @@ h1{font-size:19px;margin:4px 0}h2{font-size:15px;margin:0 0 6px}.sub{color:var(-
 .s-warn{background:#9a7210;border-color:var(--am)}.s-estover{background:#8a5a1c;border-color:#f59e0b;border-style:dashed}.s-over{background:#a82a2a;border-color:var(--rd)}
 .leg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--mu);margin:6px 0}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #3a4a80;vertical-align:-2px;margin-right:3px}
 #pp{border-color:var(--ac)}table{width:100%;border-collapse:collapse;font-size:13px}td{padding:4px 0;border-bottom:1px solid #26325a;vertical-align:top}td:first-child{color:var(--mu);width:38%}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.kp div{background:#101831;border:1px solid var(--ln);border-radius:10px;padding:6px 8px;font-size:12px}.kp b{font-size:17px}
+.simban{border:2px dashed #c4a1ff;background:#1d1540;border-radius:10px;padding:8px;font-size:13px;margin:8px 0;color:#e4d6ff}
+textarea{width:100%;box-sizing:border-box;background:#050914;color:#a7f3d0;border:1px solid var(--ln);border-radius:10px;font-size:11px;padding:6px}
+.mv{font-size:12px;border-bottom:1px solid #26325a;padding:3px 0;overflow-wrap:anywhere}
+.rw{display:flex;flex-wrap:wrap;gap:6px}.rw button{min-height:40px}
 .tag{display:inline-block;font-size:11px;border-radius:6px;padding:0 6px;border:1px solid var(--ln);margin-left:4px}.tag.g{color:var(--am);border-color:var(--am)}.tag.m{color:var(--bl);border-color:var(--bl)}
 a{color:var(--ac)}.lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lk a{min-height:40px;display:inline-flex;align-items:center;padding:0 10px;border:1px solid var(--ln);border-radius:10px;text-decoration:none;font-size:13px}
 [hidden]{display:none!important}
@@ -32,11 +37,12 @@ a{color:var(--ac)}.lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lk a{m
 <div class="sub" id="st"></div>
 <div class="card"><h2>Các cụm kệ</h2><div class="ov" id="ov"></div></div>
 <div class="card"><div class="row" id="ctl"></div><div class="leg" id="leg"></div><div id="elev"></div></div>
+<div class="card" id="wf"></div>
 <div class="card" id="pp"><h2>Thuộc tính ô</h2><div id="pb" class="sub">Chạm 1 ô vuông để xem.</div></div>
-<div class="sub">Bước sau (chưa làm): bộ xếp chỗ / What-If (PR-B), lớp phủ trên Mandala + CSV vá nháp (PR-C). · <a href="so_do_du_an.html#giatuong">Sơ đồ dự án</a> · <a href="kiem_tra_cap_nhat.html">🧪 Có gì mới</a></div>
-<script src="data.js"></script><script src="kho_bosung.js"></script><script src="vi_tri.js"></script><script src="trong_luong.js"></script><script src="tai_trong.js"></script><script src="twin_kho.js"></script>
+<div class="sub">Bước sau (chưa làm): lớp phủ trên Mandala + CSV vá nháp (PR-C). · <a href="so_do_du_an.html#giatuong">Sơ đồ dự án</a> · <a href="kiem_tra_cap_nhat.html">🧪 Có gì mới</a></div>
+<script src="data.js"></script><script src="kho_bosung.js"></script><script src="vi_tri.js"></script><script src="trong_luong.js"></script><script src="tai_trong.js"></script><script src="twin_kho.js"></script><script src="twin_xep.js"></script>
 <script>
-var T=window.KHO_TWIN,S={cl:T.order[0],tang:0,mode:'tai',only:false,sel:null};
+var T=window.KHO_TWIN,S={cl:T.order[0],tang:0,mode:'tai',only:false,sel:null,sc:null,view:false,scv:{}};
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var NAME={trong:'Trống / chưa kiểm kê',chua:'Có hàng, chưa ước được kg',ok:'Ổn (có căn cứ)',warn:'Sắp đầy (≥80%)',estover:'Ước tính nặng (cân thử)',over:'Quá tải (số có căn cứ)'};
@@ -53,15 +59,16 @@ function ctl(){var tg=T.tangOf(S.cl),h='<select id="stang"><option value="0">M�
  var b=$('ctl').getElementsByTagName('button');for(var i=0;i<b.length;i++)b[i].onclick=function(){S.mode=this.getAttribute('data-m');draw()};
  var L=S.mode==='tai'?['trong','chua','ok','warn','estover','over']:['trong','ok'];
  $('leg').innerHTML=L.map(function(s){return'<span><i class="s-'+s+'"></i>'+(S.mode==='co'&&s==='ok'?'Có hàng':NAME[s])+'</span>'}).join('')}
-function cls(c){if(S.mode==='co')return c.rows.length?'s-ok':'s-trong';return 's-'+c.st}
+function V(c){if(S.sc&&S.view){var v=S.scv[c.id];if(!v){var rows=S.sc.map[c.id]||[],ty=S.sc.ty[c.id]||c.type||(rows[0]&&rows[0].type)||'Type 1',k=T.classify(c.id,rows,ty);v=S.scv[c.id]={rows:rows,t:k.t,st:k.st,type:S.sc.ty[c.id]||c.type}}return v}return {rows:c.rows,t:c.t,st:c.st,type:c.type}}
+function cls(c){var v=V(c);if(S.mode==='co')return v.rows.length?'s-ok':'s-trong';return 's-'+v.st}
 function elev(){var tg=T.tangOf(S.cl),h='',n=0;
  tg.slice().reverse().forEach(function(t){if(S.tang&&S.tang!==t)return;
-  var cs=T.cellsOf(S.cl,t).filter(function(c){return !S.only||c.rows.length});if(!cs.length)return;
+  var cs=T.cellsOf(S.cl,t).filter(function(c){return !S.only||V(c).rows.length});if(!cs.length)return;
   h+='<div class="tg"><div class="lb">Tầng '+t+' · '+cs.length+' ô</div><div class="cl">'+cs.map(function(c){n++;return'<button class="c '+cls(c)+(S.sel===c.id?' sel':'')+'" data-i="'+c.id+'" title="'+c.id+'" aria-label="'+c.id+'"></button>'}).join('')+'</div></div>'});
  $('elev').innerHTML=h||'<div class="sub">Không có ô nào khớp bộ lọc.</div>';
  var b=$('elev').getElementsByTagName('button');for(var i=0;i<b.length;i++)b[i].onclick=function(){S.sel=this.getAttribute('data-i');draw();$('pp').scrollIntoView({behavior:'smooth',block:'nearest'})}}
 function props(){if(!S.sel){$('pb').innerHTML='Chạm 1 ô vuông để xem.';return}
- var c=T.byId[S.sel],x=c.t,K=T.clusters[c.cum],tt=window.TT.CFG,h='<table>';
+ var c0=T.byId[S.sel],vv=V(c0),c={id:c0.id,cum:c0.cum,tang:c0.tang,o:c0.o,loai:c0.loai,rows:vv.rows,type:vv.type,st:vv.st},x=vv.t,K=T.clusters[c.cum],tt=window.TT.CFG,h=(S.sc&&S.view?'<div class="simban">⚠️ ĐANG XEM KỊCH BẢN – MÔ PHỎNG – CHỜ DUYỆT</div>':'')+'<table>';
  h+='<tr><td>Mã ô</td><td><code>'+esc(c.id)+'</code> (cụm '+c.cum+', tầng '+c.tang+', ô '+c.o+')</td></tr>';
  h+='<tr><td>Loại hộp/zone</td><td>'+esc(c.loai)+(c.type?' · '+esc(c.type):'')+'</td></tr>';
  h+='<tr><td>Trạng thái</td><td><b>'+NAME[c.st]+'</b></td></tr>';
@@ -77,6 +84,20 @@ function props(){if(!S.sel){$('pb').innerHTML='Chạm 1 ô vuông để xem.';re
  h+='<div class="lk"><a href="tim_duong.html#go='+encodeURIComponent(c.id)+'">🧭 Chỉ đường</a><a href="kho_3D_three.html#to='+encodeURIComponent(c.id)+'">🧊 Kho 3D</a><a href="mandala_kho.html">☸️ Mandala</a></div>';
  $('pb').innerHTML=h}
 var TT=window.TT;
-function draw(){overview();ctl();elev();props()}
+function wf(){var X=window.KHO_XEP,h='<h2>✨ Quy hoạch thử (What-If) <span class="tag g">MÔ PHỎNG – CHỜ DUYỆT</span></h2><div class="sub">Thử dời vật tư khỏi hộp quá tải sang ô trống phù hợp. Không ghi gì vào dữ liệu; mỗi dòng vật tư dời nguyên, không chia nhỏ.</div><div class="rw" style="margin-top:6px">';
+ Object.keys(X.MODES).forEach(function(m){h+='<button data-p="'+m+'" class="'+(S.sc&&S.sc.mode===m?'on':'')+'">'+esc(X.MODES[m].name)+'</button>'});h+='</div>';
+ if(S.sc){var p=S.sc,b=p.before,a=p.after,xc=p.moves.filter(function(m){return m.xcum}).length;
+  h+='<div class="kp"><div>Ô quá tải (có căn cứ)<br><b>'+b.over+' → '+a.over+'</b></div><div>Ô chỉ ước nặng<br><b>'+b.estover+' → '+a.estover+'</b></div><div>Số dòng cần dời<br><b>'+p.moves.length+'</b></div><div>Không xếp được<br><b>'+p.unplaced.length+'</b></div><div>Ô có hàng<br><b>'+b.occ+' → '+a.occ+'</b></div><div>Quãng dời (điểm)<br><b>'+p.dist+'</b></div></div>';
+  h+='<div class="rw"><button id="bview" class="'+(S.view?'on':'')+'">'+(S.view?'Đang xem KỊCH BẢN':'Đang xem GỐC')+' (bấm để đổi)</button><button id="bcancel">✕ Hủy kịch bản</button></div>';
+  h+='<div class="sub" style="margin-top:6px">Ô trống chưa gán loại box cùng cụm được <b>GIẢ ĐỊNH</b> cùng loại với ô nguồn; kg là ƯỚC. '+(xc?'Có '+xc+' dòng phải sang cụm khác.':'')+'</div>';
+  h+='<div class="lb" style="margin-top:6px">Lệnh dời (đầu '+Math.min(12,p.moves.length)+')</div>'+p.moves.slice(0,12).map(function(m){return'<div class="mv"><a href="index.html?tc=1#'+esc(m.kk)+'">'+esc(m.kk)+'</a> '+esc(m.from||m.tu||'')+' → <b>'+esc(m.to)+'</b> · ≈'+TT.fmt(m.kg)+' kg <span class="tag g">'+esc(m.conf)+'</span>'+(m.assumed?'<span class="tag g">loại hộp giả định</span>':'')+(m.xcum?'<span class="tag m">khác cụm</span>':'')+'</div>'}).join('');
+  if(p.unplaced.length)h+='<div class="lb" style="margin-top:6px">Không xếp được</div>'+p.unplaced.map(function(u){return'<div class="mv">'+esc(u.kk)+': '+esc(u.why||'')+'</div>'}).join('');
+  h+='<div class="lb" style="margin-top:8px">CSV vá nháp (MÔ PHỎNG – CHỜ DUYỆT)</div><textarea id="csvb" readonly rows="4"></textarea><div class="rw" style="margin-top:6px"><button id="bcopy">📋 Copy CSV</button></div>'}
+ $('wf').innerHTML=h;
+ var bs=$('wf').querySelectorAll('button[data-p]');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){S.sc=X.plan(this.getAttribute('data-p'));S.view=true;S.scv={};draw()};
+ if(S.sc){$('csvb').value=X.csv(S.sc);
+  $('bview').onclick=function(){S.view=!S.view;draw()};$('bcancel').onclick=function(){S.sc=null;S.view=false;S.scv={};draw()};
+  $('bcopy').onclick=function(){var t=$('csvb');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){try{document.execCommand('copy')}catch(e2){}}this.textContent='✅ Đã copy'}}}
+function draw(){overview();ctl();elev();wf();props()}
 head();draw();
 </script></body></html>

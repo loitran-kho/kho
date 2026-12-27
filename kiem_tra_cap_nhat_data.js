@@ -1,5 +1,6 @@
 /* Danh sách PR vừa merge → link test thẳng. Thêm dòng MỚI Ở ĐẦU mỗi lần giao bản. Không chứa tên người/giá/PO. */
 window.KTCN=[
+{pr:104,d:'27/12',t:'BIM Kho · Quy hoạch thử What-If (PR-B)',u:'bim_kho.html',s:['Mở link, cuộn tới khung ✨ Quy hoạch thử','Bấm PA1 · Ít di chuyển','Chạm 1 ô trên lưới (có nhãn MÔ PHỎNG), rồi bấm Hủy kịch bản'],e:'Ô quá tải 7 → 0, ước nặng 6 → 0, 17 dòng cần dời; lưới đổi màu kèm nhãn MÔ PHỎNG – CHỜ DUYỆT; Hủy → về dữ liệu gốc'},
 {pr:103,d:'27/12',t:'BIM Kho · Bản vẽ số (chỉ xem, PR-A)',u:'bim_kho.html',s:['Mở link, bấm thẻ cụm F1.1','Chạm ô vuông đỏ đầu tiên (F1.1.1.1)','Chọn Tầng 1 + tick Chỉ ô có hàng'],e:'Ô F1.1.1.1 báo Quá tải 167% (≈25/15 kg, ƯỚC/GIẢ ĐỊNH); thanh trên cùng: 1562 ô, 32 ô có dữ liệu, 7 ô quá tải'},
 {pr:102,d:'27/12',t:'Nút 🧪 Có gì mới ở trang chủ + Mandala',u:'index.html',s:['Mở link','Nhìn góc dưới bên trái: nút 🧪 Có gì mới','Bấm nút → mở trang Có gì mới'],e:'Nút hiện, không che nút ❓ bên phải. Mandala: hàng nút đầu trang có 🧪 và 🗺️'},
 {pr:101,d:'26/12',t:'Trang 🧪 Có gì mới',u:'kiem_tra_cap_nhat.html',s:['Mở link','Bấm ✅ OK ở 1 thẻ','Tải lại trang'],e:'Dấu OK vẫn còn (lưu trên máy này)'},
