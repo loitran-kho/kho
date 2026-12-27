@@ -24,4 +24,4 @@ function draw(){var S=ld(),h='';(window.KTCN||[]).forEach(function(x){var v=S[x.
 h+='<div class="c"><h2><span class="pr">#'+x.pr+'</span> · '+esc(x.t)+' <span class="sub">'+esc(x.d)+'</span></h2><ol>'+x.s.map(function(s){return'<li>'+esc(s)+'</li>'}).join('')+'</ol><div class="sub">Mong đợi: '+esc(x.e)+'</div><a class="go" href="'+esc(x.u)+'">Mở đúng chỗ →</a><div class="st">'+[['chua','Chưa test'],['ok','✅ OK'],['loi','❌ Lỗi']].map(function(b){return'<button data-p="'+x.pr+'" data-v="'+b[0]+'" class="'+(v===b[0]?'on':'')+'">'+b[1]+'</button>'}).join('')+'</div></div>'});
 document.getElementById('l').innerHTML=h;var bs=document.querySelectorAll('.st button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){var S=ld();S[this.getAttribute('data-p')]=this.getAttribute('data-v');sv(S);draw()}}
 draw();
-</script></body></html>
+</script><script src="giai_thich_bong.js" charset="utf-8"></script></body></html>

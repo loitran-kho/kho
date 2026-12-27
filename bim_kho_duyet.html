@@ -71,4 +71,4 @@ function check(){var rows=parse($('in').value),seen={},ok=0,bad=0,h='',out=['Kie
  $('rs').innerHTML=(rows.length?'<div class="sub" style="margin-top:6px">'+ok+' dòng hợp lệ · '+bad+' dòng lỗi</div>'+h+(ok?'<div class="sub" style="margin-top:6px">CSV vá nháp (MÔ PHỎNG – CHỜ DUYỆT):</div><textarea rows="4" readonly>'+esc(out.join('\n'))+'</textarea>':''):'<div class="sub">Chưa có dòng nào.</div>')}
 $('go').onclick=check;
 $('fl').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('in').value=r.result;check()};r.readAsText(f,'utf-8')};
-</script></body></html>
+</script><script src="giai_thich_bong.js" charset="utf-8"></script></body></html>

@@ -34,4 +34,4 @@ p.moves.forEach(function(m){h+='<tr><td><span class="bx"></span></td><td>'+esc(m
 $('t2').innerHTML=h+'</table>';
 $('t3').innerHTML=p.unplaced.length?p.unplaced.map(function(u){return'<div>• '+esc(u.kk)+' ('+esc(u.from)+'): '+esc(u.why)+'</div>'}).join(''):'<div class="sub">Không có.</div>';
 $('pr').onclick=function(){try{window.print()}catch(e){}};
-</script></body></html>
+</script><script src="giai_thich_bong.js" charset="utf-8"></script></body></html>
