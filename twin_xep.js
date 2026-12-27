@@ -37,7 +37,8 @@ window.KHO_XEP=(function(){
     pool.sort(M.order==='tail'?function(a,b){return kkn(b)-kkn(a)}:function(a,b){return kgOf(b).kg-kgOf(a).kg});
     var r=pool[0],e=kgOf(r),best=null,bestCost=1e9;
     T.cells.forEach(function(t){
-     if(t.id===s.id)return;var bx=boxOf(t,type,s.cum);if(!bx)return;
+     if(t.id===s.id)return;if(M.order!=='tail'&&map[t.id].length)return;   /* PA1/PA2 chỉ dời vào ô đang trống; PA3 được gộp vào ô đã có hàng */
+     var bx=boxOf(t,type,s.cum);if(!bx)return;
      if(e.u>=C.HEAVY_UNIT&&t.tang>=C.HIGH_TANG)return;               /* nặng không lên tầng cao */
      var rows=map[t.id].concat([r]),k=T.classify(t.id,rows,(map[t.id].length&&ty[t.id])||bx.type),x=k.t;
      if(!x||(x.pctE!=null&&x.pctE>M.limit)||(x.heavy&&x.frag))return;

@@ -1,0 +1,37 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Báo cáo ô quá tải · bản in</title>
+<script src="kho_version.js"></script>
+<style>
+body{margin:0;padding:12px;font:14px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;background:#fff;color:#111}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:14px 0 4px}.sub{color:#555;font-size:12px}
+.ban{border:2px dashed #7c3aed;background:#f5f0ff;padding:6px 8px;border-radius:8px;font-size:12px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:3px 5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eee}
+.t{overflow-x:auto}.bx{display:inline-block;width:14px;height:14px;border:1.5px solid #000;vertical-align:-2px}
+.rw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}button{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #888;background:#f3f4f6;font-size:14px}
+@media print{.np{display:none}body{padding:0;font-size:11px}@page{size:A4;margin:12mm}}
+</style></head><body>
+<h1>📋 Báo cáo ô quá tải — phiếu đi kho</h1>
+<div class="sub" id="meta"></div>
+<div class="ban"><b>MÔ PHỎNG – CHỜ DUYỆT.</b> Kg là <b>ƯỚC</b> (tai_trong.js), giới hạn hộp là <b>GIẢ ĐỊNH</b>. Lệnh dời chỉ là gợi ý của PA1 "Ít di chuyển"; người ở kho kiểm tra thực tế rồi mới dời. Ô đích có dấu † = loại hộp được giả định, cần xác nhận tại chỗ.</div>
+<div class="rw np"><button id="pr">🖨️ In / Lưu PDF</button><a href="bim_kho.html" style="align-self:center">← BIM Kho</a></div>
+<h2>1. Ô cần xử lý</h2><div class="t" id="t1"></div>
+<h2>2. Lệnh dời gợi ý (tick khi xong)</h2><div class="t" id="t2"></div>
+<h2>3. Không xếp được</h2><div id="t3"></div>
+<script src="data.js"></script><script src="kho_bosung.js"></script><script src="vi_tri.js"></script><script src="trong_luong.js"></script><script src="tai_trong.js"></script><script src="twin_kho.js"></script><script src="twin_xep.js"></script>
+<script>
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var T=window.KHO_TWIN,TT=window.TT,p=window.KHO_XEP.plan('pa1'),d=new Date();
+$('meta').textContent='Lập '+d.toLocaleDateString('vi-VN')+' · '+p.name+' · '+p.before.over+' ô quá tải có căn cứ, '+p.before.estover+' ô chỉ ước nặng · sau khi dời (mô phỏng): '+p.after.over+' / '+p.after.estover;
+var bad=T.cells.filter(function(c){return c.st==='over'||c.st==='estover'});
+bad.sort(function(a,b){return (b.t.pctE||0)-(a.t.pctE||0)});
+var h='<table><tr><th>Ô</th><th>Loại hộp</th><th>Tình trạng</th><th>Kg ước / giới hạn</th><th>Vật tư</th></tr>';
+bad.forEach(function(c){h+='<tr><td><b>'+esc(c.id)+'</b></td><td>'+esc(c.type||'?')+'</td><td>'+(c.st==='over'?'Quá tải (có căn cứ)':'Ước nặng')+'</td><td>≈'+TT.fmt(c.t.kg)+' / '+(c.t.cap||'?')+' kg ('+Math.round(c.t.pctE||c.t.pct||0)+'%)</td><td>'+c.rows.map(function(r){return esc(r.kk)+' '+esc(r.ten)+' ×'+esc(r.sl)}).join('<br>')+'</td></tr>'});
+$('t1').innerHTML=h+'</table>'||'';
+h='<table><tr><th>☐</th><th>KK</th><th>Tên</th><th>Từ ô</th><th>Đến ô</th><th>≈kg</th><th>Lưu ý</th></tr>';
+p.moves.forEach(function(m){h+='<tr><td><span class="bx"></span></td><td>'+esc(m.kk)+'</td><td>'+esc(m.ten)+'</td><td>'+esc(m.from)+'</td><td><b>'+esc(m.to)+'</b>'+(m.assumed?' †':'')+'</td><td>'+TT.fmt(m.kg)+'</td><td>'+(m.xcum?'khác cụm; ':'')+esc(m.conf)+'</td></tr>'});
+$('t2').innerHTML=h+'</table>';
+$('t3').innerHTML=p.unplaced.length?p.unplaced.map(function(u){return'<div>• '+esc(u.kk)+' ('+esc(u.from)+'): '+esc(u.why)+'</div>'}).join(''):'<div class="sub">Không có.</div>';
+$('pr').onclick=function(){try{window.print()}catch(e){}};
+</script></body></html>

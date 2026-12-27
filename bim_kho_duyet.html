@@ -1,0 +1,74 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BIM Kho · Duyệt kịch bản & kiểm tra CSV</title>
+<script src="kho_version.js"></script>
+<style>
+:root{--bg:#0b1020;--pn:#141b33;--ln:#26325a;--tx:#e8ecff;--mu:#9aa6d6;--ac:#5eead4;--rd:#ff6b6b;--am:#fbbf24;--gr:#34d399;--bl:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;padding:10px 12px 40px}
+h1{font-size:19px;margin:4px 0}h2{font-size:15px;margin:0 0 6px}.sub{color:var(--mu);font-size:13px}
+.ban{border:2px dashed #c4a1ff;background:#1d1540;border-radius:12px;padding:10px;margin:8px 0;font-size:13px;color:#e4d6ff}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:10px;margin:10px 0}
+.rw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select{min-height:40px;border-radius:10px;border:1px solid var(--ln);background:#1b2547;color:var(--tx);padding:0 10px;font-size:13px}
+button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.mv{border-bottom:1px solid #26325a;padding:6px 0;font-size:13px;overflow-wrap:anywhere}.mv.ok{opacity:.65}.mv.bo{opacity:.5;text-decoration:line-through}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:0 6px;border:1px solid var(--ln);margin-left:4px}.tag.g{color:var(--am);border-color:var(--am)}.tag.m{color:var(--bl);border-color:var(--bl)}.tag.r{color:var(--rd);border-color:var(--rd)}.tag.k{color:var(--gr);border-color:var(--gr)}
+textarea{width:100%;background:#050914;color:#a7f3d0;border:1px solid var(--ln);border-radius:10px;font-size:12px;padding:6px}
+a{color:var(--ac)}.bar{height:8px;border-radius:4px;background:#243058;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--gr)}
+.hs{font-size:12px;color:var(--mu);padding:2px 0}
+</style></head><body>
+<h1>✅ Duyệt kịch bản <span class="tag g">MÔ PHỎNG – CHỜ DUYỆT</span></h1>
+<div class="ban">Trang này <b>chỉ ghi nhớ trong trình duyệt của anh</b> (localStorage). Không ghi vào WMS / Google Sheet / dữ liệu gốc. "Đã dời" là anh tự bấm sau khi ra kho dời thật; việc cập nhật vị trí vào dữ liệu gốc vẫn do anh/WMS làm tay.</div>
+<div class="sub"><a href="bim_kho.html">← BIM Kho</a> · <a href="mandala_kho.html">☸️ Mandala</a> · <a href="kiem_tra_cap_nhat.html">🧪 Có gì mới</a></div>
+<div class="card" id="sc"></div>
+<div class="card" id="ck">
+<h2>🔎 Kiểm tra CSV kiểm kê mới <span class="tag m">CHỈ KIỂM TRA</span></h2>
+<div class="sub">Dán các dòng <code>vi_tri,KK,ten,SL</code> (dấu phẩy, chấm phẩy hoặc tab; dòng đầu là tiêu đề cũng được). Em kiểm: ô có tồn tại không, KK đúng dạng và đã có chưa, SL là số, trùng dòng, ô đang có hàng khác. Kết quả là CSV vá nháp, <b>không ghi</b> vào đâu cả.</div>
+<textarea id="in" rows="5" placeholder="F1.2.1.1,KK-0500,Tên vật tư,12"></textarea>
+<div class="rw" style="margin-top:6px"><button id="go">Kiểm tra</button><input type="file" id="fl" accept=".csv,.txt"></div>
+<div id="rs"></div></div>
+<script src="data.js"></script><script src="kho_bosung.js"></script><script src="vi_tri.js"></script>
+<script>
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var KEY='kho_whatif_v1',D;
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function fd(t){var d=new Date(t);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function setSt(i,st){var m=D.moves[i];if(m.st===st)return;D.hist.push({t:new Date().toISOString(),m:m.kk+' '+m.from+'→'+m.to+': '+({ok:'ĐÃ DỜI',bo:'BỎ QUA',cho:'về CHỜ'})[st]});m.st=st;save();render()}
+function csv(){var L=['Kieu,KK,Tu_o,Den_o,Kg_uoc,Trang_thai'];D.moves.forEach(function(m){L.push(['DOI_O',m.kk,m.from,m.to,m.kg,m.st==='ok'?'DA DOI (Loi xac nhan)':m.st==='bo'?'BO QUA':'MO PHONG - CHO DUYET'].join(','))});return L.join('\n')}
+function render(){D=load();var h='<h2>Kịch bản đã lưu</h2>';
+ if(!D){$('sc').innerHTML=h+'<div class="sub">Chưa có kịch bản. Vào <a href="bim_kho.html">BIM Kho</a> → bấm PA → <b>💾 Lưu để duyệt</b>.</div>';return}
+ var n=D.moves.length,ok=D.moves.filter(function(m){return m.st==='ok'}).length,bo=D.moves.filter(function(m){return m.st==='bo'}).length;
+ h+='<div class="sub">'+esc(D.name)+' · tạo '+fd(D.at)+'</div><div class="bar"><i style="width:'+(n?100*(ok+bo)/n:0)+'%"></i></div><div class="sub">Đã dời '+ok+' · Bỏ qua '+bo+' · Còn chờ '+(n-ok-bo)+' / '+n+'</div>';
+ D.moves.forEach(function(m,i){h+='<div class="mv '+m.st+'"><b>'+esc(m.kk)+'</b> '+esc(m.from)+' → <b>'+esc(m.to)+'</b> · ≈'+m.kg+' kg <span class="tag g">'+esc(m.conf)+'</span>'+(m.assumed?'<span class="tag g">loại hộp giả định</span>':'')+(m.xcum?'<span class="tag m">khác cụm</span>':'')+'<div class="rw" style="margin-top:4px"><button data-i="'+i+'" data-s="ok" class="'+(m.st==='ok'?'on':'')+'">✅ Đã dời</button><button data-i="'+i+'" data-s="bo" class="'+(m.st==='bo'?'on':'')+'">⛔ Bỏ</button><button data-i="'+i+'" data-s="cho">↩ Chờ</button></div></div>'});
+ h+='<div class="rw" style="margin-top:8px"><button id="cp">📋 Copy CSV trạng thái</button><button id="del">🗑 Xóa kịch bản</button></div><div id="dm" class="sub"></div>';
+ h+='<h2 style="margin-top:10px">Lịch sử</h2>'+D.hist.slice().reverse().slice(0,30).map(function(x){return'<div class="hs">'+fd(x.t)+' · '+esc(x.m)+'</div>'}).join('');
+ $('sc').innerHTML=h;
+ var b=$('sc').querySelectorAll('button[data-i]');for(var i=0;i<b.length;i++)b[i].onclick=function(){setSt(+this.getAttribute('data-i'),this.getAttribute('data-s'))};
+ $('cp').onclick=function(){var t=csv();try{navigator.clipboard.writeText(t);$('dm').textContent='✅ Đã copy'}catch(e){$('dm').textContent='Không copy được'}};
+ var dl=$('del'),arm=false;dl.onclick=function(){if(!arm){arm=true;dl.textContent='Bấm lần nữa để xóa';return}localStorage.removeItem(KEY);render()}}
+render();
+/* ---- kiểm tra CSV ---- */
+var VT={},KK={},CNT={};
+(window.KHO_VITRI||[]).forEach(function(r){VT[r[0]]=r});
+((window.KHO_DATA&&window.KHO_DATA.rows)||[]).forEach(function(r){KK[r.kk]=r;if(r.vt)CNT[r.vt]=(CNT[r.vt]||0)+1});
+function parse(t){var L=t.replace(/\r/g,'').split('\n').filter(function(x){return x.trim()});var o=[];
+ L.forEach(function(l,i){var sep=l.indexOf('\t')>=0?'\t':l.indexOf(';')>=0?';':',';var c=l.split(sep).map(function(x){return x.trim().replace(/^"|"$/g,'')});
+  if(i===0&&!/^F\d/i.test(c[0]))return;o.push({n:i+1,vt:c[0]||'',kk:(c[1]||'').toUpperCase(),ten:c[2]||'',sl:c[3]||''})});return o}
+function check(){var rows=parse($('in').value),seen={},ok=0,bad=0,h='',out=['Kieu,Vi_tri,KK,Ten,SL,Ghi_chu,Trang_thai'];
+ rows.forEach(function(r){var e=[],w=[];
+  if(!VT[r.vt])e.push('ô '+(r.vt||'(trống)')+' không có trong vi_tri.js');
+  if(!/^KK-\d{4}$/.test(r.kk))e.push('KK sai dạng (cần KK-0000)');
+  else if(!KK[r.kk])w.push('KK mới (chưa có trong dữ liệu) → cần tên/SKU theo QUY_UOC_SKU');
+  if(!/^\d+(\.\d+)?$/.test(r.sl)||+r.sl<=0)e.push('SL phải là số > 0');
+  var k=r.vt+'|'+r.kk;if(seen[k])e.push('trùng dòng '+seen[k]);else seen[k]=r.n;
+  if(!e.length&&CNT[r.vt])w.push('ô đã có '+CNT[r.vt]+' dòng khác');
+  if(!e.length&&KK[r.kk]&&KK[r.kk].vt&&KK[r.kk].vt!==r.vt)w.push('KK này đang ở '+KK[r.kk].vt+' (dời chỗ?)');
+  e.length?bad++:ok++;
+  h+='<div class="mv"><span class="tag '+(e.length?'r':w.length?'g':'k')+'">'+(e.length?'LỖI':w.length?'LƯU Ý':'OK')+'</span> dòng '+r.n+': '+esc(r.vt)+' · '+esc(r.kk)+' · SL '+esc(r.sl)+(e.length?'<div>'+esc(e.join('; '))+'</div>':'')+(w.length?'<div class="sub">'+esc(w.join('; '))+'</div>':'')+'</div>';
+  if(!e.length)out.push(['KIEM_KE_MOI',r.vt,r.kk,'"'+r.ten.replace(/"/g,'')+'"',r.sl,'"'+w.join('; ')+'"','MO PHONG - CHO DUYET'].join(','))});
+ $('rs').innerHTML=(rows.length?'<div class="sub" style="margin-top:6px">'+ok+' dòng hợp lệ · '+bad+' dòng lỗi</div>'+h+(ok?'<div class="sub" style="margin-top:6px">CSV vá nháp (MÔ PHỎNG – CHỜ DUYỆT):</div><textarea rows="4" readonly>'+esc(out.join('\n'))+'</textarea>':''):'<div class="sub">Chưa có dòng nào.</div>')}
+$('go').onclick=check;
+$('fl').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('in').value=r.result;check()};r.readAsText(f,'utf-8')};
+</script></body></html>

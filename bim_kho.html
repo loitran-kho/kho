@@ -39,7 +39,7 @@ a{color:var(--ac)}.lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lk a{m
 <div class="card"><div class="row" id="ctl"></div><div class="leg" id="leg"></div><div id="elev"></div></div>
 <div class="card" id="wf"></div>
 <div class="card" id="pp"><h2>Thuộc tính ô</h2><div id="pb" class="sub">Chạm 1 ô vuông để xem.</div></div>
-<div class="sub">Bước sau (chưa làm): lớp phủ trên Mandala + CSV vá nháp (PR-C). · <a href="so_do_du_an.html#giatuong">Sơ đồ dự án</a> · <a href="kiem_tra_cap_nhat.html">🧪 Có gì mới</a></div>
+<div class="sub">Bước sau (chưa làm): lớp phủ trên Mandala + CSV vá nháp (PR-C). · <a href="so_do_du_an.html#giatuong">Sơ đồ dự án</a> · <a href="bim_kho_duyet.html">✅ Duyệt kịch bản</a> · <a href="bao_cao_qua_tai.html">🖨️ Báo cáo in</a> · <a href="do_thuc_te.html">📏 Đo thực tế</a> · <a href="kiem_tra_cap_nhat.html">🧪 Có gì mới</a></div>
 <script src="data.js"></script><script src="kho_bosung.js"></script><script src="vi_tri.js"></script><script src="trong_luong.js"></script><script src="tai_trong.js"></script><script src="twin_kho.js"></script><script src="twin_xep.js"></script>
 <script>
 var T=window.KHO_TWIN,S={cl:T.order[0],tang:0,mode:'tai',only:false,sel:null,sc:null,view:false,scv:{}};
@@ -88,7 +88,7 @@ function wf(){var X=window.KHO_XEP,h='<h2>✨ Quy hoạch thử (What-If) <span 
  Object.keys(X.MODES).forEach(function(m){h+='<button data-p="'+m+'" class="'+(S.sc&&S.sc.mode===m?'on':'')+'">'+esc(X.MODES[m].name)+'</button>'});h+='</div>';
  if(S.sc){var p=S.sc,b=p.before,a=p.after,xc=p.moves.filter(function(m){return m.xcum}).length;
   h+='<div class="kp"><div>Ô quá tải (có căn cứ)<br><b>'+b.over+' → '+a.over+'</b></div><div>Ô chỉ ước nặng<br><b>'+b.estover+' → '+a.estover+'</b></div><div>Số dòng cần dời<br><b>'+p.moves.length+'</b></div><div>Không xếp được<br><b>'+p.unplaced.length+'</b></div><div>Ô có hàng<br><b>'+b.occ+' → '+a.occ+'</b></div><div>Quãng dời (điểm)<br><b>'+p.dist+'</b></div></div>';
-  h+='<div class="rw"><button id="bview" class="'+(S.view?'on':'')+'">'+(S.view?'Đang xem KỊCH BẢN':'Đang xem GỐC')+' (bấm để đổi)</button><button id="bcancel">✕ Hủy kịch bản</button></div>';
+  h+='<div class="rw"><button id="bview" class="'+(S.view?'on':'')+'">'+(S.view?'Đang xem KỊCH BẢN':'Đang xem GỐC')+' (bấm để đổi)</button><button id="bcancel">✕ Hủy kịch bản</button><button id="bsave">💾 Lưu để duyệt</button></div><div id="bsmsg" class="sub"></div>';
   h+='<div class="sub" style="margin-top:6px">Ô trống chưa gán loại box cùng cụm được <b>GIẢ ĐỊNH</b> cùng loại với ô nguồn; kg là ƯỚC. '+(xc?'Có '+xc+' dòng phải sang cụm khác.':'')+'</div>';
   h+='<div class="lb" style="margin-top:6px">Lệnh dời (đầu '+Math.min(12,p.moves.length)+')</div>'+p.moves.slice(0,12).map(function(m){return'<div class="mv"><a href="index.html?tc=1#'+esc(m.kk)+'">'+esc(m.kk)+'</a> '+esc(m.from||m.tu||'')+' → <b>'+esc(m.to)+'</b> · ≈'+TT.fmt(m.kg)+' kg <span class="tag g">'+esc(m.conf)+'</span>'+(m.assumed?'<span class="tag g">loại hộp giả định</span>':'')+(m.xcum?'<span class="tag m">khác cụm</span>':'')+'</div>'}).join('');
   if(p.unplaced.length)h+='<div class="lb" style="margin-top:6px">Không xếp được</div>'+p.unplaced.map(function(u){return'<div class="mv">'+esc(u.kk)+': '+esc(u.why||'')+'</div>'}).join('');
@@ -96,7 +96,7 @@ function wf(){var X=window.KHO_XEP,h='<h2>✨ Quy hoạch thử (What-If) <span 
  $('wf').innerHTML=h;
  var bs=$('wf').querySelectorAll('button[data-p]');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){S.sc=X.plan(this.getAttribute('data-p'));S.view=true;S.scv={};draw()};
  if(S.sc){$('csvb').value=X.csv(S.sc);
-  $('bview').onclick=function(){S.view=!S.view;draw()};$('bcancel').onclick=function(){S.sc=null;S.view=false;S.scv={};draw()};
+  $('bview').onclick=function(){S.view=!S.view;draw()};$('bsave').onclick=function(){try{var p=S.sc,o={id:'S'+Date.now(),mode:p.mode,name:p.name,at:new Date().toISOString(),moves:p.moves.map(function(m){return{kk:m.kk,from:m.from,to:m.to,kg:Math.round(m.kg*10)/10,conf:m.conf,assumed:!!m.assumed,xcum:!!m.xcum,st:'cho'}}),hist:[{t:new Date().toISOString(),m:'Tạo kịch bản '+p.name+' (MÔ PHỎNG – CHỜ DUYỆT)'}]};localStorage.setItem('kho_whatif_v1',JSON.stringify(o));$('bsmsg').innerHTML='✅ Đã lưu '+o.moves.length+' lệnh dời (trong trình duyệt này). <a href="bim_kho_duyet.html">Mở trang Duyệt →</a>'}catch(e){$('bsmsg').textContent='Không lưu được (trình duyệt chặn bộ nhớ).'}};$('bcancel').onclick=function(){S.sc=null;S.view=false;S.scv={};draw()};
   $('bcopy').onclick=function(){var t=$('csvb');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){try{document.execCommand('copy')}catch(e2){}}this.textContent='✅ Đã copy'}}}
 function draw(){overview();ctl();elev();wf();props()}
 head();draw();
