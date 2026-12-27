@@ -39,6 +39,7 @@ a{color:var(--ac)}.w{color:var(--am)}
 function $(i){return document.getElementById(i)}
 var K='kho_backend_base',host=location.hostname,onPages=/\.pages\.dev$/.test(host),base='';
 try{base=localStorage.getItem(K)||''}catch(e){}
+if(!base)base='https://kho-8gm.pages.dev';
 if(onPages)base='';
 $('bs').value=base;
 $('hint').textContent=onPages?'Đang ở chính Cloudflare Pages nên gọi thẳng, không cần điền địa chỉ.':'Đang ở '+host+' (không chạy được backend). Điền địa chỉ .pages.dev ở trên.';
