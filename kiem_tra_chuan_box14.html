@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kiểm tra chuẩn Box 14</title>
+<style>
+:root{color-scheme:dark;--bg:#070b18;--card:#101a36;--bd:#2a3a6a;--tx:#eef2ff;--mu:#9fb0d6;--gold:#facc15;--ok:#34d399;--bad:#fb7185;--cy:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px max(12px,env(safe-area-inset-left)) 40px}
+.w{max-width:980px;margin:0 auto}h1{font-size:21px;margin:6px 0}.sub{color:var(--mu);font-size:13px;margin:0 0 10px}
+.ban{padding:9px 12px;border-radius:10px;background:#3a2a00;border:1px solid #a37a00;color:#ffe9a6;font-size:13px;margin:8px 0}
+.nav a{display:inline-block;margin:2px 6px 8px 0;padding:7px 12px;border-radius:999px;border:1px solid var(--bd);color:#cfe0ff;text-decoration:none;font-size:13px;background:#0e1738}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.kp div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px 11px}.kp b{display:block;font-size:22px}.kp span{font-size:12px;color:var(--mu)}
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.fl select,.fl input,.fl button{font:inherit;min-height:42px;border-radius:10px;border:1px solid var(--bd);background:#0f1a3d;color:var(--tx);padding:0 10px;max-width:100%}.fl button{cursor:pointer;font-weight:700}
+.it{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0}.it h3{margin:0 0 4px;font-size:15px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}.it h3 a{color:#bae6fd}
+.it .n{font-size:12.5px;color:var(--mu);margin:0 0 6px;overflow-wrap:anywhere}
+.cs{display:flex;flex-wrap:wrap;gap:5px}.c{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid}.c.ok{color:#a7f3d0;border-color:#0f766e;background:#022c22}.c.no{color:#fecdd3;border-color:#9f1239;background:#3b0a1a}.c.na{color:#94a3b8;border-color:#334155;background:#0b1220}.c.ex{color:#fde68a;border-color:#a37a00;background:#2a2000}
+.sc{margin-left:auto;font-size:12px;padding:2px 9px;border-radius:999px;background:#16204a;color:#cfe0ff}
+.m{font-size:12.5px;color:var(--mu);margin:8px 0}
+</style></head><body><div class="w">
+<div class="nav"><a href="index.html">🏠 Trang chính</a><a href="kiem_tra_cap_nhat.html">🧪 Có gì mới</a><a href="mandala_kho.html">🌸 Mandala</a></div>
+<h1>✅ Kiểm tra chuẩn Box 14</h1>
+<p class="sub">Box 14 (KK-0408, KK-0424) là mẫu: có Mat.-No., Serie, kích thước, G.W, thể tích, ảnh, Thẻ Cha SKU… Trang này soi cả 454 KK xem box nào còn thiếu gì để bổ sung <b>cuốn chiếu</b>.</p>
+<div class="ban">⚠️ Chỉ ĐỌC dữ liệu. <b>Không tự bịa</b> Mat.-No./Serie/G.W: chỗ nào chưa có thì ghi "chưa có" hoặc "không rõ". "Không in trên nhãn" cũng được tính là ĐÃ GHI.</div>
+<div class="kp" id="kp"></div>
+<div class="fl"><select id="fc"></select><select id="fs"><option value="miss">Thiếu nhiều nhất trước</option><option value="kk">Theo mã KK</option><option value="vt">Theo vị trí</option></select><input id="fq" placeholder="Lọc KK / model / hãng"><select id="ff"><option value="">Mọi mục</option><option value="matno">Thiếu Mat.-No.</option><option value="serie">Thiếu Serie</option><option value="kt">Thiếu kích thước</option><option value="gw">Thiếu G.W</option><option value="sku">Thiếu Thẻ Cha SKU</option></select><button id="bc">📋 Copy CSV việc còn thiếu</button><button id="bd">⬇️ Tải CSV</button></div>
+<div id="ls"></div>
+<p class="m">Cách chấm: "Chuẩn dữ liệu" (6 mục) quyết định điểm. "Mở rộng" (4 mục) hiện thêm để theo dõi, chưa tính điểm vì phần lớn chưa ai làm. Ảnh lấy từ bảng kê file thật (anh_manifest.js), không cắt ghép.</p>
+</div>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="anh_manifest.js" charset="utf-8"></script><script src="cau_noi_tb_vt.js" charset="utf-8"></script>
+<script>
+(function(){'use strict';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var rows=(window.KHO_DATA&&KHO_DATA.rows)||[],M=window.ANH_MANIFEST||{cells:{},kk:{}},AP=window.CAU_NOI_TB_VT||[];
+var DRAFT={};try{DRAFT=JSON.parse(localStorage.getItem('kho_dung_cho_tb_v1')||'{}')}catch(e){}
+function nums(s){return (String(s||'').match(/\d+(?:[.,]\d+)?/g)||[]).length}
+function check(r){var g=String(r.gc||'')+' '+String(r.cx||''),hang=String(r.hang||'').trim(),has=hang&&!/^chưa rõ$/i.test(hang),R=[];
+ function add(k,lbl,st,grp){R.push({k:k,l:lbl,s:st,g:grp||'std'})}
+ var mat=/Mat\.?-?\s?N[or]\.?\s*[:.]?\s*(\d{4,}|không|chưa|ko)/i.test(g)||/Mat\.?-?No\.?\s*không in/i.test(g);
+ add('matno','Mat.-No.',has?(mat?'ok':'no'):'na');
+ var ser=/Serie[s]?\b[^|;.]*\d/i.test(g)||/(không thấy|không có|không ghi|chưa ghi)[^|;.]{0,25}serie/i.test(g)||/serie[^|;.]{0,25}(không|chưa)/i.test(g)||/lô[^|;.]{0,10}\d{2}-\d{4}/i.test(g);
+ add('serie','Serie',has?(ser?'ok':'no'):'na');
+ add('kt','Kích thước',String(r.kt||'').trim()?'ok':'no');
+ add('gw','G.W',/G\.?\s?W\.?\s*[:=]?\s*[\d,.]+/i.test(g)?'ok':'no');
+ var A=M.kk[r.kk]||{};
+ add('anh','Ảnh món+TEM',(A.big||A.goc)?'ok':'no');
+ add('sku','Thẻ Cha SKU',String(r.sku||'').trim()?'ok':'no');
+ var vol=nums(r.kt)>=2;add('vol','Thể tích ước tính',vol?'ok':'no','ex');
+ var tc=(M.cells[r.vt]||0)>0;add('tc','Ảnh toàn cảnh ô',tc?'ok':'no','ex');
+ add('nhan','Ảnh nhãn hãng/lô',A.nhan?'ok':'no','ex');
+ var dev=AP.some(function(x){return x.ma_vt===r.kk})||(DRAFT[r.kk]&&DRAFT[r.kk].length);add('dev','Dùng cho thiết bị',dev?'ok':'no','ex');
+ return R}
+var all=rows.map(function(r){var c=check(r),miss=c.filter(function(x){return x.s==='no'&&x.g==='std'});return {r:r,c:c,miss:miss,sc:c.filter(function(x){return x.g==='std'&&x.s!=='na'}).length-miss.length,tot:c.filter(function(x){return x.g==='std'&&x.s!=='na'}).length}});
+var cl={};rows.forEach(function(r){var k=String(r.vt||'').split('.').slice(0,3).join('.');cl[k]=1});
+$('fc').innerHTML='<option value="">Mọi cụm</option>'+Object.keys(cl).sort().map(function(k){return '<option>'+esc(k)+'</option>'}).join('');
+function view(){var q=$('fq').value.trim().toUpperCase(),c=$('fc').value,f=$('ff').value,s=$('fs').value;
+ var L=all.filter(function(x){var r=x.r;if(c&&String(r.vt).indexOf(c)!==0)return false;if(q&&(r.kk+' '+r.model+' '+r.hang+' '+r.ten).toUpperCase().indexOf(q)<0)return false;if(f&&!x.miss.some(function(m){return m.k===f}))return false;return true});
+ L.sort(function(a,b){return s==='kk'?a.r.kk.localeCompare(b.r.kk):s==='vt'?String(a.r.vt).localeCompare(String(b.r.vt),'vi',{numeric:true}):(b.miss.length-a.miss.length)||a.r.kk.localeCompare(b.r.kk)});return L}
+function paint(){var L=view(),full=all.filter(function(x){return !x.miss.length}).length,avg=(all.reduce(function(a,x){return a+x.miss.length},0)/Math.max(all.length,1)).toFixed(1);
+ $('kp').innerHTML='<div><b>'+all.length+'</b><span>KK tổng</span></div><div><b>'+full+'</b><span>✅ đủ chuẩn dữ liệu</span></div><div><b>'+(all.length-full)+'</b><span>⚠️ còn thiếu</span></div><div><b>'+avg+'</b><span>mục thiếu / KK (TB)</span></div><div><b>'+L.length+'</b><span>đang lọc</span></div>';
+ $('ls').innerHTML=L.slice(0,150).map(function(x){var r=x.r;return '<div class="it"><h3><a href="index.html#'+esc(r.kk)+'">'+esc(r.kk)+'</a><span>'+esc(r.vt)+'</span><span class="sc">'+(x.miss.length?'thiếu '+x.miss.length:'✅ đủ')+'</span></h3><p class="n">'+esc(r.hang||'(chưa rõ hãng)')+' · '+esc(r.model||r.ten)+'</p><div class="cs">'+x.c.map(function(m){return '<span class="c '+(m.s==='ok'?'ok':m.s==='na'?'na':m.g==='ex'?'ex':'no')+'">'+(m.s==='ok'?'✅ ':m.s==='na'?'➖ ':'❌ ')+esc(m.l)+'</span>'}).join('')+'</div></div>'}).join('')+(L.length>150?'<p class="m">Hiện 150 KK đầu. Dùng bộ lọc để thu hẹp, hoặc tải CSV để xem đủ.</p>':'')}
+function csv(){var o=['Ma_KK,Vi_tri,So_muc_thieu,Cac_muc_thieu,Cac_muc_mo_rong_thieu'];all.slice().sort(function(a,b){return b.miss.length-a.miss.length||a.r.kk.localeCompare(b.r.kk)}).forEach(function(x){if(!x.miss.length&&!x.c.some(function(m){return m.g==='ex'&&m.s==='no'}))return;
+  o.push([x.r.kk,x.r.vt,x.miss.length,x.miss.map(function(m){return m.l}).join(' | '),x.c.filter(function(m){return m.g==='ex'&&m.s==='no'}).map(function(m){return m.l}).join(' | ')].map(function(v){v=String(v);return /[",]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(','))});return o.join('\n')}
+['fq','fc','ff','fs'].forEach(function(i){$(i).addEventListener('input',paint)});
+$('bc').onclick=function(){var s=csv();try{navigator.clipboard.writeText(s).then(function(){$('bc').textContent='✅ Đã copy'},function(){window.prompt('Copy CSV:',s)})}catch(e){window.prompt('Copy CSV:',s)}};
+$('bd').onclick=function(){try{var b=new Blob(['\ufeff'+csv()],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='VIEC_CON_THIEU_CHUAN_HOA.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){window.prompt('Copy CSV:',csv())}};
+paint();
+})();
+</script></body></html>
