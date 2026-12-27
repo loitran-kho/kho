@@ -20,7 +20,7 @@
  document.head.appendChild(css);
  var hb=$('hbt'),pop=$('hpop'),stream=null,scanT=null;
  if(window.LT){var sel=document.createElement('select');sel.id='gov';sel.setAttribute('aria-label','Góc nhìn Thống đốc');sel.style.cssText='font:13px var(--sans);margin-left:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;padding:3px 6px;max-width:100%';
-  sel.innerHTML='<option value="">🏛 Toàn kho (Tổng quản)</option>'+Object.keys(LT.DEPTS).filter(function(d){return LT.RULES.some(function(r){return r.dept===d})}).map(function(d){return '<option value="'+d+'">Xem bản đồ: '+d+'</option>'}).join('');
+  sel.innerHTML='<option value="">🏛 Toàn kho (tất cả bộ phận)</option>'+Object.keys(LT.DEPTS).filter(function(d){return LT.RULES.some(function(r){return r.dept===d})}).map(function(d){return '<option value="'+d+'">Xem bản đồ: '+d+'</option>'}).join('');
   sel.onchange=function(){GOV=sel.value;if(location.hash&&location.hash!=='#'){location.hash=''}else render();window.scrollTo(0,0)};$('dstat').parentNode.insertBefore(sel,$('dstat').nextSibling)}
  hb.innerHTML='<button id="bAl" type="button" aria-label="Cảnh báo">🔔</button><button id="bDb" type="button" aria-label="Tổng quan kho">📊</button><button id="bQr" type="button" aria-label="Quét mã QR">📷</button><button id="bQt" type="button" aria-label="Quản trị dữ liệu" title="Quản trị dữ liệu / Góp ý">🗂</button>';
  function stopCam(){if(scanT){clearInterval(scanT);scanT=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
@@ -67,7 +67,7 @@ function kyNhauList(){var out=[];((window.TD&&TD.ky_nhau)||[]).forEach(function(
   show(H3('🔔 Cảnh báo')+(n?'':'<p>Không có cảnh báo nóng. ✅</p>')+
    grp('⛔','Vật tư KỴ NHAU đang để cùng dãy kệ',A.kn,function(c){return '<li>🔴 <a href="#'+c.a.kk+'">'+c.a.kk+'</a> (<a href="#'+hashOf(c.a.vt)+'">'+esc(c.a.vt)+'</a>) ⛔ <a href="#'+c.b.kk+'">'+c.b.kk+'</a> (<a href="#'+hashOf(c.b.vt)+'">'+esc(c.b.vt)+'</a>)'+(c.why?' — '+esc(c.why):'')+'</li>'})+
    grp('🔴','Lệch kiểm kê do người dùng báo',A.lech,function(e){return '<li><a href="#'+esc(e.kk)+'">'+esc(e.kk)+'</a> lệch: Sổ '+esc(e.so)+', Thực tế '+esc(e.qty)+', Người báo: '+esc(e.who||'?')+' ('+esc(e.d+' '+e.t)+') <button type="button" class="lechdone" data-i="'+e._i+'">✔ Đã xử lý / Xóa cảnh báo</button></li>'})+
-   grp('🏛','Tranh chấp lãnh thổ (2 bộ phận cùng 1 vị trí)',A.cf,function(c){return '<li><a href="#'+c.cl+'">'+c.cl+'</a> — '+esc(c.msg)+' → cần Tổng quản phân xử</li>'})+
+   grp('🏛','Tranh chấp lãnh thổ (2 bộ phận cùng 1 vị trí)',A.cf,function(c){return '<li><a href="#'+c.cl+'">'+c.cl+'</a> — '+esc(c.msg)+' → cần thủ kho phân xử</li>'})+
    grp('⚖️','Quá tải / gần đầy tải hộp (kg)',A.wt,function(a){return li(a[0],a[1])})+
    grp('⚖️','Đồ nặng ở tầng cao',A.hi,function(a){return li(a[0],a[1])})+
    grp('🔻','Dễ vỡ chung đồ nặng',A.frag,function(a){return li(a[0],a[1])})+
