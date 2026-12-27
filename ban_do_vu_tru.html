@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bản đồ vũ trụ</title>
+<style>
+:root{color-scheme:dark;--bg:#060a1a;--card:#0f1836;--bd:#2c3d72;--tx:#eef2ff;--mu:#9fb0d6;--gold:#facc15}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#16245a,#060a1a 60%);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px max(14px,env(safe-area-inset-left)) 90px}
+.w{max-width:1000px;margin:0 auto}h1{font-size:24px;margin:8px 0 2px}.sub{color:var(--mu);margin:0 0 12px;font-size:14px}
+.q{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--bd);background:#0b1330;color:var(--tx);padding:0 14px;font:inherit;margin:6px 0 10px}
+h2{font-size:15px;margin:18px 0 8px;color:#fde68a;letter-spacing:.02em}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:9px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.c b{font-size:15px}.c p{margin:0;color:var(--mu);font-size:13px}.c .r{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.c a{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border-radius:999px;border:1px solid #3b4d86;background:#16204a;color:#cfe0ff;text-decoration:none;font-weight:700;font-size:13px}.c a.go{background:linear-gradient(90deg,#fbbf24,#fb923c);color:#1c1917;border:0}
+.tg{font-size:11px;padding:1px 8px;border-radius:999px;background:#3a2a00;color:#ffe27a;align-self:flex-start}
+.ban{padding:9px 12px;border-radius:10px;background:#3a2a00;border:1px solid #a37a00;color:#ffe9a6;font-size:13px;margin:10px 0}
+.em{display:none;color:var(--mu);padding:20px;text-align:center}
+</style></head><body><div class="w">
+<h1>🌌 Bản đồ vũ trụ</h1>
+<p class="sub">Một trang để tới mọi nơi trong kho. Gõ vài chữ để lọc, bấm một lần là tới. Trang nặng có nút mở tab mới.</p>
+<div class="ban">⚠️ Nhiều trang là <b>bản nháp / mô phỏng</b> (có gắn nhãn tương ứng). Dữ liệu thật vẫn chỉ đọc, không trang nào tự ghi vào Google Sheet.</div>
+<input class="q" id="q" placeholder="🔎 Lọc: thẻ, 3D, kiểm kê, máy, ảnh…" aria-label="Lọc trang">
+<div id="ls"></div><div class="em" id="em">Không có trang nào khớp.</div>
+</div>
+<script>
+(function(){'use strict';
+var G=[
+['🔍 Tra cứu & lấy hàng',[
+ ['index.html','🔍 Tra cứu kiểm kê','Gõ tên món đồ, xem thẻ vật tư: vị trí, số lượng, ảnh, giải nghĩa model.'],
+ ['tim_duong.html','🧭 Chỉ đường','Chọn món, bản đồ vẽ đường tới đúng ngăn.'],
+ ['kiem_ke_nhanh.html','⚡ Kiểm kê nhanh & tra ren/phi','Quy trình, checklist, bảng tra ren và đường kính, gọn cho điện thoại.'],
+ ['co_van_vi_tri.html','⚖️ Cố vấn vị trí','Món mới nặng bao nhiêu thì để tầng mấy; món hay tra thì để gần cửa.']]],
+['🗺️ Bản đồ & 3D',[
+ ['mandala_kho.html','☸️ Mandala (hoa sen)','Nhìn cả kho một lượt: 12 dãy, miền, ô quá tải. Chạm tâm mở Con Mắt.',1],
+ ['kho_3D_three.html','🛰️ Kho 3D','Kho dựng 3D xoay được, bấm ô để xem thẻ.',1],
+ ['spaceship_mode.html','🚀 Phi thuyền','Bay trong kho 3D, hạ cánh xuống từng ô.',1],
+ ['kho_khong_gian_nhap.html','🌠 Kho không gian','Kho 3D kèm thư viện 3 ảnh thật cho từng vật tư.',1],
+ ['bim_kho.html','🏗️ Bản vẽ từng tủ','Từng tủ chia ô, xem tải trọng và chơi thử dời đồ trên giấy.'],
+ ['thanh_pho_kho_lien_mach_v2.html','🏙️ Thành Phố Kho','5 trạm: nền ô, hologram, cầu thiết bị, bác sĩ T1, mắt Kaizen.',1]]],
+['🃏 Thẻ & gia phả',[
+ ['the_bai_gia_pha_nhap.html','🃏 Vũ trụ Thẻ Bài','Thẻ Cha, gia phả, Synergy: chơi và hiểu quan hệ vật tư.',1],
+ ['the_cha_nhap.html','🧬 Thẻ Cha 3 tầng','Gom các dòng KK cùng SKU thành một thẻ cha.'],
+ ['san_the.html','🎯 Săn Thẻ','Trò chơi nhiệm vụ mỗi ngày để bổ sung số liệu thật.'],
+ ['may_moc_nhap.html','⚙️ Cây cầu Kho – Thiết bị (nháp)','697 thiết bị, 19 nhóm công năng, nối với vật tư.']]],
+['🩺 Kiểm kê & chất lượng',[
+ ['kiem_tra_chuan_box14.html','✅ Kiểm tra chuẩn Box 14','Box nào còn thiếu Mat.-No., Serie, G.W, ảnh… và xuất CSV việc còn thiếu.'],
+ ['hoi_chan_tang.html','🩺 Hội chẩn tầng kệ','Soi tầng kệ: hộp nào nặng, chật, cần chuyển.'],
+ ['kaizen_quet.html','👁 Mắt Thần Kaizen','Tự quét lỗi dữ liệu và gợi ý sửa, chờ duyệt.'],
+ ['sai_sot_thong_ke.html','⚠️ Sai sót khi thống kê','Danh sách chỗ thống kê dễ sai để kiểm lại.'],
+ ['do_thuc_te.html','📏 Đo thực tế','Form đo kệ thật để thay số giả định.']]],
+['🧪 Mô phỏng & cập nhật',[
+ ['bim_kho_duyet.html','✔️ Duyệt dời đồ','Đánh dấu việc dời đồ đã làm; kiểm tra file CSV nhập kiểm kê.'],
+ ['bao_cao_qua_tai.html','🖨️ Báo cáo quá tải','Tờ A4 in ra: các ô đang nặng và đề xuất dời.'],
+ ['backend_demo.html','📡 Backend demo','Thử gọi máy chủ demo (Cloudflare) lấy số liệu.'],
+ ['kiem_tra_cap_nhat.html','🧪 Có gì mới','Danh sách bản vừa giao, bấm vào để test 3 bước.']]],
+['📖 Hướng dẫn',[
+ ['de_hieu.html','🧸 Giải thích dễ hiểu','Từng trang là gì, giải thích như cho bé 7 tuổi.'],
+ ['so_do_du_an.html','🧭 Sơ đồ dự án','Bức tranh cả dự án và các bước tiếp theo.'],
+ ['tu_dien.html','🦉 Cú Từ Điển (nháp)','Gõ tên bạn hay gọi, Cú chỉ ra tên kỹ thuật thật.']]]];
+var h='';G.forEach(function(g){h+='<section data-s><h2>'+g[0]+'</h2><div class="g">'+g[1].map(function(c){var t=(c[1]+' '+c[2]).toLowerCase();return '<div class="c" data-t="'+t.replace(/"/g,'')+'"><b>'+c[1]+'</b><p>'+c[2]+'</p><div class="r"><a class="go" href="'+c[0]+'">Mở</a>'+(c[3]?'<a href="'+c[0]+'" target="_blank" rel="noopener">↗ Tab mới</a>':'')+'</div></div>'}).join('')+'</div></section>'});
+document.getElementById('ls').innerHTML=h;
+function vn(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')}
+document.querySelectorAll('.c').forEach(function(c){c._n=vn(c.getAttribute('data-t'))});
+document.getElementById('q').addEventListener('input',function(){var q=vn(this.value.trim()),any=0;document.querySelectorAll('[data-s]').forEach(function(s){var n=0;s.querySelectorAll('.c').forEach(function(c){var ok=!q||c._n.indexOf(q)>=0;c.style.display=ok?'':'none';if(ok)n++});s.style.display=n?'':'none';any+=n});document.getElementById('em').style.display=any?'none':'block'});
+})();
+</script><script src="giai_thich_bong.js" charset="utf-8"></script><script src="khung_chung.js" charset="utf-8"></script></body></html>

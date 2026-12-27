@@ -92,4 +92,4 @@ function bang(){var lots={};ROWS.forEach(function(r){var k=[r.sku,r.hang,cond(r)
  $('b2').onclick=function(){dl('Lots.csv',[['lot_id','master_id','hang','chat_luong','ma_lo','ngay_nhap']].concat(Object.keys(lots).map(function(k){var r=lots[k][0];return [ids[k],r.sku||'',r.hang,cond(r),r.lo,r.nn]})))};
  $('b3').onclick=function(){dl('Bins.csv',[['kk_id','lot_id','vi_tri','tem','so_luong','dvt']].concat(ROWS.map(function(r){return [r.kk,ids[[r.sku,r.hang,cond(r),r.lo,r.nn].join('|')],r.vt,r.hh,r.sl,r.dvt]})))}}
 route();
-</script><script src="kho_ten.js"></script></main></body></html>
+</script><script src="kho_ten.js"></script></main><script src="khung_chung.js" charset="utf-8"></script></body></html>
