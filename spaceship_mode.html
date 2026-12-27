@@ -45,7 +45,7 @@ body.man #tourfab,body.man #lg,body.man #st small{display:none!important}
 </head><body>
 <canvas id="cv"></canvas><div id="fx"></div><div id="fl"></div>
 <div id="top"><a href="trang_chu.html" id="hm">🏠</a><input id="to" list="dl" placeholder="Ô, mã KK hoặc tên vật tư" autocomplete="off"><datalist id="dl"></datalist>
-<button id="go">🚀 Bay</button><button id="pz">⏸</button><button id="mn" title="Tự tay lái phi thuyền (cần gạt trên màn hình, hoặc W A S D)">🕹<span class="tx"> Tay lái</span></button><button id="vw" class="on" title="Đổi góc nhìn: toàn cảnh vũ trụ ↔ camera sau lưng tàu">🔭<span class="tx"> Toàn cảnh</span></button><button id="gl" class="on" title="Bật/tắt ánh sáng và vệt sao của phi thuyền">✨<span class="tx"> Phát sáng</span></button><button id="pf" title="Chế độ hiệu năng: Đẹp nhất / Du hành / Tiết kiệm">⚙<span class="tx"> Hiệu năng</span></button><button id="xp" title="Xem vũ trụ đẹp nhất trong 30 giây">🌠<span class="tx"> Trải nghiệm</span></button><button id="mt" title="Thêm nút">☰</button>
+<button id="go">🚀 Bay</button><button id="pz">⏸</button><button id="mn" title="Tự tay lái phi thuyền (cần gạt trên màn hình, hoặc W A S D)">🕹<span class="tx"> Tay lái</span></button><button id="vw" class="on" title="Đổi góc nhìn: toàn cảnh vũ trụ ↔ camera sau lưng tàu">🔭<span class="tx"> Toàn cảnh</span></button><button id="lt" class="on" title="Bật/tắt đèn phòng: sáng thì thấy kệ và sàn rõ hơn">💡<span class="tx"> Phòng sáng</span></button><button id="gl" class="on" title="Bật/tắt ánh sáng và vệt sao của phi thuyền">✨<span class="tx"> Phát sáng</span></button><button id="pf" title="Chế độ hiệu năng: Đẹp nhất / Du hành / Tiết kiệm">⚙<span class="tx"> Hiệu năng</span></button><button id="xp" title="Xem vũ trụ đẹp nhất trong 30 giây">🌠<span class="tx"> Trải nghiệm</span></button><button id="mt" title="Thêm nút">☰</button>
 <div id="tray"><button id="sp">⏩ x1</button><button id="al">⚡ Alpha</button><button id="cn" title="Tiểu thượng đế: bay chậm, kéo để xoay quanh tàu, 2 ngón/cuộn để zoom">🎬 Ngắm cảnh</button><button id="cs" style="display:none" title="Tốc độ ngắm cảnh theo thang ánh sáng (1c = 300.000 km/s). Chỉ là thang mô phỏng.">⚡ 0,1c</button><button id="lv" class="on" title="Bật/tắt vũ trụ sống: hành tinh, tinh vân, sao chổi, sao băng, cực quang">🌌 Sống</button><button id="sn" title="Bật/tắt âm thanh">🔊</button><button id="rs">↺ Về cửa</button></div></div>
 <div id="pad"><div id="stick"><i id="knob"></i></div><div class="u"><button data-k="up">⬆</button><button data-k="dn">⬇</button><button data-k="boost">⚡</button></div></div>
 <div id="hud"><div id="st">Chọn ô đích rồi bấm 🚀 Bay.</div><div id="lg">Tải kệ:<i style="background:#2a58d0"></i>&lt;60%<i style="background:#ffb020"></i>60–79%<i style="background:#ff3b3b"></i>≥80%</div></div>
@@ -71,9 +71,12 @@ scene.add(new THREE.AmbientLight(0x6f86ff,.8));
 const stars=(()=>{const n=700,a=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*6.283,v=Math.acos(2*Math.random()-1),r=90;a[i*3]=r*Math.sin(v)*Math.cos(u);a[i*3+1]=Math.abs(r*Math.cos(v))*.8+4;a[i*3+2]=r*Math.sin(v)*Math.sin(u)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe0ff,size:.5,sizeAttenuation:true,fog:false,transparent:true,opacity:.85}));scene.add(p);return p})();
 /* sàn lưới */
-{const gh=new THREE.GridHelper(40,80,0x2c4ea8,0x142455);gh.position.set(R0.W*M/2,0,R0.D*M/2);gh.scale.set(.5,1,.5);gh.material.transparent=true;gh.material.opacity=.55;scene.add(gh);
- const fl=new THREE.Mesh(new THREE.PlaneGeometry(R0.W*M,R0.D*M),new THREE.MeshBasicMaterial({color:0x08112c,transparent:true,opacity:.85}));fl.rotation.x=-Math.PI/2;fl.position.set(R0.W*M/2,-.005,R0.D*M/2);scene.add(fl);
- const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(R0.W*M,KG.CEIL(R0.W/2,R0.D/2)*M,R0.D*M)),new THREE.LineBasicMaterial({color:0x2a4aa0,transparent:true,opacity:.35}));ed.position.set(R0.W*M/2,KG.CEIL(R0.W/2,R0.D/2)*M/2,R0.D*M/2);scene.add(ed)}
+let ROOM3={};
+{const gh=new THREE.GridHelper(40,80,0x2c4ea8,0x142455);ROOM3.gh=gh;gh.position.set(R0.W*M/2,0,R0.D*M/2);gh.scale.set(.5,1,.5);gh.material.transparent=true;gh.material.opacity=.55;scene.add(gh);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(R0.W*M,R0.D*M),new THREE.MeshBasicMaterial({color:0x08112c,transparent:true,opacity:.85}));ROOM3.fl=fl;fl.rotation.x=-Math.PI/2;fl.position.set(R0.W*M/2,-.005,R0.D*M/2);scene.add(fl);
+ const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(R0.W*M,KG.CEIL(R0.W/2,R0.D/2)*M,R0.D*M)),new THREE.LineBasicMaterial({color:0x2a4aa0,transparent:true,opacity:.35}));ed.position.set(R0.W*M/2,KG.CEIL(R0.W/2,R0.D/2)*M/2,R0.D*M/2);ROOM3.ed=ed;scene.add(ed)}
+function setRoom(b){const bg=b?0x0b1538:0x03050e;scene.background.setHex(bg);scene.fog.color.setHex(bg);scene.fog.density=b?.016:.045;ROOM3.fl.material.color.setHex(b?0x16275c:0x08112c);ROOM3.fl.material.opacity=b?.95:.85;ROOM3.gh.material.opacity=b?.85:.55;ROOM3.ed.material.opacity=b?.75:.35}
+let BRIGHT=true;try{BRIGHT=localStorage.getItem('kho_phong_sang')!=='0'}catch(e){}setRoom(BRIGHT);
 /* dãy kệ: mỗi cụm = 1 khối neon (mờ) + khung viền; cụm đích sẽ đổi màu */
 const CL={};
 Object.keys(KG.TIERS).forEach(cl=>{const R=KG.rect(cl),top=(KG.F12[cl]?2605:3500)*M;const g=new THREE.BoxGeometry(R.w*M,top,R.h*M);
@@ -194,7 +197,7 @@ function fly(v,from){let c=parseTo(v);let l=c&&KG.locate(c);
  if(!l&&String(v||'').trim()){const m=findName(v);if(m.length===1){c=String(m[0].vt).toUpperCase().replace(/-/g,'.');l=KG.locate(c);$('to').value=m[0].kk}else if(m.length>1){pick(m,v);return}}
  if(!l){say('Không tìm thấy <b>'+esc(v)+'</b>. Gõ ô (F1.1.1.8), mã KK-0153 hoặc tên vật tư.');return}
  let rt;try{rt=KG.route(from||{x:KG.O.x,y:KG.O.y-350},[c])}catch(e){say('Không dựng được đường bay tới '+esc(c));return}
- try{KHO_SFX.whoosh(.6,260,2400,.2)}catch(e){}code=c;loc=l;hiCell(c);landMix=0;shipK=1;{const ci=cellIdx[c];landY=ci!=null?Math.max(.28,cellObjs[ci].y):.28}buildPath(rt.pts);S=0;landed=false;mode='fly';lightCluster(l.cl);placeGates();
+ try{KHO_SFX.whoosh(.6,260,2400,.2)}catch(e){}code=c;loc=l;hiCell(c);landMix=0;shipK=1;{const ci=cellIdx[c];landY=ci!=null?Math.max(.28,cellObjs[ci].y+.3):.28}buildPath(rt.pts);S=0;landed=false;mode='fly';lightCluster(l.cl);placeGates();
  padG.visible=true;padG.position.set(l.fx*M,0,l.fy*M);padBeam.scale.y=Math.max(.2,l.z*M);padBeam.position.y=Math.max(.2,l.z*M)/2;tgtMark.visible=true;tgtMark.position.set(l.fx*M,l.z*M,l.fy*M);
  yaw=Math.atan2(dirAt(0,new V3()).x,dirAt(0,new V3()).z);ship.position.copy(at(0,new V3()));resetTrail();try{location.hash='to='+c}catch(e){}
  say('Đang bay tới <b>'+esc(c)+'</b> · tầng '+l.k+' · cao ≈ '+Math.round(l.z)+' mm<small>Đường bay '+total.toFixed(1)+' m'+(gate?' · có cổng Wormhole ⚡':'')+'</small>')}
@@ -231,7 +234,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
   fcool-=dt;if(fcool<=0)FP.forEach((q,i)=>{if(Math.hypot(ship.position.x-q.x,ship.position.z-q.z)<.55&&Math.abs(ship.position.y-q.y)<1){fcool=3;const o=FP[1-i],dd=new V3(R0.W*M/2-o.x,0,0);startJump(()=>{ship.position.set(o.x+(i?.9:-.9)*0,ship.position.y,o.z);yaw=Math.atan2(dd.x,dd.z);ship.position.x=o.x+Math.sin(yaw)*1.0;ship.position.z=o.z+Math.cos(yaw)*1.0;camP.copy(ship.position).addScaledVector(new V3(Math.sin(yaw),0,Math.cos(yaw)),-3).add(new V3(0,1.2,0))})}})}
  updJump(dt);
  if(mode==='fly'||mode==='land'){const p=at(S,d0);const d=dirAt(Math.min(S,total-.1),sh);const ty=Math.atan2(d.x,d.z);let dy=ty-yaw;while(dy>Math.PI)dy-=6.283;while(dy<-Math.PI)dy+=6.283;yaw+=dy*Math.min(1,dt*5);
-  let px=p.x,pz=p.z;if(mode==='land'){landMix=Math.min(1,landMix+dt*.7);const ci=cellIdx[code];if(ci!=null){const cc=cellObjs[ci],e=landMix*landMix*(3-2*landMix);px+=(cc.x-px)*e;pz+=(cc.z-pz)*e}shipK+=(.16-shipK)*Math.min(1,dt*2)}else if(mode==='fly')shipK=1;
+  let px=p.x,pz=p.z;if(mode==='land'){landMix=Math.min(1,landMix+dt*.7);const ci=cellIdx[code];if(ci!=null){const cc=cellObjs[ci],e=landMix*landMix*(3-2*landMix);px+=(cc.x-px)*e;pz+=(cc.z-pz)*e}shipK+=(.1-shipK)*Math.min(1,dt*2)}else if(mode==='fly')shipK=1;
   ship.position.x=px;ship.position.z=pz;
   let gy=H;if(mode==='land')gy=landY;else if(mode==='fly'&&total>0){const u=Math.max(0,Math.min(1,1-(total-S)/4));gy=H+(landY-H)*u*u*(3-2*u)}ship.position.y+=(gy+bob-ship.position.y)*Math.min(1,dt*(mode==='land'?2:6));
   ship.rotation.set(0,yaw,Math.sin(hov*1.3)*.05-dy*.25*(mode==='fly'?1:0));}
@@ -373,6 +376,7 @@ document.querySelectorAll('#wb [data-p]').forEach(b=>b.onclick=()=>{clearTimeout
 $('wbx').onclick=closeWB;$('pf').onclick=()=>openWB(false);
 function experience(){const back=preset==='ultra'?'balanced':preset;clearTimeout(xpT);applyPreset('ultra',true);setView('over',true);closeWB();let left=30;const tick=()=>{if(left<=0){applyPreset(back,true);say('🌠 Hết 30 giây trải nghiệm, đã về chế độ <b>'+F.n+'</b> cho máy khỏi nóng. Muốn giữ “đẹp nhất” hãy chọn ở ⚙.');return}say('🌠 <b>Trải nghiệm Vũ trụ</b> · còn '+left+' giây · chế độ đẹp nhất<small>Kéo để xoay, cuộn / chụm để zoom. Bấm ⚙ để giữ lại.</small>');left--;xpT=setTimeout(tick,1000)};tick()}
 $('xp').onclick=experience;$('xp2').onclick=experience;
+$('lt').classList.toggle('on',BRIGHT);$('lt').onclick=()=>{BRIGHT=!BRIGHT;setRoom(BRIGHT);$('lt').classList.toggle('on',BRIGHT);try{localStorage.setItem('kho_phong_sang',BRIGHT?'1':'0')}catch(e){}};
 $('gl').onclick=()=>{GLOW=!GLOW;$('gl').classList.toggle('on',GLOW);if(GLOW)resetTrail()};
 $('mt').onclick=()=>$('tray').classList.toggle('open');
 try{KHO_PERF.watch(renderer,()=>{if(preset==='ultra'){applyPreset('balanced',true);say('⚙ Máy hơi nặng nên tự chuyển về <b>Du Hành</b> cho mượt.')}})}catch(e){}
