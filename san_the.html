@@ -65,6 +65,7 @@ function render(){hud();var h='';
   A.filter(function(s){var t=(s+' '+SETS[s].map(function(r){return r.ten}).join(' ')).toLowerCase();return !q||t.indexOf(q.toLowerCase())>=0}).slice(0,40).forEach(function(s){var a=SETS[s],d=a.filter(function(r){return (P.c[r.kk]||{}).kiem}).length;
    h+='<div class="set'+(d===a.length?' full':'')+'"><b>'+(d===a.length?'⭐ ':'')+esc(s)+'</b> · '+esc(a[0].ten)+' · '+d+'/'+a.length+' thẻ<div class="bar"><i style="width:'+100*d/a.length+'%"></i></div>'+a.map(function(r){return card(r)}).join('')+'</div>'});
   $('v').innerHTML=h+'</div>';var i=$('qq');if(i)i.oninput=function(){q=this.value;var p=this.selectionStart;render();var n=$('qq');n.focus();try{n.setSelectionRange(p,p)}catch(e){}}}
+ else if(tab==='bx'){rank()}
  else{var L=[],o={};Object.keys(P.c).forEach(function(k){var c=P.c[k];if(c.can||c.tem)L.push([k,c.can||'',c.tem?'DA CHUP TEM':'',c.at||''].join(','))});
   var csv='KK,Kg_can_thu_1_don_vi,Ghi_chu,Ngay,Trang_thai\n'+Object.keys(P.c).filter(function(k){return P.c[k].can||P.c[k].tem}).map(function(k){var c=P.c[k];return [k,c.can||'',c.tem?'DA CHUP TEM':'',c.at||'','SO DO TAY - CHO XAC NHAN'].join(',')}).join('\n');
   h+='<div class="pn"><h2>📤 Xuất số đo (chờ duyệt)</h2><div class="sub">Chỉ gồm thẻ đã cân thử hoặc đã chụp tem. Gửi lại Acc1 để đưa vào bảng đo, không tự ghi vào dữ liệu gốc.</div><textarea id="cv" rows="6" readonly>'+esc(csv)+'</textarea><div class="rw"><button class="btn go" id="cp">📋 Copy CSV</button><button class="btn" id="rs">🗑 Xóa tiến độ</button><span class="sub" id="ms"></span></div></div>';$('v').innerHTML=h;
@@ -72,12 +73,23 @@ function render(){hud();var h='';
   var arm=false;$('rs').onclick=function(){if(!arm){arm=true;this.textContent='Bấm lần nữa để xóa';return}P={c:{},q:{}};save();render()}}
  var b=$('v').querySelectorAll('button[data-a]');for(var i=0;i<b.length;i++)b[i].onclick=function(){act(this.getAttribute('data-a'),this.getAttribute('data-k'))};
  b=$('v').querySelectorAll('button[data-q]');for(var j=0;j<b.length;j++)b[j].onclick=function(){var k=this.getAttribute('data-q');P.q[k]=!P.q[k];save();render()}}
+function mine(){var n=0,t=0,c=0;Object.keys(P.c).forEach(function(k){var x=P.c[k];if(x.kiem)n++;if(x.tem)t++;if(x.can)c++});return {pt:pts(),sets:fullSets().length,kiem:n,tem:t,can:c}}
+function code(nick){var o=mine();o.n=String(nick||'').replace(/[^\wÀ-ỹ \-]/g,'').slice(0,16);o.d=today();try{return 'STH1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}catch(e){return ''}}
+function dec(l){l=l.trim();if(l.indexOf('STH1:')!==0)return null;try{var o=JSON.parse(decodeURIComponent(escape(atob(l.slice(5)))));return typeof o.pt==='number'?o:null}catch(e){return null}}
+var NICK='';try{NICK=localStorage.getItem('kho_san_the_nick')||''}catch(e){}
+function rank(){var h='<div class="pn"><h2>🏆 Bảng xếp hạng (ghép tay, không cần máy chủ)</h2><div class="sub">Mỗi người bấm tạo mã trên máy mình, gửi mã cho Lợi; Lợi dán tất cả vào ô dưới để xếp hạng. Mã chỉ gồm điểm và số thẻ, <b>không</b> có dữ liệu kho. Tên hiệu là biệt danh vui, đừng dùng tên thật.</div>';
+ h+='<label class="sub">Tên hiệu của em</label><input id="nk" maxlength="16" value="'+esc(NICK)+'" placeholder="vd: Sói Kệ F1"><div class="rw"><button class="btn go" id="mk">🎟 Tạo mã của em</button><button class="btn" id="cm">📋 Copy</button></div><textarea id="cd" rows="2" readonly></textarea>';
+ h+='<h2 style="margin-top:10px">Dán mã của mọi người (mỗi mã 1 dòng)</h2><textarea id="pa" rows="4" placeholder="STH1:..."></textarea><div class="rw"><button class="btn go" id="rk">🏁 Xếp hạng</button></div><div id="tb"></div></div>';$('v').innerHTML=h;
+ $('mk').onclick=function(){NICK=$('nk').value;try{localStorage.setItem('kho_san_the_nick',NICK)}catch(e){}$('cd').value=code(NICK)};
+ $('cm').onclick=function(){try{navigator.clipboard.writeText($('cd').value)}catch(e){$('cd').select()}};
+ $('rk').onclick=function(){var L=$('pa').value.split(/\n/).map(dec).filter(Boolean).sort(function(a,b){return b.pt-a.pt});
+  $('tb').innerHTML=L.length?'<div class="sub" style="margin-top:6px">'+L.length+' người chơi</div>'+L.map(function(o,i){return '<div class="cd r-'+(i===0?'l':i<3?'e':'c')+'"><span class="rt">'+(['🥇','🥈','🥉'][i]||('#'+(i+1)))+'</span><div class="nm">'+esc(o.n||'(ẩn danh)')+' · '+o.pt+' điểm</div><div class="mt">⭐ '+o.sets+' bộ · ✔ '+o.kiem+' kiểm · 📸 '+o.tem+' tem · ⚖️ '+o.can+' cân · '+esc(o.d||'')+'</div></div>'}).join(''):'<div class="sub">Chưa có mã hợp lệ nào.</div>'}}
 function act(a,kk){var c=st(kk);
  if(a==='kiem'){c.kiem=c.kiem?0:today();if(c.kiem)c.at=today()}
  else if(a==='tem'){c.tem=c.tem?0:today();if(c.tem)c.at=today()}
  else if(a==='can'){var x=window.prompt?window.prompt('Cân thử 1 đơn vị (kg), để trống = bỏ:',c.can||''):null;if(x===null){return}x=String(x).trim().replace(',','.');if(x===''){c.can=0}else if(!isNaN(+x)&&+x>0){c.can=x;c.at=today()}else return}
  save();render();var p=$('hp');if(p){p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}}
-var T=[['qs','🎯 Hôm nay'],['bo','🧩 Bộ thẻ'],['xu','📤 Xuất số đo']];
+var T=[['qs','🎯 Hôm nay'],['bo','🧩 Bộ thẻ'],['xu','📤 Xuất số đo'],['bx','🏆 Xếp hạng']];
 $('tabs').innerHTML=T.map(function(t,i){return'<button class="tb'+(i?'':' on')+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('');
 Array.prototype.forEach.call($('tabs').children,function(b){b.onclick=function(){tab=this.getAttribute('data-t');Array.prototype.forEach.call($('tabs').children,function(x){x.classList.toggle('on',x===b)});render()}});
 render();
