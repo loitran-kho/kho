@@ -16,9 +16,9 @@ export function kiemTra(t){
 }
 export async function onRequest(context){
   const p=preflight(context.request);if(p)return p;
-  if(context.request.method!=='POST')return json({ok:false,loi:'Chỉ hỗ trợ POST'},405);
-  let b;try{b=await context.request.json()}catch(e){return json({ok:false,loi:'Cần JSON dạng {"noi_dung":"..."}'},400)}
+  if(context.request.method!=='POST')return json({ok:false,loi:'Chỉ hỗ trợ POST'},405,context.request);
+  let b;try{b=await context.request.json()}catch(e){return json({ok:false,loi:'Cần JSON dạng {"noi_dung":"..."}'},400,context.request)}
   const loi=kiemTra(b&&b.noi_dung);
-  if(loi)return json({ok:false,loi},400);
-  return json({ok:true,che_do:'ECHO – KHÔNG LƯU',luu:false,noi_dung:b.noi_dung.trim(),time:new Date().toISOString()});
+  if(loi)return json({ok:false,loi},400,context.request);
+  return json({ok:true,che_do:'ECHO – KHÔNG LƯU',luu:false,noi_dung:b.noi_dung.trim(),time:new Date().toISOString()},200,context.request);
 }
