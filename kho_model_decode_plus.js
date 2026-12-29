@@ -79,11 +79,23 @@ function render(model,hang,d){var toks=d.toks,unk=toks.filter(function(t){return
  h+='<table class="mdc-t">'+toks.map(function(t){return '<tr><td><b>'+esc(t.ma)+'</b></td><td'+(t.ok?'':' class="mdc-miss"')+'>'+esc(t.nghia)+'</td></tr>'}).join('')+'</table>';
  h+='<div class="mdc-miss mdc-i">Thông số Điện / Áp suất / Cơ khí: <b>Chờ đối chiếu datasheet</b> — chưa tự điền để tránh sai điện áp, áp suất.</div>';
  return h+addBox(model,hang)+'</details>'}
+function normM(m){return String(m||'').toUpperCase().replace(/\s+/g,'')}
+function exact(r,model){var L=window.KHO_DICT_MODELS||[],m=normM(model),h=String(r.hang||'').toLowerCase().replace(/[^a-z]/g,'');
+ for(var i=0;i<L.length;i++){var x=L[i];if(normM(x.model)!==m)continue;var xh=String(x.hang||'').toLowerCase().replace(/[^a-z]/g,'');if(!h||xh===h||h.indexOf(xh)===0||xh.indexOf(h)===0)return x}return null}
+function renderExact(model,hang,x){var toks=x.tokens.map(function(t){return {ma:t.ma,ok:t.nghia?1:0,nghia:t.nghia||'Chưa có trong từ điển'}}),unk=toks.filter(function(t){return !t.ok}).length;
+ var h='<details class="mdc"><summary>📖 Giải nghĩa model <b>'+esc(model)+'</b> <small>'+(x.tin_cay==='cao'?'🟢 đã đối chiếu tài liệu hãng':'🟡 đối chiếu trang nhà phân phối')+(unk?' · '+unk+' ký tự chưa có trong từ điển':'')+'</small></summary>';
+ if(x.canh_bao)h+='<div class="mdc-w">'+esc(x.canh_bao)+'</div>';
+ h+='<div class="mdc-i">📚 Nhóm: <b>'+esc(x.nhom||'')+'</b> <span class="mdp-tag">AI Claude tra tài liệu, chưa có kỹ thuật xác minh</span></div>';
+ h+='<div class="mdc-chips">'+toks.map(function(t,i){return '<button type="button" class="mdc-chip '+(t.ok?'c'+(i%5):'unk')+'" data-ma="'+esc(t.ma)+'" data-goc="" data-n="'+esc(t.nghia)+'">'+esc(t.ma)+(t.ok?'':' ?')+'</button>'}).join('')+'</div><div class="mdc-detail">Bấm vào từng ô để xem nghĩa.</div>';
+ h+='<table class="mdc-t">'+toks.map(function(t){return '<tr><td><b>'+esc(t.ma)+'</b></td><td'+(t.ok?'':' class="mdc-miss"')+'>'+esc(t.nghia)+'</td></tr>'}).join('')+'</table>';
+ h+='<div class="mdc-src">📚 Nguồn: '+(x.nguon||[]).map(function(u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc">'+esc(u.replace(/^https?:\/\//,'').slice(0,48))+'…</a>'}).join(' · ')+' · độ tin cậy: '+esc(x.tin_cay)+'</div>';
+ h+='<div class="mdc-miss mdc-i">Thông số Điện / Áp suất: <b>xem tài liệu hãng ở nguồn trên</b> — trang chưa tự điền.</div>';
+ return h+addBox(model,hang)+'</details>'}
 window.KHO_DICT_PLUS={FAM:FAM,decode:dictTokens};
 window.MODEL_DECODE_HTML=function(r,esc0){
  var model=String(r.model||'').split(/\s*[;+\/]\s+|\s*;\s*/)[0].trim();if(!model)return BASE(r,esc0);
  var D=window.KHO_MODEL_DECODE,verified=false;for(var i=0;i<D.mau.length;i++){var a=String(D.mau[i].model).toUpperCase().replace(/\s+/g,''),c=model.toUpperCase().replace(/\s+/g,'');if(a===c){verified=true;break}}
- if(!verified){var d=dictTokens(r);if(d)return render(model,r.hang||'',d)}
+ if(!verified){var ex=exact(r,model);if(ex)return renderExact(model,r.hang||'',ex);var d=dictTokens(r);if(d)return render(model,r.hang||'',d)}
  var h=BASE(r,esc0);
  if(h&&/<\/details>$/.test(h)&&/chưa có trong từ điển/i.test(h))h=h.replace(/<\/details>$/,addBox(model,r.hang||'')+'</details>');
  else if(!h&&model&&r.hang&&!/^chưa rõ$/i.test(r.hang)){/* hãng ngoài từ điển: chỉ hiện khối mời bổ sung, không đoán */
