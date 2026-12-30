@@ -47,6 +47,22 @@ function dictTokens(r){var model=String(r.model||'').split(/\s*[;+\/]\s+|\s*;\s*
  return null}
 var CSS='.mdp-add{margin:8px 0 2px}.mdp-btn{font:700 12px system-ui;padding:6px 12px;border-radius:999px;border:1px solid #6c7fc4;background:#16204a;color:#cfe0ff;cursor:pointer;min-height:36px}.mdp-fm{display:none;margin-top:8px;padding:8px;border:1px dashed #6c7fc4;border-radius:10px;background:#0a1030}.mdp-fm.open{display:block}.mdp-fm label{display:block;font-size:12px;color:#a9bbea;margin:6px 0 2px}.mdp-fm input,.mdp-fm textarea{width:100%;box-sizing:border-box;font:13px system-ui;padding:7px;border-radius:8px;border:1px solid #475569;background:#0f1a3d;color:#e8eeff;min-height:38px}.mdp-fm .r{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mdp-fm .m{font-size:11.5px;color:#9fb0d6;margin-top:6px}.mdp-tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#3a2a00;color:#ffe27a;margin-left:4px}';
 try{var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st)}catch(e){}
+var CSS2='.mdc-chip.d2{background:rgba(249,115,22,.2);color:#fdba74;border:2px dashed #f97316}.mdc-chip.d3{background:rgba(239,68,68,.16);color:#fca5a5;border:2px dashed #ef4444}.mdc-chip.d1{background:rgba(249,115,22,.12);color:#fed7aa;border:2px dashed #fb923c}.mdc-t td.mdc-doan{background:rgba(249,115,22,.14);color:#fdba74;border-left:3px solid #f97316}.mdc-dw{margin:6px 0;padding:7px 10px;border-radius:8px;background:rgba(249,115,22,.16);border:1.5px solid #f97316;color:#fed7aa;font-weight:700}';
+try{var st2=document.createElement('style');st2.textContent=CSS2;document.head.appendChild(st2)}catch(e){}
+function nT(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function guessFor(model){var L=window.KHO_DOAN||[],m=normM(model);for(var i=0;i<L.length;i++)if(normM(L[i].m)===m)return L[i];return null}
+var DL=['','khá chắc','đoán hợp lý','đoán yếu'];
+/* điền ký tự chưa rõ bằng AI ĐOÁN (ok=2) và coi dấu phân cách là đã rõ */
+function fillGuess(toks,model){var g=guessFor(model),n=0;toks.forEach(function(t){if(t.ok)return;if(!/[A-Za-z0-9]/.test(t.ma)){t.ok=1;t.nghia='Dấu phân cách';return}
+ if(!g)return;var k=nT(t.ma);for(var i=0;i<g.t.length;i++)if(nT(g.t[i][0])===k){t.ok=2;t.dt=g.t[i][2];t.nghia='🤖 AI ĐOÁN ('+DL[g.t[i][2]]+'): '+g.t[i][1];n++;break}});return n}
+function chips(toks){return '<div class="mdc-chips">'+toks.map(function(t,i){return '<button type="button" class="mdc-chip '+(t.ok===2?'d'+t.dt:t.ok?'c'+(i%5):'unk')+'" data-ma="'+esc(t.ma)+'" data-goc="" data-n="'+esc(t.nghia)+'">'+esc(t.ma)+(t.ok===2?' 🤖':t.ok?'':' ?')+'</button>'}).join('')+'</div><div class="mdc-detail">Bấm vào từng ô để xem nghĩa.</div>'}
+function table(toks){return '<table class="mdc-t">'+toks.map(function(t){return '<tr><td><b>'+esc(t.ma)+'</b></td><td'+(t.ok===2?' class="mdc-doan"':t.ok?'':' class="mdc-miss"')+'>'+esc(t.nghia)+'</td></tr>'}).join('')+'</table>'}
+var DW='<div class="mdc-dw">🔴 Có phần <b>AI ĐOÁN</b> (ô màu cam/đỏ) — chỉ mang tính tham khảo, <u>cần kỹ thuật xác minh thêm</u> trước khi dùng.</div>';
+function renderDoan(model,hang,g){var toks=g.t.map(function(t){return {ma:t[0],ok:2,dt:t[2],nghia:'🤖 AI ĐOÁN ('+DL[t[2]]+'): '+t[1]}});
+ var h='<details class="mdc"><summary>📖 Giải nghĩa model <b>'+esc(model)+'</b> <small>🔴 AI ĐOÁN — cần xác minh</small></summary>'+DW;
+ if(g.w)h+='<div class="mdc-w">'+esc(g.w)+'</div>';
+ h+='<div class="mdc-i">📚 Nhóm (đoán): <b>'+esc(g.n||'')+'</b> <span class="mdp-tag">AI Claude đoán, chưa có tài liệu đối chiếu</span></div>'+chips(toks)+table(toks);
+ return h+addBox(model,hang)+'</details>'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var KEY='kho_tudien_bosung_v1';
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
@@ -71,23 +87,23 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   var csv='model,hang,ky_tu,nghia,nguon,nguoi_gui,ngay\n'+L2.map(function(x){return [x.model,x.hang,x.ky_tu,x.nghia,x.nguon,x.nguoi,x.ngay].map(csvCell).join(',')}).join('\n');
   function ok(){msg('📋 Đã copy '+L2.length+' dòng. Dán gửi Acc1 để merge.')}
   try{navigator.clipboard.writeText(csv).then(ok,function(){window.prompt('Copy CSV:',csv)})}catch(x){window.prompt('Copy CSV:',csv)}}});
-function render(model,hang,d){var toks=d.toks,unk=toks.filter(function(t){return !t.ok}).length;
- var h='<details class="mdc"><summary>📖 Giải nghĩa model <b>'+esc(model)+'</b> <small>🟡 suy theo họ sản phẩm — chưa đối chiếu datasheet'+(unk?' · '+unk+' ký tự chưa có trong từ điển':'')+'</small></summary>';
+function render(model,hang,d){var toks=d.toks,ng=fillGuess(toks,model),unk=toks.filter(function(t){return !t.ok}).length;
+ var h='<details class="mdc"><summary>📖 Giải nghĩa model <b>'+esc(model)+'</b> <small>🟡 suy theo họ sản phẩm — chưa đối chiếu datasheet'+(ng?' · 🔴 '+ng+' ký tự AI đoán':'')+(unk?' · '+unk+' ký tự chưa có trong từ điển':'')+'</small></summary>'+(ng?DW:'');
  h+='<div class="mdc-i">📚 Họ: <b>'+esc(d.fam.n)+'</b> <span class="mdp-tag">'+esc(TC)+'</span></div>';
- h+='<div class="mdc-chips">'+toks.map(function(t,i){return '<button type="button" class="mdc-chip '+(t.ok?'c'+(i%5):'unk')+'" data-ma="'+esc(t.ma)+'" data-goc="" data-n="'+esc(t.nghia)+'">'+esc(t.ma)+(t.ok?'':' ?')+'</button>'}).join('')+'</div>';
+ h+=chips(toks);
  h+='<div class="mdc-detail">Bấm vào từng ô để xem nghĩa.</div>';
- h+='<table class="mdc-t">'+toks.map(function(t){return '<tr><td><b>'+esc(t.ma)+'</b></td><td'+(t.ok?'':' class="mdc-miss"')+'>'+esc(t.nghia)+'</td></tr>'}).join('')+'</table>';
+ h+=table(toks);
  h+='<div class="mdc-miss mdc-i">Thông số Điện / Áp suất / Cơ khí: <b>Chờ đối chiếu datasheet</b> — chưa tự điền để tránh sai điện áp, áp suất.</div>';
  return h+addBox(model,hang)+'</details>'}
 function normM(m){return String(m||'').toUpperCase().replace(/\s+/g,'')}
 function exact(r,model){var L=window.KHO_DICT_MODELS||[],m=normM(model),h=String(r.hang||'').toLowerCase().replace(/[^a-z]/g,'');
  for(var i=0;i<L.length;i++){var x=L[i];if(normM(x.model)!==m)continue;var xh=String(x.hang||'').toLowerCase().replace(/[^a-z]/g,'');if(!h||xh===h||h.indexOf(xh)===0||xh.indexOf(h)===0)return x}return null}
-function renderExact(model,hang,x){var toks=x.tokens.map(function(t){return {ma:t.ma,ok:t.nghia?1:0,nghia:t.nghia||'Chưa có trong từ điển'}}),unk=toks.filter(function(t){return !t.ok}).length;
- var h='<details class="mdc"><summary>📖 Giải nghĩa model <b>'+esc(model)+'</b> <small>'+(x.tin_cay==='cao'?'🟢 đã đối chiếu tài liệu hãng':'🟡 đối chiếu trang nhà phân phối')+(unk?' · '+unk+' ký tự chưa có trong từ điển':'')+'</small></summary>';
+function renderExact(model,hang,x){var toks=x.tokens.map(function(t){return {ma:t.ma,ok:t.nghia?1:0,nghia:t.nghia||'Chưa có trong từ điển'}}),ng=fillGuess(toks,model),unk=toks.filter(function(t){return !t.ok}).length;
+ var h='<details class="mdc"><summary>📖 Giải nghĩa model <b>'+esc(model)+'</b> <small>'+(x.tin_cay==='cao'?'🟢 đã đối chiếu tài liệu hãng':'🟡 đối chiếu trang nhà phân phối')+(ng?' · 🔴 '+ng+' ký tự AI đoán':'')+(unk?' · '+unk+' ký tự chưa có trong từ điển':'')+'</small></summary>'+(ng?DW:'');
  if(x.canh_bao)h+='<div class="mdc-w">'+esc(x.canh_bao)+'</div>';
  h+='<div class="mdc-i">📚 Nhóm: <b>'+esc(x.nhom||'')+'</b> <span class="mdp-tag">AI Claude tra tài liệu, chưa có kỹ thuật xác minh</span></div>';
- h+='<div class="mdc-chips">'+toks.map(function(t,i){return '<button type="button" class="mdc-chip '+(t.ok?'c'+(i%5):'unk')+'" data-ma="'+esc(t.ma)+'" data-goc="" data-n="'+esc(t.nghia)+'">'+esc(t.ma)+(t.ok?'':' ?')+'</button>'}).join('')+'</div><div class="mdc-detail">Bấm vào từng ô để xem nghĩa.</div>';
- h+='<table class="mdc-t">'+toks.map(function(t){return '<tr><td><b>'+esc(t.ma)+'</b></td><td'+(t.ok?'':' class="mdc-miss"')+'>'+esc(t.nghia)+'</td></tr>'}).join('')+'</table>';
+ h+=chips(toks);
+ h+=table(toks);
  h+='<div class="mdc-src">📚 Nguồn: '+(x.nguon||[]).map(function(u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc">'+esc(u.replace(/^https?:\/\//,'').slice(0,48))+'…</a>'}).join(' · ')+' · độ tin cậy: '+esc(x.tin_cay)+'</div>';
  h+='<div class="mdc-miss mdc-i">Thông số Điện / Áp suất: <b>xem tài liệu hãng ở nguồn trên</b> — trang chưa tự điền.</div>';
  return h+addBox(model,hang)+'</details>'}
@@ -95,7 +111,7 @@ window.KHO_DICT_PLUS={FAM:FAM,decode:dictTokens};
 window.MODEL_DECODE_HTML=function(r,esc0){
  var model=String(r.model||'').split(/\s*[;+\/]\s+|\s*;\s*/)[0].trim();if(!model)return BASE(r,esc0);
  var D=window.KHO_MODEL_DECODE,verified=false;for(var i=0;i<D.mau.length;i++){var a=String(D.mau[i].model).toUpperCase().replace(/\s+/g,''),c=model.toUpperCase().replace(/\s+/g,'');if(a===c){verified=true;break}}
- if(!verified){var ex=exact(r,model);if(ex)return renderExact(model,r.hang||'',ex);var d=dictTokens(r);if(d)return render(model,r.hang||'',d)}
+ if(!verified){var ex=exact(r,model);if(ex)return renderExact(model,r.hang||'',ex);var gg=guessFor(model);if(gg&&nT(gg.t.map(function(t){return t[0]}).join(''))===nT(model))return renderDoan(model,r.hang||'',gg);var d=dictTokens(r);if(d)return render(model,r.hang||'',d)}
  var h=BASE(r,esc0);
  if(h&&/<\/details>$/.test(h)&&/chưa có trong từ điển/i.test(h))h=h.replace(/<\/details>$/,addBox(model,r.hang||'')+'</details>');
  else if(!h&&model&&r.hang&&!/^chưa rõ$/i.test(r.hang)){/* hãng ngoài từ điển: chỉ hiện khối mời bổ sung, không đoán */
