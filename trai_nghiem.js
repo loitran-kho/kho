@@ -38,7 +38,7 @@ function banner(rt){var d=document.createElement('div');d.className='tn-ban';
 function photos(){var card=out.querySelector('.card');if(!card)return;var head=card.querySelector('.head');if(!head)return;
  var cd=card.querySelector('.code'),kk=cd&&(/KK-\d{4}/.exec(cd.textContent)||[])[0],lc=card.querySelector('a.loc'),vt=lc&&(/F\d+(\.\d+)+/.exec(lc.textContent)||[])[0];if(!kk||!vt)return;
  var dir='img/'+vt.replace(/\./g,'_')+'/',pic=card.querySelector('a.pic'),big=pic&&pic.getAttribute('data-big')||(dir+'big/'+kk+'.jpg');
- var S=[['📷 Món + TEM',[big]],['📦 Toàn cảnh ô',[dir+'big/toancanh_1.jpg',dir+'toancanh_1.jpg',dir+'toan_canh_o.jpg',dir+'big/toancanh_2.jpg']],['🏷️ Nhãn hãng/lô',[dir+'nhan_'+kk+'.jpg',dir+'big/nhan_'+kk+'.jpg']]];
+ var S=[['📷 Món + TEM',[big]],['📦 Toàn cảnh ô (sau kiểm kê)',[dir+'big/toancanh_2.jpg',dir+'big/toancanh_1.jpg',dir+'toancanh_1.jpg',dir+'toan_canh_o.jpg']],['🏷️ Nhãn hãng/lô (cắt tự động)',[dir+'nhan_'+kk+'.jpg',dir+'big/nhan_'+kk+'.jpg']]];
  var w=document.createElement('div');w.className='tn-ph';
  S.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.innerHTML='<span>'+s[0]+'</span>';var k=0,im=new Image();im.alt=s[0];
   im.onload=function(){b.insertBefore(im,b.firstChild);b.className=''};im.onerror=function(){k++;if(k<s[1].length)im.src=s[1][k];else{b.className='no';b.innerHTML='<span>'+s[0]+'<br>chưa có ảnh</span>'}};im.src=s[1][0];
