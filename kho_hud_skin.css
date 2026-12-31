@@ -22,3 +22,11 @@ body.hud.hud-idx .card{border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc
 body.hud.hud-idx h1{color:var(--ink);letter-spacing:.5px;text-shadow:0 0 12px rgba(255,213,79,.35)}
 body.hud.hud-idx .wrap,body.hud.hud-idx .hdr,body.hud.hud-idx .card{position:relative;z-index:1}
 .hud-b{align-self:center;margin-right:6px;padding:6px 10px;border:1px solid #8aa;border-radius:10px;background:transparent;color:inherit;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer;min-height:40px}
+/* ---- Kho 3D + Phi thuyền: chỉ đổi giao diện nút/bảng, không đụng cảnh 3D ---- */
+html[data-hud-theme] body.hud.hud-3d{--ink:#ffd54f}
+body.hud.hud-3d .b,body.hud.hud-3d .w,body.hud.hud-3d .bt,body.hud.hud-3d .chk{background:rgba(12,34,70,.9)!important;color:#ffe9a6!important;border:1px solid rgba(255,213,79,.6)!important;border-radius:0!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+body.hud.hud-3d .b.on{background:linear-gradient(135deg,#ffd54f,#f59e0b)!important;color:#071329!important}
+body.hud.hud-3d #hud{background:rgba(12,34,70,.88)!important;color:#fff!important;border:1px solid rgba(255,213,79,.55);border-radius:0!important}
+body.hud.hud-3d #hud small{color:#cbe4ff!important}
+body.hud.hud-3d #menu{background:rgba(7,19,41,.94)!important;border:1px solid rgba(255,213,79,.6)!important;border-radius:0!important;color:#fff}
+html[data-hud-theme=obsidian] body.hud.hud-3d .b,html[data-hud-theme=obsidian] body.hud.hud-3d .w,html[data-hud-theme=obsidian] body.hud.hud-3d .bt,html[data-hud-theme=obsidian] body.hud.hud-3d .chk{background:rgba(11,15,24,.92)!important}
