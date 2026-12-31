@@ -1,0 +1,17 @@
+/* Lớp giao diện Cosmic HUD (bật/tắt được) — chỉ đổi màu/viền, KHÔNG đụng dữ liệu hay logic */
+html[data-hud-theme=celestial] body.hud{--bd:rgba(255,213,79,.55);--glass:rgba(12,34,70,.8);--cy:#ffd54f;background-color:#0d254c!important;background-image:radial-gradient(circle at 50% 8%,#1e4e8c 0%,#0d254c 56%,#071329 100%)!important}
+html[data-hud-theme=obsidian] body.hud{--bd:rgba(245,176,65,.5);--glass:rgba(11,15,24,.86);--cy:#f5b041;background-color:#06080e!important;background-image:radial-gradient(circle at 50% 18%,#111625 0%,#06080e 70%,#030407 100%)!important}
+body.hud::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url(img/hud_nen_vom.jpg) center/cover no-repeat;opacity:.32;mix-blend-mode:screen}
+body.hud .g{border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:0 8px 26px rgba(0,0,0,.5),inset 0 0 18px rgba(255,213,79,.07)}
+body.hud .btn,body.hud .chip,body.hud .tile,body.hud .it,body.hud .bay{border-radius:0}
+body.hud .btn,body.hud .tile{clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+body.hud .btn.on{background:linear-gradient(135deg,rgba(255,213,79,.28),rgba(18,22,36,.94));border-color:var(--cy)}
+body.hud h1{color:var(--cy);letter-spacing:.5px;text-shadow:0 0 12px rgba(255,213,79,.35)}
+body.hud .nb{border-radius:0;border-color:var(--bd)}
+.hud-c{position:fixed;width:70px;height:70px;pointer-events:none;z-index:2;opacity:.6;display:none}
+body.hud ~ .hud-c{display:block}
+.hud-c.tl{top:8px;left:8px}.hud-c.tr{top:8px;right:8px;transform:scaleX(-1)}.hud-c.bl{bottom:64px;left:8px;transform:scaleY(-1)}.hud-c.br{bottom:64px;right:8px;transform:scale(-1)}
+.hud-r{position:fixed;top:110px;bottom:110px;width:10px;pointer-events:none;z-index:2;opacity:.4;display:none;background:repeating-linear-gradient(to bottom,var(--hudc,#ffd54f) 0 1px,transparent 1px 10px)}
+body.hud ~ .hud-r{display:block}.hud-r.l{left:4px}.hud-r.r{right:4px}
+@media(max-width:640px){.hud-c,.hud-r{display:none!important}}
+@media(prefers-reduced-motion:reduce){body.hud *{animation:none!important}}
