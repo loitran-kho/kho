@@ -243,7 +243,15 @@ TGT.forEach(t=>{const m=new THREE.Mesh(UB,tgtMat);m.scale.set(t.sx*M,t.sz*M,t.sy
 let route=null;if(TO.length){try{route=KG.route({x:KG.O.x,y:KG.O.y-350},TO);const pm=mat(0xff6d00);for(let i=1;i<route.pts.length;i++){const a=route.pts[i-1],b=route.pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)continue;const s=new THREE.Mesh(UB,pm);s.scale.set(L*M,.015,.12);s.position.set((a[0]+b[0])/2*M,.01,(a[1]+b[1])/2*M);s.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);world.add(s)}}catch(e){route=null}}
 /* nhãn tên dãy */
 function txtTex(t,w,h,fs,fg,bg){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(bg){x.fillStyle=bg;x.fillRect(0,0,w,h)}x.fillStyle=fg;x.font='700 '+fs+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2);const tx=new THREE.CanvasTexture(c);return tx}
-LABELS.forEach(l=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:txtTex(l.t,160,64,40,'#1d2a44','#fffffff0'),depthTest:false}));s.scale.set(.8,.32,1);s.position.set(l.x,l.y,l.z);s.renderOrder=5;world.add(s)});
+const LBLS=[];
+LABELS.forEach(l=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:txtTex(l.t,160,64,40,'#1d2a44','#fffffff0'),depthTest:false}));s.scale.set(.8,.32,1);s.position.set(l.x,l.y,l.z);s.renderOrder=5;world.add(s);LBLS.push(s)});
+/* LoD nhãn: ẩn nhãn xa hơn ngưỡng (m) cho nhẹ máy; 60 = hiện tất cả */
+let lodD=60,lodN=0;function lodTick(){if(++lodN%6)return;const p=camera.position;LBLS.forEach(s=>{s.visible=lodD>=60||p.distanceTo(s.position)<=lodD})}
+{const lb=document.createElement('label');lb.className='chk';lb.style.flexDirection='column';lb.style.alignItems='stretch';lb.innerHTML='<span>🔤 Nhãn xa: <b id="lodV">hiện tất cả</b></span><input type="range" id="lodR" min="5" max="60" step="5" value="60" style="width:100%">';$('menu').appendChild(lb);
+const sh=v=>{$('lodV').textContent=v>=60?'hiện tất cả':'trong '+v+' m'};
+$('lodR').oninput=e=>{lodD=+e.target.value;sh(lodD);try{localStorage.setItem('kho_lod',lodD)}catch(x){}};
+try{const v=+localStorage.getItem('kho_lod');if(v>=5&&v<=60){lodD=v;$('lodR').value=v;sh(v)}}catch(x){}}
+
 /* số thứ tự ô — chỉ dựng cho cụm gần camera */
 const numTex={};function nTex(n){return numTex[n]||(numTex[n]=txtTex(String(n),64,64,40,'#0d2b57',null))}
 const numGroups={};
@@ -398,7 +406,7 @@ function walk(dt){
  vy+=(vyT-vy)*(1-Math.exp(-dt*(vyT?6:20)));p.y=Math.max(EYE0*SC,Math.min(Math.max(YMAX,EYE0*SC),KG.CEIL(Math.max(0,Math.min(R0.W,p.x*1000)),Math.max(0,Math.min(R0.D,p.z*1000)))*M-.2,p.y+vy*dt));
  bob+=vel.length()*dt*2.2;const mv=Math.min(1,vel.length()/1.8);hands.position.y=Math.sin(bob*2)*.012*mv*SC;hands.position.x=Math.cos(bob)*.01*mv*SC;
  camera.rotation.set(pit,yaw,0,'YXZ')}
-renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;updDoor(dt);
+renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;updDoor(dt);lodTick();
  if(guide){guideMat.resolution.set(innerWidth,innerHeight);guideMat.dashOffset-=dt*1.2;if((gT+=dt)>.1){gT=0;updGuide()}}
  if(mode==='walk')walk(dt);else orbit.update();
  if(ptl)updPtl(dt);
