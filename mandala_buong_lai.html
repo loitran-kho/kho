@@ -1,0 +1,77 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mandala · Buồng lái</title>
+<style>
+:root{--bg:#0d254c;--grad:radial-gradient(circle at 50% 8%,#1e4e8c 0%,#0d254c 56%,#071329 100%);--cd:rgba(12,34,70,.86);--gold:#ffd54f;--glow:rgba(255,213,79,.4);--cy:#38bdf8;--tx:#fff;--mu:#cbe4ff}
+html[data-hud-theme=obsidian]{--bg:#06080e;--grad:radial-gradient(circle at 50% 18%,#111625 0%,#06080e 70%,#030407 100%);--cd:rgba(11,15,24,.9);--gold:#f5b041;--mu:#94a3b8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg) var(--grad) fixed;color:var(--tx);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;min-height:100vh;padding:10px max(12px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:url(img/hud_nen_vom.jpg) center/cover no-repeat;opacity:.28;mix-blend-mode:screen;pointer-events:none}
+.w{position:relative;z-index:1;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-rows:auto 1fr;gap:10px;min-height:calc(100vh - 24px)}
+@media(max-width:860px){.w{grid-template-columns:minmax(0,1fr);min-height:0}}
+.pn{background:var(--cd);border:1px solid rgba(255,213,79,.55);padding:10px 12px;min-width:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:inset 0 0 22px rgba(255,213,79,.07)}
+.hd{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+h1{margin:0;font-size:16px;color:var(--gold)}.sb{font-size:11.5px;color:var(--mu)}
+.bt{min-height:40px;padding:0 12px;border:1px solid rgba(255,213,79,.6);background:var(--cd);color:var(--gold);font:800 12.5px inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);touch-action:manipulation}
+.bt.on{background:var(--gold);color:#071329}.row{display:flex;gap:7px;flex-wrap:wrap}
+.st{display:flex;align-items:center;justify-content:center;min-height:0}
+svg{width:100%;max-width:min(620px,86vh);height:auto;display:block}
+.cw{transform-origin:300px 300px;animation:rc 90s linear infinite}.cc{transform-origin:300px 300px;animation:rcc 60s linear infinite}
+@keyframes rc{to{transform:rotate(360deg)}}@keyframes rcc{to{transform:rotate(-360deg)}}
+body.ns .cw,body.ns .cc{animation:none}
+@media(prefers-reduced-motion:reduce){.cw,.cc{animation:none}}
+.nd{cursor:pointer;outline:none}.nd:focus-visible circle.m{stroke:#fff}.nd.sel circle.m{stroke:var(--gold);stroke-width:3}
+.nd text{pointer-events:none;font-family:inherit}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}.k div{border:1px solid rgba(255,213,79,.4);padding:6px 8px}.k b{display:block;font:900 18px ui-monospace,Menlo,monospace;color:var(--gold)}.k span{font-size:10px;color:var(--mu);font-weight:700}
+.pb{height:10px;border:1px solid rgba(56,189,248,.5);padding:1px;margin:4px 0 8px}.pb i{display:block;height:100%;background:linear-gradient(90deg,#0284c7,var(--cy),var(--gold))}
+.ls a,.ls div.i{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;margin-bottom:5px;border:1px solid rgba(255,213,79,.3);color:#fff;text-decoration:none;min-height:42px;align-items:center}
+.ls a:hover{border-color:var(--gold)}.ls small{color:var(--mu)}
+.sc{overflow:auto;max-height:calc(100vh - 230px)}@media(max-width:860px){.sc{max-height:none}}
+</style></head><body>
+<div class="w">
+<header class="pn hd"><div><h1>☸️ MANDALA · BUỒNG LÁI</h1><div class="sb" id="sb">Đang nạp…</div></div>
+<div class="row"><a class="bt" href="mandala_kho.html">☸️ Mandala</a><a class="bt" href="tram_chi_huy.html">🏛️ Trạm chỉ huy</a><button class="bt on" id="bs" type="button">💫 Xoay: BẬT</button><button class="bt" id="th" type="button">☀️</button></div></header>
+<section class="pn st"><svg viewBox="0 0 600 600" id="sv" role="img" aria-label="Mandala 12 dãy"></svg></section>
+<aside class="pn"><div class="tabs" id="tabs"></div><div class="sc" id="pane"></div></aside>
+</div>
+<script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="vi_tri.js" charset="utf-8"></script>
+<script>
+(function(){
+var rows=((window.KHO_DATA||{}).rows||[]).concat((window.KHO_BOSUNG||{}).rows||[]),seen={},R=[];
+rows.forEach(function(r){if(!r.kk||seen[r.kk])return;seen[r.kk]=1;R.push(r)});
+var V=window.KHO_VITRI||[],filled={},kkBy={};
+R.forEach(function(r){var v=String(r.vt||'').trim();if(v){filled[v]=1;var m=/^F(\d+)/.exec(v);if(m)kkBy[m[1]]=(kkBy[m[1]]||0)+1}});
+var D={};for(var i=1;i<=12;i++)D[i]={tot:0,fil:0,kk:kkBy[i]||0,cum:{}};
+V.forEach(function(c){var m=/^F(\d+)/.exec(c[0]);if(!m)return;var d=D[+m[1]];if(!d)return;d.tot++;var f=filled[c[0]]?1:0;d.fil+=f;var k=d.cum[c[1]]||(d.cum[c[1]]={tot:0,fil:0});k.tot++;k.fil+=f});
+var TOT=V.length,FIL=Object.keys(filled).filter(function(v){return V.some?true:true}).length;
+FIL=0;V.forEach(function(c){if(filled[c[0]])FIL++});
+document.getElementById('sb').textContent=R.length+' dòng KK · '+FIL+'/'+TOT+' ô đã có dữ liệu kiểm kê · 12 dãy F1–F12';
+var sel=0,tab='tien';
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function petals(n,rx,ry,off,stroke){var o='';for(var i=0;i<n;i++){o+='<ellipse cx="300" cy="'+(300-rx)+'" rx="'+ry+'" ry="'+rx+'" transform="rotate('+(i*360/n+off)+' 300 300)" fill="none" stroke="'+stroke+'" stroke-width="1.2"/>'}return o}
+function draw(){var s='';
+ s+='<g class="cw">'+petals(12,108,30,0,'rgba(255,213,79,.55)')+'<circle cx="300" cy="300" r="232" fill="none" stroke="rgba(255,213,79,.35)" stroke-dasharray="3 7"/></g>';
+ s+='<g class="cc">'+petals(12,76,20,15,'rgba(56,189,248,.5)')+petals(6,48,15,0,'rgba(255,213,79,.4)')+'</g>';
+ s+='<circle cx="300" cy="300" r="62" fill="rgba(7,19,41,.92)" stroke="rgba(255,213,79,.8)" stroke-width="1.5"/><text x="300" y="288" text-anchor="middle" fill="#ffd54f" font-size="13" font-weight="800">TOÀN KHO</text><text x="300" y="312" text-anchor="middle" fill="#fff" font-size="22" font-weight="900">'+R.length+'</text><text x="300" y="330" text-anchor="middle" fill="#cbe4ff" font-size="10">dòng KK</text>';
+ for(var i=1;i<=12;i++){var a=(i-1)*Math.PI/6-Math.PI/2,x=300+232*Math.cos(a),y=300+232*Math.sin(a),d=D[i],p=d.tot?d.fil/d.tot:0,C=2*Math.PI*26;
+  s+='<g class="nd'+(sel===i?' sel':'')+'" data-d="'+i+'" tabindex="0" role="button" aria-label="Dãy F'+i+'"><circle class="m" cx="'+x+'" cy="'+y+'" r="27" fill="rgba(7,19,41,.94)" stroke="rgba(56,189,248,.7)" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="26" fill="none" stroke="#ffd54f" stroke-width="3" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 '+x+' '+y+')"/><text x="'+x+'" y="'+(y-1)+'" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">F'+i+'</text><text x="'+x+'" y="'+(y+12)+'" text-anchor="middle" fill="#cbe4ff" font-size="9">'+d.fil+'/'+d.tot+'</text></g>'}
+ document.getElementById('sv').innerHTML=s}
+var TOOLS=[['tim_duong.html','🧭','Tìm vật tư & chỉ đường'],['kho_3D_three.html','🧊','Kho 3D'],['spaceship_mode.html','🚀','Phi thuyền'],['tram_chi_huy.html','🏛️','Trạm chỉ huy 454 phiếu'],['thu_vien_hologram.html','🔷','Thư viện Hologram'],['sieu_thu_combo.html','🦾','Siêu thú vật tư'],['san_the.html','🃏','Săn Thẻ'],['cau_hoi_mo.html','❓','Câu hỏi mở'],['kiem_tra_cap_nhat.html','🧪','Có gì mới']];
+function pane(){var h='',d=sel?D[sel]:null;
+ if(tab==='tien'){var p=TOT?FIL/TOT*100:0,pd=d&&d.tot?d.fil/d.tot*100:0;
+  h+='<div class="k"><div><b>'+R.length+'</b><span>DÒNG KK</span></div><div><b>'+FIL+'/'+TOT+'</b><span>Ô ĐÃ KIỂM</span></div><div><b>'+p.toFixed(1)+'%</b><span>TIẾN ĐỘ KHO</span></div></div><div class="pb"><i style="width:'+Math.max(p,.6)+'%"></i></div>';
+  h+=d?'<div class="pn" style="margin:0"><b style="color:var(--gold)">Dãy F'+sel+'</b><br>'+d.fil+'/'+d.tot+' ô có dữ liệu ('+pd.toFixed(1)+'%) · '+d.kk+' dòng KK<div class="pb"><i style="width:'+Math.max(pd,.6)+'%"></i></div></div>':'<div class="sb">Chạm một dãy trên Mandala để xem chi tiết.</div>'}
+ else if(tab==='day'){if(!d)h='<div class="sb">Chạm một dãy trên Mandala để xem các cụm.</div>';else{h='<div class="ls">'+Object.keys(d.cum).sort().map(function(k){var c=d.cum[k];return'<div class="i"><span><b>'+esc(k)+'</b></span><small>'+c.fil+'/'+c.tot+' ô có dữ liệu</small></div>'}).join('')+'</div>'}}
+ else{h='<div class="ls">'+TOOLS.map(function(t){return'<a href="'+t[0]+'"><span>'+t[1]+' '+t[2]+'</span><small>›</small></a>'}).join('')+'</div>'}
+ document.getElementById('pane').innerHTML=h}
+function tabs(){document.getElementById('tabs').innerHTML=[['tien','📊 Tiến độ'],['day','🧱 Cụm của dãy'],['cc','🛠 Công cụ']].map(function(t){return'<button type="button" class="bt'+(tab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')}
+document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;tab=b.getAttribute('data-t');tabs();pane()});
+function pick(e){var g=e.target.closest&&e.target.closest('.nd');if(!g)return;sel=+g.getAttribute('data-d');draw();pane()}
+var sv=document.getElementById('sv');sv.addEventListener('click',pick);sv.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+document.getElementById('bs').onclick=function(){var o=document.body.classList.toggle('ns');this.textContent='💫 Xoay: '+(o?'TẮT':'BẬT');this.classList.toggle('on',!o)};
+function t(x){x=x==='obsidian'?'obsidian':'celestial';document.documentElement.setAttribute('data-hud-theme',x);document.getElementById('th').textContent=x==='obsidian'?'🌙':'☀️';try{localStorage.setItem('kho_hud_theme',x)}catch(e){}}
+var v='celestial';try{v=localStorage.getItem('kho_hud_theme')==='obsidian'?'obsidian':'celestial'}catch(e){}t(v);
+document.getElementById('th').onclick=function(){t(document.documentElement.getAttribute('data-hud-theme')==='obsidian'?'celestial':'obsidian')};
+draw();tabs();pane();
+})();
+</script></body></html>
