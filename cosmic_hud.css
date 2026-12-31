@@ -1,0 +1,20 @@
+/* cosmic_hud.css — lớp áo "Cosmic HUD" cho trang Mandala. Chỉ đổi giao diện, KHÔNG đụng dữ liệu/logic.
+   Mọi luật đều nằm dưới body.hud.hud-mand → bấm 🛰️ HUD: TẮT là về giao diện cũ y nguyên. */
+body.hud.hud-mand::before{background:url(img/cosmic_cau.jpg) center 30%/cover no-repeat;opacity:.5;mix-blend-mode:screen}
+body.hud.hud-mand::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 35%,rgba(2,5,15,0) 0%,rgba(2,5,15,.62) 100%)}
+body.hud.hud-mand .g{border-color:rgba(255,213,79,.38);background:linear-gradient(160deg,rgba(14,30,62,.82),rgba(4,9,22,.9));box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 22px rgba(255,213,79,.08),inset 0 1px 0 rgba(255,236,160,.25)}
+body.hud.hud-mand h1{color:#ffe08a;text-shadow:0 0 12px rgba(255,213,79,.45),0 0 2px rgba(0,229,255,.5)}
+body.hud.hud-mand .g>.row>b,body.hud.hud-mand .g>b{color:#ffe08a;letter-spacing:.2px}
+body.hud.hud-mand .btn.on{background:linear-gradient(135deg,rgba(255,213,79,.34),rgba(0,229,255,.14));border-color:#ffd54f;box-shadow:0 0 14px rgba(255,213,79,.28)}
+body.hud.hud-mand .pill{border-color:rgba(0,229,255,.5);color:#bff6ff}
+/* Thẻ Mandala: nền hoa sen vũ trụ + 4 góc khung HUD */
+body.hud.hud-mand #mand{position:relative;background:linear-gradient(rgba(3,7,18,.5),rgba(3,7,18,.78)),url(img/cosmic_cau.jpg) center/cover no-repeat;border-color:rgba(255,213,79,.55);box-shadow:0 12px 34px rgba(0,0,0,.6),inset 0 0 30px rgba(255,213,79,.14),0 0 22px rgba(0,229,255,.12)}
+body.hud.hud-mand #mand::before{content:"";position:absolute;inset:6px;pointer-events:none;z-index:0;
+ background:linear-gradient(#00e5ff,#00e5ff) left top/22px 2px no-repeat,linear-gradient(#00e5ff,#00e5ff) left top/2px 22px no-repeat,
+ linear-gradient(#ffd54f,#ffd54f) right top/22px 2px no-repeat,linear-gradient(#ffd54f,#ffd54f) right top/2px 22px no-repeat,
+ linear-gradient(#ffd54f,#ffd54f) left bottom/22px 2px no-repeat,linear-gradient(#ffd54f,#ffd54f) left bottom/2px 22px no-repeat,
+ linear-gradient(#00e5ff,#00e5ff) right bottom/22px 2px no-repeat,linear-gradient(#00e5ff,#00e5ff) right bottom/2px 22px no-repeat}
+body.hud.hud-mand #mand>*{position:relative;z-index:1}
+body.hud.hud-mand #sv{filter:drop-shadow(0 0 10px rgba(255,213,79,.22))}
+body.hud.hud-mand .nb{background:rgba(4,9,22,.92);border-color:rgba(255,213,79,.55);box-shadow:0 0 18px rgba(255,213,79,.2)}
+@media(prefers-reduced-motion:reduce){body.hud.hud-mand *{animation:none!important}}
