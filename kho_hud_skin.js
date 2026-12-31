@@ -3,7 +3,7 @@
 var on='1',th='celestial';try{on=localStorage.getItem('kho_hud_on')==='0'?'0':'1';th=localStorage.getItem('kho_hud_theme')==='obsidian'?'obsidian':'celestial'}catch(e){}
 var l=document.createElement('link');l.rel='stylesheet';l.href='kho_hud_skin.css';document.head.appendChild(l);
 /* Trang Mandala: nạp thêm lớp Cosmic (cosmic_hud.css) — chỉ có tác dụng khi body.hud */
-if(document.getElementById('mand')&&document.getElementById('sv')){document.body.classList.add('hud-mand');var l2=document.createElement('link');l2.rel='stylesheet';l2.href='cosmic_hud.css';document.head.appendChild(l2)}
+if(document.getElementById('mand')&&document.getElementById('sv')){document.body.classList.add('hud-mand');var l2=document.createElement('link');l2.rel='stylesheet';l2.href='cosmic_hud.css';document.head.appendChild(l2);var l3=document.createElement('script');l3.src='cosmic_hud.js';l3.defer=true;window.addEventListener('load',function(){document.body.appendChild(l3)})}
 var C='<svg viewBox="0 0 100 100" fill="none" stroke="#ffd54f"><path d="M2,54 L2,10 L10,2 L54,2" stroke-width="1.6"/><circle cx="34" cy="34" r="20" stroke-dasharray="3,4"/><circle cx="34" cy="34" r="10" stroke="#38bdf8"/></svg>';
 ['tl','tr','bl','br'].forEach(function(k){var d=document.createElement('div');d.className='hud-c '+k;d.innerHTML=C;document.body.appendChild(d)});
 ['l','r'].forEach(function(k){var d=document.createElement('div');d.className='hud-r '+k;document.body.appendChild(d)});
