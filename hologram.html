@@ -1,21 +1,36 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hologram vật tư</title>
 <style>
-body{margin:0;background:#04121c;color:#bdefff;font:15px system-ui,sans-serif}
-h1{font-size:18px;margin:14px 16px 4px}p.s{margin:0 16px 10px;color:#7fb8cc;font-size:13px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 16px 10px}
-button{background:#06283a;color:#bdefff;border:1px solid #1fb6d8;border-radius:8px;padding:8px 12px;font-size:14px}
-button.on{background:#1fb6d8;color:#04121c;font-weight:700}
-.card{margin:0 16px;border:1px solid #1b4b60;border-radius:14px;background:#071c2a;display:flex;gap:12px;flex-wrap:wrap;padding:12px;max-width:760px}
-.info{flex:1 1 220px}.info b{font-size:17px;color:#fff}.holo{flex:0 0 220px;height:220px;border-radius:12px;background:radial-gradient(circle at 50% 80%,#0a4a63 0,#04121c 70%);position:relative;overflow:hidden;touch-action:none}
-.holo canvas{width:100%;height:100%;display:block}.lab{position:absolute;left:8px;bottom:6px;font-size:11px;color:#7fe6ff}
-.note{margin:12px 16px;color:#7fb8cc;font-size:12px;max-width:760px}
+:root{--bg:#061329;--grad:radial-gradient(circle at 50% 0%,#163b72 0%,#091d3e 55%,#040c1a 100%);--cd:rgba(11,26,52,.82);--gold:#f5b942;--glow:rgba(245,185,66,.45);--cy:#38bdf8;--cyg:rgba(56,189,248,.35);--tx:#e2e8f0;--mu:#94a3b8}
+html[data-theme=obsidian]{--bg:#050a12;--grad:radial-gradient(circle at 50% 0%,#102342 0%,#050a12 75%);--cd:rgba(11,21,38,.84)}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:var(--grad),linear-gradient(rgba(56,189,248,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.04) 1px,transparent 1px);background-size:100% 100%,36px 36px,36px 36px;background-attachment:fixed;color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;min-height:100vh;padding:14px max(16px,env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow-x:hidden}
+.rl{position:fixed;top:8%;bottom:8%;width:8px;pointer-events:none;opacity:.35;z-index:1;background:repeating-linear-gradient(to bottom,var(--cy) 0 1px,transparent 1px 12px)}.rl.l{left:2px}.rl.r{right:2px}
+@media(max-width:520px){.rl{display:none}}
+.hd{max-width:1400px;margin:0 auto 14px;background:rgba(9,19,38,.88);border:1px solid rgba(56,189,248,.34);padding:12px 16px;position:relative;z-index:2;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+.nv{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;margin-bottom:6px}.nv a{color:var(--cy);text-decoration:none;margin-right:12px}
+h1{margin:0;font-size:21px;color:var(--gold);letter-spacing:1px;text-shadow:0 0 14px var(--glow)}
+.sub{font:11px ui-monospace,Menlo,monospace;color:var(--mu);letter-spacing:.7px}
+button,.tab{background:rgba(15,28,48,.85);color:var(--tx);border:1px solid rgba(56,189,248,.4);padding:0 14px;min-height:42px;font:700 12.5px -apple-system,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+button:hover{border-color:var(--cy)}button.on{background:rgba(56,189,248,.22);color:#fff;box-shadow:inset 0 0 10px var(--cyg)}
+.card{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) minmax(0,290px);gap:14px;align-items:start;position:relative;z-index:2}
+.info,.wing,#nd,#lnk{background:var(--cd);border:1px solid rgba(56,189,248,.28);border-top:2px solid var(--cy);padding:12px;min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+.info{grid-column:1;grid-row:1/span 4}.info b{color:#fff;font-size:17px}
+.holo{grid-column:2;grid-row:1/span 4;height:min(62vh,520px);min-height:300px;position:relative;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 85%,rgba(245,185,66,.16) 0,rgba(5,11,20,.85) 62%);border:1px solid rgba(245,185,66,.45);box-shadow:inset 0 0 40px rgba(245,185,66,.1)}
+.holo canvas{width:100%;height:100%;display:block}.lab{position:absolute;left:10px;bottom:8px;font:11px ui-monospace,monospace;color:var(--gold);z-index:2}
+.wing,#nd,#lnk{grid-column:3}#nd{margin:0!important;border-radius:0!important;color:var(--tx)}#lnk{margin:0!important;display:flex;gap:6px;flex-wrap:wrap}#lnk:empty{display:none!important}
+.wing h2{margin:0 0 6px;font-size:12px;letter-spacing:1px;color:var(--gold)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}.kv span:nth-child(odd){color:var(--mu)}.kv span:nth-child(even){color:#fff;font-weight:600}
+.ctl{max-width:1400px;margin:12px auto 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative;z-index:2}
+.ctl select{min-height:42px;background:rgba(15,28,48,.9);color:var(--tx);border:1px solid rgba(56,189,248,.4);padding:0 10px;font-size:16px}
+.note{max-width:1400px;margin:12px auto;color:var(--mu);font-size:12px;position:relative;z-index:2}
+@media(max-width:860px){.card{grid-template-columns:minmax(0,1fr)}.info,.holo,.wing,#nd,#lnk{grid-column:1;grid-row:auto}.holo{order:-1;height:min(52vh,380px)}}
 </style></head><body>
-<h1>🔷 Hologram vật tư</h1>
-<p class="s">Vẽ bằng code từ các khối cơ bản · kích thước thật tính theo mm · xoay tự động, kéo để xoay tay.</p>
-<div class="tabs"><a href="index.html" style="color:#7fe6ff" id="back">← Về thẻ vật tư</a></div>
-<div class="card"><div class="info" id="info"></div><div class="holo" id="holo"><span class="lab" id="lab"></span></div></div>
-<p class="note">Bản nháp chưa gắn vào index.html. Chỉ khởi tạo khi mở thẻ, tự dừng vẽ khi ẩn tab. Vật tư không có kích thước/hình mẫu → giữ ảnh chụp như cũ.</p>
+<div class="rl l"></div><div class="rl r"></div>
+<header class="hd"><div class="nv"><div><a id="back" href="index.html">← Thẻ vật tư</a><a href="thu_vien_hologram.html">✦ Thư viện</a><a href="mandala_kho.html">❖ Mandala</a></div><button id="th" type="button">☀️ THIÊN GIỚI ⇄</button></div><h1>✦ TRẠM HOLOGRAM</h1><div class="sub">VẬT TƯ CƠ KHÍ · KÍCH THƯỚC THẬT (mm) · KÉO ĐỂ XOAY</div></header>
+<main class="card" id="card"><div class="info" id="info"></div><div class="holo" id="holo"><span class="lab" id="lab"></span></div><div class="wing" id="wing"></div></main>
+<div class="ctl" id="ctl"></div>
+<p class="note">Hình dựng bằng khối cơ bản theo số đo thật, <b>chưa phải bản vẽ hãng</b> trừ khi thẻ ghi “Dựng theo số đo bảng hãng”. Vật tư không có kích thước thì không dựng, không bịa số.</p>
 <script src="data.js" charset="utf-8"></script><script src="kho_bosung.js" charset="utf-8"></script><script src="kho_holo_chuan.js" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -105,6 +120,13 @@ document.getElementById('nCopy').onclick=function(){var v=rd(),t="'"+r.kk+"':{mo
   (function(){var box=document.getElementById('lnk');if(!box){box=document.createElement('div');box.id='lnk';box.style.cssText='margin:8px 0;display:flex;gap:6px;flex-wrap:wrap';info.parentNode.insertBefore(box,info.nextSibling)}var h='';if(C){var A=function(u,t){return '<a target="_blank" rel="noopener" href="'+u+'" style="padding:9px 12px;border:1px solid #5b78d6;border-radius:10px;color:#8ab4ff;text-decoration:none;font-size:13px">'+t+'</a>'};if(C.link_3d)h+=A(C.link_3d,'🧊 Xem 3D/2D hãng');else if(C.tim)h+=A('https://www.3dfindit.com/','🧊 3dfindit (gõ '+C.tim+')');if(C.nguon)h+=A(C.nguon,'📄 Datasheet hãng')}box.innerHTML=h})();
  if(!it){info.innerHTML='<b>'+r.kk+' · '+r.ten+'</b><br>Chưa có kích thước nên không dựng được hình.';holo.style.display='none'}
  else{info.innerHTML='<b>'+r.kk+'</b><br>'+r.ten+'<br>Kích thước: '+r.kt+'<br><span style="color:#7fb8cc">'+(LD&&LD.L?'Dựng theo số đo bạn nhập ('+LD.nguon+', tin cậy '+LD.tin_cay+(LD.tin_cay==='Cao'?'':' → Cần xác nhận')+'): '+LD.L+'×'+LD.W+'×'+LD.H+' mm. Khắc nhập = nổ Big Bang; khắc xuất = co về điểm kỳ dị.':C&&C.dims?'Dựng theo số đo bảng hãng (tin cậy '+C.tin_cay+(C.tin_cay==='Cao'?'':' → Cần xác nhận')+'): '+C.dims.L+'×'+C.dims.W+'×'+C.dims.H+' mm. Khắc nhập = nổ Big Bang; khắc xuất = co về điểm kỳ dị.':'Khắc nhập = nổ Big Bang (các chi tiết bung ra rồi ráp lại thành 1 khối); khắc xuất = co về 1 điểm kỳ dị. Hình dựng bằng khối cơ bản theo kích thước bao bì, CHƯA phải bản vẽ hãng.')+'</span>'+(C?'<br><br><b>📘 Dữ liệu hãng đã tra:</b> '+C.model+'<br>'+C.facts+'<br><span style="color:#ffd24a">Độ tin cậy: '+C.tin_cay+(C.tin_cay==='Thấp'?' → Cần xác nhận':'')+'</span><br><small>'+C.ghi+'</small><br><a style="color:#8ab4ff" href="'+C.nguon+'" target="_blank" rel="noopener">Nguồn hãng ↗</a>':'')+'<br><br><button type="button" onclick="__holo.nhap()" style="min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #35e6ff;background:#06222c;color:#7ff3ff;font-weight:700">⬆ Khắc nhập</button> <button type="button" onclick="__holo.xuat()" style="min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #35e6ff;background:#06222c;color:#7ff3ff;font-weight:700">⬇ Khắc xuất</button>';
-  document.getElementById('lab').textContent='HOLOGRAM · '+r.kt;createHolo(holo,{shape:it.shape,p:it.p})}}
+  document.getElementById('lab').textContent='HOLOGRAM · '+r.kt;var dispose=createHolo(holo,{shape:it.shape,p:it.p}),cur=it.shape;
+ (function(){var w=document.getElementById('wing'),e=function(x){return String(x==null||x===''?'—':x).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};
+  w.innerHTML='<h2>HỒ SƠ KIỂM KÊ</h2><div class="kv"><span>Mã KK</span><span>'+e(r.kk)+'</span><span>Vị trí</span><span>'+e(r.vt)+'</span><span>Tồn sổ</span><span>'+e(r.sl)+' '+e(r.dvt)+'</span><span>Hãng</span><span>'+e(r.hang)+'</span><span>Model</span><span>'+e(r.model)+'</span><span>SKU</span><span>'+e(r.sku)+'</span><span>Kích thước</span><span>'+e(r.kt)+'</span></div>';
+  var c=document.getElementById('ctl'),canSw=it.shape!=='fitting';
+  c.innerHTML='<label style="font-size:12px;color:var(--mu)">Đổi khuôn thử: <select id="sw"'+(canSw?'':' disabled')+'><option value="valve">Van</option><option value="frl">Bộ lọc/giảm áp</option><option value="regulator">Điều áp</option><option value="box">Khối hộp</option></select></label>'+(canSw?'':'<span style="font-size:12px;color:var(--mu)">Co/ren chỉ có một khuôn.</span>');
+  
+  var sw=document.getElementById('sw');sw.value=canSw?it.shape:'valve';sw.onchange=function(){if(sw.value===cur)return;dispose();dispose=createHolo(holo,{shape:sw.value,p:it.p});cur=sw.value;document.getElementById('lab').textContent='HOLOGRAM · '+r.kt+(sw.value===it.shape?'':' · KHUÔN THỬ (mô phỏng)')}})()}}
 }catch(e){document.getElementById('info').innerHTML='<b style="color:#ff8a80">Lỗi: '+e.message+'</b>'}
+(function(){function t(x){x=x==='obsidian'?'obsidian':'celestial';document.documentElement.setAttribute('data-theme',x);var b=document.getElementById('th');if(b)b.textContent=(x==='obsidian'?'🌙 TRẠM CHỈ HUY':'☀️ THIÊN GIỚI')+' ⇄';try{localStorage.setItem('kho_hud_theme',x)}catch(e){}}var v='celestial';try{v=localStorage.getItem('kho_hud_theme')||'celestial'}catch(e){}t(v);var b=document.getElementById('th');if(b)b.onclick=function(){t(document.documentElement.getAttribute('data-theme')==='obsidian'?'celestial':'obsidian')}})();
 </script><script src="onboarding_tour.js"></script></body></html>
