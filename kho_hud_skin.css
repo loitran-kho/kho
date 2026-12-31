@@ -30,3 +30,8 @@ body.hud.hud-3d #hud{background:rgba(12,34,70,.88)!important;color:#fff!importan
 body.hud.hud-3d #hud small{color:#cbe4ff!important}
 body.hud.hud-3d #menu{background:rgba(7,19,41,.94)!important;border:1px solid rgba(255,213,79,.6)!important;border-radius:0!important;color:#fff}
 html[data-hud-theme=obsidian] body.hud.hud-3d .b,html[data-hud-theme=obsidian] body.hud.hud-3d .w,html[data-hud-theme=obsidian] body.hud.hud-3d .bt,html[data-hud-theme=obsidian] body.hud.hud-3d .chk{background:rgba(11,15,24,.92)!important}
+/* ---- Phi thuyền: nhấn vàng + vát góc cho nút/bảng, không đụng cảnh ---- */
+body.hud.hud-ship #top button,body.hud.hud-ship #top a,body.hud.hud-ship #top input,body.hud.hud-ship #st,body.hud.hud-ship #lg,body.hud.hud-ship #cp{border-color:rgba(255,213,79,.6)!important;border-radius:0!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+body.hud.hud-ship #top button.on{background:linear-gradient(135deg,#ffd54f,#f59e0b)!important;color:#071329!important}
+body.hud.hud-ship #st b{color:#ffd54f}
+body.hud.hud-ship #bar i{background:linear-gradient(90deg,#ffd54f,#f59e0b)}
