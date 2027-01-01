@@ -119,3 +119,86 @@ html body.hud.hud-idx:not(.hud-off) .card.vt{position:relative}
 html body.hud.hud-idx:not(.hud-off) .card.vt::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,#38d9ff,transparent);box-shadow:0 0 12px 3px rgba(56,217,255,.5);animation:vt-scan 1.1s ease-out 1}
 @keyframes vt-scan{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
 @media(prefers-reduced-motion:reduce){html body.hud.hud-idx:not(.hud-off) .card.vt::after{animation:none}}
+
+/* ===== Tồn sổ lên hàng đầu thẻ ===== */
+.vt-stock{display:none}
+html body.hud.hud-idx:not(.hud-off) .card.vt .vt-stock{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 4px}
+html body.hud.hud-idx:not(.hud-off) .card.vt .vt-qty{font:800 20px/1.3 var(--mono);color:#f5b041;padding:1px 10px;border:1px solid rgba(245,176,65,.55);border-radius:4px;background:rgba(0,0,0,.45)}
+html body.hud.hud-idx:not(.hud-off) .card.vt .vt-stock .vt-chip{display:inline-block;padding:2px 8px;border:1px solid rgba(56,217,255,.55);border-radius:4px;color:#9beaff;font:700 11px/1.5 var(--mono);text-transform:uppercase}
+html body.hud.hud-idx:not(.hud-off) .card.vt.vt-top>.head .code{min-height:0}
+html body.hud.hud-idx:not(.hud-off) .card.vt.vt-top>.head .vt-stock{padding-right:62px;min-height:32px}
+html body.hud.hud-idx:not(.hud-off) .card.vt.vt-top>.qrow{display:none}
+
+/* ===== Combo thu gọn: dòng "Khi xuất kho" luôn hiện ===== */
+.vt-extra{display:contents}
+html body.hud.hud-idx:not(.hud-off) .card.vt>.note.vt-combo:not(.vt-open)>.vt-extra,
+html body.hud.hud-idx:not(.hud-off) .card.vt>.note.vt-combo:not(.vt-open)>.vt-br{display:none}
+
+/* ===== Ảnh: biểu tượng phóng to + xem toàn màn hình có khung ngắm ===== */
+html body.hud.hud-idx:not(.hud-off) .card.vt>.tn-ph button:not(.no)::after{content:"🔍";position:absolute;top:3px;right:3px;z-index:2;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.65);font-size:11px;line-height:22px}
+html body.hud.hud-idx:not(.hud-off) .tn-lbx{padding:8px}
+html body.hud.hud-idx:not(.hud-off) #tnLb:has(img){position:relative;display:inline-block;max-width:100%}
+html body.hud.hud-idx:not(.hud-off) #tnLb img{display:block;width:auto;max-width:100%;max-height:76vh;border-radius:0}
+html body.hud.hud-idx:not(.hud-off) #tnLb:has(img)::after{content:"";position:absolute;inset:6px;pointer-events:none;background:
+ linear-gradient(#f5b041,#f5b041) left top/34px 3px no-repeat,linear-gradient(#f5b041,#f5b041) left top/3px 34px no-repeat,
+ linear-gradient(#38d9ff,#38d9ff) right top/34px 3px no-repeat,linear-gradient(#38d9ff,#38d9ff) right top/3px 34px no-repeat,
+ linear-gradient(#38d9ff,#38d9ff) left bottom/34px 3px no-repeat,linear-gradient(#38d9ff,#38d9ff) left bottom/3px 34px no-repeat,
+ linear-gradient(#f5b041,#f5b041) right bottom/34px 3px no-repeat,linear-gradient(#f5b041,#f5b041) right bottom/3px 34px no-repeat,
+ radial-gradient(circle,transparent 27px,rgba(245,176,65,.85) 28px 30px,transparent 31px)}
+
+/* số tồn đứng cùng hàng với mã KK; các chip phụ xuống hàng dưới */
+html body.hud.hud-idx:not(.hud-off) .card.vt.vt-top>.head>div:first-child{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:4px;width:100%}
+html body.hud.hud-idx:not(.hud-off) .card.vt.vt-top>.head .code{padding-right:0}
+html body.hud.hud-idx:not(.hud-off) .card.vt.vt-top>.head .vt-stock{display:contents}
+html body.hud.hud-idx:not(.hud-off) .card.vt .vt-qty{font-size:18px;white-space:nowrap;padding:1px 8px}
+html body.hud.hud-idx:not(.hud-off) .card.vt .vt-line{flex:0 0 100%;height:0}
+html body.hud.hud-idx:not(.hud-off) .card.vt.vt-top>.head a.loc{margin:0!important}
+html body.hud.hud-idx:not(.hud-off) .card.vt>.note.vt-combo:not(.vt-open)::before{content:"🔗 COMBO";display:block;font-weight:800;color:#ffd54f}
+/* ảnh toàn màn hình nằm trên thanh đáy và các nút nổi */
+html body.hud.hud-idx:not(.hud-off) .tn-lbx{z-index:2147483000}
+
+/* ================= THẺ 1 MÀN HÌNH ================= */
+.vt-tabs,.vt-nav,.vt-src{display:none}
+/* ẩn mọi thứ ngoài thẻ */
+html body.hud.hud-idx.vt-one:not(.hud-off){margin:0!important;padding:0!important;overflow:hidden}
+html body.hud.hud-idx.vt-one:not(.hud-off) .wrap{gap:0}
+html body.hud.hud-idx.vt-one:not(.hud-off) .wrap>:not(#out),
+html body.hud.hud-idx.vt-one:not(.hud-off) #out>:not(.card.vt),
+html body.hud.hud-idx.vt-one:not(.hud-off)>:not(.wrap):not(#lb):not(#faq):not(.rtn):not(.tn-lbx):not([class*=modal]):not([role=dialog]):not(dialog):not(script):not(style){display:none!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt{height:100vh;height:100dvh;margin:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt:not([data-tab=tq])>[data-vt=tq],
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt:not([data-tab=ct])>[data-vt=ct],
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt:not([data-tab=ke])>[data-vt=ke],
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt:not([data-tab=may])>[data-vt=may],
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt:not([data-tab=them])>[data-vt=them]{display:none!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.qrow{display:none!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>a.loc{align-self:flex-start}
+/* ảnh → dặn combo → cần xác nhận → tên: dòng dặn xuất kho phải nằm trong khung đầu tiên */
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>[data-vt=tq]{order:8}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.tn-ph{order:3}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.combo[data-vt],
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.err[data-vt]{order:4}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note[data-vt]:not(.ok):not(.combo):not(.err),
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.lech[data-vt]{order:5}
+/* đầu thẻ gọn: hàng ‹quay lại›, rồi mã, vị trí, 4 nút một hàng */
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt .vt-nav{display:flex;justify-content:space-between;gap:8px;margin:0 0 4px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt .vt-nav button{min-height:36px;padding:2px 10px;border:1px solid rgba(56,217,255,.45);background:transparent;color:#9beaff;font-size:13px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.head{padding:max(8px,env(safe-area-inset-top)) 12px 8px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.head>.badge{top:calc(max(8px,env(safe-area-inset-top)) + 44px)}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.head a.loc{min-height:40px;font-size:12px;padding:2px 7px!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.head a.loc:first-of-type{font-size:19px;padding:2px 12px!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.tn-ph{margin:6px 10px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note{margin:0 10px 8px}
+/* thanh tab + 3 nút: luôn ở đáy, vùng ngón cái */
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.vt-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));order:90;position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:5;margin-top:auto;background:#080a10;border-top:1px solid rgba(245,176,65,.5)}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt .vt-tabs button{min-height:44px;padding:2px;border:0;border-radius:0;background:transparent;color:#a8bbd6;font:700 12px var(--sans);clip-path:none}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt .vt-tabs button[aria-selected=true]{color:#f5b041;box-shadow:inset 0 3px 0 #f5b041;background:rgba(245,176,65,.12)}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.qa{order:91;position:sticky;bottom:0;z-index:5;flex-wrap:nowrap;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;background:#080a10}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.qa button{min-height:52px;font-size:13px;padding:2px 4px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.qa button[data-qa=X]{flex:1.3}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt[data-tab=ct]>.vt-src{display:block}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.head a.loc:not(:first-of-type){font-size:11px;padding:2px 5px!important;margin-right:4px!important}
+/* nén Tổng quan cho vừa khung iPhone */
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note .vt-more{min-height:32px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note{padding-top:8px;padding-bottom:4px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt [data-gopy]{min-height:36px;margin:2px 0 4px 12px;font-size:12px}
