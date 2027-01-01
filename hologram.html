@@ -25,7 +25,7 @@ button:hover{border-color:var(--cy)}button.on{background:rgba(56,189,248,.22);co
 .ctl select{min-height:42px;background:rgba(15,28,48,.9);color:var(--tx);border:1px solid rgba(56,189,248,.4);padding:0 10px;font-size:16px}
 .note{max-width:1400px;margin:12px auto;color:var(--mu);font-size:12px;position:relative;z-index:2}
 @media(max-width:860px){.card{grid-template-columns:minmax(0,1fr)}.info,.holo,.wing,#nd,#lnk{grid-column:1;grid-row:auto}.holo{order:-1;height:min(52vh,380px)}}
-</style></head><body>
+</style><style>#tourfab,#faqfab{bottom:auto!important;left:auto!important;top:calc(6px + env(safe-area-inset-top,0px))!important;right:6px!important;transform:scale(.7);transform-origin:top right}</style></head><body>
 <div class="rl l"></div><div class="rl r"></div>
 <header class="hd"><div class="nv"><div><a id="back" href="index.html">← Thẻ vật tư</a><a href="thu_vien_hologram.html">✦ Thư viện</a><a href="mandala_kho.html">❖ Mandala</a></div><button id="th" type="button">☀️ THIÊN GIỚI ⇄</button></div><h1>✦ TRẠM HOLOGRAM</h1><div class="sub">VẬT TƯ CƠ KHÍ · KÍCH THƯỚC THẬT (mm) · KÉO ĐỂ XOAY</div></header>
 <main class="card" id="card"><div class="info" id="info"></div><div class="holo" id="holo"><span class="lab" id="lab"></span></div><div class="wing" id="wing"></div></main>
@@ -71,6 +71,19 @@ var SHAPES={
   g.add(mesh(new THREE.CylinderGeometry(bd*.2,bd*.2,bw*.14,14),[bw*.57,0,0],[0,0,Math.PI/2]));
   g.add(mesh(new THREE.CylinderGeometry(bd*.16,bd*.16,H*.06,14),[0,-bh/2-H*.03,0]));
   return g},
+ weld:function(p){var g=new THREE.Group(),L=p.L||312,H=p.H||64,W=p.W||64,d=p.d||2.6,rods=new THREE.Group(),n=5;
+  g.add(mesh(new THREE.BoxGeometry(L,H,W)));
+  for(var i=0;i<n;i++)for(var j=0;j<n;j++){var y=(i-(n-1)/2)*H*.16,z=(j-(n-1)/2)*W*.16,r=Math.max(d/2,1.2);
+   rods.add(mesh(new THREE.CylinderGeometry(r,r,L*.8,8),[L*.06,y,z],[0,0,Math.PI/2]));
+   rods.add(mesh(new THREE.CylinderGeometry(r*.45,r*.45,L*.12,6),[-L*.4,y,z],[0,0,Math.PI/2]));}
+  g.add(rods);g.add(mesh(new THREE.BoxGeometry(L*.3,1,W*.7),[0,H/2+1,0]));return g},
+ cylinder:function(p){var g=new THREE.Group(),L=p.L||200,R=Math.min(p.W||50,p.H||50)/2,X=[0,0,Math.PI/2];
+  g.add(mesh(new THREE.CylinderGeometry(R*.85,R*.85,L*.6,24),[-L*.1,0,0],X));
+  [-L*.44,L*.24].forEach(function(x){g.add(mesh(new THREE.BoxGeometry(L*.08,R*2,R*2),[x,0,0]));g.add(mesh(new THREE.CylinderGeometry(R*.18,R*.18,R*.4,10),[x,R*1.15,0]))});
+  g.add(mesh(new THREE.CylinderGeometry(R*.3,R*.3,L*.22,16),[L*.39,0,0],X));return g},
+ bearing:function(p){var g=new THREE.Group(),R=(p.D||p.L||60)/2,t=R*.14;
+  g.add(mesh(new THREE.TorusGeometry(R-t,t,8,36)));g.add(mesh(new THREE.TorusGeometry(R*.5,t,8,28)));
+  for(var i=0;i<9;i++){var a=i/9*Math.PI*2;g.add(mesh(new THREE.SphereGeometry(R*.12,8,6),[Math.cos(a)*R*.68,Math.sin(a)*R*.68,0]))}return g},
  box:function(p){var g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(p.L||100,p.H||40,p.W||60)));return g}
 };
 /* ---- Bộ dựng nhỏ: createHolo(container, item) ---- */
@@ -99,6 +112,9 @@ function createHolo(el,it){var w=el.clientWidth||220,h=el.clientHeight||220,r=ne
 function parseKT(kt){kt=String(kt||'').replace(/,/g,'.');var m=/[Øø⌀]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(kt);if(m)return {cyl:true,D:+m[1],L:+m[2]};
  m=/(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(kt);return m?{cyl:false,L:+m[1],W:+m[2],H:+m[3]}:null}
 function pick(r){var d=parseKT(r.kt);if(!d)return null;var n=((r.ten||'')+' '+(r.model||'')).toLowerCase();
+ if(/que hàn|welding rod/.test(n)&&!d.cyl){var q=/[øØ⌀]\s*(\d+(?:[.,]\d+)?)/.exec(n);return {shape:'weld',p:{L:d.L,W:d.W,H:d.H,d:q?parseFloat(q[1].replace(',','.')):0}}}
+ if(/bạc đạn|vòng bi|bearing/.test(n))return {shape:'bearing',p:{D:d.D||d.L}};
+ if(/xi ?lanh|xylanh|cylinder/.test(n)&&!d.cyl)return {shape:'cylinder',p:{L:d.L,W:d.W,H:d.H}};
  if(d.cyl)return {shape:'fitting',p:{L:d.L,D:d.D}};
  if(/^lr-|\blr-d|lrp|itv20|điều áp|dieu ap/.test(n)&&!/lfr/.test(n))return {shape:'regulator',p:{L:d.L,W:d.W,H:d.H}};
  if(/lfr|ms6|mafr|afc|lọc|loc\b|regulator|giảm áp|giam ap/.test(n))return {shape:'frl',p:{L:d.L,W:d.W,H:d.H}};
@@ -108,7 +124,7 @@ var kk=decodeURIComponent(location.hash.replace('#','')).toUpperCase(),rows=(win
 var info=document.getElementById('info'),holo=document.getElementById('holo');
 if(!r){info.innerHTML='<b>Không thấy mã '+(kk||'(trống)')+'</b><br>Mở từ nút 🔷 Hologram trong thẻ vật tư.';holo.style.display='none'}
 else{var C=window.KHO_HOLO_CHUAN&&KHO_HOLO_CHUAN[r.kk];if(C&&C.same)C=Object.assign({},KHO_HOLO_CHUAN[C.same],{model:C.model});var it=pick(r);if(C&&C.dims&&it&&it.shape==='regulator')it.p=C.dims;var LDall={};try{LDall=JSON.parse(localStorage.getItem('holo_dims_v1')||'{}')}catch(e){}var LD=LDall[r.kk]||null;if(LD&&LD.L>0&&LD.W>0&&LD.H>0){if(!it)it={shape:'box',p:{}};if(it.shape!=='fitting'){it.p={L:LD.L,W:LD.W,H:LD.H};if(it.shape==='regulator'&&LD.knob>0)it.p.knob=LD.knob}}
-(function(){var d=document.createElement('details');d.id='nd';d.style.cssText='margin:8px 0;border:1px solid #35e6ff55;border-radius:10px;padding:8px 10px;background:#06151f';var cur=LD||(C&&C.dims)||{};var inp=function(id,ph,v){return '<input id="'+id+'" inputmode="decimal" placeholder="'+ph+'" value="'+(v||'')+'" style="width:68px;min-height:38px;margin:3px 4px 3px 0;padding:0 8px;border-radius:8px;border:1px solid #5b78d6;background:#0e1633;color:#fff;font-size:15px">'};
+(function(){var d=document.createElement('details');d.id='nd';d.style.cssText='margin:8px 0;border:1px solid #35e6ff55;border-radius:10px;padding:8px 10px;background:#06151f';var cur=LD||(C&&C.dims)||{};var inp=function(id,ph,v){return '<input id="'+id+'" inputmode="decimal" placeholder="'+ph+'" value="'+(v||'')+'" style="width:calc(50% - 6px);box-sizing:border-box;min-height:38px;margin:3px 4px 3px 0;padding:0 8px;border-radius:8px;border:1px solid #5b78d6;background:#0e1633;color:#fff;font-size:15px">'};
 d.innerHTML='<summary style="cursor:pointer;color:#7ff3ff;font-weight:700">✏ Nhập số đo chuẩn (lưu ngay trên máy này)</summary><div style="font-size:12px;opacity:.85;margin:6px 0">Gõ số đo (mm) đọc từ bản vẽ/HDSD hãng. Bấm Lưu là hình vẽ lại ngay, không cần nhờ ai. Muốn giữ vĩnh viễn cho mọi máy: bấm “Copy dòng” rồi gửi Acc1 dán vào kho_holo_chuan.js.</div>'+inp('nL','Dài L',cur.L)+inp('nW','Rộng W',cur.W)+inp('nH','Cao H',cur.H)+inp('nK','Ø núm',cur.knob)+'<br><select id="nS" style="min-height:38px;border-radius:8px;background:#0e1633;color:#fff;border:1px solid #5b78d6;padding:0 6px"><option>Bản vẽ/datasheet hãng</option><option>Sách hướng dẫn (HDSD)</option><option>Đo tay</option></select> <select id="nT" style="min-height:38px;border-radius:8px;background:#0e1633;color:#fff;border:1px solid #5b78d6;padding:0 6px"><option>Cao</option><option>Trung bình</option><option>Thấp</option></select><br><button type="button" id="nSave" style="min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #35e6ff;background:#06222c;color:#7ff3ff;font-weight:700;margin:4px 4px 0 0">💾 Lưu & vẽ lại</button><button type="button" id="nCopy" style="min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #ffd24a;background:#2a2200;color:#ffe27a;font-weight:700;margin:4px 4px 0 0">📋 Copy dòng</button><button type="button" id="nDel" style="min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #ff8a80;background:#2a0a0a;color:#ff9a90;font-weight:700;margin:4px 0 0 0">🗑 Xóa số đo máy này</button><div id="nMsg" style="font-size:12px;margin-top:6px;color:#ffd24a">'+(LD?'Đang dùng số đo bạn nhập ('+LD.tin_cay+(LD.tin_cay==='Cao'?'':' → Cần xác nhận')+'; '+LD.nguon+').':'Chưa có số đo nhập tay cho mã này.')+'</div>';
 info.parentNode.insertBefore(d,info.nextSibling);
 var g=function(i){return parseFloat(String(document.getElementById(i).value).replace(',','.'))||0};
@@ -124,7 +140,7 @@ document.getElementById('nCopy').onclick=function(){var v=rd(),t="'"+r.kk+"':{mo
  (function(){var w=document.getElementById('wing'),e=function(x){return String(x==null||x===''?'—':x).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};
   w.innerHTML='<h2>HỒ SƠ KIỂM KÊ</h2><div class="kv"><span>Mã KK</span><span>'+e(r.kk)+'</span><span>Vị trí</span><span>'+e(r.vt)+'</span><span>Tồn sổ</span><span>'+e(r.sl)+' '+e(r.dvt)+'</span><span>Hãng</span><span>'+e(r.hang)+'</span><span>Model</span><span>'+e(r.model)+'</span><span>SKU</span><span>'+e(r.sku)+'</span><span>Kích thước</span><span>'+e(r.kt)+'</span></div>';
   var c=document.getElementById('ctl'),canSw=it.shape!=='fitting';
-  c.innerHTML='<label style="font-size:12px;color:var(--mu)">Đổi khuôn thử: <select id="sw"'+(canSw?'':' disabled')+'><option value="valve">Van</option><option value="frl">Bộ lọc/giảm áp</option><option value="regulator">Điều áp</option><option value="box">Khối hộp</option></select></label>'+(canSw?'':'<span style="font-size:12px;color:var(--mu)">Co/ren chỉ có một khuôn.</span>');
+  c.innerHTML='<label style="font-size:12px;color:var(--mu)">Đổi khuôn thử: <select id="sw"'+(canSw?'':' disabled')+'><option value="valve">Van</option><option value="frl">Bộ lọc/giảm áp</option><option value="regulator">Điều áp</option><option value="box">Khối hộp</option><option value="weld">Hộp que hàn</option><option value="cylinder">Xi lanh</option><option value="bearing">Bạc đạn</option></select></label>'+(canSw?'':'<span style="font-size:12px;color:var(--mu)">Co/ren chỉ có một khuôn.</span>');
   
   var sw=document.getElementById('sw');sw.value=canSw?it.shape:'valve';sw.onchange=function(){if(sw.value===cur)return;dispose();dispose=createHolo(holo,{shape:sw.value,p:it.p});cur=sw.value;document.getElementById('lab').textContent='HOLOGRAM · '+r.kt+(sw.value===it.shape?'':' · KHUÔN THỬ (mô phỏng)')}})()}}
 }catch(e){document.getElementById('info').innerHTML='<b style="color:#ff8a80">Lỗi: '+e.message+'</b>'}

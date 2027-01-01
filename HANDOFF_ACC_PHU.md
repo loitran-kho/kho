@@ -1,4 +1,9 @@
 # Bàn giao - 01/01/2027
+
+## Acc phụ: Hologram + ảnh thẻ (chưa push, chưa mở PR)
+- File: hologram.html (khuôn que hàn/xi lanh/bạc đạn, ô nhập 2 cột), trai_nghiem.js (khe ảnh trống dùng tạm ảnh đại diện, có ghi chú), kho_version.js.
+- Khuôn là hình phác họa; số que trong hộp không phải số lượng thật.
+- Còn lại: khuôn dây curoa, cảm biến, nút bấm, đồng hồ; cắt ảnh tem in trên thân; thử iPhone.
 - Gốc: main 8b9b068 (sau PR #143). Chưa push, chưa mở PR.
 - File: mandala_gon.js (mới), mandala_kho.html (thêm 1 thẻ script), kho_version.js (đổi dòng V).
 - Đã kiểm: cú pháp JS. Chưa kiểm trên trình duyệt / 390px.
