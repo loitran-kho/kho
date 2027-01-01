@@ -25,7 +25,7 @@ button:hover{border-color:var(--cy)}button.on{background:rgba(56,189,248,.22);co
 .ctl select{min-height:42px;background:rgba(15,28,48,.9);color:var(--tx);border:1px solid rgba(56,189,248,.4);padding:0 10px;font-size:16px}
 .note{max-width:1400px;margin:12px auto;color:var(--mu);font-size:12px;position:relative;z-index:2}
 @media(max-width:860px){.card{grid-template-columns:minmax(0,1fr)}.info,.holo,.wing,#nd,#lnk{grid-column:1;grid-row:auto}.holo{order:-1;height:min(52vh,380px)}}
-</style><style>#tourfab,#faqfab{bottom:auto!important;left:auto!important;top:calc(6px + env(safe-area-inset-top,0px))!important;right:6px!important;transform:scale(.7);transform-origin:top right}</style></head><body>
+</style><style>#tourfab,#faqfab{bottom:auto!important;left:auto!important;top:calc(6px + env(safe-area-inset-top,0px))!important;right:6px!important;transform:scale(.7);transform-origin:top right}</style><style>#nSave{background:#38BDF8!important;color:#04121c!important;border-color:#38BDF8!important;font-weight:700}#nCopy{background:transparent!important;color:#cbd5e1!important;border:1px solid #64748b!important}#nDel{background:none!important;border:0!important;color:#f87171!important;text-decoration:underline}</style></head><body>
 <div class="rl l"></div><div class="rl r"></div>
 <header class="hd"><div class="nv"><div><a id="back" href="index.html">← Thẻ vật tư</a><a href="thu_vien_hologram.html">✦ Thư viện</a><a href="mandala_kho.html">❖ Mandala</a></div><button id="th" type="button">☀️ THIÊN GIỚI ⇄</button></div><h1>✦ TRẠM HOLOGRAM</h1><div class="sub">VẬT TƯ CƠ KHÍ · KÍCH THƯỚC THẬT (mm) · KÉO ĐỂ XOAY</div></header>
 <main class="card" id="card"><div class="info" id="info"></div><div class="holo" id="holo"><span class="lab" id="lab"></span></div><div class="wing" id="wing"></div></main>
@@ -84,6 +84,17 @@ var SHAPES={
  bearing:function(p){var g=new THREE.Group(),R=(p.D||p.L||60)/2,t=R*.14;
   g.add(mesh(new THREE.TorusGeometry(R-t,t,8,36)));g.add(mesh(new THREE.TorusGeometry(R*.5,t,8,28)));
   for(var i=0;i<9;i++){var a=i/9*Math.PI*2;g.add(mesh(new THREE.SphereGeometry(R*.12,8,6),[Math.cos(a)*R*.68,Math.sin(a)*R*.68,0]))}return g},
+ belt:function(p){var g=new THREE.Group(),R=(p.L||200)/4,w=p.H||R*.25;
+  [1,.9].forEach(function(k){var m=mesh(new THREE.CylinderGeometry(R*k,R*k,w,40,1,true),[0,0,0],[Math.PI/2,0,0]);m.scale.x=1.8;g.add(m)});return g},
+ sensor:function(p){var g=new THREE.Group(),L=p.L||60,R=Math.min(p.W||18,p.H||18)/2,X=[0,0,Math.PI/2];
+  g.add(mesh(new THREE.CylinderGeometry(R,R,L*.7,20),[0,0,0],X));g.add(mesh(new THREE.CylinderGeometry(R*1.35,R*1.35,L*.12,6),[L*.1,0,0],X));
+  g.add(mesh(new THREE.CylinderGeometry(R*.8,R*.8,L*.06,20),[L*.38,0,0],X));g.add(mesh(new THREE.CylinderGeometry(R*.25,R*.25,L*.3,8),[-L*.5,0,0],X));return g},
+ button:function(p){var g=new THREE.Group(),H=p.H||60,R=Math.min(p.L||30,p.W||30)/2;
+  g.add(mesh(new THREE.BoxGeometry(R*1.6,H*.5,R*1.6),[0,-H*.2,0]));g.add(mesh(new THREE.CylinderGeometry(R,R,H*.15,24),[0,H*.13,0]));
+  g.add(mesh(new THREE.CylinderGeometry(R*.7,R*.7,H*.2,24),[0,H*.31,0]));return g},
+ gauge:function(p){var g=new THREE.Group(),R=(p.D||Math.max(p.W||50,p.H||50))/2,X=[Math.PI/2,0,0];
+  g.add(mesh(new THREE.CylinderGeometry(R,R,R*.6,32),[0,0,0],X));g.add(mesh(new THREE.TorusGeometry(R*.85,R*.06,6,32),[0,0,R*.32]));
+  g.add(mesh(new THREE.BoxGeometry(R*.08,R*.7,R*.04),[R*.2,R*.2,R*.34],[0,0,-.7]));g.add(mesh(new THREE.CylinderGeometry(R*.2,R*.2,R*.6,12),[0,-R*1.25,0]));return g},
  box:function(p){var g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(p.L||100,p.H||40,p.W||60)));return g}
 };
 /* ---- Bộ dựng nhỏ: createHolo(container, item) ---- */
@@ -113,6 +124,11 @@ function parseKT(kt){kt=String(kt||'').replace(/,/g,'.');var m=/[Øø⌀]\s*(\d+
  m=/(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/.exec(kt);return m?{cyl:false,L:+m[1],W:+m[2],H:+m[3]}:null}
 function pick(r){var d=parseKT(r.kt);if(!d)return null;var n=((r.ten||'')+' '+(r.model||'')).toLowerCase();
  if(/que hàn|welding rod/.test(n)&&!d.cyl){var q=/[øØ⌀]\s*(\d+(?:[.,]\d+)?)/.exec(n);return {shape:'weld',p:{L:d.L,W:d.W,H:d.H,d:q?parseFloat(q[1].replace(',','.')):0}}}
+ var t=String(r.ten||'').toLowerCase().trim(),q2={L:d.L,W:d.W,H:d.H,D:d.D};
+ if(/curoa|timing belt|v-belt/.test(t))return {shape:'belt',p:q2};
+ if(/^(cảm biến|sensor)/.test(t))return {shape:'sensor',p:q2};
+ if(/^(nút (bấm|nhấn)|push button)/.test(t))return {shape:'button',p:q2};
+ if(/^(đồng hồ|pressure gauge)/.test(t))return {shape:'gauge',p:q2};
  if(/bạc đạn|vòng bi|bearing/.test(n))return {shape:'bearing',p:{D:d.D||d.L}};
  if(/xi ?lanh|xylanh|cylinder/.test(n)&&!d.cyl)return {shape:'cylinder',p:{L:d.L,W:d.W,H:d.H}};
  if(d.cyl)return {shape:'fitting',p:{L:d.L,D:d.D}};
@@ -140,7 +156,7 @@ document.getElementById('nCopy').onclick=function(){var v=rd(),t="'"+r.kk+"':{mo
  (function(){var w=document.getElementById('wing'),e=function(x){return String(x==null||x===''?'—':x).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};
   w.innerHTML='<h2>HỒ SƠ KIỂM KÊ</h2><div class="kv"><span>Mã KK</span><span>'+e(r.kk)+'</span><span>Vị trí</span><span>'+e(r.vt)+'</span><span>Tồn sổ</span><span>'+e(r.sl)+' '+e(r.dvt)+'</span><span>Hãng</span><span>'+e(r.hang)+'</span><span>Model</span><span>'+e(r.model)+'</span><span>SKU</span><span>'+e(r.sku)+'</span><span>Kích thước</span><span>'+e(r.kt)+'</span></div>';
   var c=document.getElementById('ctl'),canSw=it.shape!=='fitting';
-  c.innerHTML='<label style="font-size:12px;color:var(--mu)">Đổi khuôn thử: <select id="sw"'+(canSw?'':' disabled')+'><option value="valve">Van</option><option value="frl">Bộ lọc/giảm áp</option><option value="regulator">Điều áp</option><option value="box">Khối hộp</option><option value="weld">Hộp que hàn</option><option value="cylinder">Xi lanh</option><option value="bearing">Bạc đạn</option></select></label>'+(canSw?'':'<span style="font-size:12px;color:var(--mu)">Co/ren chỉ có một khuôn.</span>');
+  c.innerHTML='<label style="font-size:12px;color:var(--mu)">Đổi khuôn thử: <select id="sw"'+(canSw?'':' disabled')+'><option value="valve">Van</option><option value="frl">Bộ lọc/giảm áp</option><option value="regulator">Điều áp</option><option value="box">Khối hộp</option><option value="weld">Hộp que hàn</option><option value="cylinder">Xi lanh</option><option value="bearing">Bạc đạn</option><option value="belt">Dây curoa</option><option value="sensor">Cảm biến</option><option value="button">Nút bấm</option><option value="gauge">Đồng hồ áp</option></select></label>'+(canSw?'':'<span style="font-size:12px;color:var(--mu)">Co/ren chỉ có một khuôn.</span>');
   
   var sw=document.getElementById('sw');sw.value=canSw?it.shape:'valve';sw.onchange=function(){if(sw.value===cur)return;dispose();dispose=createHolo(holo,{shape:sw.value,p:it.p});cur=sw.value;document.getElementById('lab').textContent='HOLOGRAM · '+r.kt+(sw.value===it.shape?'':' · KHUÔN THỬ (mô phỏng)')}})()}}
 }catch(e){document.getElementById('info').innerHTML='<b style="color:#ff8a80">Lỗi: '+e.message+'</b>'}
