@@ -156,3 +156,49 @@ html body.hud.hud-idx:not(.hud-off) .card.vt.vt-top>.head a.loc{margin:0!importa
 html body.hud.hud-idx:not(.hud-off) .card.vt>.note.vt-combo:not(.vt-open)::before{content:"🔗 COMBO";display:block;font-weight:800;color:#ffd54f}
 /* ảnh toàn màn hình nằm trên thanh đáy và các nút nổi */
 html body.hud.hud-idx:not(.hud-off) .tn-lbx{z-index:2147483000}
+
+/* ================= THẺ 1 MÀN HÌNH ================= */
+.vt-tabs,.vt-nav,.vt-src{display:none}
+/* ẩn mọi thứ ngoài thẻ */
+html body.hud.hud-idx.vt-one:not(.hud-off){margin:0!important;padding:0!important;overflow:hidden}
+html body.hud.hud-idx.vt-one:not(.hud-off) .wrap{gap:0}
+html body.hud.hud-idx.vt-one:not(.hud-off) .wrap>:not(#out),
+html body.hud.hud-idx.vt-one:not(.hud-off) #out>:not(.card.vt),
+html body.hud.hud-idx.vt-one:not(.hud-off)>:not(.wrap):not(#lb):not(#faq):not(.rtn):not(.tn-lbx):not([class*=modal]):not([role=dialog]):not(dialog):not(script):not(style){display:none!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt{height:100vh;height:100dvh;margin:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt:not([data-tab=tq])>[data-vt=tq],
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt:not([data-tab=ct])>[data-vt=ct],
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt:not([data-tab=ke])>[data-vt=ke],
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt:not([data-tab=may])>[data-vt=may],
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt:not([data-tab=them])>[data-vt=them]{display:none!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.qrow{display:none!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>a.loc{align-self:flex-start}
+/* ảnh → dặn combo → cần xác nhận → tên: dòng dặn xuất kho phải nằm trong khung đầu tiên */
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>[data-vt=tq]{order:8}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.tn-ph{order:3}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.combo[data-vt],
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.err[data-vt]{order:4}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note[data-vt]:not(.ok):not(.combo):not(.err),
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.lech[data-vt]{order:5}
+/* đầu thẻ gọn: hàng ‹quay lại›, rồi mã, vị trí, 4 nút một hàng */
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt .vt-nav{display:flex;justify-content:space-between;gap:8px;margin:0 0 4px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt .vt-nav button{min-height:36px;padding:2px 10px;border:1px solid rgba(56,217,255,.45);background:transparent;color:#9beaff;font-size:13px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.head{padding:max(8px,env(safe-area-inset-top)) 12px 8px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.head>.badge{top:calc(max(8px,env(safe-area-inset-top)) + 44px)}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.head a.loc{min-height:40px;font-size:12px;padding:2px 7px!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.head a.loc:first-of-type{font-size:19px;padding:2px 12px!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.tn-ph{margin:6px 10px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note{margin:0 10px 8px}
+/* thanh tab + 3 nút: luôn ở đáy, vùng ngón cái */
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.vt-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));order:90;position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:5;margin-top:auto;background:#080a10;border-top:1px solid rgba(245,176,65,.5)}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt .vt-tabs button{min-height:44px;padding:2px;border:0;border-radius:0;background:transparent;color:#a8bbd6;font:700 12px var(--sans);clip-path:none}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt .vt-tabs button[aria-selected=true]{color:#f5b041;box-shadow:inset 0 3px 0 #f5b041;background:rgba(245,176,65,.12)}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.qa{order:91;position:sticky;bottom:0;z-index:5;flex-wrap:nowrap;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;background:#080a10}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.qa button{min-height:52px;font-size:13px;padding:2px 4px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.qa button[data-qa=X]{flex:1.3}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt[data-tab=ct]>.vt-src{display:block}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.head a.loc:not(:first-of-type){font-size:11px;padding:2px 5px!important;margin-right:4px!important}
+/* nén Tổng quan cho vừa khung iPhone */
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note .vt-more{min-height:32px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note{padding-top:8px;padding-bottom:4px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt [data-gopy]{min-height:36px;margin:2px 0 4px 12px;font-size:12px}
