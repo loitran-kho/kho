@@ -147,7 +147,7 @@ html body.hud.hud-idx:not(.hud-off) #tnLb:has(img)::after{content:"";position:ab
  radial-gradient(circle,transparent 27px,rgba(245,176,65,.85) 28px 30px,transparent 31px)}
 
 /* số tồn đứng cùng hàng với mã KK; các chip phụ xuống hàng dưới */
-html body.hud.hud-idx:not(.hud-off) .card.vt.vt-top>.head>div:first-child{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:4px;width:100%}
+html body.hud.hud-idx:not(.hud-off) .card.vt.vt-top>.head>div:not(.vt-nav){display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:4px;width:100%}
 html body.hud.hud-idx:not(.hud-off) .card.vt.vt-top>.head .code{padding-right:0}
 html body.hud.hud-idx:not(.hud-off) .card.vt.vt-top>.head .vt-stock{display:contents}
 html body.hud.hud-idx:not(.hud-off) .card.vt .vt-qty{font-size:18px;white-space:nowrap;padding:1px 8px}
@@ -202,3 +202,37 @@ html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.head a.loc:not(:first-of-ty
 html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note .vt-more{min-height:32px}
 html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note{padding-top:8px;padding-bottom:4px}
 html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt [data-gopy]{min-height:36px;margin:2px 0 4px 12px;font-size:12px}
+
+/* ================= BỐ CỤC 4 TẦNG: Mã+Tồn → Tên → Toạ độ → Ảnh + cảnh báo ================= */
+.vt-name{display:none}
+html body.hud.hud-idx:not(.hud-off) .card.vt .vt-meta{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 100%}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top>.head>div:not(.vt-nav){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:center;width:100%}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top>.head .code{grid-column:1/3;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:30px;line-height:1.05}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top>.head .code .pill{font-size:10px;padding:1px 8px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top>.head .vt-qty{grid-column:3/5;grid-row:1;justify-self:end;margin-right:62px;font-size:28px;border:0;background:none;padding:0;text-shadow:0 0 14px rgba(245,176,65,.55)}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top>.head .vt-meta{grid-column:1/-1}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top>.head>.badge{top:calc(max(8px,env(safe-area-inset-top)) + 40px);right:12px;width:52px;height:52px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top .vt-name{display:block;grid-column:1/-1;padding-top:6px;border-top:1px solid rgba(245,176,65,.28)}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt .vt-nvi{font:800 19px/1.25 var(--sans);color:#f8fafc;overflow-wrap:anywhere}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt .vt-nen{font:italic 13px/1.3 var(--sans);color:#a8bbd6}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt .vt-nsub{font:12px/1.4 var(--mono);color:#a8bbd6}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top>.head a.loc{margin:0!important;justify-content:center;text-align:center;min-height:44px;font-size:11px;line-height:1.25;padding:2px 4px!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top>.head a.loc:first-of-type{grid-column:1/-1;width:100%;max-width:none;display:flex!important;font-size:24px;min-height:48px;letter-spacing:.04em}
+/* tab khác Tổng quan: đầu thẻ chỉ giữ mã, tồn, vị trí để nhường chỗ cho nội dung */
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top:not([data-tab=tq]) .vt-name,
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top:not([data-tab=tq])>.head a.loc:not(:first-of-type){display:none!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt .vt-nav button{min-height:32px}
+/* ảnh: bớt viền, cao hơn một chút */
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.tn-ph{gap:4px;margin:8px 10px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.tn-ph button{height:84px;border:0;border-radius:4px;box-shadow:none}
+/* cảnh báo: dải gọn, chỉ vạch màu bên trái */
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note[data-vt]:not(.ok):not(.err){border:0;border-left:4px solid #ff9100;border-radius:0;margin:0 10px 6px;padding:7px 10px;font-size:13px;line-height:1.35;animation:none}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.vt-combo:not(.vt-open)::before{content:"⚠ COMBO";font-size:12px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note .vt-more{min-height:32px;font-size:12px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.vt-clip:not(.vt-open){height:44px;min-height:44px;border-left-color:#ffd54f!important;background:rgba(255,213,79,.08)!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.vt-clip:not(.vt-open) .vt-more{top:0;bottom:0;left:auto;right:0;width:auto;background:#17140c}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.vt-clip:not(.vt-open)>strong{line-height:28px}
+html body.hud.hud-idx:not(.hud-off) .card.vt .vt-nav{display:flex;justify-content:space-between;gap:8px;margin:0 0 4px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.vt-clip:not(.vt-open){font-size:0!important}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.vt-clip:not(.vt-open)>strong{font-size:13px;margin:0}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.vt-clip:not(.vt-open)>.vt-more{font-size:12px}
