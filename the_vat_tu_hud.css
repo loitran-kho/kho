@@ -86,3 +86,36 @@ html body.hud.hud-idx:not(.hud-off) .card.vt>.head>.badge{position:absolute;top:
 html body.hud.hud-idx:not(.hud-off) .card.vt>.head .code{padding-right:58px;min-height:46px}
 html body.hud.hud-idx:not(.hud-off) .card.vt>.head a.loc:first-of-type{display:flex!important;width:max-content;max-width:100%}
 html body.hud.hud-idx:not(.hud-off) .list .row .gn{color:#5fdcff!important}
+
+/* ===== Bố cục gọn: tồn sổ thành 1 dải mỏng, ảnh thu nhỏ ===== */
+.vt-chip,.vt-more{display:none}
+html body.hud.hud-idx:not(.hud-off) .card.vt>.qrow{min-height:0;justify-content:flex-start;gap:8px;padding:6px 10px}
+html body.hud.hud-idx:not(.hud-off) .card.vt .qcol{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+html body.hud.hud-idx:not(.hud-off) .card.vt .qty{padding:0;gap:5px}
+html body.hud.hud-idx:not(.hud-off) .card.vt .qty b{font-size:26px}
+html body.hud.hud-idx:not(.hud-off) .card.vt .qty span{font-size:14px}
+html body.hud.hud-idx:not(.hud-off) .card.vt .qd{padding:0;font-size:12px}
+html body.hud.hud-idx:not(.hud-off) .card.vt .vt-chip{display:inline-block;padding:2px 8px;border:1px solid rgba(56,217,255,.55);border-radius:4px;color:#9beaff;font:700 11px/1.5 var(--mono);text-transform:uppercase}
+/* ảnh trong dải tồn trùng ảnh "Món + TEM" ngay dưới nên ẩn khi đã có dãy 3 ảnh */
+html body.hud.hud-idx:not(.hud-off) .card.vt>.tn-ph~.qrow .pic,
+html body.hud.hud-idx:not(.hud-off) .card.vt>.tn-ph~.qrow .noimg{display:none}
+html body.hud.hud-idx:not(.hud-off) .card.vt>.tn-ph button{aspect-ratio:auto;height:72px}
+html body.hud.hud-idx:not(.hud-off) .card.vt>.tn-ph button span{font-size:10px;line-height:1.2}
+html body.hud.hud-idx:not(.hud-off) .card.vt>a.loc{animation:none;box-shadow:none;text-shadow:none}
+
+/* "Cần xác nhận" thu 3 dòng, chạm để mở. Khối combo (dặn khi xuất kho) luôn hiện đủ */
+html body.hud.hud-idx:not(.hud-off) .card.vt>.note.vt-clip:not(.vt-open){max-height:8.4em;overflow:hidden;position:relative;padding-bottom:0}
+html body.hud.hud-idx:not(.hud-off) .card.vt>.note .vt-more{display:block;width:100%;padding:0;border:0;background:transparent;color:#ffd54f;font:700 13px var(--sans);text-align:right}
+html body.hud.hud-idx:not(.hud-off) .card.vt>.note.vt-clip:not(.vt-open) .vt-more{position:absolute;left:0;bottom:0;padding:0 12px;background:#2a1c0a}
+
+/* ===== Chi tiết kiểu màn hình ngắm (chỉ trang trí, không có số) ===== */
+html body.hud.hud-idx:not(.hud-off) .card.vt .head a.loc:first-of-type{border:0;border-radius:0;box-shadow:none;padding:4px 16px!important;background:
+ linear-gradient(#f5b041,#f5b041) left top/14px 2px no-repeat,linear-gradient(#f5b041,#f5b041) left top/2px 14px no-repeat,
+ linear-gradient(#38d9ff,#38d9ff) right top/14px 2px no-repeat,linear-gradient(#38d9ff,#38d9ff) right top/2px 14px no-repeat,
+ linear-gradient(#38d9ff,#38d9ff) left bottom/14px 2px no-repeat,linear-gradient(#38d9ff,#38d9ff) left bottom/2px 14px no-repeat,
+ linear-gradient(#f5b041,#f5b041) right bottom/14px 2px no-repeat,linear-gradient(#f5b041,#f5b041) right bottom/2px 14px no-repeat,rgba(245,176,65,.08)}
+html body.hud.hud-idx:not(.hud-off) .card.vt{position:relative}
+/* tia quét chạy đúng 1 lần khi mở thẻ */
+html body.hud.hud-idx:not(.hud-off) .card.vt::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,#38d9ff,transparent);box-shadow:0 0 12px 3px rgba(56,217,255,.5);animation:vt-scan 1.1s ease-out 1}
+@keyframes vt-scan{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
+@media(prefers-reduced-motion:reduce){html body.hud.hud-idx:not(.hud-off) .card.vt::after{animation:none}}
