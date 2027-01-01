@@ -17,3 +17,11 @@
 ## Bản sửa sau PR #144
 - Sửa: Mandala lên đầu tab; thanh dưới không lệch trái; nút Đóng ẩn đúng; nút ⛶ xuống góc dưới.
 - Đã thử Chromium giả lập 375x640 (không phải Safari thật). Chưa thử màn Mức nước, Công cụ, các bảng trượt.
+
+## 01/01/2027 - sửa bố cục điện thoại (chưa push, chưa mở PR)
+- Gốc: main 1107465 (sau PR #148). Nhánh đề xuất: mobile-fix-0101.
+- File: mobile_fix.js (mới), index.html (nạp mobile_fix.js, viewport-fit=cover, sửa CSS .dlb), hologram.html (chặn chèn HTML ở "Không thấy mã").
+- Có: thanh đáy 5 nút, ô tìm lên đầu, "Bộ lọc nâng cao", F1.1 vừa 390px + chú giải 4 màu, Ki thu gọn, chân trang 2 cột.
+- Đã thử: Chromium 390px, dữ liệu data.js (chặn mạng). Chưa thử Safari/iPhone và Google Sheets.
+- Còn lại: gọn dãy nút đầu trang Tra cứu; các lỗi Graphify mục 3, 4, 5; các ý tưởng Pro HUD (Copilot, ô nhập Hologram).
+- Gỡ: bỏ thẻ script mobile_fix.js trong index.html. Xem bố cục cũ: index.html?goc=1
