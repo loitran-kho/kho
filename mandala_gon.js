@@ -16,8 +16,14 @@ var css=D.createElement('style');css.textContent=
 'body[data-v] #bg{display:flex;overflow-x:auto}#bg>*{flex:0 0 auto}'+
 'body[data-v] #gW>.gSheet{display:block!important;position:fixed;left:0;right:0;bottom:0;max-height:75vh;overflow:auto;z-index:45;background:#0b1730;padding-bottom:90px}'+
 '#gX{position:fixed;right:12px;bottom:calc(75vh - 20px);z-index:60}'+
-'#nbMain{left:4px;right:4px}#nbMain a{flex:1 1 0;min-width:0;font-size:11px;text-align:center;white-space:nowrap;padding-left:1px;padding-right:1px}';
+'#nbMain{left:4px;right:4px}#nbMain a{flex:1 1 0;min-width:0;font-size:10px;text-align:center;white-space:nowrap;padding-left:1px;padding-right:1px}';
 D.head.appendChild(css);
+/* sửa lỗi: đặt thứ tự rõ ràng, thanh dưới không lệch, nút Đóng ẩn đúng */
+css.textContent+=['secTop','mand','bs','gCards','secSearch','dr','secBento','secRes','gAll','secMap','secHero','secTram','secProg','secToday','secTools','secWhatIf','secBackend','secCx'].map(function(i,n){return '#gW>#'+i+'{order:'+(n+1)+'!important}'}).join('')+
+'#nbMain{transform:none!important;left:4px!important;right:4px!important;width:auto!important;max-width:none!important;box-sizing:border-box;padding-left:2px;padding-right:2px;gap:0}#nbMain a{padding-left:0!important;padding-right:0!important;margin:0}'+
+'#gX[hidden]{display:none!important}#gBar{padding-right:64px}#gBar .btn{min-width:44px}'+
+'#mand{position:relative}#gF{position:absolute!important;left:auto!important;top:auto!important;right:8px;bottom:8px;z-index:5}#mand.gFull{position:fixed!important}';
+
 function el(tag,id,html){var e=D.createElement(tag);e.id=id;if(html)e.innerHTML=html;if(tag==='button'){e.type='button';e.className='btn'}return e}
 var gw=el('div','gW'),bar=el('div','gBar','<b>Kho STELLA</b>');
 function btn(id,t,fn){var b=el('button',id,t);b.onclick=fn;return b}

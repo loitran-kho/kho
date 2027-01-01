@@ -4,3 +4,7 @@
 - Đã kiểm: cú pháp JS. Chưa kiểm trên trình duyệt / 390px.
 - Còn lại: bottom sheet riêng cho 4 chip lọc; thử trên iPhone; kiểm PR đang mở trước khi merge.
 - Xem trang cũ: mandala_kho.html?day=du. Gỡ hẳn: bỏ thẻ script mandala_gon.js.
+
+## Bản sửa sau PR #144
+- Sửa: Mandala lên đầu tab; thanh dưới không lệch trái; nút Đóng ẩn đúng; nút ⛶ xuống góc dưới.
+- Đã thử Chromium giả lập 375x640 (không phải Safari thật). Chưa thử màn Mức nước, Công cụ, các bảng trượt.
