@@ -18,16 +18,19 @@ function f(n){return n.toFixed(1)}
 var svg=el('svg',{id:'cxd',viewBox:'0 0 800 800','aria-hidden':'true'});
 var d=el('defs',{},svg);
 var gl=el('filter',{id:'cxg',x:'-20%',y:'-20%',width:'140%',height:'140%'},d);el('feGaussianBlur',{stdDeviation:'3'},gl);
-var gg=el('radialGradient',{id:'cxf',cx:'50%',cy:'50%',r:'50%'},d);el('stop',{offset:'0','stop-color':'#ffd54f','stop-opacity':'.0'},gg);el('stop',{offset:'1','stop-color':'#ffd54f','stop-opacity':'.22'},gg);
+var gg=el('radialGradient',{id:'cxf',cx:'50%',cy:'50%',r:'50%'},d);el('stop',{offset:'0','stop-color':'#facc15','stop-opacity':'.12'},gg);el('stop',{offset:'.7','stop-color':'#f5b301','stop-opacity':'.4'},gg);el('stop',{offset:'1','stop-color':'#d97706','stop-opacity':'.6'},gg);
+var gc=el('radialGradient',{id:'cxc',cx:'50%',cy:'50%',r:'50%'},d);el('stop',{offset:'0','stop-color':'#00e5ff','stop-opacity':'.08'},gc);el('stop',{offset:'1','stop-color':'#0284c7','stop-opacity':'.45'},gc);
 /* hoa sen: 12 cánh vàng (r 110→250) + 12 cánh cyan lệch 15° (r 100→190) */
 function petals(parent,n,r0,r1,w,off,col,cls){var g=el('g',{'class':cls},parent);
  for(var k=0;k<n;k++){var a=k*360/n+off,b=pol(r0,a),t=pol(r1,a),l=pol((r0+r1)/2,a-w),r=pol((r0+r1)/2,a+w);
   var path='M'+f(b[0])+' '+f(b[1])+' Q'+f(l[0])+' '+f(l[1])+' '+f(t[0])+' '+f(t[1])+' Q'+f(r[0])+' '+f(r[1])+' '+f(b[0])+' '+f(b[1])+'Z';
-  el('path',{d:path,fill:'url(#cxf)',stroke:col,'stroke-width':'1.6','stroke-opacity':'.75',filter:'url(#cxg)'},g);
+  el('path',{d:path,fill:col==='#00e5ff'?'url(#cxc)':'url(#cxf)',stroke:col,'stroke-width':'1.6','stroke-opacity':'.75',filter:'url(#cxg)'},g);
   el('path',{d:path,fill:'none',stroke:col,'stroke-width':'1','stroke-opacity':'.9'},g)}
  return g}
 petals(svg,12,110,252,16,0,'#ffd54f','cx-pet');
 petals(svg,12,96,196,12,15,'#00e5ff','cx-pet2');
+petals(svg,8,98,160,14,22,'#facc15','cx-pet');
+petals(svg,6,92,128,12,0,'#fde68a','cx-pet2');
 /* vòng chia độ 0°–330° */
 var ring=el('g',{},svg);
 el('circle',{cx:400,cy:400,r:384,fill:'none',stroke:'#ffd54f','stroke-opacity':'.45'},ring);
