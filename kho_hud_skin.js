@@ -2,6 +2,8 @@
 (function(){
 var on='1',th='celestial';try{on=localStorage.getItem('kho_hud_on')==='0'?'0':'1';th=localStorage.getItem('kho_hud_theme')==='obsidian'?'obsidian':'celestial'}catch(e){}
 var l=document.createElement('link');l.rel='stylesheet';l.href='kho_hud_skin.css';document.head.appendChild(l);
+/* index.html: Hố biến 2D⇄3D trỗi dậy (Mặt bằng kho) */
+if(document.getElementById('hdHome')&&!document.getElementById('mand')){var h1=document.createElement('link');h1.rel='stylesheet';h1.href='ho_bien_hud.css';document.head.appendChild(h1);var h2=document.createElement('script');h2.src='ho_bien_hud.js';window.addEventListener('load',function(){document.body.appendChild(h2)})}
 /* Trang Mandala: nạp thêm lớp Cosmic (cosmic_hud.css) — chỉ có tác dụng khi body.hud */
 if(document.getElementById('mand')&&document.getElementById('sv')){document.body.classList.add('hud-mand');var l2=document.createElement('link');l2.rel='stylesheet';l2.href='cosmic_hud.css';document.head.appendChild(l2);var l3=document.createElement('script');l3.src='cosmic_hud.js';l3.defer=true;var l4=document.createElement('script');l4.src='cosmic_modules.js';window.addEventListener('load',function(){document.body.appendChild(l3);document.body.appendChild(l4);var l5=document.createElement('script');l5.src='cosmic_v2.js';document.body.appendChild(l5)})}
 var C='<svg viewBox="0 0 100 100" fill="none" stroke="#ffd54f"><path d="M2,54 L2,10 L10,2 L54,2" stroke-width="1.6"/><circle cx="34" cy="34" r="20" stroke-dasharray="3,4"/><circle cx="34" cy="34" r="10" stroke="#38bdf8"/></svg>';

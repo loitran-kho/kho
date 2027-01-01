@@ -1,0 +1,24 @@
+/* ho_bien_hud.css — khung HUD cho "Hố biến 2D ⇄ 3D trỗi dậy" (index.html, Mặt bằng kho). Chỉ hiện khi 🛰️ HUD bật. */
+.hb-bar,.hb3{display:none}
+body.hud .hb-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+body.hud .hb-bar button{min-height:40px;padding:6px 12px;border:1px solid #ffd54f;border-radius:10px;background:linear-gradient(135deg,rgba(255,213,79,.22),rgba(0,229,255,.1));color:#ffe9a6;font:700 .86rem var(--sans,system-ui);cursor:pointer}
+body.hud .hb-bar button.on{background:linear-gradient(135deg,rgba(255,213,79,.5),rgba(255,160,0,.25));box-shadow:0 0 14px rgba(255,213,79,.4)}
+body.hud .hb-bar small{color:var(--mute,#9fb3d9)}
+body.hud .hb3.on{display:block;position:relative;border:1px solid rgba(255,213,79,.55);border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,rgba(10,22,50,.9),#050814 75%),#050814;box-shadow:0 0 24px rgba(255,213,79,.14),inset 0 0 30px rgba(0,229,255,.08)}
+.hb3 .hbn{position:absolute;inset:0;background:url(img/cosmic_cau.jpg) center/cover;opacity:.22;pointer-events:none}
+.hb3 .hbc{position:absolute;inset:6px;pointer-events:none;background:
+ linear-gradient(#00e5ff,#00e5ff) left top/22px 2px no-repeat,linear-gradient(#00e5ff,#00e5ff) left top/2px 22px no-repeat,
+ linear-gradient(#ffd54f,#ffd54f) right top/22px 2px no-repeat,linear-gradient(#ffd54f,#ffd54f) right top/2px 22px no-repeat,
+ linear-gradient(#ffd54f,#ffd54f) left bottom/22px 2px no-repeat,linear-gradient(#ffd54f,#ffd54f) left bottom/2px 22px no-repeat,
+ linear-gradient(#00e5ff,#00e5ff) right bottom/22px 2px no-repeat,linear-gradient(#00e5ff,#00e5ff) right bottom/2px 22px no-repeat}
+.hb3 .hbt{position:relative;text-align:center;padding:8px 10px 0;font:600 .72rem monospace;letter-spacing:1.2px;color:#9fd9ff}
+.hb3 .hbh{position:relative;text-align:center;margin:4px auto 0;padding:5px 14px;width:max-content;max-width:92%;border:1px solid #ffd54f;color:#ffe9a6;font:800 clamp(.85rem,2.6vw,1.15rem) var(--sans,system-ui);letter-spacing:.5px;background:rgba(5,11,28,.7);text-shadow:0 0 10px rgba(255,213,79,.5)}
+.hb3 .hbs{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}.hb3 svg{display:block;width:100%;min-width:560px;height:auto}
+.hb3 .hbq{position:relative;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:4px 10px 10px}
+.hb3 .hbq a{min-height:36px;display:inline-flex;align-items:center;padding:4px 10px;border:1px solid rgba(255,213,79,.5);background:rgba(5,11,28,.85);color:#ffe9a6;text-decoration:none;font-size:.78rem;border-radius:4px}
+.hb3 .hbr{animation:hbr 2.2s linear infinite}@keyframes hbr{from{stroke-dashoffset:0}to{stroke-dashoffset:-24}}
+.hb3 .hbk{cursor:pointer}.hb3 .hbk:focus{outline:none}
+body.no-anim .hb3 .hbr,body.no-spin .hb3 .hbr{animation:none}
+@media(prefers-reduced-motion:reduce){.hb3 .hbr{animation:none}}
+.hb3 .hbi{display:none;position:relative;margin:4px 10px;padding:6px 10px;border:1px solid rgba(255,213,79,.5);background:rgba(5,11,28,.85);color:#ffe9a6;font-size:.8rem;text-align:center}
+@media(max-width:640px){.hb3 svg{min-width:0}.hb3 svg .hbl{font-size:30px!important}.hb3 .hbcall{display:none}.hb3 .hbi{display:block}}
