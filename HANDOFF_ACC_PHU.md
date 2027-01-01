@@ -1,0 +1,6 @@
+# Bàn giao - 01/01/2027
+- Gốc: main 8b9b068 (sau PR #143). Chưa push, chưa mở PR.
+- File: mandala_gon.js (mới), mandala_kho.html (thêm 1 thẻ script), kho_version.js (đổi dòng V).
+- Đã kiểm: cú pháp JS. Chưa kiểm trên trình duyệt / 390px.
+- Còn lại: bottom sheet riêng cho 4 chip lọc; thử trên iPhone; kiểm PR đang mở trước khi merge.
+- Xem trang cũ: mandala_kho.html?day=du. Gỡ hẳn: bỏ thẻ script mandala_gon.js.
