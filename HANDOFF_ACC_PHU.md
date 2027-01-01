@@ -1,5 +1,9 @@
 # Bàn giao - 01/01/2027
 
+## Acc phụ, đợt 2 (sau PR #146)
+- File: hologram.html (khuôn curoa/cảm biến/nút bấm/đồng hồ, phân cấp 3 nút), index.html (cảnh báo thu 1 dòng), kho_version.js.
+- Chưa làm: gom màu toàn trang. Chưa thử Safari/iPhone.
+
 ## Acc phụ: Hologram + ảnh thẻ (chưa push, chưa mở PR)
 - File: hologram.html (khuôn que hàn/xi lanh/bạc đạn, ô nhập 2 cột), trai_nghiem.js (khe ảnh trống dùng tạm ảnh đại diện, có ghi chú), kho_version.js.
 - Khuôn là hình phác họa; số que trong hộp không phải số lượng thật.

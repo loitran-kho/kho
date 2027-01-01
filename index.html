@@ -263,7 +263,7 @@ function card(r){
   var ms=[['Model',r.model],['Mã lô',r.lo],['NSX',r.nsx],['NCC',r.ncc],['Người dự trù',r.dt],['Ngày nhập',r.nn]].filter(function(x){return !x[1]||/^không rõ$/i.test(x[1])}).map(function(x){return x[0]});
   if(ms.length)h+='<div class="miss2"><strong>Còn thiếu</strong> '+ms.join(' · ')+'</div>';
   if(r.cx&&r.cx.indexOf('⚠ SAI SÓT THỐNG KÊ')===0){var pp=r.cx.replace(/^⚠ SAI SÓT THỐNG KÊ\s*\|?\s*/,''),lo='',m5=/^LOẠI:\s*([^|]+)\|\s*/.exec(pp);if(m5){lo=m5[1].trim();pp=pp.slice(m5[0].length)}h+='<div class="note err"><strong>⚠ SAI SÓT KHI THỐNG KÊ'+(lo?' · '+esc(lo):'')+'</strong>'+esc(pp)+' <a href="sai_sot_thong_ke.html" style="color:#fff;text-decoration:underline">Xem tổng hợp toàn kho ↗</a></div>';}
-  else if(r.cx){var w=r.ai&&r.ai!=='Rõ';h+='<div class="note'+(w?'':' ok')+'"><strong>'+(w?'Cần xác nhận':'Ghi chú đọc nhãn')+'</strong>'+esc(r.cx)+'</div>';}
+  else if(r.cx){var w=r.ai&&r.ai!=='Rõ';h+='<details class="note'+(w?'':' ok')+'"><summary><strong>'+(w?'⚠️ Cần xác nhận (chạm để xem)':'Ghi chú đọc nhãn')+'</strong></summary>'+esc(r.cx)+'</details>';}
   if(window.KHO_COMBO_HTML)h+=KHO_COMBO_HTML(r.kk,esc);
   if(r.gc)h+='<p class="plain">'+esc(r.gc)+'</p>';
   return h+'</div>';
