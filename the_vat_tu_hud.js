@@ -14,12 +14,21 @@ function run(){
  if(det&&loc&&!det.querySelector('.vt-call')){var m=/F\d+(\.\d+)+/.exec(loc.textContent);if(m){var d=document.createElement('div');d.className='vt-call';d.textContent='◈ Ô đang chọn: '+m[0];det.insertBefore(d,det.firstElementChild.nextSibling)}
   if(document.body.classList.contains('hud')&&!document.body.classList.contains('hud-off'))det.open=false}
  /* tồn sổ: chép lên hàng đầu thẻ, cạnh mã KK (khung tồn cũ được CSS ẩn khi HUD bật) */
- var head=card.querySelector(':scope>.head>div'),code=head&&head.querySelector('.code'),b=card.querySelector('.qty b'),u=card.querySelector('.qty span');
+ var head=card.querySelector(':scope>.head>div:not(.vt-nav)'),code=head&&head.querySelector('.code'),b=card.querySelector('.qty b'),u=card.querySelector('.qty span');
  if(code&&b&&!head.querySelector('.vt-stock')){var w=document.createElement('div');w.className='vt-stock';
   var add=function(t,c,title){if(!t)return;var e=document.createElement('span');e.className=c;e.textContent=t;if(title)e.title=title;w.appendChild(e)},qd=card.querySelector('.qd');
-  var dv=u?u.textContent.split('·')[0].trim():'';add(b.textContent+' '+dv,'vt-qty','Tồn sổ');var br=document.createElement('i');br.className='vt-line';w.appendChild(br);add('Tồn sổ'+(qd?' '+qd.textContent:''),'vt-chip');
-  card.querySelectorAll('dl>div').forEach(function(x){var k=x.querySelector('dt'),v=x.querySelector('dd');if(k&&v&&/^(Mới \/ Cũ|Tình trạng)$/.test(k.textContent))add(v.textContent,'vt-chip',k.textContent)});
+  var dv=u?u.textContent.split('·')[0].trim():'';add(b.textContent+' '+dv,'vt-qty','Tồn sổ');
+  var meta=document.createElement('span');meta.className='vt-meta';w.appendChild(meta);
+  var chip=function(t,title){if(!t)return;var e=document.createElement('span');e.className='vt-chip';e.textContent=t;if(title)e.title=title;meta.appendChild(e)};
+  chip('Tồn sổ'+(qd?' '+qd.textContent:''));
+  card.querySelectorAll('dl>div').forEach(function(x){var k=x.querySelector('dt'),v=x.querySelector('dd');if(k&&v&&/^(Mới \/ Cũ|Tình trạng)$/.test(k.textContent))chip(v.textContent,k.textContent)});
   head.insertBefore(w,code.nextSibling);card.classList.add('vt-top')}
+ /* tên vật tư: chép lên đầu thẻ (bản gốc cùng nút Kaizen nằm ở tab Thêm) */
+ var nm=card.querySelector(':scope>div>.name');
+ if(head&&nm&&!head.querySelector('.vt-name')){var nb=document.createElement('div');nb.className='vt-name';
+  ['.tc-vi','.tc-en','.tc-sub'].forEach(function(c){var e=nm.querySelector(c);if(!e)return;var x=document.createElement('div');x.className='vt-n'+c.slice(4);x.textContent=e.textContent;nb.appendChild(x)});
+  if(!nb.firstChild){var x=document.createElement('div');x.className='vt-nvi';x.textContent=nm.textContent;nb.appendChild(x)}
+  head.insertBefore(nb,head.querySelector('a.loc'))}
  /* combo: thu gọn nhưng LUÔN hiện trọn dòng "Khi xuất kho" */
  card.querySelectorAll(':scope>.note.combo').forEach(function(n){var em=n.querySelector('em');if(!em||n.querySelector('.vt-more'))return;
   var wrap=document.createElement('span');wrap.className='vt-extra';var br=em.previousSibling;while(n.firstChild&&n.firstChild!==br)wrap.appendChild(n.firstChild);n.insertBefore(wrap,br);if(br&&br.nodeName==='BR')br.className='vt-br';
@@ -30,10 +39,10 @@ function run(){
 var TABS=[['tq','Tổng quan'],['ct','Chi tiết'],['ke','Kệ · Ô'],['may','Thiết bị'],['them','Thêm']],full=false;
 function tabOf(e){var c=e.classList,t=e.textContent;
  if(c.contains('head')||c.contains('qa')||c.contains('vt-tabs'))return '';
- if(c.contains('tn-ph')||c.contains('note')||c.contains('lech')||e.querySelector(':scope>.name')||/TWIN PACK|Đi kèm \/ lấy cùng/.test(t.slice(0,60)))return 'tq';
+ if(c.contains('tn-ph')||c.contains('note')||c.contains('lech')||/TWIN PACK|Đi kèm \/ lấy cùng/.test(t.slice(0,60)))return 'tq';
  if(c.contains('cnp-x')||c.contains('crumb')||c.contains('dup')||e.matches('a.loc'))return 'ke';
  if(c.contains('dtb'))return 'may';
- if(c.contains('nq')||c.contains('mdc')||c.contains('cap'))return 'them';
+ if(e.querySelector(':scope>.name')||c.contains('nq')||c.contains('mdc')||c.contains('cap'))return 'them';
  return 'ct'}
 function show(card,id){card.setAttribute('data-tab',id);
  card.querySelectorAll('.vt-tabs [data-t]').forEach(function(b){b.setAttribute('aria-selected',b.getAttribute('data-t')===id?'true':'false')});
