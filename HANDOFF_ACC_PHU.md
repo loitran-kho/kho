@@ -25,3 +25,10 @@
 - Đã thử: Chromium 390px, dữ liệu data.js (chặn mạng). Chưa thử Safari/iPhone và Google Sheets.
 - Còn lại: gọn dãy nút đầu trang Tra cứu; các lỗi Graphify mục 3, 4, 5; các ý tưởng Pro HUD (Copilot, ô nhập Hologram).
 - Gỡ: bỏ thẻ script mobile_fix.js trong index.html. Xem bố cục cũ: index.html?goc=1
+
+## Trang Tra cứu gọn (làm trên main f30ba66)
+- File: index_gon.js (mới), index.html (thêm 1 thẻ script, sau mobile_fix.js), kho_version.js.
+- Màn đầu: tìm kiếm, bộ lọc, nút Mục lục kiểm kê, nút Công cụ, bản đồ. Nút ☰ mở các nút HUD.
+- Đã thử Chromium 375x640: màn đầu, mở mục lục, tìm "que hàn". Chưa thử Safari thật, nút Công cụ và ☰.
+- Xem trang cũ: index.html?tc=1&goc=1
+- Lưu ý: repo có file thừa "kho_version .js" (tên có dấu cách).
