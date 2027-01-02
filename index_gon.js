@@ -4,7 +4,7 @@ if(/[?&]goc=1/.test(location.search)||!matchMedia('(max-width:480px)').matches)r
 var D=document,B=D.body,out=D.getElementById('out'),h=D.querySelector('.hdr'),f=D.getElementById('f');
 if(!out||!h||!f)return;
 var c=D.createElement('style');c.textContent=
-'body:not(.sM) .hdr>:not(h1):not(form):not(#gMn){display:none!important}#gMn{position:absolute;right:56px;top:2px;height:34px;min-height:0!important;width:40px;padding:0}.hdr{position:relative}'+
+'body:not(.sM) .hdr>:not(h1):not(form):not(#gMn){display:none!important}#gMn{position:absolute;right:56px;top:2px;height:34px;min-height:0!important;width:40px;padding:0}.hdr{position:relative}.hdr>h1{min-height:40px;margin:0 0 8px!important;padding-right:104px}#gMn{z-index:2}'+
 'body:not(.sT) #out>a.hlink{display:none!important}'+
 'body:not(.sL) #out>.card~.card,body:not(.sL) #foot{display:none!important}'+
 '#gRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#gRow button{min-height:44px;border-radius:10px;border:1px solid #6b6a45;background:#0e1c3f;color:#fff;font-size:13px}#gRow button[aria-pressed=true]{border-color:#ffd54f;color:#ffd54f}';
