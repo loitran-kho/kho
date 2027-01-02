@@ -48,7 +48,7 @@ function shelf(c,t){
  /* chân 2D hologram */
  cx.lineWidth=1.3;cx.strokeStyle=pal.post;if(!b)cx.setLineDash([5,5]);path([A,B,Cc,D]);cx.stroke();cx.setLineDash([]);
  if(sel||c.hl){var ct=pj((x0+x1)/2,(y0+y1)/2,0),g=cx.createRadialGradient(ct[0],ct[1],4,ct[0],ct[1],120);g.addColorStop(0,'rgba(255,213,79,.5)');g.addColorStop(1,'rgba(255,213,79,0)');cx.fillStyle=g;cx.beginPath();cx.ellipse(ct[0],ct[1],120,64,0,0,6.283);cx.fill()}
- if(!b||P<.03){cx.restore();return}
+ if(!b||P<.03){if(!b){var Bt0=pj(x1,y0,h),Dt0=pj(x0,y1,h);c._top=pj((x0+x1)/2,(y0+y1)/2,h);c._hull=[pj(x0,y0,h),Bt0,B,Cc,D,Dt0];c._base=pj((x0+x1)/2,y1,0)}cx.restore();return}
  var tp=pj((x0+x1)/2,(y0+y1)/2,h);
  /* cột sáng phía sau */
  if(sel&&P>.3){var g2=cx.createLinearGradient(0,tp[1],0,tp[1]-240);g2.addColorStop(0,'rgba(255,224,138,.38)');g2.addColorStop(1,'rgba(255,224,138,0)');cx.fillStyle=g2;cx.fillRect(tp[0]-34,tp[1]-240,68,240)}
@@ -111,7 +111,7 @@ function draw(t){
  /* trục XYZ */
  cx.save();cx.strokeStyle='#7fe9ff';cx.fillStyle='#7fe9ff';cx.lineWidth=1.6;cx.font='16px system-ui';var o=[60,H-60];line(o,[o[0]+52,o[1]+28]);line(o,[o[0]-52,o[1]+28]);line(o,[o[0],o[1]-60]);cx.fillText('X',o[0]+58,o[1]+36);cx.fillText('Y',o[0]-70,o[1]+36);cx.fillText('Z',o[0]-4,o[1]-66);cx.restore()}
 function info(){var ie=hb.querySelector('.hbi');if(!ie)return;var b=BOX[SEL]||0;ie.textContent=SEL?(SEL+' · '+(b?b+' BOX':'chưa có bản vẽ box')+' · '+(NKK[SEL]||0)+' dòng KK · '+TIERS+' tầng kệ — bấm lần nữa để mở cụm'):'Bấm một kệ để xem số box, dòng KK và tầng kệ'}
-function loop(t){raf=0;if(!ON||!hb.classList.contains('on'))return;
+function loop(t){raf=0;if((!ON&&!riseDir)||!hb.classList.contains('on'))return;
  if(riseDir){var u=Math.min(1,(t-riseT0)/(riseDir>0?1100:700));P=riseDir>0?1-Math.pow(1-u,3):riseFrom*(1-u);if(u>=1){var d=riseDir;riseDir=0;if(d<0){hb.classList.remove('on');plan.style.display='';return}}}
  draw(t);if(riseDir||anim())raf=requestAnimationFrame(loop)}
 function kick(){if(!raf&&hb&&hb.classList.contains('on'))raf=requestAnimationFrame(loop)}
