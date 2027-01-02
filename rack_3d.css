@@ -1,0 +1,35 @@
+/* rack_3d.css — nghiêng 2D⇄3D cho mặt đứng kệ + tia laser chỉ ô. Lớp riêng, chỉ thêm class r3-*. Tắt hẳn: xoá 2 dòng nhúng trong index.html. */
+.r3-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;border-bottom:1px solid rgba(0,240,255,.18)}
+.r3-bar button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid #00F0FF;background:linear-gradient(135deg,rgba(0,240,255,.2),rgba(0,136,255,.32));color:#fff;font:800 12.5px system-ui;letter-spacing:.3px;cursor:pointer;box-shadow:0 0 12px rgba(0,240,255,.3)}
+.r3-bar button.on{border-color:#FFB800;background:linear-gradient(135deg,#FFB800,#FF7A00);color:#050811;box-shadow:0 0 16px rgba(255,184,0,.5)}
+.r3-bar button#r3F{min-height:34px;font-weight:700;background:rgba(15,25,45,.85);box-shadow:none}
+.r3-bar button#r3F.off{opacity:.6;border-color:#8B9EC0}
+#r3I{flex:1 1 100%;font:600 12px/1.35 system-ui;color:#8B9EC0}
+#r3I b{color:#FFB800}
+.r3-stage{position:relative;perspective:950px;transition:padding .6s ease}
+.r3-stage::before{content:"";position:absolute;inset:2% 1%;border-radius:18px;border:1px solid rgba(0,240,255,.2);background-image:linear-gradient(rgba(0,240,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.09) 1px,transparent 1px);background-size:20px 20px;opacity:0;transform:rotateX(52deg) rotateZ(-16deg) translateZ(-35px) scale(.88);transition:all .75s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.r3-on .r3-stage{padding:14px 0 26px;touch-action:none}
+.r3-on .r3-stage::before{opacity:1;transform:rotateX(48deg) rotateZ(-16deg) translateZ(-24px) scale(.98);box-shadow:0 0 35px rgba(0,240,255,.16)}
+.r3-stage .elev{transition:transform .75s cubic-bezier(.22,1,.36,1),box-shadow .75s ease;position:relative}
+.r3-on .r3-stage .elev{transform:rotateX(var(--rx,44deg)) rotateZ(var(--rz,-16deg)) scale(.82);transform-style:preserve-3d;box-shadow:-12px 20px 32px rgba(0,0,0,.7)}
+.r3-on .r3-stage .tang,.r3-on .r3-stage .trows,.r3-on .r3-stage .cells{transform-style:preserve-3d;overflow:visible!important}
+.r3-drag .r3-stage .elev{transition:none}
+.r3-on .r3-stage .cell{transition:transform .65s cubic-bezier(.34,1.56,.64,1),box-shadow .65s ease}
+.r3-on .r3-stage .cell.cg{transform:translateZ(10px);box-shadow:-3px 4px 0 #059669,-5px 8px 10px rgba(0,230,118,.35)}
+.r3-on .r3-stage .cell.cy{transform:translateZ(18px);box-shadow:-4px 6px 0 #B45309,-7px 12px 14px rgba(255,184,0,.4)}
+.r3-on .r3-stage .cell.cr{transform:translateZ(24px);box-shadow:-4px 7px 0 #B91C1C,-8px 14px 16px rgba(248,113,113,.45)}
+.r3-on .r3-stage .cell.cx{transform:translateZ(30px);box-shadow:-5px 8px 0 #9F1239,-9px 16px 18px rgba(255,59,92,.6)}
+.r3-on .r3-stage .cell.hl{transform:translateZ(32px)}
+.r3-on .r3-stage .cell.r3-sel{outline:2px solid #fff!important;z-index:5}
+.r3-stage .cell.r3-sel{outline:2px solid #fff}
+/* tia laser: lớp phủ cố định, định vị bằng getBoundingClientRect của ô */
+#r3L{position:fixed;left:0;top:0;width:0;height:0;z-index:90;pointer-events:none;display:none}
+#r3L.on{display:block}
+#r3L .bm{position:absolute;width:4px;height:150px;margin-left:-2px;transform:translateY(-100%);background:linear-gradient(to top,#00F0FF,rgba(0,240,255,.85) 45%,transparent);box-shadow:0 0 12px #00F0FF,0 0 24px #00F0FF;border-radius:99px;animation:r3p 1.4s ease-in-out infinite}
+#r3L .rg{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #00F0FF;box-shadow:0 0 14px #00F0FF;animation:r3g 1.4s cubic-bezier(0,0,.2,1) infinite}
+@keyframes r3p{0%,100%{opacity:.95}50%{opacity:.55}}
+@keyframes r3g{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
+body.no-anim #r3L .bm,body.no-anim #r3L .rg{animation:none}
+@media(prefers-reduced-motion:reduce){.r3-stage .elev,.r3-stage::before,.r3-on .r3-stage .cell{transition:none}#r3L .bm,#r3L .rg{animation:none}}
+.r3-on .r3-stage .cell{overflow:hidden!important}
+.r3-on .r3-stage .cell .wt{transform-style:flat}

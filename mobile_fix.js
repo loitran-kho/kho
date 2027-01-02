@@ -24,8 +24,14 @@ function run(){
  var g=q('gov'),t=q('tho-4d');
  if(g&&t&&!q('mfLoc')){var d=document.createElement('details');d.id='mfLoc';d.innerHTML='<summary>⚙️ Bộ lọc nâng cao</summary>';g.parentNode.insertBefore(d,g);
   var x=t.nextElementSibling;d.appendChild(g);d.appendChild(t);if(x&&x.tagName==='DIV'&&!x.id&&x.querySelector('select'))d.appendChild(x)}
- var e=document.querySelector('.elev');if(e&&!q('mfLeg')){var l=document.createElement('div');l.id='mfLeg';l.innerHTML=[['#2ea05a','Thoáng'],['#e9a21c','Vừa'],['#d94040','Gần đầy'],['#8b0000','Quá tải >100%']].map(function(a){return '<span><i style="background:'+a[0]+'"></i>'+a[1]+'</span>'}).join('');e.parentNode.insertBefore(l,e)}
+ var e=document.querySelector('.elev');if(e&&!q('mfLeg')){var l=document.createElement('div');l.id='mfLeg';l.innerHTML=[['#2ea05a','Thoáng'],['#e9a21c','Vừa'],['#d94040','Gần đầy'],['#8b0000','Quá tải >100%'],['#12295a','Trống']].map(function(a){return '<span><i style="background:'+a[0]+'"></i>'+a[1]+'</span>'}).join('');e.parentNode.insertBefore(l,e)}
 }
 document.addEventListener('click',function(ev){var p=ev.target.closest&&ev.target.closest('#kipanel>:first-child');if(p&&!ev.target.closest('button'))p.parentNode.classList.toggle('mfo')});
 var tm;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(run,120)}).observe(document.body,{childList:true,subtree:true});run();
 })();
+
+/* iPhone 375px: micro không tràn, thanh đáy chữ 1 dòng */
+(function(){if(/[?&]goc=1/.test(location.search)||!matchMedia('(max-width:480px)').matches)return;
+var st=document.createElement('style');st.textContent='#q{flex:1 1 0!important;min-width:0!important;width:0!important}#bGo,#bMic{flex:0 0 auto!important}#bGo{padding-left:8px!important;padding-right:8px!important}#cnpb,#nkb,#newb{white-space:nowrap!important;font-size:11.5px!important;padding:0!important;overflow:hidden}';document.head.appendChild(st);
+function ten(){[['cnpb','Cẩm nang'],['newb','🧪 Mới']].forEach(function(a){var e=document.getElementById(a[0]);if(e&&e.textContent!==a[1])e.textContent=a[1]})}
+var n=0,t=setInterval(function(){ten();if(++n>20)clearInterval(t)},500)})();
