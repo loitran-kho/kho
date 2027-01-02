@@ -1,0 +1,45 @@
+/* iphone_hud.css — giao diện "1 khung hình iPhone" (<=480px). Lớp riêng, chỉ bật khi body.k1. Tắt: ?1k=0 (hoặc nút ở tab Vũ trụ). */
+#k1Top,#k1Dock{display:none}
+html.k1h,html.k1h body.k1{height:100dvh;overflow:hidden;background:#04070E}
+body.k1{padding:0!important;margin:0}
+body.k1 #k1Top{display:flex;position:fixed;left:0;right:0;top:0;z-index:95;height:calc(48px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0 14px;align-items:center;justify-content:space-between;background:rgba(4,7,14,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(0,240,255,.22)}
+#k1T{display:flex;align-items:center;gap:7px;font:800 13px/1 system-ui,-apple-system,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#00F0FF;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#k1T i{width:8px;height:8px;border-radius:50%;background:#00E676;box-shadow:0 0 10px #00E676;flex:none}
+#k1I{display:flex;gap:4px;flex:none}
+#k1I button{position:relative;width:34px;height:34px;padding:0;border-radius:9px;border:1px solid rgba(0,240,255,.22);background:rgba(15,25,45,.85);color:#F8FAFC;font:700 15px/1 system-ui;cursor:pointer}
+#k1I button b{position:absolute;right:-3px;top:-4px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#FF3B5C;color:#fff;font:700 9px/14px system-ui;text-align:center}
+body.k1 #k1Dock{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:95;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(4,7,14,.95);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid rgba(0,240,255,.22)}
+#k1Dock button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;border:0;border-radius:9px;background:transparent;color:#8B9EC0;font:600 10.5px/1.1 system-ui;cursor:pointer}
+#k1Dock button span{font-size:17px}
+#k1Dock button.on{color:#00F0FF;background:rgba(0,240,255,.16)}
+/* nút nổi cũ chuyển lên header */
+body.k1 #mfDock,body.k1 #nkb,body.k1 #npcFab,body.k1 #newb,body.k1 #gtb,body.k1 #cnpb,body.k1 #faqb,body.k1 #khoVer{display:none!important}
+/* vùng nội dung = vùng cuộn duy nhất */
+body.k1 .wrap{position:fixed!important;left:0;right:0;top:calc(48px + env(safe-area-inset-top,0px));bottom:calc(58px + env(safe-area-inset-bottom,0px));max-width:none;margin:0;padding:8px 10px 12px;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box}
+/* kho_version.js/kcF nằm trong vùng cuộn */
+body.k1 #kcF{position:static!important;margin:10px 0 0}
+body.k1 #k1Off{display:block;margin:14px auto 4px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(0,240,255,.3);background:rgba(15,25,45,.85);color:#8B9EC0;font:600 12px system-ui;cursor:pointer}
+body.k1:not(.k1t-vu) #kcF,body.k1:not(.k1t-vu) #k1Off{display:none!important}
+/* TAB THEO MÀN HÌNH — trang chủ */
+body.k1.k1t-tra #gW>:not(#secSearch):not(#secBento):not(#secRes):not(#gAll){display:none!important}
+body.k1.k1t-vu #gW>:not(#mand):not(#bs):not(#gCards):not(#secCx){display:none!important}
+/* TAB — xem cụm (có hash): bỏ đầu trang tra cứu cũ, mỗi tab 1 màn */
+body.k1.k1c .hdr,body.k1.k1c #dstat,body.k1.k1c #mfLoc,body.k1.k1c #gRow,body.k1.k1c #foot,body.k1.k1c #out>a.back:not([href*="3D"]):not([href*="3d"]){display:none!important}
+body.k1.k1t-ke #out>.card>:not(.head):not(#mfLeg):not(.elev){display:none!important}
+body.k1.k1t-he #out>.card>:not(#kipanel):not(#cpanel):not(#cpextra):not(.legend):not(.lgd2){display:none!important}
+body.k1.k1t-he #out>.tn-ban,body.k1.k1t-he #out>a.back{display:none!important}
+body.k1.k1c #out>.card{margin-bottom:0}
+body.k1.k1c #out>.card>.head{padding-top:6px;padding-bottom:6px}
+/* cảnh báo tra cứu thật kĩ: thu còn 1 dòng, chạm để mở đủ */
+body.k1 .tn-ban{font-size:0;padding:6px 10px;margin:0 0 6px;cursor:pointer}
+body.k1 .tn-ban>b.t{display:block;font-size:11.5px;line-height:1.3}
+body.k1 .tn-ban>b:not(.t),body.k1 .tn-ban>br,body.k1 .tn-ban>.tn-lb,body.k1 .tn-ban>.tn-pn{display:none}
+body.k1 .tn-ban.k1o{font-size:13px}body.k1 .tn-ban.k1o>b:not(.t),body.k1 .tn-ban.k1o>br{display:inline}body.k1 .tn-ban.k1o>.tn-lb,body.k1 .tn-ban.k1o>.tn-pn{display:block}
+/* tab Kệ: ép vừa 1 màn (10 hàng ô) */
+body.k1.k1t-ke .trows .cell{height:26px!important;min-height:0!important}
+body.k1.k1t-ke .tang{padding:2px 4px!important;margin:0!important}
+body.k1.k1t-ke #out>.card>.head .sub{font-size:11px;line-height:1.3}
+body.k1.k1t-ke #out>.card>.head .code{font-size:22px}
+body.k1.k1t-ke #out>a.back{min-height:32px!important;padding:4px 10px!important;margin:0 0 6px!important;font-size:13px}
+body.k1.k1t-ke #mfLeg{padding:3px 6px}
+body.k1.k1t-he .lgd2{margin-top:4px}body.k1.k1t-he #out>.card>.legend{margin-top:4px;margin-bottom:4px}
