@@ -1,0 +1,16 @@
+/* gon_trang.css — gọn trang trên giao diện cũ: drawer Bộ lọc nâng cao, pill mã vị trí, dải 4 KPI. Lớp riêng (gon_trang.js). */
+/* 1. Drawer: #mfLoc (details) khi mở thành ngăn kéo từ đáy */
+body.gt-drw #mfLoc[open]{position:fixed;left:0;right:0;bottom:0;z-index:97;margin:0!important;max-height:72vh;overflow-y:auto;background:#0B1324;color:#F8FAFC;border-top:2px solid #00F0FF;border-radius:18px 18px 0 0;padding:0 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.6)}
+body.gt-drw #mfLoc[open]>summary{position:sticky;top:0;z-index:2;margin:0 -14px 8px!important;padding:0 14px;min-height:48px;background:#0B1324;border:0!important;border-bottom:1px solid rgba(0,240,255,.25)!important;border-radius:18px 18px 0 0!important;justify-content:space-between!important}
+body.gt-drw #mfLoc[open]>summary::after{content:"✕ Đóng";font:700 12px system-ui;color:#00F0FF}
+#gtBg{display:none;position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.6)}
+body.gt-drw #gtBg{display:block}
+/* 2. Pill mã vị trí */
+.gt-pill{display:inline-block;padding:2px 8px;border-radius:8px;border:1px solid #00F0FF;background:rgba(0,240,255,.16);color:#00F0FF!important;font:800 12px ui-monospace,monospace;cursor:pointer;text-decoration:none;line-height:1.5}
+.gt-pill:active{transform:scale(.95)}
+/* 3. Dải 4 KPI đầu sơ đồ kệ */
+#gtKpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px}
+#gtKpi>div{background:rgba(4,9,18,.6);border:1px solid rgba(0,240,255,.2);border-radius:10px;padding:7px 2px;text-align:center;line-height:1.25}
+#gtKpi b{display:block;font:800 16px system-ui}
+#gtKpi span{font:600 10.5px system-ui;opacity:.75}
+#gtKpi>div.bad{border-color:#FF3B5C;color:#FF7A90;cursor:pointer}
