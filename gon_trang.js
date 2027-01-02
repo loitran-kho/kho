@@ -5,7 +5,11 @@ if(/[?&]goc=1/.test(location.search))return;
 var B=document.body;
 function q(i){return document.getElementById(i)}
 /* 1. drawer */
-function drawer(){var d=q('mfLoc');if(!d||d.getAttribute('data-gt'))return !!d;d.setAttribute('data-gt','1');
+/* màn rộng: mobile_fix.js không chạy nên chưa có #mfLoc → tự dựng giống mobile_fix (chỉ dời #gov, #tho-4d, ô phân loại vào <details>) */
+function mk(){if(q('mfLoc')||matchMedia('(max-width:480px)').matches)return;var g=q('gov'),t=q('tho-4d');if(!g||!t||!g.parentNode)return;
+ var d=document.createElement('details');d.id='mfLoc';d.className='gt-dk';d.innerHTML='<summary>⚙️ Bộ lọc nâng cao</summary>';g.parentNode.insertBefore(d,g);
+ var x=t.nextElementSibling;d.appendChild(g);d.appendChild(t);if(x&&x.tagName==='DIV'&&!x.id&&x.querySelector('select'))d.appendChild(x)}
+function drawer(){mk();var d=q('mfLoc');if(!d||d.getAttribute('data-gt'))return !!d;d.setAttribute('data-gt','1');
  if(!q('gtBg')){var g=document.createElement('div');g.id='gtBg';B.appendChild(g)}
  d.addEventListener('toggle',function(){B.classList.toggle('gt-drw',d.open)});
  document.addEventListener('click',function(e){if(d.open&&B.classList.contains('gt-drw')&&!d.contains(e.target))d.open=false},true);
