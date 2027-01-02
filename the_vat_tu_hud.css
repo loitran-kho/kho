@@ -236,3 +236,12 @@ html body.hud.hud-idx:not(.hud-off) .card.vt .vt-nav{display:flex;justify-conten
 html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.vt-clip:not(.vt-open){font-size:0!important}
 html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.vt-clip:not(.vt-open)>strong{font-size:13px;margin:0}
 html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt>.note.vt-clip:not(.vt-open)>.vt-more{font-size:12px}
+
+/* ===== Ảnh lớn lấp khoảng trống ở Tổng quan; TEM đứng cạnh mã KK ===== */
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt[data-tab=tq]>.tn-ph[data-vt]{flex:1 0 86px;max-height:380px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt[data-tab=tq]>.tn-ph button{height:auto;min-height:0}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt[data-tab=tq]>.tn-ph button:first-child{grid-row:1/3}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt[data-tab=tq]>.tn-ph button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt[data-tab=tq]>.tn-ph button{position:relative}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top>.head>.badge{left:148px;right:auto;width:46px;height:46px}
+html body.hud.hud-idx.vt-one:not(.hud-off) .card.vt.vt-top>.head .vt-qty{margin-right:0}
